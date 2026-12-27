@@ -129,6 +129,9 @@ const promptText = async (name: string, values: Record<string, string>): Promise
   if (code !== 0) throw new Error(`prompt ${name}: ${out}`);
   return String(stdout ?? out).replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole).replace(/\n{3,}/g, '\n\n').trim();
 };
+// What is said of a line that is a task of another tool, '' for one of omac's own.
+const outsideText = async (line: Line) => (line.source ? promptText('checklist-outside', { source: OUTSIDE_NAMES[line.source] ?? line.source, link: line.outsideLink }) : '');
+const OUTSIDE_NAMES: Record<string, string> = { asana: 'Asana' };
 const labelOf = (root: string) => declaredProjects(db()).find((one) => one.root === root)?.label ?? root.split('/').filter(Boolean).pop() ?? root;
 
 // ---- The launch
@@ -144,7 +147,7 @@ const inTurn = (start: () => Promise<void>): Promise<void> => {
 
 async function startSession(line: Line): Promise<void> {
   if (!lineStarting(db(), line, now())) return;
-  const prompt = await promptText('checklist-agent', { title: line.title, note: line.note, project: labelOf(line.root), due: line.due ? `, wanted for ${line.due}` : '' });
+  const prompt = await promptText('checklist-agent', { title: line.title, note: line.note, project: labelOf(line.root), due: line.due ? `, wanted for ${line.due}` : '', outside: await outsideText(line) });
   const { outcome, result, error } = await prim('free-start', [line.root, prompt], {}, 600);
   const session = String(result.path ?? '');
   if (outcome !== 'done' || !session) return void lineBack(db(), line, 'start', error, null, now());
@@ -158,7 +161,7 @@ async function tellCompanion(line: Line): Promise<void> {
   const { text } = await catalog();
   // The title first: it names the thread.
   const say = text['checklist.hand.say'] ?? 'Take care of this line of my checklist.';
-  const brief = await promptText('checklist-companion', { id: String(line.id), list: text['checklist.title'] ?? 'Checklist' });
+  const brief = await promptText('checklist-companion', { id: String(line.id), list: text['checklist.title'] ?? 'Checklist', outside: await outsideText(line) });
   const said = [line.title, line.note, say, `[omac] ${brief}`].filter(Boolean).join('\n\n');
   const apart = await threadsApart(line.root);
   const at = now();

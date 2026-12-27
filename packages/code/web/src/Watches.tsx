@@ -142,7 +142,7 @@ function WatchForm({ target, onDone }: { target: WatchTarget; onDone: () => void
 }
 
 const Submit = ({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) => (
-  <div className="watch-foot"><Button tone="primary" disabled={disabled} onClick={onClick}>{label}</Button></div>
+  <div className="watch-foot" data-foot><Button tone="primary" disabled={disabled} onClick={onClick}>{label}</Button></div>
 );
 
 function Channels({ channels, onChange }: { channels: string[]; onChange: (channels: string[]) => void }) {

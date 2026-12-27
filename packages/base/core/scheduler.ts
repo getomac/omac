@@ -20,7 +20,7 @@ import { Cron } from 'croner';
 import PQueue from 'p-queue';
 import { OMAC, db, now, omacEnv, statePath } from './state.ts';
 import { beginCollect } from './store.ts';
-import { linuxMemoryPressure, parseProcessCount, parseSwapPages, parseTimes } from './schedulerStats.ts';
+import { OBSERVE, linuxMemoryPressure, parseProcessCount, parseSwapPages, parseTimes } from './schedulerStats.ts';
 import { AGENTS_BUSY, INPUTS, ageWhile, branchRefStamps } from './tickInput.ts';
 import { watchFolder } from './watch.ts';
 
@@ -63,7 +63,7 @@ const mtime = (name: string) => {
 // catches what no file says. A hook, a start, a GitHub sync or a run asked while it ran always run (FORCED).
 const TASKS: Task[] = [
   { name: 'agents', every: 3, timeout: 120, lane: 'agents', then: ['observe'], args: () => ['tick', 'agents', String(process.pid)], input: INPUTS.agents, maxAge: ageWhile(AGENTS_BUSY, 2, 60) },
-  { name: 'observe', every: 3, timeout: 120, lane: 'agents', atStart: false, cooldown: 15, then: ['loop'], args: () => ['tick', 'observe'], observe: true, input: INPUTS.observe, maxAge: ageWhile(AGENTS_BUSY, 12, 300) },
+  { name: 'observe', every: 3, timeout: OBSERVE.timeout, lane: 'agents', atStart: false, cooldown: OBSERVE.cooldown, then: ['loop'], args: () => ['tick', 'observe'], observe: true, input: INPUTS.observe, maxAge: ageWhile(AGENTS_BUSY, OBSERVE.busy, OBSERVE.idle) },
   // The loop's pass outlasts one of its actions at its limit (ACTION_SECONDS, 120 s, packages/code/core/loopPass.ts), its slow ones
   // (start, review, pull, clean) leaving it after a grace (#1418).
   { name: 'loop', every: 3, timeout: 300, lane: 'loop', atStart: false, args: () => [], input: INPUTS.loop, maxAge: ageWhile(INPUTS.loopActive, 30, 300) },

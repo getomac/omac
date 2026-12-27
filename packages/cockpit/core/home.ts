@@ -1,10 +1,11 @@
 // omac — the user's home (#1866, docs/ARCHITECTURE.md « L'Accueil »): the first page, about the user's day rather than the
 // fleet. The Core decides here, once, the part of the day (dayMode: Bonjour and the day under way before EVENING_HOUR in the
 // user's time zone, Bonsoir and tomorrow from then until midnight) and groups what the page shows: the day's mails as the
-// triage sorted them (groupMails), the calendar's day (agendaOf) and the Asana tasks by due date (groupAsana). The calendar
-// and Asana are read live with the vault's credential (sourceCards.ts readDayEvents / readDueTasks, GET only: nothing is
-// written to Google or Asana), kept CACHE_SECONDS; a service without a credential is `absent`, one that fails says its error and its
-// cause (failureCause), which the page puts in the user's words.
+// triage sorted them (groupMails), the calendar's day (agendaOf) and the Asana tasks by due date (groupAsana: the page draws
+// « My tasks » since #2109, this field stays for whoever reads the route). The calendar is read live with the vault's
+// credential (sourceCards.ts readDayEvents, GET only), kept CACHE_SECONDS; Asana's tasks are those « My tasks » reads
+// (asanaTasks.ts). A service without a credential is `absent`, one that fails says its error and its cause (failureCause),
+// which the page puts in the user's words.
 // What is to handle and the agents at work come from the cockpit's own stores.
 //
 // Writes nothing.
@@ -13,7 +14,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { resourcesOf } from '@omac/base/projectResources.ts';
 import { declaredProjects } from '@omac/base/projectSettings.ts';
 import { CredentialUnavailable, credential, type Vault } from '@omac/conversation/credentials.ts';
-import { readDayEvents, readDueTasks, type DayEvent, type DueTask } from '@omac/conversation/sourceCards.ts';
+import { ASANA_TASKS } from '@omac/conversation/asanaTasks.ts';
+import { readDayEvents, type DayEvent, type DueTask } from '@omac/conversation/sourceCards.ts';
 import { failureCause, projectSources, type FailureCause } from '@omac/conversation/sources.ts';
 import { triageView, type Item } from '@omac/conversation/triage.ts';
 
@@ -199,7 +201,6 @@ export async function homeView(vault: Vault & { fetcher?: typeof fetch }, now: n
   const projectOf = projectMatcher(projects.map(({ project, resources }) => ({ label: project.label, names: [project.label, ...resources.filter((one) => one.kind === 'client').flatMap((one) => [one.ref, one.label])] })));
   const tiles = new Map(projects.flatMap(({ project, resources }) => resources.filter((one) => one.kind === 'asana').map((one) => [one.ref, project.label] as const)));
   const googleRoot = rootReading(db, ['calendar', 'gmail']);
-  const asanaRoot = rootReading(db, ['asana']);
   const until = mode.weekEnd > mode.tomorrow ? mode.weekEnd : mode.tomorrow;
   const [agenda, asana] = await Promise.all([
     live(async () => {
@@ -207,11 +208,12 @@ export async function homeView(vault: Vault & { fetcher?: typeof fetch }, now: n
         readDayEvents(await credential(googleRoot, 'google', vault), mode.todayStart, mode.dayAfterStart, calendarsOf(db, googleRoot), fetcher));
       return agendaOf(events, mode, now, projectOf);
     }),
-    live(async () => {
-      const tasks = await cached(`asana:${asanaRoot}:${until}`, now, async () => readDueTasks(await credential(asanaRoot, 'asana', vault), until, fetcher));
+    ASANA_TASKS.read(vault, now).then((read): HomeView['asana'] => {
+      if (read.state !== 'ok') return read.state === 'absent' ? { state: 'absent' } : { state: 'error', error: read.error, cause: read.cause ?? 'unreachable' };
+      const tasks = read.tasks.filter((task) => !task.done && task.due && task.due <= until);
       const groups = groupAsana(tasks, mode, (gid) => tiles.get(gid) ?? '');
       const count = (key: AsanaGroupKey) => groups.find((group) => group.key === key)?.count ?? 0;
-      return { groups, late: count('late'), today: count('today'), week: count('week'), tomorrow: count('tomorrow') };
+      return { state: 'ok', groups, late: count('late'), today: count('today'), week: count('week'), tomorrow: count('tomorrow') };
     }),
   ]);
   return { mode, mails: groupMails(Object.values(triageView(db, '', now).items).flat(), mode), agenda, asana };

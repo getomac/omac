@@ -1,4 +1,4 @@
-// omac — a task's row of the project's panel dragged onto a thread, on « New thread » or into « No thread » (#2040,
+// omac — a task's row of the project's panel dragged onto a thread, on « Threads » (a new one) or into « No thread » (#2040,
 // docs/mockups/fil-pilote.html), with a mouse or a pen: a finger scrolls, and has the row's menu (GiveMenu.tsx). The whole
 // thread is the target, its line and its tasks. What moves (the label under the pointer, the target lit, what is no target
 // dimmed) is written on the elements as data attributes that TaskDrag.css draws: the panel is not rendered again until the drop.

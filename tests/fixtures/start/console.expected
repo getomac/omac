@@ -1,0 +1,9 @@
+  Your cockpit is ready. On your computer, run:
+
+    ssh -L 7685:127.0.0.1:7685 camille@10.0.2.15
+
+  Then, while it stays connected, open:
+
+    http://127.0.0.1:7685/
+status 0
+--- calls

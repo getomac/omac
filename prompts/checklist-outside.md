@@ -1,0 +1,1 @@
+This line is a task of the user's in {source}: {link}. Read it there if you need more (its comments, its files) and can. Do not close it, nor change anything of it there: once you say it is done here, omac asks the user whether to close it there too.

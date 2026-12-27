@@ -411,13 +411,14 @@ diffère, avec la sortie d'`omac doctor`.
 `HOME` isolé avec `TMUX_TMPDIR`, `OMAC_SERVE_PORT` et `TMUX` à soi, et de faux
 `launchctl`, `security` et `open` en tête du `PATH`) :
 
-- [ ] `install.sh` clone dans `~/.local/share/omac`, pose ses questions même
-      reçu par un pipe, propose chaque outil manquant ; `omac doctor` sans ✗.
+- [ ] `install.sh` clone dans `~/.local/share/omac`, pose sa seule question même
+      reçu par un pipe, finit sur l'adresse du cockpit ; `omac doctor` sans ✗.
 - [ ] Sur une machine vierge (un conteneur `debian:trixie-slim` ou `ubuntu:24.04`, un utilisateur avec `sudo`,
-      `curl` seul installé), la commande du README installe tout ; `omac doctor` ne laisse en « First steps »
-      que `claude` puis `/login`, `gh auth login` et un premier projet. Un dépôt privé : `OMAC_GIT_URL` vers un
+      `curl` seul installé), la commande du README installe tout ; la commande `ssh -L` et l'adresse
+      données à la fin ouvrent les Premiers pas depuis un autre ordinateur ; `omac doctor` ne laisse en « First steps »
+      que la ligne d'`omac start`. Un dépôt privé : `OMAC_GIT_URL` vers un
       clone accessible.
-- [ ] « Start OMAC at login » : `omac login` dit `on` (macOS :
+- [ ] Le démarrage à l'ouverture de session : `omac login` dit `on` (macOS :
       `~/Library/LaunchAgents/dev.omac.startup.plist` ; Linux : services
       systemd `omac-watch` et `omac-serve`).
 - [ ] Un VPS sans bureau : `omac doctor` (« Server (no desktop) ») ; après

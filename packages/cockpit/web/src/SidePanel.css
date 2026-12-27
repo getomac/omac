@@ -22,6 +22,7 @@
   color: var(--icon); font-size: 16px; transition: background var(--motion-pop), color var(--motion-pop);
 }
 .sp-tool[aria-pressed="true"] { color: var(--ink); }
+.sp-tool.on { background: rgba(var(--ink-rgb), .08); color: var(--ink); }
 .sp-open { margin-left: calc(-1 * var(--space-6)); }
 .sp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-12) var(--space-12); scrollbar-width: none; }
 .sp-body::-webkit-scrollbar { display: none; }
@@ -55,7 +56,7 @@
 @media (hover: hover) and (pointer: fine) {
   .sp-tool:hover, .sp-new:hover { background: var(--hover); color: var(--ink); }
   .sp-row:hover { background: var(--quiet); color: var(--ink); }
-  .sp-row.on:hover { background: rgba(var(--ink-rgb), .08); }
+  :is(.sp-row, .sp-tool).on:hover { background: rgba(var(--ink-rgb), .08); }
 }
 @media (pointer: coarse) { .sp-row { min-height: 40px; } }
 .sp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

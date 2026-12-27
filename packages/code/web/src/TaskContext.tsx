@@ -253,7 +253,7 @@ export function TaskContext({ computerUse, browser, browserCalls = false, onBrow
       {tab !== 'context' && tab !== 'diff' ? null : delivery && !checkout ? (
         <DeliveryFoot task={task} lead={primary} also={tab === 'context' && front?.state.kind === 'live' ? <Button onClick={() => { showPage(task.path); onBrowser?.(); if (layout) pick('browser'); }}>{t('panel.open_front')}</Button> : null} actions={deliveryActions(task, { hasTest: !!delivery.test?.command })} busy={delivery.busy} busyLabel={delivery.busyLabel} test={delivery.test} proposed={delivery.proposed} onAction={delivery.onAction} onCommit={delivery.onCommit} />
       ) : primary && !body ? (
-        <div className="ctx-foot">
+        <div className="ctx-foot" data-foot>
           <div className="ctx-foot-actions">{primary}</div>
         </div>
       ) : null}

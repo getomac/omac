@@ -7,6 +7,6 @@ GitHub and agents
   ✓ Agents: claude
 
 Optional (only some projects need it)
-  - GitHub (gh): only for a project whose code is on GitHub (its issues, PRs and tasks)
-      brew install gh && gh auth login
+  - GitHub (gh) is not installed: only for a project whose code is on GitHub (its issues, PRs and tasks)
+      brew install gh
 problems: 0

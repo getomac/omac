@@ -34,7 +34,7 @@ watch at="2026-12-16" action=wake instruction="Measure the companions' cost, the
 watch in="2d" target_kind=issue target=12 label="Look at #12's plan again"
 ```
 
-In a project without a repo, what the user themselves has to do that day is a line of their checklist (`checklist`, action
+What the user themselves has to do that day is a line of their checklist (`checklist`, action
 `add`, with `due`), which omac reminds: set no reminder besides.
 
 ## Some time after an event

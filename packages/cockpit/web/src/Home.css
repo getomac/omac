@@ -74,15 +74,13 @@
 .acc-due summary .icon { font-size: 14px; opacity: 0; transition: transform var(--motion-fast), opacity var(--motion-pop); }
 .acc-due:not([open]) summary .icon { opacity: 1; transform: rotate(-90deg); }
 .acc-due summary:is(:hover, :focus-visible) .icon { opacity: 1; }
-.acc-ring { flex: none; width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--dim); }
-.acc-where { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 
 @media (hover: hover) and (pointer: fine) {
   .acc-stats button:hover { background: none; } .acc-stats button:hover small { color: var(--ink); }
   .acc button:is(.acc-lv, .acc-to):hover { background: var(--quiet); color: var(--ink); }
   .acc button.acc-hl:hover { background: none; text-decoration-color: currentColor; }
 }
-@container (max-width: 1040px) { .acc-stats button { padding: 0 var(--space-16); } .acc-where { max-width: 110px; } }
+@container (max-width: 1040px) { .acc-stats button { padding: 0 var(--space-16); } }
 
 /* A phone, or any narrow pane: the figures under the greeting, one column. */
 @container (max-width: 720px) {
@@ -101,5 +99,4 @@
   .acc-parts { grid-template-columns: minmax(0, 1fr); }
   .acc-part, .acc-part:nth-child(even) { padding: var(--space-8) 0 var(--space-20); border-left: 0; }
   .acc-part + .acc-part { border-top: 1px solid var(--line); }
-  .acc-where { display: none; }
 }

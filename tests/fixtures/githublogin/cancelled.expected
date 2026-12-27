@@ -6,4 +6,5 @@ cancel:
 after cancel: state/cancelled
 gh runs: 1/1, args: auth login --hostname github.com --web --git-protocol https
 active after: none, switches: 
+git's access to GitHub: untouched
 logs left: 0

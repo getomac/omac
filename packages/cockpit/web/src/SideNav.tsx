@@ -40,7 +40,7 @@ export function SideNav({ tabs, counts = {}, messages = 0, alerts = {}, name, ho
   return (
     <SideNavView
       cockpit
-      tabs={tabs.map((tab) => ({ view: tab, name: name(tab), icon: tab === 'todo' ? ('inbox' as const) : undefined, on: !home && view === tab, waiting: counts[tab] ?? 0, unread: tab === 'messages' ? messages : 0, alert: alerts[tab] }))}
+      tabs={tabs.map((tab) => ({ view: tab, name: name(tab), icon: tab === 'todo' ? ('inbox' as const) : tab === 'mytasks' ? ('backlog' as const) : undefined, on: !home && view === tab, waiting: counts[tab] ?? 0, unread: tab === 'messages' ? messages : 0, alert: alerts[tab] }))}
       onTab={leaveFor}
       after={after}
     />

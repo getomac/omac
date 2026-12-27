@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import {
-  CURSOR_MARGIN_SECONDS, normalizeAsana, normalizeCalendar, normalizeDayEvents, normalizeGmail, normalizeSlack, readAsana, readCalendar, readDayEvents, readDueTasks, readGmail, readSlack, gmailLabelCounts, gmailLabelNames, searchAsanaProjects, type ReadInput,
+  CURSOR_MARGIN_SECONDS, normalizeAsana, normalizeCalendar, normalizeDayEvents, normalizeGmail, normalizeSlack, readAsana, readCalendar, readDayEvents, readDueTasks, readGmail, readSlack, gmailLabelCounts, gmailLabelNames, asanaTaskOf, readMyTasks, searchAsanaProjects, setAsanaDone, type ReadInput,
 } from './sourceCards.ts';
 
 const sample = (name: string) => JSON.parse(fs.readFileSync(new URL(`./fixtures/sources/${name}`, import.meta.url), 'utf8'));
@@ -323,6 +323,34 @@ test('the tasks due: open ones assigned to me, due on or before the day, with th
   assert.equal(list.searchParams.get('assignee'), 'me');
   assert.equal(list.searchParams.get('workspace'), 'w1');
   assert.equal(list.searchParams.get('completed_since'), 'now');
+});
+
+test('my tasks: every one assigned to me, undated or done lately, a subtask with its parent\'s project', async () => {
+  const fetcher = stub((url) => {
+    if (url.pathname.endsWith('/users/me')) return [200, { data: { gid: 'me', workspaces: [{ gid: 'w1' }] } }];
+    return [200, { data: [
+      { gid: '1', name: 'Sans date', due_on: null, notes: 'Deux\nlignes ', projects: [{ gid: 'p1', name: 'Acme' }] },
+      { gid: '2', name: 'Faite', completed: true, completed_at: '2026-12-15T10:00:00Z', projects: [], parent: { projects: [{ gid: 'p2', name: 'Initech' }] } },
+    ] }];
+  });
+  const { tasks, more } = await readMyTasks('t', '2026-12-10T00:00:00Z', fetcher);
+  assert.deepEqual(tasks.map((task) => [task.gid, task.due, task.note, task.done, task.doneAt, task.project?.gid]), [['1', '', 'Deux\nlignes', false, null, 'p1'], ['2', '', '', true, Date.parse('2026-12-15T10:00:00Z') / 1000, 'p2']]);
+  assert.equal(more, false);
+  assert.equal(fetcher.urls[1].searchParams.get('completed_since'), '2026-12-10T00:00:00Z');
+});
+
+test('a task is closed in Asana only once Asana says so', async () => {
+  const sent: [string, string, string][] = [];
+  const answering = (status: number, body: unknown) => (async (url: string, init: RequestInit) => {
+    sent.push([String(init.method), new URL(url).pathname, String(init.body)]);
+    return new Response(JSON.stringify(body), { status });
+  }) as unknown as typeof fetch;
+  await setAsanaDone('t', '42', true, answering(200, { data: { completed: true } }));
+  assert.deepEqual(sent, [['PUT', '/api/1.0/tasks/42', '{"data":{"completed":true}}']]);
+  await assert.rejects(setAsanaDone('t', '42', true, answering(200, { data: { completed: false } })), /still open/);
+  await assert.rejects(setAsanaDone('t', '42', true, answering(200, {})), /still open/);
+  await assert.rejects(setAsanaDone('t', '42', true, answering(403, { errors: [{ message: 'Forbidden' }] })), { status: 403 });
+  assert.deepEqual(['https://app.asana.com/0/12/34/f', 'https://app.asana.com/1/9/project/12/task/34?focus=true', '34', 'https://app.asana.com/0/12', 'https://example.com/a'].map(asanaTaskOf), ['34', '34', '34', '', '']);
 });
 
 test('asana search: the projects named like the query in each workspace, once each, GET only', async () => {

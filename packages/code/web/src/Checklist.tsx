@@ -1,5 +1,5 @@
-// omac — the page « À faire » of a project without a repo (#2108, docs/mockups/a-faire-projet.html): what there is to do,
-// a line each, in three groups. A line opens in place to change its title, its note and its date; to do, it is handed to the
+// omac — the page « À faire » of a project (#2108, docs/mockups/a-faire-projet.html): what there is to do,
+// a line each, in three groups; its lines, its field and its groups are also « My tasks »'s (MyTasks.tsx, #2109). A line opens in place to change its title, its note and its date; to do, it is handed to the
 // companion, to an agent or to you, then says who has it, what they do and what waits on you. ChecklistPart is its short
 // part beside the chat. Pure: ProjectHome gives the lines and the gestures (checklist.ts).
 import { type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -12,29 +12,35 @@ import { domains } from '@omac/cockpit/web/data.ts';
 import { useSelector } from '@omac/cockpit/web/store.ts';
 import type { Message } from '@omac/cockpit/web/conversation/index.ts';
 import { runningFor } from '@omac/cockpit/web/model.ts';
+import { ProjectIcon } from '@omac/cockpit/web/ProjectIcon.tsx';
+import { type Service, ServiceLogo } from '@omac/cockpit/web/ServiceLogo.tsx';
 import type { ChecklistLine } from '@omac/cockpit/web/types.ts';
 import { agentTime } from './Agents.tsx';
-import { type ChecklistOps, type Hands, removeWritten } from './checklist.ts';
+import { type ChecklistOps, type Hands, removeWritten, toolOf } from './checklist.ts';
+import { type ShownLine, lineKey } from './myTasks.ts';
 import { TITLE_MAX, dayWords, daysTo, groupsOf, withOlder } from './checklistLines.ts';
 import type { Said } from './checklistDay.ts';
 import './Checklist.css';
 
 export type ChecklistData = {
   // null while the state has not come; FAILED: it cannot be read now.
-  lines: ChecklistLine[] | null; failed?: boolean;
+  lines: ShownLine[] | null; failed?: boolean;
   // How many are done, those not given with the lines included.
   done: number;
   // The lines removed.
   removed: number[];
-  // Whether the project has a companion to hand a line to.
-  companion: boolean;
+  // Whether a project has a companion to hand a line to.
+  companion: (root: string) => boolean;
+  // Lines of every project (« My tasks »): each says its own, and one of none is handed in the project picked.
+  projects?: ProjectPick[];
   ops: ChecklistOps;
   // What a line asks you, as its card says it, and the way to that card.
-  asked: (line: ChecklistLine) => string; onAnswer: (line: ChecklistLine) => void;
+  asked: (line: ShownLine) => string; onAnswer: (line: ShownLine) => void;
   // The conversation of who has a line, or had it; null for none.
-  onTalk: (line: ChecklistLine) => (() => void) | null;
-  document: (line: ChecklistLine) => string; onDocument: (line: ChecklistLine) => void;
+  onTalk: (line: ShownLine) => (() => void) | null;
+  document: (line: ShownLine) => string; onDocument: (line: ShownLine) => void;
 };
+export type ProjectPick = { root: string; label: string };
 
 type ReadDay = (text: string, now: Date, language: string) => Said;
 let reader: ReadDay | null = null;
@@ -56,10 +62,13 @@ const BACK: Record<Exclude<ChecklistLine['back'], ''>, () => string> = {
   start: () => t('checklist.back.start'), cut: () => t('checklist.back.cut'), stopped: () => t('checklist.back.stopped'), gone: () => t('checklist.back.gone'),
   silent: () => t('checklist.back.silent'), failed: () => t('checklist.back.failed'), unsent: () => t('checklist.back.unsent'),
 };
-const busy = (line: ChecklistLine) => line.state === 'running' && line.hands !== 'user';
+const busy = (line: ShownLine) => line.closing || (line.state === 'running' && line.hands !== 'user');
+const waits = (line: ShownLine) => !!line.waits || !!line.closing;
 
 // What a line says under its title: who has it, what they do and since when; what they ask; why it came back; its note.
-function underTitle(line: ChecklistLine, now: number, asked: string): { text: string; tone?: 'warn' | 'bad' } | null {
+function underTitle(line: ShownLine, now: number, asked: string): { text: string; tone?: 'warn' | 'bad' } | null {
+  if (line.failed && line.state !== 'done') return { text: line.failed, tone: 'bad' };
+  if (line.closing) return { text: t('mytasks.close_too', { tool: toolOf(line.source) }), tone: 'warn' };
   if (line.state === 'running') {
     if (line.waits) return { text: asked || t('checklist.asks'), tone: 'warn' };
     const seconds = now / 1000 - (line.handedAt ?? now / 1000);
@@ -76,12 +85,28 @@ function underTitle(line: ChecklistLine, now: number, asked: string): { text: st
   return line.note ? { text: line.note } : null;
 }
 
-// The mark before a line: its box, or what who has it is at.
-function Mark({ line, onTick }: { line: ChecklistLine; onTick: () => void }) {
-  if (busy(line)) return <span className={`ck-run${line.waits ? ' waits' : ''}`} role="img" aria-label={line.waits ? t('checklist.asks') : t('checklist.working')} />;
-  const done = line.state === 'done';
+// Where a line is from: the logo of its tool, its project, or the place its tool keeps it in.
+export function Where({ line, projects = [] }: { line: ShownLine; projects?: ProjectPick[] }) {
+  const project = projects.find((one) => one.root === line.root)?.label ?? line.root.split('/').filter(Boolean).pop() ?? '';
   return (
-    <button type="button" className={`ck-box${done ? ' on' : ''}`} aria-label={done ? t('checklist.untick', { title: line.title }) : t('checklist.tick', { title: line.title })} title={done ? t('checklist.untick_short') : t('checklist.tick_short')} onClick={onTick}>
+    <small className="ck-where">
+      {line.source ? <ServiceLogo service={line.source as Service} size={13} /> : null}
+      {project ? <ProjectIcon name={project} size={14} /> : null}
+      <span>{project || line.place || t('mytasks.no_project', { tool: toolOf(line.source) })}</span>
+    </small>
+  );
+}
+
+// The mark before a line: its box, or what who has it is at.
+export function Mark({ line, onTick }: { line: ShownLine; onTick: () => void }) {
+  if (busy(line)) return <span className={`ck-run${waits(line) ? ' waits' : ''}`} role="img" aria-label={waits(line) ? t('checklist.asks') : t('checklist.working')} />;
+  const done = line.state === 'done';
+  const tool = toolOf(line.source);
+  const [label, short] = line.source
+    ? done ? [t('mytasks.reopen', { title: line.title, tool }), t('mytasks.reopen_short', { tool })] : [t('mytasks.close', { title: line.title, tool }), t('mytasks.close_short', { tool })]
+    : done ? [t('checklist.untick', { title: line.title }), t('checklist.untick_short')] : [t('checklist.tick', { title: line.title }), t('checklist.tick_short')];
+  return (
+    <button type="button" className={`ck-box${done ? ' on' : ''}`} aria-label={label} title={short} onClick={onTick}>
       <Glyph name="check" />
     </button>
   );
@@ -93,39 +118,79 @@ const CHOICES: { to: Hands; icon: IconName; label: () => string; hint: () => str
   { to: 'user', icon: 'you', label: () => t('checklist.to_me'), hint: () => t('checklist.to_me_hint') },
 ];
 
-// « Confier »: who takes the line. A menu under its button, a sheet at the bottom of a phone.
-function HandMenu({ line, companion, onHand, whole }: { line: ChecklistLine; companion: boolean; onHand: (to: Hands) => void; whole?: boolean }) {
+// A menu of the lines: under its button, a sheet at the bottom of a phone. SHAPE changes with what it shows.
+function LineMenu({ label, className, button, shape = '', onClosed, children }: { label: string; className: string; button: ReactNode; shape?: string; onClosed?: () => void; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-  const floating = useFloating(open, close, '');
-  const onKeyDown = useMenuKeys(open, close, floating);
+  const close = () => {
+    setOpen(false);
+    onClosed?.();
+  };
+  const floating = useFloating(open, close, shape);
+  const onKeyDown = useMenuKeys(open, close, floating, shape);
   return (
     <>
       <button
-        ref={floating.toggle} type="button" className={whole ? 'primary ck-hand whole' : 'ck-hand'} aria-haspopup="menu" aria-expanded={open} aria-label={t('checklist.hand_line', { title: line.title })}
+        ref={floating.toggle} type="button" className={className} aria-haspopup="menu" aria-expanded={open} aria-label={label}
         onClick={(event) => {
           event.stopPropagation();
           flushSync(() => {
             floating.hide();
-            setOpen(!open);
+            if (open) close();
+            else setOpen(true);
           });
         }}
       >
-        {t('checklist.hand')}
+        {button}
       </button>
-      {open ? createPortal(
-        <div ref={floating.menu} className="more-menu pick-menu ck-menu" role="menu" aria-label={t('checklist.hand_line', { title: line.title })} style={floating.place} onKeyDown={onKeyDown}>
-          {CHOICES.map(({ to, icon, label, hint }) => {
-            const off = to === 'companion' && !companion;
-            return (
-              <button key={to} type="button" role="menuitem" disabled={off} onClick={() => { close(); onHand(to); }}>
-                <Glyph name={icon} />
-                <span className="pick-label">{label()}<small>{off ? t('checklist.no_companion') : hint()}</small></span>
-              </button>
-            );
-          })}
-        </div>, document.body) : null}
+      {open ? createPortal(<div ref={floating.menu} className="more-menu pick-menu ck-menu" role="menu" aria-label={label} style={floating.place} onKeyDown={onKeyDown}>{children(close)}</div>, document.body) : null}
     </>
+  );
+}
+
+export type PlacePick = { key: string; label: string; mark: ReactNode };
+// A choice of a project: each with its mark, the one chosen ticked.
+export function PlaceMenu({ label, className, value, picks, onPick }: { label: string; className: string; value: string; picks: PlacePick[]; onPick: (key: string) => void }) {
+  const current = picks.find((one) => one.key === value) ?? picks[0];
+  return (
+    <LineMenu label={`${label} : ${current?.label ?? ''}`} className={className} button={<>{current?.mark}<span>{current?.label}</span><Glyph name="chevron" /></>}>
+      {(close) => picks.map((one) => (
+        <button key={one.key} type="button" role="menuitemradio" className="ck-place" aria-checked={one.key === value} onClick={() => { close(); onPick(one.key); }}>
+          {one.mark}<span className="pick-label">{one.label}</span>{one.key === value ? <Glyph name="check" className="pick-check" /> : null}
+        </button>
+      ))}
+    </LineMenu>
+  );
+}
+export const projectPicks = (projects: ProjectPick[]): PlacePick[] => projects.map(({ root, label }) => ({ key: root, label, mark: <ProjectIcon name={label} size={16} /> }));
+
+// « Confier »: who takes the line; for a task of no project, then the project it is done in.
+function HandMenu({ line, data, onHand, whole }: { line: ShownLine; data: ChecklistData; onHand: (to: Hands, root?: string) => void; whole?: boolean }) {
+  const [to, setTo] = useState<Hands | null>(null);
+  const alone = !!line.source && !line.root;
+  const projects = to === 'companion' ? (data.projects ?? []).filter((one) => data.companion(one.root)) : data.projects ?? [];
+  const label = t('checklist.hand_line', { title: line.title });
+  return (
+    <LineMenu label={label} className={whole ? 'primary ck-hand whole' : 'ck-hand'} button={t('checklist.hand')} shape={to ?? ''} onClosed={() => setTo(null)}>
+      {(close) => (to ? (
+        <>
+          <span className="pick-group" role="presentation">{t('mytasks.which_project')}</span>
+          {projectPicks(projects).map((one) => <button key={one.key} type="button" role="menuitem" className="ck-place" onClick={() => { close(); onHand(to, one.key); }}>{one.mark}<span className="pick-label">{one.label}</span></button>)}
+          {projects.length ? null : <span className="pick-group">{t('mytasks.no_companion')}</span>}
+        </>
+      ) : CHOICES.map(({ to: hands, icon, label: name, hint }) => {
+        const off = hands === 'companion' && !alone && !data.companion(line.root);
+        return (
+          <button key={hands} type="button" role="menuitem" disabled={off} onClick={() => {
+            if (alone && hands !== 'user') return setTo(hands);
+            close();
+            return onHand(hands);
+          }}>
+            <Glyph name={icon} />
+            <span className="pick-label">{name()}<small>{off ? t('checklist.no_companion') : hint()}</small></span>
+          </button>
+        );
+      }))}
+    </LineMenu>
   );
 }
 
@@ -179,7 +244,7 @@ function DateField({ line, now, onChange }: { line: ChecklistLine; now: number; 
   );
 }
 
-function LineRow({ line, data, now, open, onOpen }: { line: ChecklistLine; data: ChecklistData; now: number; open: boolean; onOpen: (open: boolean) => void }) {
+export function LineRow({ line, data, now, open, onOpen }: { line: ShownLine; data: ChecklistData; now: number; open: boolean; onOpen: (open: boolean) => void }) {
   const { ops } = data;
   const [asking, setAsking] = useState(false);
   const alone = async (work: () => Promise<unknown>) => {
@@ -197,14 +262,18 @@ function LineRow({ line, data, now, open, onOpen }: { line: ChecklistLine; data:
     keepTitle();
     note.keep();
   }, [open]);
-  const under = underTitle(line, now, line.waits ? data.asked(line) : '');
+  const own = !line.source;
+  const said = underTitle(line, now, line.waits ? data.asked(line) : '');
+  // Among those of every project, a line says its own rather than its note or who did it.
+  const placed = !!data.projects && !said?.tone && line.state !== 'running';
+  const under = placed ? null : said;
   const talk = data.onTalk(line);
-  const day = line.state === 'done' ? agentTime(line.doneAt ?? 0, now / 1000) : line.due ? dayWords(line.due, now, language()) : '';
+  const day = line.closing ? '' : line.state === 'done' ? agentTime(line.doneAt ?? 0, now / 1000) : line.due && !(data.projects && line.state === 'todo' && daysTo(line.due, now) === 0) ? dayWords(line.due, now, language()) : '';
   const late = line.state !== 'done' && !!line.due && daysTo(line.due, now) < 0;
-  const hand = (to: Hands) => void alone(async () => {
+  const hand = (to: Hands, root?: string) => void alone(async () => {
     keepTitle();
     note.keep();
-    if (await ops.hand(line, to)) onOpen(false);
+    if (await ops.hand(line, to, root)) onOpen(false);
   });
   const onEscape = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -212,41 +281,46 @@ function LineRow({ line, data, now, open, onOpen }: { line: ChecklistLine; data:
     onOpen(false);
   };
   return (
-    <li className={`ck-line${open ? ' open' : ''}${line.state === 'done' ? ' done' : ''}`} data-line={line.id} aria-busy={asking || undefined} onKeyDown={open ? onEscape : undefined}>
+    <li className={`ck-line${open ? ' open' : ''}${line.state === 'done' ? ' done' : ''}`} data-line={lineKey(line)} aria-busy={asking || undefined} onKeyDown={open ? onEscape : undefined}>
       <div className="ck-top">
         <Mark line={line} onTick={() => void alone(() => ops.tick(line, line.state !== 'done'))} />
         {open ? (
           <span className="ck-title">
-            <textarea ref={(field) => fitted(field)} rows={1} value={title.draft} maxLength={TITLE_MAX} aria-label={t('checklist.title_field')} onChange={(event) => title.setDraft(event.target.value.replace(/\n/g, ' '))} onBlur={keepTitle}
+            {own ? <textarea ref={(field) => fitted(field)} rows={1} value={title.draft} maxLength={TITLE_MAX} aria-label={t('checklist.title_field')} onChange={(event) => title.setDraft(event.target.value.replace(/\n/g, ' '))} onBlur={keepTitle}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
                 event.preventDefault();
                 event.currentTarget.blur();
-              }} />
+              }} /> : <b className="ck-read">{line.title}</b>}
             {under?.tone ? <small className={under.tone}>{under.text}</small> : null}
           </span>
         ) : (
           <button type="button" className="ck-title" aria-expanded={false} onClick={() => onOpen(true)}>
             <span>{line.title}</span>
             {under ? <small className={under.tone}>{under.text}</small> : null}
+            {placed ? <Where line={line} projects={data.projects} /> : null}
           </button>
         )}
         {line.artifact ? <button type="button" className="ck-doc" title={data.document(line)} onClick={() => data.onDocument(line)}><Glyph name="document" /><span>{data.document(line)}</span></button> : null}
         {day ? <span className={`ck-day${late ? ' late' : ''}`} title={late ? t('checklist.late') : undefined}>{day}</span> : null}
         {line.waits ? <button type="button" className="ck-answer" onClick={() => data.onAnswer(line)}>{t('checklist.answer')}</button> : null}
-        {line.state === 'todo' ? <span className="ck-hand-wide"><HandMenu line={line} companion={data.companion} onHand={hand} /></span> : null}
+        {line.closing ? <button type="button" className="ck-answer" disabled={asking} onClick={() => void alone(() => ops.tick(line, true))}>{t('mytasks.close_it')}</button> : null}
+        {line.state === 'todo' ? <span className="ck-hand-wide"><HandMenu line={line} data={data} onHand={hand} /></span> : null}
         {open ? <button type="button" className="ck-close" aria-expanded aria-label={t('checklist.close')} title={t('checklist.close')} onClick={() => onOpen(false)}><Glyph name="chevron" /></button> : null}
       </div>
       {open ? (
         <div className="ck-more">
-          <textarea ref={(field) => fitted(field)} className="ck-note" rows={2} value={note.draft} maxLength={20_000} placeholder={t('checklist.add_note')} aria-label={t('checklist.note')} onChange={(event) => note.setDraft(event.target.value)} onBlur={note.keep} />
+          {data.projects ? <Where line={line} projects={data.projects} /> : null}
+          {!own ? line.note ? <p className="ck-note">{line.note}</p> : null : <textarea ref={(field) => fitted(field)} className="ck-note" rows={2} value={note.draft} maxLength={20_000} placeholder={t('checklist.add_note')} aria-label={t('checklist.note')} onChange={(event) => note.setDraft(event.target.value)} onBlur={note.keep} />}
           <div className="ck-acts">
-            {line.state !== 'done' ? <DateField line={line} now={now} onChange={(due) => ops.edit(line, { due })} /> : null}
-            {line.state === 'running' ? <button type="button" className="ck-act" disabled={asking} onClick={() => void alone(() => ops.take(line))}>{busy(line) ? t('checklist.take') : t('checklist.put_back')}</button> : null}
+            {own && line.state !== 'done' ? <DateField line={line} now={now} onChange={(due) => ops.edit(line, { due })} /> : null}
+            {line.closing ? <button type="button" className="ck-act" disabled={asking} onClick={() => void alone(() => ops.leave(line))}>{t('mytasks.leave')}</button> : null}
+            {line.state === 'running' && !line.closing ? <button type="button" className="ck-act" disabled={asking} onClick={() => void alone(() => ops.take(line))}>{busy(line) ? t('checklist.take') : t('checklist.put_back')}</button> : null}
             {talk ? <button type="button" className="ck-act" onClick={talk}><Glyph name="chat" />{t('checklist.talk')}</button> : null}
-            <button type="button" className="ck-act ck-remove" disabled={asking} onClick={() => void alone(() => ops.remove(line))}>{t('checklist.remove')}</button>
+            {own ? <button type="button" className="ck-act ck-remove" disabled={asking} onClick={() => void alone(() => ops.remove(line))}>{t('checklist.remove')}</button>
+              : line.outsideLink ? <a className="ck-act" href={line.outsideLink} target="_blank" rel="noopener noreferrer"><Glyph name="external" />{t('mytasks.open_in', { tool: toolOf(line.source) })}</a> : null}
           </div>
-          {line.state === 'todo' ? <div className="ck-hand-phone"><HandMenu line={line} companion={data.companion} onHand={hand} whole /></div> : null}
+          {line.state === 'todo' ? <div className="ck-hand-phone"><HandMenu line={line} data={data} onHand={hand} whole /></div> : null}
         </div>
       ) : null}
     </li>
@@ -254,7 +328,7 @@ function LineRow({ line, data, now, open, onOpen }: { line: ChecklistLine; data:
 }
 
 // The lines glide to their new place as one is ticked, handed or comes back; a new one fades in.
-function useGlide(list: RefObject<HTMLElement | null>) {
+export function useGlide(list: RefObject<HTMLElement | null>) {
   const places = useRef<Map<string, number> | null>(null);
   useLayoutEffect(() => {
     const rows = [...(list.current?.querySelectorAll<HTMLElement>('[data-line]') ?? [])];
@@ -271,11 +345,11 @@ function useGlide(list: RefObject<HTMLElement | null>) {
   });
 }
 
-function Group({ title, count, folded, onFold, children }: { title: string; count: number; folded?: boolean; onFold?: () => void; children: ReactNode }) {
+export function Group({ title, count, tone, folded, onFold, children }: { title: string; count: number; tone?: 'late'; folded?: boolean; onFold?: () => void; children: ReactNode }) {
   if (!count) return null;
   const head = <>{title} <span>{count}</span></>;
   return (
-    <section className="ck-group" aria-label={title}>
+    <section className={`ck-group${tone ? ` ${tone}` : ''}`} aria-label={title}>
       <h2>{onFold ? <button type="button" aria-expanded={!folded} onClick={onFold}><Glyph name="chevron" />{head}</button> : head}</h2>
       {folded ? null : children}
     </section>
@@ -283,7 +357,8 @@ function Group({ title, count, folded, onFold, children }: { title: string; coun
 }
 
 // The field a line is written in: the day it says shows before it is sent, a click on that day leaves it out.
-function AddLine({ ops, now }: { ops: ChecklistOps; now: number }) {
+// PLACE: which project it goes to, when lines of every project show.
+export function AddLine({ ops, now, place }: { ops: Pick<ChecklistOps, 'add'>; now: number; place?: ReactNode }) {
   const [text, setText] = useState('');
   const [ignored, setIgnored] = useState(false);
   const [sending, setSending] = useState(false);
@@ -302,18 +377,18 @@ function AddLine({ ops, now }: { ops: ChecklistOps; now: number }) {
   };
   return (
     <form className="ck-add" onSubmit={(event) => void submit(event)}>
-      <Glyph name="plus" />
-      <input type="text" value={text} placeholder={t('checklist.example_friday')} aria-label={t('checklist.add')} autoComplete="off" enterKeyHint="done" onChange={(event) => {
+      <input type="text" value={text} placeholder={t('checklist.add_hint')} aria-label={t('checklist.add')} autoComplete="off" enterKeyHint="done" onChange={(event) => {
         setText(event.target.value);
         if (!event.target.value) setIgnored(false);
       }} />
       {said?.due ? <button type="button" className="ck-said" aria-label={t('checklist.leave_day', { day: dayWords(said.due, now, language()) })} title={t('checklist.leave_day', { day: dayWords(said.due, now, language()) })} onClick={() => setIgnored(true)}>{dayWords(said.due, now, language())}<Glyph name="close" /></button> : null}
-      <button type="submit" className="ck-send" disabled={!text.trim() || sending} aria-label={t('checklist.add')} title={t('checklist.add')}><Glyph name="up" /></button>
+      {place}
+      <Button type="submit" tone="primary" className="ck-send" disabled={!text.trim() || sending} aria-label={t('checklist.add')} title={t('checklist.add')}><Glyph name="send" /></Button>
     </form>
   );
 }
 
-function Empty({ ops, now }: { ops: ChecklistOps; now: number }) {
+export function Empty({ ops, now, children }: { ops: Pick<ChecklistOps, 'add'>; now: number; children?: ReactNode }) {
   const [sending, setSending] = useState(false);
   const add = async (text: string) => {
     if (sending) return;
@@ -328,26 +403,29 @@ function Empty({ ops, now }: { ops: ChecklistOps; now: number }) {
       <h2>{t('checklist.empty')}</h2>
       <p>{t('checklist.empty_note')}</p>
       {[t('checklist.example_friday'), t('checklist.example_compare'), t('checklist.example_meeting')].map((text) => <button key={text} type="button" disabled={sending} onClick={() => void add(text)}><Glyph name="plus" />{text}</button>)}
+      {children}
     </div>
   );
 }
 
 const SKELETON = [62, 48, 71, 40];
-export function ChecklistPage({ data, now: seconds, opened = null }: { data: ChecklistData; now: number; opened?: number | null }) {
+export const LinesLoading = () => <div className="ck-loading" role="status" aria-busy="true" aria-label={t('home.loading')}>{SKELETON.map((width) => <i key={width} style={{ '--width': `${width}%` } as CSSProperties} />)}</div>;
+// OPENED: the line open as the page shows, by its key.
+export function ChecklistPage({ data, now: seconds, opened = null }: { data: ChecklistData; now: number; opened?: string | null }) {
   const now = seconds * 1000;
-  const [open, setOpen] = useState<number | null>(opened);
+  const [open, setOpen] = useState<string | null>(opened);
   const [folded, setFolded] = useState(true);
   const [older, setOlder] = useState<ChecklistLine[]>([]);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => setOpen(opened), [opened]);
   useGlide(list);
-  const { running, todo, done } = groupsOf(withOlder(data.lines ?? [], older, data.removed));
-  const rows = (lines: ChecklistLine[]) => <ul>{lines.map((line) => <LineRow key={line.id} line={line} data={data} now={now} open={open === line.id} onOpen={(on) => setOpen(on ? line.id : null)} />)}</ul>;
+  const { running, todo, done } = groupsOf<ShownLine>(withOlder(data.lines ?? [], older, data.removed));
+  const rows = (lines: ShownLine[]) => <ul>{lines.map((line) => <LineRow key={lineKey(line)} line={line} data={data} now={now} open={open === lineKey(line)} onOpen={(on) => setOpen(on ? lineKey(line) : null)} />)}</ul>;
   const left = data.done - done.length;
   return (
     <div className="ck" ref={list}>
       {data.failed && !data.lines ? <div className="ck-empty" role="alert"><h2>{t('checklist.unread')}</h2><p>{t('checklist.unread_note')}</p></div>
-        : data.lines === null ? <div className="ck-loading" role="status" aria-busy="true" aria-label={t('home.loading')}>{SKELETON.map((width) => <i key={width} style={{ '--width': `${width}%` } as CSSProperties} />)}</div>
+        : data.lines === null ? <LinesLoading />
         : (
           <>
             <AddLine ops={data.ops} now={now} />
@@ -364,7 +442,7 @@ export function ChecklistPage({ data, now: seconds, opened = null }: { data: Che
   );
 }
 
-export const openCount = (lines: ChecklistLine[] | null | undefined) => (lines ?? []).filter((line) => line.state !== 'done').length;
+export const openCount = (lines: ShownLine[] | null | undefined) => (lines ?? []).filter((line) => line.state !== 'done').length;
 
 // In the chat, the line the companion's TOOL call wrote (#2108): as it is now, whatever became of it since, with Undo while it
 // is still to do.
@@ -391,14 +469,14 @@ export function WrittenLine({ tool }: { tool: Message }) {
 
 const PART_SHOWN = 4;
 // Beside the chat: the next lines, those under way after them. A line opens in its page.
-export function ChecklistPart({ data, now, onOpen }: { data: ChecklistData; now: number; onOpen: (line: ChecklistLine) => void }) {
-  const { running, todo } = groupsOf(data.lines ?? []);
+export function ChecklistPart({ data, now, onOpen }: { data: ChecklistData; now: number; onOpen: (line: ShownLine) => void }) {
+  const { running, todo } = groupsOf<ShownLine>(data.lines ?? []);
   return (
     <ul className="ck-part">
       {[...todo, ...running].slice(0, PART_SHOWN).map((line) => (
-        <li key={line.id}>
+        <li key={lineKey(line)}>
           <button type="button" onClick={() => onOpen(line)}>
-            {busy(line) ? <span className={`ck-run${line.waits ? ' waits' : ''}`} role="img" aria-label={line.waits ? t('checklist.asks') : t('checklist.working')} /> : <span className="ck-box" aria-hidden="true" />}
+            {busy(line) ? <span className={`ck-run${waits(line) ? ' waits' : ''}`} role="img" aria-label={waits(line) ? t('checklist.asks') : t('checklist.working')} /> : <span className="ck-box" aria-hidden="true" />}
             <span>{line.title}</span>
             {line.due ? <small className={daysTo(line.due, now * 1000) < 0 ? 'late' : undefined}>{dayWords(line.due, now * 1000, language())}</small> : null}
           </button>

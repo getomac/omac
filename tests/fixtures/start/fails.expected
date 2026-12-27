@@ -1,0 +1,7 @@
+  omac did not start.
+  omac serve: port 7685 is held by pid 12 (python3)
+  omac doctor says how to fix it. The whole log: TMP/state/omac/serve.log
+status 1
+--- calls
+omac watch
+omac serve --start

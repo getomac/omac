@@ -5,7 +5,7 @@ import { dayWords, groupsOf, titleAndNote, withLine, withOlder } from './checkli
 
 const line = (id: number, fields: Partial<ChecklistLine> = {}): ChecklistLine => ({
   id, root: '/w/acme', title: `Line ${id}`, note: '', due: '', remindAt: null, state: 'todo', author: 'user', created: 0, hands: '', handedAt: null, step: '', session: '', message: '', thread: '',
-  nudgedAt: null, missingAt: null, waits: '', doing: '', artifact: null, result: '', doneAt: null, back: '', backText: '', deleted: false, rev: id, ...fields,
+  nudgedAt: null, missingAt: null, waits: '', doing: '', artifact: null, result: '', doneAt: null, back: '', backText: '', deleted: false, rev: id, source: '', outsideId: '', outsideLink: '', closedAt: null, ...fields,
 });
 const ids = (lines: ChecklistLine[]) => lines.map((one) => one.id);
 
@@ -34,7 +34,7 @@ test('a text too long for a title goes in the note whole', () => {
 });
 
 test("the Core's answer moves its line, never an older one over a newer", () => {
-  const state: Checklists = { roots: ['/w/acme'], lines: [line(1, { rev: 5 })], done: {}, removed: [], sessions: [] };
+  const state: Checklists = { projects: [], roots: ['/w/acme'], lines: [line(1, { rev: 5 })], done: {}, removed: [], sessions: [] };
   const done = withLine(state, line(1, { rev: 6, state: 'done' }));
   assert.deepEqual([done.lines[0].state, done.done['/w/acme']], ['done', 1]);
   assert.equal(withLine(done, line(1, { rev: 5 })), done);

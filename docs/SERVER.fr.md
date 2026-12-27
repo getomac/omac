@@ -63,15 +63,17 @@ en fenêtre d'app de Chromium (`--app`, ou Chrome, Brave, Edge, Vivaldi ;
 
 Sur un serveur Linux sans bureau (un VPS dans le tailnet), `install.sh`
 installe Node 24 (le binaire officiel, somme de contrôle vérifiée, dans
-`~/.local`), propose `loginctl enable-linger` pour que `omac watch` et
+`~/.local`), active `loginctl enable-linger` pour que `omac watch` et
 `omac serve` démarrent au boot sans session ouverte, et règle
 `OMAC_SERVE_HOST` sur l'adresse Tailscale. Comptez 4 à 8 vCPU et 16 Go pour
 quelques agents à la fois avec leurs builds et Docker, et 10 Go de disque libres
-au moins (`omac doctor` avertit sous 10 Go de disque ou 2 Go de mémoire). Les
-agents se connectent une fois depuis un téléphone : avec Tailscale SSH
-(`sudo tailscale up --ssh`), `ssh <nom MagicDNS>` depuis Termius ou Blink, puis
-`claude` et `/login`, et `gh auth login` avec un jeton fine-grained limité aux
-dépôts sur lesquels omac travaille (contenu, issues et pull requests). Un
+au moins (`omac doctor` avertit sous 10 Go de disque ou 2 Go de mémoire). L'installation
+finit sur ce qu'il faut ouvrir depuis votre ordinateur, et `omac start` le redit : l'adresse Tailscale et son QR code
+quand le serveur est sur votre tailnet ; sinon une commande à taper sur votre ordinateur,
+`ssh -L 7685:127.0.0.1:7685 vous@serveur`, puis l'adresse à ouvrir tant que cette connexion dure (le port 7685 doit être
+libre sur votre ordinateur : un omac qui y tourne l'occupe). Claude et GitHub se connectent dans le cockpit, sans
+terminal ; pour limiter GitHub à certains dépôts, `gh auth login` avec un jeton fine-grained (contenu, issues et pull
+requests). Un
 serveur n'a pas de Secret Service : les clés saisies dans les Réglages vont dans
 `~/.local/state/omac/secrets` (mode 600) ; les clés d'API peuvent aussi aller
 dans `agents.env`. N'ouvrez aucun port sur Internet : `omac serve` n'écoute que

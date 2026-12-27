@@ -1,4 +1,5 @@
 export { copyText } from './clipboard.ts';
+export { dateText } from './dates.ts';
 export { Composer, type MentionItem, type MentionMark, type Mentions, type Quick } from './Composer.tsx';
 export { parseSlashCommands, slashMatches, type SlashCommand } from './slash.ts';
 export { IssueLinks, Markdown, inline, type IssueLinksValue } from './Markdown.tsx';

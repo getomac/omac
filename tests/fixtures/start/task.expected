@@ -1,0 +1,3 @@
+omac start opens the cockpit, it takes no argument. A task is started from the cockpit.
+status 1
+--- calls

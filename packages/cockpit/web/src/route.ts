@@ -201,13 +201,13 @@ export function panesOf(shown: Pick<Shown, 'view' | 'task' | 'item'> & { project
   const { view } = shown;
   const page = view === 'project' && !!shown.project && !shown.item;
   const open = !!shown.task || !!shown.item || page;
-  if (!wide) return open ? { list: 'none', detail: 'full' } : { list: view === 'messages' || view === 'todo' || view === 'agents' || view === 'project' || view === 'dashboard' || view === 'home' || view === 'quota' ? 'fill' : 'side', detail: 'none' };
+  if (!wide) return open ? { list: 'none', detail: 'full' } : { list: view === 'messages' || view === 'todo' || view === 'agents' || view === 'project' || view === 'dashboard' || view === 'home' || view === 'mytasks' || view === 'quota' ? 'fill' : 'side', detail: 'none' };
   // Wide, the Agents are the control tower filling the pane, their own list and detail (#1759); a task, a project's home
   // page opens in its place (the projects are in the rail).
   if (view === 'agents') return open ? { list: 'none', detail: 'full' } : { list: 'fill', detail: 'none' };
   if (shown.task) return { list: 'none', detail: 'full' };
-  // The Dashboard and the Home fill the pane: an issue opens over them.
-  if (view === 'dashboard' || view === 'home') return { list: 'fill', detail: shown.item ? 'over' : 'none' };
+  // The Dashboard, the Home and My tasks fill the pane: an issue opens over them.
+  if (view === 'dashboard' || view === 'home' || view === 'mytasks') return { list: 'fill', detail: shown.item ? 'over' : 'none' };
   if (COLUMN_VIEWS.includes(view)) return { list: 'columns', detail: shown.item ? 'over' : 'none' };
   if (view === 'journal' || view === 'machines' || view === 'quota' || view === 'todo') return { list: 'fill', detail: 'none' };
   // The settings carry their own navigation beside their page (Settings.tsx, SettingsShell).

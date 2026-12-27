@@ -289,7 +289,7 @@ check_fixture() {
   local fixture="$1" parser expected actual
   parser="$(basename "$(dirname "$fixture")")"
   expected="${fixture%.*}.expected"
-  case "$parser" in brief|budget|claudeblocked|claudeaccount|transcript|proof|find|idle|send|models|turn|report|usage|base|github|move|worktree|loop|state|orchestrator|target|tmuxrun|hotfix|front|check|stack|deps|anomaly|commands|pr|agents|repo|tasks|stream|streamcmd|graphql|board|background|hook|locals|supervise|journal|phone|sess|interventions|feedback|credentials|prim|watch|deliver|gituser|sleep|qa|resume|secret|relay|poolconnect|scope|memory|stackname|workerevents|processes|ports|dbclone|envcheck|envproof|envsource|foldergit|projectmove|workspace|githublogin|phonelink|workerpool|doctor|computeruse) ;; *) echo "?    ${fixture#"$FIXTURES"/}: no parser for $parser/"; return 0 ;; esac
+  case "$parser" in brief|budget|claudeblocked|claudeaccount|transcript|proof|find|idle|send|models|turn|report|usage|base|github|move|worktree|loop|state|orchestrator|target|tmuxrun|hotfix|front|check|stack|deps|anomaly|commands|pr|agents|repo|tasks|stream|streamcmd|graphql|board|background|hook|locals|supervise|journal|phone|sess|interventions|feedback|credentials|prim|watch|deliver|gituser|sleep|qa|resume|secret|relay|poolconnect|scope|memory|stackname|workerevents|processes|ports|dbclone|envcheck|envproof|envsource|foldergit|projectmove|workspace|githublogin|phonelink|workerpool|doctor|computeruse|start) ;; *) echo "?    ${fixture#"$FIXTURES"/}: no parser for $parser/"; return 0 ;; esac
   actual="$("run_$parser" "$fixture" 2>&1)"
   if [ "$update" = 1 ]; then
     printf '%s\n' "$actual" > "$expected"

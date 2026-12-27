@@ -1,0 +1,5 @@
+  Your cockpit is ready: http://127.0.0.1:7685/
+  Opening it in your browser.
+status 0
+--- calls
+browser http://127.0.0.1:7685/#token

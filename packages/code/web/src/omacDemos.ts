@@ -23,6 +23,7 @@ export { projectEnvironmentDemos } from './ProjectEnvironment.demo.tsx';
 export { projectSettingsDemos } from './ProjectSettings.demo.tsx';
 export { testAccountDemos } from './TestAccount.demo.tsx';
 export { checklistDemos } from './Checklist.demo.tsx';
+export { homeDemos, myTasksDemos } from './MyTasks.demo.tsx';
 export { projectHomeDemos } from './ProjectHome.demo.tsx';
 export { recapDemos } from './Recap.demo.tsx';
 export { taskContextDemos } from './TaskContext.demo.tsx';

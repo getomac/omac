@@ -145,7 +145,7 @@ export function ChainSheet({ title, onClose, children, footer, inline = false }:
         <button type="button" className="chain-sheet-close" aria-label={t('chain.close')} onClick={onClose}>×</button>
       </header>
       <div className="chain-sheet-body">{children}</div>
-      {footer ? <footer>{footer}</footer> : null}
+      {footer ? <footer data-foot>{footer}</footer> : null}
     </aside>
   );
   if (inline) return sheet;

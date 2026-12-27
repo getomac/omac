@@ -290,7 +290,7 @@ function AgentPage({ live, shown, children, place = { scale: 1, left: 0 }, histo
           ) : <p>{t('browser.history_empty')}</p>}
         </div>
       ) : null}
-      <div className="nb-dock">
+      <div className="nb-dock" data-foot>
         <span className={`dot ${DOTS[shown]}`} />
         <strong aria-live="polite">{dockWords(shown, state, now)}</strong>
         <button type="button" className="nb-tool" aria-expanded={history} aria-controls="nb-log" aria-label={t('browser.history')} title={t('browser.history')} onClick={() => onHistory?.(!history)}><Glyph name="later" /></button>

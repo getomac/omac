@@ -60,7 +60,9 @@ import { ProjectDetail, RepoAdder, removeRepo } from './Projects.tsx';
 import { artifactAuthor } from './projectArtifacts.ts';
 import { ArtifactThumb, ArtifactsPage, PageSlot, ReposPage, RoutinesPage, type RepoActions } from './ProjectTabs.tsx';
 import { type ChecklistData, ChecklistPage, ChecklistPart, openCount } from './Checklist.tsx';
-import { checklistOps } from './checklist.ts';
+import { checklistOps, documentAsked } from './checklist.ts';
+import { useLineTies } from './lineTies.ts';
+import { type ShownLine, allLines, lineKey } from './myTasks.ts';
 import { ProjectFilesView, projectFileOps, type FileOps } from './ProjectFiles.tsx';
 import { type HomeTab, homeTab, sectionOf } from './homeTab.ts';
 import { projectGroups, type ProjectRepo } from './projectGroups.ts';
@@ -566,7 +568,7 @@ function AlertsPart({ data }: { data: HomeData }) {
 
 // What there is to do in a project that has a checklist (#2108): its next lines and how many there are. Nothing while it is
 // empty, but on a phone, where this column is the way to its page.
-function ToDoPart({ data, narrow, onOpen }: { data: HomeData; narrow: boolean; onOpen: (line?: ChecklistLine) => void }) {
+function ToDoPart({ data, narrow, onOpen }: { data: HomeData; narrow: boolean; onOpen: (line?: ShownLine) => void }) {
   const { checklist } = data;
   const count = openCount(checklist?.lines);
   if (!checklist || (!count && !narrow)) return null;
@@ -707,7 +709,7 @@ export function ProjectHomeView({ data, tab: first = 'home', row = 'threads', aw
   }, [tab]);
   const [openPath, setOpenPath] = useState('');
   const [artifact, setArtifact] = useState<Artifact | null>(null);
-  const [line, setLine] = useState<number | null>(null);
+  const [line, setLine] = useState<string | null>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const openTab = (next: HomeTab) => {
     if (next === 'home' || next === 'project') setOnProject(next === 'project');
@@ -719,6 +721,14 @@ export function ProjectHomeView({ data, tab: first = 'home', row = 'threads', aw
     setArtifact(data.artifacts.list?.find((one) => one.id === id) ?? null);
     openTab('artifacts');
   };
+  // A document asked from « My tasks », once this page has its list.
+  const asked = useSelector(documentAsked, (state) => state.id);
+  const listed = !!asked && !!data.artifacts.list?.some((one) => one.id === asked);
+  useEffect(() => {
+    if (!listed) return;
+    openArtifact({ id: asked });
+    documentAsked.set({ id: 0 });
+  }, [listed, asked]);
   const onTab = (next: HomeTab) => {
     setOpenPath('');
     setArtifact(null);
@@ -765,7 +775,7 @@ export function ProjectHomeView({ data, tab: first = 'home', row = 'threads', aw
             <DecisionsPart data={data} />
             <ToDoPart data={data} narrow={narrow} onOpen={(one) => {
               onTab('checklist');
-              setLine(one?.id ?? null);
+              setLine(one ? lineKey(one) : null);
             }} />
             {narrow ? <TasksPart data={data} /> : null}
             <AlertsPart data={data} />
@@ -1005,26 +1015,10 @@ export function ProjectHome({ project, away = false }: { project: Project; away?
   const lists = useSelector(domains, (state) => state.checklist);
   const stateLost = useSelector(link, (state) => state.unreached && !state.loaded);
   const lineOps = useMemo(() => checklistOps(root), [root]);
-  const questionOf = (line: ChecklistLine): { key: string; text: string } | null => {
-    const card = /^card:([0-9]+)$/.exec(line.waits);
-    if (card) return { key: `proposal:${card[1]}`, text: proposals.find((one) => one.id === Number(card[1]))?.why ?? '' };
-    const point = waitingPoints.find((one) => one.path === (line.session || chatPath));
-    return point ? { key: `point:${point.id}`, text: point.text } : null;
-  };
-  const talkOf = (line: ChecklistLine) => {
-    if (line.session) return tasks.some((task) => task.path === line.session) ? () => go({ task: line.session, item: null }) : null;
-    if (line.thread) return () => go({ view: 'project', project: name, task: '', item: null, tab: '', thread: line.thread });
-    return line.hands === 'companion' && line.state === 'running' && companionTask ? () => openProject(name, '') : null;
-  };
+  const ties = useLineTies(() => name);
   const checklist: ChecklistData | undefined = !lists || lists.roots.includes(root) ? {
-    lines: lists ? lists.lines.filter((line) => line.root === root) : null, failed: stateLost, done: lists?.done[root] ?? 0, removed: lists?.removed ?? [], companion: !!companionTask, ops: lineOps,
-    asked: (line) => questionOf(line)?.text ?? '',
-    onAnswer: (line) => {
-      const question = questionOf(line);
-      if (question) openTodoCard(question.key);
-      else talkOf(line)?.();
-    },
-    onTalk: talkOf,
+    lines: lists ? allLines(lists.lines.filter((line) => line.root === root), null).filter((line) => !line.source || line.state === 'running') : null,
+    failed: stateLost, done: lists?.done[root] ?? 0, removed: lists?.removed ?? [], ops: lineOps, ...ties,
     document: (line) => artifacts.data?.artifacts?.find((one) => one.id === line.artifact)?.name ?? t('checklist.document'), onDocument: () => undefined,
   } : undefined;
   const data: HomeData = {

@@ -64,10 +64,18 @@ login_label() { printf 'dev.omac.startup'; }
 login_plist() { printf '%s/Library/LaunchAgents/%s.plist' "$HOME" "$(login_label)"; }
 
 cmd_startup() {
+  if login_units_on; then
+    systemctl --user reset-failed omac-watch.service omac-serve.service 2>/dev/null
+    watch_running || systemctl --user start omac-watch.service || return 1
+    serve_running || systemctl --user start omac-serve.service
+    return
+  fi
   watch_running || ( nohup "$OMAC_HOME/bin/omac" watch >/dev/null 2>&1 & )
   serve_running || "$OMAC_HOME/bin/omac" serve --start >/dev/null
-  return 0
 }
+
+# systemd runs omac watch and omac serve here (omac login on, on Linux): they are started by it, never beside it.
+login_units_on() { on_linux && ! in_container && [ "$(linux_login status 2>/dev/null)" = on ]; }
 
 cmd_login() {
   on_linux && { linux_login "$@"; return; }
@@ -148,7 +156,7 @@ SCRIPT
 
 github_login_start() {
   local file
-  command -v gh >/dev/null 2>&1 || { echo "Install gh first: brew install gh" >&2; return 1; }
+  command -v gh >/dev/null 2>&1 || { echo "Install gh first: $(pkg_hint gh)" >&2; return 1; }
   command -v tmux >/dev/null 2>&1 || { echo "tmux is not installed" >&2; return 1; }
   file=$(github_login_state_file)
   if github_login_read && [ "$GITHUB_LOGIN_STATE" = running ] && github_login_alive; then
@@ -194,7 +202,9 @@ github_login_settle() {
   else
     status=1
   fi
-  if [ "$status" = 0 ]; then github_login_write "done" "$(github_login_keep_active "$(cat "$file.previous" 2>/dev/null)")"
+  if [ "$status" = 0 ]; then
+    github_git_access
+    github_login_write "done" "$(github_login_keep_active "$(cat "$file.previous" 2>/dev/null)")"
   else github_login_write failed "$(github_login_why "$file.log")"; fi
   rm -f "$file.log" "$file.status" "$file.previous"
 }
@@ -238,7 +248,7 @@ github_login_cancel() {
 # first: `owner/name<TAB>description<TAB>last push`, one per line (the first steps' choice, #2096).
 github_repos() {
   local list
-  command -v gh >/dev/null 2>&1 || { echo "Install gh first: brew install gh" >&2; return 1; }
+  command -v gh >/dev/null 2>&1 || { echo "Install gh first: $(pkg_hint gh)" >&2; return 1; }
   list=$(env -u GH_TOKEN -u OMAC_GH_USER gh api --paginate 'user/repos?sort=pushed&per_page=100' \
     --jq '.[] | select(.archived | not) | [.full_name, (.description // ""), (.pushed_at // "")] | @tsv' 2>&1) \
     || { printf '%s\n' "$list" | tail -n 1 >&2; return 1; }
@@ -251,14 +261,16 @@ cmd_github() {
     targets) github_targets ;;
     repos) github_repos ;;
     issues) github_issues "${2:-}" ;;
+    identity) github_identity ;;
+    identity-set) github_identity_set "${2:-}" "${3:-}" ;;
     first-task) first_task_pick "${2:-}" "${3:-}" ;;
     login) github_login_start ;;
     login-show) github_login_show ;;
     login-cancel) github_login_cancel ;;
     switch)
-      command -v gh >/dev/null 2>&1 || { echo "Install gh first: brew install gh" >&2; return 1; }
+      command -v gh >/dev/null 2>&1 || { echo "Install gh first: $(pkg_hint gh)" >&2; return 1; }
       gh_switch "${2:-}" ;;
-    *) echo "usage: omac github [status|login|login-show|login-cancel|switch ACCOUNT|targets|repos|issues ROOT|first-task ROOT FILE]" >&2; return 1 ;;
+    *) echo "usage: omac github [status|login|login-show|login-cancel|switch ACCOUNT|identity|identity-set NAME EMAIL|targets|repos|issues ROOT|first-task ROOT FILE]" >&2; return 1 ;;
   esac
 }
 
@@ -272,7 +284,7 @@ cmd_prefs() {
   printf 'projects_dir\t%s\n' "$(projects_dir)"
   printf 'dev_dir\t%s\n' "$(projects_dev_dir)"
   printf 'base_branch\t%s\n' "${OMAC_BASE_BRANCH:-}"
-  if command -v gh >/dev/null 2>&1; then printf 'gh\tyes\n'; else printf 'gh\tno\n'; fi
+  if command -v gh >/dev/null 2>&1; then printf 'gh\tyes\n'; else printf 'gh\tno\ngh_install\t%s\n' "$(pkg_hint gh)"; fi
   printf 'github\t%s\n' "$(github_account)"
   printf 'github_accounts\t%s\n' "$(gh_accounts | paste -sd, -)"
   if command -v tmux >/dev/null 2>&1; then printf 'tmux\tyes\n'; else printf 'tmux\tno\n'; fi

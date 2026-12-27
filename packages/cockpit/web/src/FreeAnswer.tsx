@@ -30,7 +30,7 @@ export function FreeAnswer({ onSend, initial = '', label, keep }: { onSend: (tex
   };
 
   return (
-    <div className="free-answer">
+    <div className="free-answer" data-foot>
       <textarea
         id="ask-other"
         ref={field}

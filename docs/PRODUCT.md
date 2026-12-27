@@ -24,14 +24,15 @@ omac et s'y adaptent (#1887, #2100). La réponse change l'ordre et les mots, jam
 - **Un service sur internet** : on l'atteint par son tailnet
   ([pourquoi](ARCHITECTURE.md#pourquoi-tailscale-et-pas-un-relais-public)).
 - **Un outil de gestion de projet** : Asana est une connexion parmi d'autres, et omac n'en prend pas la forme (#1470). La
-  liste « À faire » d'un projet sans dépôt (#2108) reste volontairement simple : trois états, chaque ligne se confie ; ni
-  sous-tâches, ni priorités, ni attribution à plusieurs.
+  liste « À faire » d'un projet (#2108) et « Mes tâches » (#2109) restent volontairement simples : trois états, chaque ligne se
+  confie ; ni sous-tâches, ni priorités, ni attribution à plusieurs. D'une tâche d'Asana, on ne fait que la confier et la clôturer.
 - **Un produit taillé pour un client** : un besoin propre à un client reste hors du cœur (#1381).
 
 ## Les principes qui tranchent
 
 1. **L'agent propose, l'utilisateur décide.** Un mail, un rendez-vous, un ticket : rien ne s'écrit hors d'omac sans une
-   carte acceptée (#1469).
+   carte acceptée (#1469). Seule exception, le geste de l'utilisateur lui-même sur sa propre tâche : cocher une tâche
+   d'Asana la ferme là-bas, le clic vaut accord (#2109) ; un agent, lui, passe toujours par la carte.
 2. **Rien ne démarre sans un choix de l'utilisateur** ([COCKPIT.md](COCKPIT.md#principes)). Une fois la chose demandée,
    omac va au bout, suites comprises, sans redemander.
 3. **On ne dérange que pour une carte de « À traiter ».** Le reste se lit quand on veut, sans sonner (#1900).

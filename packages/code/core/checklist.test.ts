@@ -8,7 +8,7 @@ import { after, test } from 'node:test';
 import { migrate } from '@omac/base/db.ts';
 import { moveProject } from '@omac/base/projectMove.ts';
 import { answerProposal, closeOutdated, listProposals } from '@omac/conversation/agentProposals.ts';
-import { addLine, checklistRoots, checklistStamp, checklistView, editLine, getLine, handLine, lineBack, lineDone, lineLive, lineStarting, pruneChecklist, removeLine, restoreLine, takeLine, tickLine } from './checklist.ts';
+import { addLine, checklistRoots, checklistStamp, checklistView, editLine, getLine, handLine, handOutside, isProject, leaveOpen, lineBack, lineDone, lineLive, lineStarting, openLines, outsideClosed, outsideHeld, outsideReopened, pruneChecklist, removeLine, restoreLine, takeLine, tickLine } from './checklist.ts';
 import { reminderCard } from './reminderProposal.ts';
 import { listWatches, watchesPass } from './watches.ts';
 
@@ -94,11 +94,11 @@ test('a line moves only from the state it is in, and a run only by who still has
   assert.throws(() => editLine(db, 99, { title: 'x' }, AT), /no line 99/);
 });
 
-test('a project without a repo has a checklist, one with a repo keeps it while it holds lines; it moves and goes with its project', () => {
+test('any project may have lines; its own page shows without a repo, or while it holds one; it moves and goes with its project', () => {
   const db = opened();
   assert.deepEqual(checklistRoots(db), [ROOT]);
   db.prepare("INSERT INTO project_resources (root, kind, ref, position) VALUES (?, 'repo', '/w/site', 0)").run(ROOT);
-  assert.deepEqual(checklistRoots(db), []);
+  assert.deepEqual([checklistRoots(db), isProject(db, ROOT), isProject(db, '/w/other')], [[], true, false]);
   const line = addLine(db, { root: ROOT, title: 'Call Paul', due: '2026-12-29' }, AT);
   const before = checklistStamp(db);
   assert.deepEqual(checklistView(db).lines.map((one) => one.id), [line.id]);
@@ -110,4 +110,42 @@ test('a project without a repo has a checklist, one with a repo keeps it while i
   assert.deepEqual([getLine(db, line.id)!.root, listWatches(db, '/w/moved').length], ['/w/moved', 1]);
   db.prepare('DELETE FROM project_settings').run();
   assert.deepEqual([getLine(db, line.id), listWatches(db)], [null, []]);
+});
+
+test('a task of Asana is handed once at a time; done by an agent it waits to be closed, and omac changes nothing of it', () => {
+  const db = opened();
+  const task = { source: 'asana', id: '77', link: 'https://app.asana.com/0/1/77', title: 'Compare carriers', note: 'Under 2 kg', due: '2026-12-29', root: ROOT };
+  assert.throws(() => handOutside(db, { ...task, root: '' }, 'agent', AT), /root/);
+  const line = handOutside(db, task, 'agent', AT);
+  assert.deepEqual([line.state, line.step, line.note, line.due, reminders(db)], ['running', 'asked', 'Under 2 kg', '2026-12-29', []]);
+  assert.throws(() => handOutside(db, task, 'companion', AT), /already handed/, 'a double click hands it once');
+  assert.match(outsideHeld(db, 'asana', '77'), /agent/);
+  assert.equal(outsideClosed(db, 'asana', '77', AT), null, 'closed there meanwhile: its agent keeps it');
+  assert.deepEqual([openLines(db, ROOT), checklistView(db).done, checklistView(db).lines.map((one) => one.outsideId)], [[], {}, ['77']], 'no line of the project');
+
+  const done = lineDone(db, line, 'Compared', 4, AT + 1)!;
+  assert.deepEqual([done.state, done.closedAt, done.artifact], ['done', null, 4]);
+  for (const change of [() => tickLine(db, line.id, false, AT), () => editLine(db, line.id, { title: 'x' }, AT), () => removeLine(db, line.id, AT), () => handLine(db, line.id, 'agent', AT)]) assert.throws(change, /propose a card/);
+  assert.throws(() => handOutside(db, task, 'agent', AT + 2), /whether to close it/);
+  const left = leaveOpen(db, line.id, AT + 2);
+  assert.deepEqual([left.state, left.artifact, reminders(db)], ['todo', 4, []]);
+  assert.throws(() => leaveOpen(db, line.id, AT + 2), /does not wait/);
+
+  assert.equal(outsideClosed(db, 'asana', '77', AT + 3)!.closedAt, AT + 3);
+  assert.equal(outsideReopened(db, 'asana', '77', AT + 4)!.state, 'todo');
+  assert.equal(handOutside(db, { ...task, root: '' }, 'user', AT + 5).id, line.id, 'its line taken again');
+  outsideClosed(db, 'asana', '77', AT + 6);
+  assert.notEqual(handOutside(db, task, 'agent', AT + 7).id, line.id, 'closed, then open again there: another work');
+  assert.equal(checklistView(db).lines.length, 1);
+  assert.equal(outsideClosed(db, 'asana', '78', AT), null, 'never handed: no line');
+});
+
+test('a project with a repo shows its page while a task of Asana is under way in it', () => {
+  const db = opened();
+  db.prepare("INSERT INTO project_resources (root, kind, ref, position) VALUES (?, 'repo', '/w/site', 0)").run(ROOT);
+  const line = handOutside(db, { source: 'asana', id: '9', link: '', title: 'x', note: '', due: '', root: ROOT }, 'agent', AT);
+  assert.deepEqual(checklistRoots(db), [ROOT]);
+  lineDone(db, line, '', null, AT);
+  outsideClosed(db, 'asana', '9', AT);
+  assert.deepEqual(checklistRoots(db), []);
 });

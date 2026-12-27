@@ -5,23 +5,13 @@ import { DeadlineError, type FetchTrace, InterruptedError, type Page, UnreachedE
 import { refusalWords } from './refusal.ts';
 import { type Asked, askFor } from './shell.ts';
 import { createStore } from './store.ts';
+import { toast } from './toasts.ts';
 import type { Domains, Job } from './types.ts';
 import { type Followed, follow, growingWait, nextTry, onBack } from './live.ts';
 import { READ_VERBS } from '@omac/base/readVerbs.ts';
 
 export const session = createStore({ token: '', signedIn: false, loginError: '' });
-export type ToastAction = { label: string; run: () => void };
-
-export const toasts = createStore<{ text: string; bad: boolean; shown: number; action: ToastAction | null; also?: ToastAction | null }>({ text: '', bad: false, shown: 0, action: null });
-
-let toastTimer: ReturnType<typeof setTimeout> | undefined;
-
-// ALSO: a second, lesser action, before the first.
-export function toast(text: string, bad = false, action: ToastAction | null = null, also: ToastAction | null = null) {
-  toasts.set({ text, bad, shown: Date.now(), action, also });
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toasts.set({ text: '', action: null, also: null }), bad || action ? 6000 : 2500);
-}
+export { type ToastAction, toast, toasts } from './toasts.ts';
 
 const rememberToken = (token: string) => {
   try {

@@ -42,6 +42,7 @@ import { turnFilesDemos } from '../TurnFiles.demo.tsx';
 import { errorBoundaryDemos } from '../ErrorBoundary.demo.tsx';
 import { loaderDemos } from '../Loader.demo.tsx';
 import { panelGripDemos } from '../PanelGrip.demo.tsx';
+import { toastDemos } from '../Toast.demo.tsx';
 import { pillDemos } from '../Pill.demo.tsx';
 import { choiceListDemos } from '../ChoiceList.demo.tsx';
 import { segmentedDemos } from '../Segmented.demo.tsx';
@@ -54,7 +55,6 @@ import { agentStepsDemos } from '../AgentSteps.demo.tsx';
 import { proactiveFeedDemos } from '../ProactiveFeed.demo.tsx';
 import { todoDemos } from '../Todo.demo.tsx';
 import { linesDemos } from '../Lines.demo.tsx';
-import { homeDemos } from '../Home.demo.tsx';
 import { colorDemos } from './colors.demo.tsx';
 import { demoBlockDemos } from '../DemoBlock.demo.tsx';
 
@@ -65,10 +65,10 @@ export type Demo = { id: string; title: string; note: string; render: () => Reac
 const product = (name: string): Demo[] => PRODUCT_DEMOS[name] ?? [];
 
 export const demoGroups = (): { title: string; demos: Demo[] }[] => [
-  { title: 'Foundations', demos: [...colorDemos, ...buttonDemos, ...paceBarDemos, ...healthDemos, ...freeAnswerDemos, ...pillDemos, ...choiceListDemos, ...segmentedDemos, ...tabsDemos, ...linesDemos, ...checkRowDemos, ...product('pickDemos'), ...accountConnectDemos, ...githubLoginDemos, ...autopilotMarkDemos, ...loaderDemos, ...skeletonDemos, ...emptyStateDemos, ...commandPaletteDemos, ...toolMatrixDemos, ...agentStepsDemos, ...errorBoundaryDemos, ...serviceLogoDemos] },
+  { title: 'Foundations', demos: [...colorDemos, ...buttonDemos, ...paceBarDemos, ...healthDemos, ...freeAnswerDemos, ...pillDemos, ...toastDemos, ...choiceListDemos, ...segmentedDemos, ...tabsDemos, ...linesDemos, ...checkRowDemos, ...product('pickDemos'), ...accountConnectDemos, ...githubLoginDemos, ...autopilotMarkDemos, ...loaderDemos, ...skeletonDemos, ...emptyStateDemos, ...commandPaletteDemos, ...toolMatrixDemos, ...agentStepsDemos, ...errorBoundaryDemos, ...serviceLogoDemos] },
   { title: 'Navigation and lists', demos: [...railDemos, ...sidePanelDemos, ...sideNavDemos, ...projectIconDemos, ...workspacePickerDemos, ...machinesDemos, ...product('dashboardDemos'), ...product('fleetDashboardDemos'), ...botAvatarDemos, ...product('listDemos'), ...panelGripDemos] },
   { title: 'Agents', demos: [...product('agentsDemos'), ...product('newAgentDemos')] },
-  { title: 'Feed', demos: [...homeDemos, ...todoDemos, ...proactiveFeedDemos] },
+  { title: 'Feed', demos: [...product('homeDemos'), ...product('myTasksDemos'), ...todoDemos, ...proactiveFeedDemos] },
   { title: 'Chat', demos: [...product('agentTrailDemos'), ...planReviewDemos, ...product('taskContextDemos'), ...product('browserDemos'), ...turnFilesDemos, ...product('diffViewDemos'), ...chatDemos, ...chatDockDemos, ...listenDemos, ...toolRunDemos, ...imageViewerDemos, ...product('artifactsDemos'), ...demoBlockDemos, ...product('decisionsDemos'), ...decisionCardDemos, ...proposalDemos, ...skillProposalDemos, ...lessonsProposalDemos, ...product('taskProposalDemos'), ...product('companionProposalDemos'), ...product('machineMentionDemos'), ...product('mergeProposalDemos'), ...product('endingCardsDemos'), ...product('reminderCardsDemos'), ...attachedFilesDemos, ...product('contractDemos'), ...product('recapDemos'), ...messagesDemos, ...product('historyDemos'), ...lessonsDemos, ...product('environmentProofDemos'), ...product('projectEnvironmentDemos'), ...product('projectSettingsDemos'), ...product('testAccountDemos'), ...product('projectHomeDemos'), ...product('checklistDemos'), ...product('firstStartDemos'), ...product('phoneLinkDemos'), ...product('metiersDemos'), ...product('projectsSettingsDemos'), ...product('taskNotesDemos'), ...product('watchesDemos'), ...product('launchedDemos'), ...product('threadsDemos'), ...product('batchListDemos'), ...product('keptLineDemos'), ...product('detailDemos')] },
   { title: 'Task views', demos: [...product('taskFlowDemos'), ...product('panelDemos')] },
   { title: 'Loop', demos: product('loopDemos') },

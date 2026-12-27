@@ -236,7 +236,7 @@ export function DiffView({ text, review, listed = false, tools }: { text: string
       {files.map((file, index) => <FileCard key={`${index}:${file.path}`} file={file} open={isOpen(file.path)} listed={listed} toggle={() => toggle(file.path)} commenting={commenting(file)} />)}
       {listed ? <p className="ln-note">{t('diff.listed_hint')}</p> : null}
       {review && pending.length ? (
-        <div className="dv-tray" role="region" aria-label={tn('diff.comments_unsent', pending.length)}>
+        <div className="dv-tray" data-foot role="region" aria-label={tn('diff.comments_unsent', pending.length)}>
           {moved.length ? (
             <div className="dv-moved">
               <span className="dv-total">{t('diff.comments_moved')}</span>

@@ -1,0 +1,42 @@
+/* « My tasks » (MyTasks.tsx, #2109): the lines of Checklist.css under a view's bar, and the Home's part of them. */
+#list[data-view="mytasks"][data-pane="fill"] { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.mt { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--pane); }
+.mt-bar > .icon { color: var(--icon); }
+.mt-count { color: var(--dim); font: var(--regular) 14px var(--text); font-variant-numeric: tabular-nums; }
+.mt-bar > .mt-pick { margin-left: auto; }
+.mt-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 60px; }
+
+button.mt-pick { flex: none; min-width: 0; max-width: 210px; height: var(--control); gap: var(--space-8); padding: 0 var(--space-10); border-radius: var(--radius-switch); background: none; color: var(--secondary); font: var(--regular) 13px var(--text); }
+.mt-pick > span:not(.project-icon) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-pick > .icon:last-child { flex: none; font-size: 14px; color: var(--dim); }
+.mt-pick[aria-expanded="true"] { background: var(--hover); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { button.mt-pick:hover { background: var(--hover); color: var(--ink); } }
+
+.mt-note, .ck .mt-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-10); padding: var(--space-12) 0 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
+.mt-note > span:not(.service-logo) { flex: 1; min-width: 200px; }
+.mt-note.reading { animation: mt-late var(--motion-slow) .6s both; }
+@keyframes mt-late { from { opacity: 0; } }
+.mt-note button { flex: none; height: var(--control); padding: 0 var(--space-10); border-radius: var(--radius-switch); background: none; color: var(--secondary); font: 500 13px var(--text); }
+@media (hover: hover) and (pointer: fine) { .mt-note button:hover { background: var(--hover); color: var(--ink); } }
+
+/* The Home's part. */
+.mt-near { display: flex; align-items: center; gap: var(--space-12); min-height: 44px; margin: 0 -10px; padding: 0 var(--space-10); border-radius: var(--radius-switch); }
+.mt-near .ck-box { width: 16px; height: 16px; }
+.mt-near .ck-box svg { width: 11px; height: 11px; }
+button.mt-title { flex: 1; min-width: 0; height: auto; min-height: 36px; padding: 0; justify-content: flex-start; background: none; color: var(--ink); font: 500 14px/var(--leading-text) var(--text); text-align: left; }
+.mt-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-near .mt-title small { display: block; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--bad-text); white-space: normal; }
+.mt-near .ck-where { flex: none; max-width: 45%; }
+@media (hover: hover) and (pointer: fine) { .mt-near:hover { background: var(--surface); } button.mt-title:hover { background: none; } }
+
+@media (pointer: coarse) { button.mt-pick, .mt-note button, button.mt-title { min-height: 44px; } }
+@media (max-width: 899px) {
+  .mt-body { display: flex; flex-direction: column; padding: 0 var(--gutter); }
+  .mt-body > .ck { flex: 1; width: 100%; min-height: auto; }
+  .mt .view-bar { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .mt-bar > .mt-pick { margin-right: calc(-1 * var(--space-8)); }
+  .ck-add > .mt-pick { width: 44px; padding: 0; justify-content: center; }
+  .ck-add > .mt-pick > :is(.icon:last-child, span:not(.project-icon)) { display: none; }
+  .mt-near .ck-where > span:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mt-note.reading { animation: none; } }

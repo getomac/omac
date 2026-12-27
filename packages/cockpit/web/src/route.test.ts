@@ -212,6 +212,7 @@ test('a route decides the panes: the list alone, a task in its place, an item be
   assert.deepEqual(panesOf({ view: 'agents', task: '', item: null }, true), { list: 'fill', detail: 'none' }, 'wide, the control tower fills the pane (#1759)');
   assert.deepEqual(panesOf({ view: 'agents', task: '/w/a', item: null }, true), { list: 'none', detail: 'full' }, 'wide, the Agents have no list column: the projects are in the rail');
   assert.deepEqual(panesOf({ view: 'agents', task: '/w/a', item: null }, false), { list: 'none', detail: 'full' });
+  for (const wide of [true, false]) assert.deepEqual(panesOf(shownAt('/mytasks', ''), wide), { list: 'fill', detail: 'none' }, 'My tasks take the whole width (#2109)');
   assert.equal(viewOf('agents').view, 'agents');
 });
 

@@ -11,7 +11,7 @@ options. `PATH` is a worktree or checkout, `ROOT` a project's main checkout,
 `LABEL` a project's name in Settings › Projects.
 
 Examples marked *desktop* open a window on this machine (macOS, or Linux with a
-display); on a headless server, open the address of `omac serve --url` instead.
+display); on a headless server, `omac start` gives the address to open from your computer.
 
 - [Install and maintain](#install-and-maintain)
 - [Open the cockpit](#open-the-cockpit)
@@ -26,8 +26,8 @@ display); on a headless server, open the address of `omac serve --url` instead.
 ### `install.sh`
 
 Installs OMAC, idempotent: run it again after a pull. From a clone,
-`./install.sh`; from nowhere, the one-liner of [docs/INSTALL.md](INSTALL.md).
-Options: `--yes` (every default answer), `--branch NAME` (another branch than
+`./install.sh`; from nowhere, the one-liner of [docs/INSTALL.md](INSTALL.md). It asks one question and ends on the
+cockpit's address. Options: `--yes` (does not ask), `--no-browser` (without the address), `--branch NAME` (another branch than
 `main`), `--worker URL TOKEN` (a worker of a VPS, see
 [docs/WORKERS.md](WORKERS.md)), `--shared-vps` (a dedicated user on a shared
 server, see [docs/SERVER.md](SERVER.md)).
@@ -60,8 +60,8 @@ projects and their worktrees stay.
 
 ### `omac startup`, `omac login [on|off]`
 
-`omac startup` launches `omac watch` and `omac serve` if they are not running
-(what runs at login). `omac login on|off` starts OMAC at login or not (a
+`omac startup` launches `omac watch` and `omac serve` if they are not running, and says nothing
+(what runs at login; to open the cockpit, [`omac start`](#open-the-cockpit)). With `omac login on` on Linux, it starts the systemd services. `omac login on|off` starts OMAC at login or not (a
 LaunchAgent on a Mac, systemd user services on Linux); without an argument it
 says whether it does.
 
@@ -97,14 +97,17 @@ The language OMAC speaks (`OMAC_LANG`), or with `--list` the ones it has.
 omac lang --list
 ```
 
-### `omac github [status|login|login-show|login-cancel|switch ACCOUNT|targets|repos|issues ROOT|first-task ROOT FILE]`
+### `omac github [status|login|login-show|login-cancel|switch ACCOUNT|identity|identity-set NAME EMAIL|targets|repos|issues ROOT|first-task ROOT FILE]`
 
 The GitHub accounts `gh` is signed in with, the active one first; `login` signs
 one in without a terminal (`gh auth login --web` in a hidden tmux session; a
 second `login` while one waits keeps that one; the account active before stays
 active), `login-show` prints its state
 (`running` with the one-time `code` and the `url`, `done`, `failed` with why,
-`cancelled`), `login-cancel` stops it, `switch` makes one active, `targets` lists the repos OMAC Core syncs
+`cancelled`), `login-cancel` stops it; once signed in, git's access to github.com goes through `gh` when nothing answers
+for it yet (`gh auth setup-git`). `switch` makes one active, `identity` says who signs the commits on this machine, or
+proposes the account's name and its private address, `identity-set` keeps them in git's global configuration without
+ever replacing what is set, `targets` lists the repos OMAC Core syncs
 with the token of each, `repos` the repositories the active account reads, the last pushed first
 (`owner/name`, description, last push), `issues` the open issues and PRs of the checkout ROOT as JSON, and `first-task`
 Claude's choice among the issues written in FILE (the guided first start asks both).
@@ -175,6 +178,21 @@ The prompts omac gives agents, and this machine's overrides (`prompts.local/`):
 override.
 
 ## Open the cockpit
+
+### `omac start [--no-open]`
+
+Opens the cockpit: starts omac when it does not run, waits until it answers, then opens it in the browser. A fresh install
+opens on the first steps, where Claude and GitHub are connected. Run again, it opens the cockpit again and restarts nothing.
+On a machine without a screen, or over SSH, it gives what to open from your computer: the Tailscale address and its QR code
+when `omac serve` is reached through Tailscale, else the whole `ssh -L` command, then the address. `--no-open` only says the
+address (the end of `install.sh`). When omac does not start, it says why.
+
+It does not start a task: that is done from the cockpit. `omac startup` is what the login runs, silently, and
+`omac serve --start` starts the server alone, with its options.
+
+```sh
+omac start
+```
 
 ### `omac serve [--start | --dev] [--tailscale] | --stop | --status | --url | --local`
 

@@ -29,8 +29,9 @@ issue-contract-short|prompts/issue-contract-short.md|{number}||0
 issue-group|prompts/issue-group.md|{numbers}||0
 batch-item|prompts/batch-item.md|{number} {position} {total} {progress}||0
 metier|prompts/metier.md|{metier} {skills} {connectors} {request}||0
-checklist-agent|prompts/checklist-agent.md|{title} {note} {project} {due}||0
-checklist-companion|prompts/checklist-companion.md|{id} {list}||0
+checklist-agent|prompts/checklist-agent.md|{title} {note} {project} {due} {outside}||0
+checklist-companion|prompts/checklist-companion.md|{id} {list} {outside}||0
+checklist-outside|prompts/checklist-outside.md|{source} {link}||0
 checklist-nudge|prompts/checklist-nudge.md|{id} {title} {tool} {ask}||0
 bot|prompts/bot.md|{name} {metier} {connectors}||0
 bot-routine-report|prompts/bot-routine-report.md|{name} {report}||0

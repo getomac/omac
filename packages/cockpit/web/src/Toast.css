@@ -1,0 +1,62 @@
+/* The page's messages (Toast.tsx, #2112, docs/mockups/annonces.html): a pile in the bottom right corner, the newest in
+   front; --lift (toastLift) puts it just above what it would cover. On a phone, at the top, under the bar of the page and
+   the link's pill (#link-pill): never over a field nor the keyboard. */
+.toast-pile {
+  position: fixed; z-index: 80; right: var(--space-16); bottom: var(--lift, 16px); display: flex; flex-direction: column-reverse; align-items: flex-end;
+  max-width: min(420px, calc(100vw - 32px)); pointer-events: none; transition: bottom var(--motion) var(--ease-out);
+}
+/* Unfolded, the room between two messages is the pile's: the pointer crosses it without folding them. */
+.toast-pile.open { pointer-events: auto; }
+.toast-note {
+  position: relative; display: inline-flex; align-items: center; gap: var(--space-10); box-sizing: border-box; min-height: 44px; max-width: 100%; margin-top: var(--space-8);
+  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12); border-radius: var(--radius-card); background: var(--surface-high); box-shadow: var(--float);
+  color: var(--ink); font: 500 14px/var(--leading-title) var(--text); pointer-events: auto; animation: toast-up var(--motion-slow) var(--ease-out) backwards;
+  transition: margin var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out), opacity var(--motion) var(--ease-out);
+}
+.toast-note.plain { padding-right: var(--space-16); }
+@keyframes toast-up { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes toast-down { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+
+.toast-mark { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; color: var(--good-text); }
+.toast-note.bad .toast-mark { color: var(--bad-text); }
+.toast-mark .icon { width: 12px; height: 12px; stroke-width: 2.4; }
+.toast-ring { position: absolute; inset: 0; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; transform: rotate(-90deg); }
+.toast-ring circle:first-child { opacity: .22; }
+.toast-ring circle:last-child { stroke-dasharray: 57; stroke-dashoffset: 0; }
+.toast-ring.runs circle:last-child { animation: toast-drain var(--life) linear forwards; }
+.toast-pile.open .toast-ring circle:last-child { animation-play-state: paused; }
+@keyframes toast-drain { to { stroke-dashoffset: 57; } }
+
+.toast-words { min-width: 0; max-height: calc(var(--viewport-height, 100vh) * .4); overflow-y: auto; padding: var(--space-4) 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.toast-words small { display: block; margin-top: 1px; font-size: 13px; font-weight: 400; color: var(--dim); }
+.toast-acts { display: flex; align-items: center; flex: none; gap: var(--space-2); margin-left: var(--space-4); }
+.toast-note .toast-acts button { height: 32px; padding: 0 var(--space-10); border-radius: var(--radius-tile); font: 500 14px/1 var(--text); color: var(--accent-text); }
+.toast-note .toast-acts button.also { color: var(--secondary); }
+.toast-note .toast-acts button.close { justify-content: center; width: 32px; padding: 0; color: var(--dim); }
+.toast-acts .close .icon { width: 14px; height: 14px; }
+
+/* Folded: those behind show their edge alone, as wide as the one in front (--front). */
+.toast-pile:not(.open) :is(.behind-1, .behind-2) { width: var(--front); height: 44px; margin: 0 0 -36px; overflow: hidden; transform-origin: 50% 0; pointer-events: none; }
+.toast-pile:not(.open) :is(.behind-1, .behind-2) > * { opacity: 0; }
+.toast-pile:not(.open) .behind-1 { z-index: -1; transform: scale(.94); filter: brightness(.93); }
+.toast-pile:not(.open) .behind-2 { z-index: -2; transform: scale(.88); filter: brightness(.86); }
+/* On its way out it gives its place back (--tall, its height), so that the others come down as it fades. */
+.toast-note.out { opacity: 0; transform: scale(.96); pointer-events: none; }
+.toast-pile.open .toast-note.out, .toast-note.out.front { margin: 0 0 calc(-1 * var(--tall)); }
+
+/* What the last message says, for screen readers alone. */
+.toast-said { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 899px) {
+  .toast-pile {
+    left: var(--space-12); right: var(--space-12); top: calc(var(--viewport-top, 0px) + env(safe-area-inset-top) + 60px); bottom: auto; flex-direction: column; align-items: center;
+    max-width: none; margin-top: calc(-1 * var(--space-8));
+  }
+  .toast-note { max-width: min(420px, 100%); animation-name: toast-down; }
+  .toast-note .toast-acts button { height: 36px; }
+  .toast-pile:not(.open) :is(.behind-1, .behind-2) { margin: -36px 0 0; transform-origin: 50% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-pile, .toast-note { transition: none; }
+  .toast-note, .toast-ring.runs circle:last-child { animation: none; }
+}

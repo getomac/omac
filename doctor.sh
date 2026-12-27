@@ -28,16 +28,20 @@ doctor_optional_section() {
 # first start's folder project) has none, and GitHub is only optional there.
 doctor_github_needed() { [ -n "$(state_gh_projects 2>/dev/null | head -n 1)" ]; }
 
-# What is left after the install, in order: an agent signed in, GitHub when a project needs it, the cockpit, a project.
-# Fails while a step is left.
+# What is left after the install: what this machine lacks, a line each, then what the cockpit does itself (Claude and GitHub
+# connected, a first project), in the one line that opens it. Fails while a step is left.
 doctor_first_steps() {
-  local steps="" n=0 step
-  [ -n "$(project_agents)" ] || steps="$steps$(agents_unready_reason)"$'\n'
+  local steps="" there="" reason n=0 step
+  if [ -z "$(project_agents)" ]; then
+    reason=$(agents_unready_reason)
+    case "$reason" in "Claude is not signed in"*) there="connect Claude" ;; "No coding agent installed"*) steps="$reason"$'\n' there="connect Claude" ;; *) steps="$reason"$'\n' ;; esac
+  fi
   if ! doctor_github_needed; then :
-  elif ! doctor_have gh; then steps="${steps}GitHub's CLI is not installed: $(pkg_hint gh), then gh auth login"$'\n'
-  elif ! gh auth status >/dev/null 2>&1; then steps="${steps}GitHub is not signed in: gh auth login"$'\n'; fi
-  in_container || serve_running || steps="${steps}The cockpit is not running: $(on_linux && ! systemctl --user show-environment >/dev/null 2>&1 && echo "omac serve --start" || echo "omac login on"), then omac serve --url gives its address"$'\n'
-  [ -n "$(project_paths 2>/dev/null | head -n 1)" ] || steps="${steps}No project yet: git clone one into $(short_path "$(projects_dev_dir)"), or add it in the cockpit's Settings › Projects"$'\n'
+  elif ! doctor_have gh; then steps="${steps}GitHub's CLI is not installed: $(pkg_hint gh)"$'\n'; there="$there${there:+, }connect GitHub"
+  elif ! gh auth status >/dev/null 2>&1; then there="$there${there:+, }connect GitHub"; fi
+  [ -n "$(project_paths 2>/dev/null | head -n 1)" ] || there="$there${there:+, }add a first project"
+  if [ -n "$there" ]; then steps="${steps}omac start, then in the cockpit: $there"$'\n'
+  elif ! in_container && ! serve_running; then steps="${steps}The cockpit is not running: omac start"$'\n'; fi
   doctor_section "First steps"
   [ -n "$steps" ] || { doctor_ok "Nothing left: an agent signed in, the cockpit runs, a project is there"; return 0; }
   while IFS= read -r step; do
@@ -222,7 +226,8 @@ doctor_github() {
     doctor_ok "gh is logged in" "$(gh_accounts | awk '{ s = s (NR > 1 ? ", " : "") $0 (NR == 1 ? " (active)" : "") } END { print s }')"
     doctor_github_repos
   elif ! doctor_github_needed; then
-    doctor_optional "GitHub (gh): only for a project whose code is on GitHub (its issues, PRs and tasks)" "$(pkg_hint gh) && gh auth login"
+    if doctor_have gh; then doctor_optional "GitHub is not connected: only for a project whose code is on GitHub (its issues, PRs and tasks)" "in the cockpit's Settings › GitHub, or gh auth login"
+    else doctor_optional "GitHub (gh) is not installed: only for a project whose code is on GitHub (its issues, PRs and tasks)" "$(pkg_hint gh)"; fi
   elif ! doctor_have gh; then
     doctor_fail "gh is not installed" "$(pkg_hint gh) && gh auth login"
   else
@@ -446,12 +451,24 @@ doctor_scheduler_cost() {
   else sed 's/^/      /' <<< "$table"; fi
 }
 
+# The state is live while the Core's scheduler beats and its last pass is no older than the scheduler lets it get at rest
+# (stateMaxAge, packages/base/core/schedulerStats.ts); a server just started has that long to make its first one.
+doctor_state_live() {
+  local limit seen started
+  watch_core_schedules || return 1
+  limit=$(core_node schedulerStats.ts --state-max-age 2>/dev/null)
+  seen=$(file_mtime "$(state_file watch.beat)") || seen=0
+  started=$(file_mtime "$(serve_pidfile)") || started=0
+  [ "$started" -le "$seen" ] || seen="$started"
+  [ $(( $(date +%s) - seen )) -le "${limit:-0}" ]
+}
+
 doctor_watch() {
   doctor_section "Notifications"
   if watch_running; then
     doctor_ok "omac watch is running" "agents and PRs that need you are notified"
     doctor_service_session watch "$(cat "$(watch_pidfile)")"
-    if [ $(( $(date +%s) - $(file_mtime "$(state_file watch.beat)" || echo 0) )) -le 15 ]; then
+    if doctor_state_live; then
       doctor_ok "cockpit state is live" "$(state_dir)/omac.db"
       doctor_scheduler_cost
     elif serve_runs_as_preview; then

@@ -89,7 +89,7 @@ cmd_uninstall() {
   [ -n "$remove_clone" ] && [ -f "$clone/bin/omac" ] && rm -rf "$clone"
   if [ -n "$remove_state" ]; then
     for name in $PROVIDER_SECRETS; do secret_delete "$name"; done
-    rm -rf "$state"
+    rm -rf "$state" "${XDG_STATE_HOME:-$HOME/.local/state}/omac-install.log"
   fi
 
   left=$(uninstall_left "$clone" "$state" "$config_copy" "$([ -n "$sessions" ] && [ -z "$stop_sessions" ] && echo 1)")

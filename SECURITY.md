@@ -204,6 +204,11 @@ in [docs/SUPERVISOR.md](docs/SUPERVISOR.md) (in French).
 
 ## What leaves the machine
 
+With an Asana key in the vault, omac reads the tasks assigned to you, and
+closes or reopens one when you tick it in « My tasks », or when you accept a
+card that says so. No agent's tool leads there: what an agent says of a task it
+was handed stays in omac, which asks you.
+
 Notifications on the phone carry the task's title, the event, the agent's
 name and a link to the card; never the token, code or a command's output.
 Through Web Push they are encrypted for the subscribed device (the push

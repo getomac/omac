@@ -28,6 +28,7 @@ process.env.OMAC_SERVE_BIN = bin;
 process.env.OMAC_SERVE_STATE = state;
 process.env.OMAC_SERVE_TOKEN_FILE = path.join(home, 'token');
 const { companionOf } = await import('./mcpTools.ts');
+const { getLine, handOutside } = await import('./checklist.ts');
 const { LOOK_FIELDS } = await import('./taskLook.ts');
 const { ROLES, createMcpServer } = await import('@omac/conversation/mcp.ts');
 const { readTable, db } = await import('@omac/base/state.ts');
@@ -300,7 +301,7 @@ test('artifact of a free session stays in its own chat', async () => {
   }
 });
 
-test('checklist belongs to the companion of a project without a repo; line_report to the session a line was handed to (#2108)', async () => {
+test('checklist belongs to the companion of a project; line_report to the session a line was handed to (#2108)', async () => {
   const rolesOf = (name: string) => Object.entries(ROLES).filter(([, tools]) => (tools as readonly string[]).includes(name)).map(([role]) => role);
   assert.deepEqual([rolesOf('checklist'), rolesOf('line_report')], [['orchestrator'], ['specialist']]);
   const { call } = await connect('orchestrator');
@@ -321,6 +322,33 @@ test('checklist belongs to the companion of a project without a repo; line_repor
     assert.equal((await (await connect('specialist', '/s/free')).call('line_report', { done: true, text: 'ok' })).error, true);
   } finally {
     db().prepare('DELETE FROM project_settings WHERE root = ?').run(home);
+  }
+});
+
+test('a task of Asana handed to the companion or an agent: their word ends the line, and nothing is written to Asana (#2109)', async () => {
+  const { call } = await connect('orchestrator');
+  db().prepare("INSERT INTO project_settings (label, root, settings, position) VALUES ('Checklist home', ?, '{}', 99)").run(home);
+  db().prepare("INSERT INTO project_resources (root, kind, ref, position) VALUES (?, 'repo', '/w/site', 0)").run(home);
+  const real = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = (async (url: string) => {
+    asked.push(String(url));
+    throw new Error('no network');
+  }) as typeof fetch;
+  try {
+    assert.match((await call('checklist', { action: 'add', title: 'Call Paul' })).text, /^added, /, 'a project with a repo too');
+    const task = { source: 'asana', id: '77', link: 'https://app.asana.com/0/1/77', title: 'Compare carriers', note: '', due: '', root: home };
+    const { id } = handOutside(db(), task, 'companion', 1000);
+    assert.match((await call('checklist', {})).text, /a task of asana/);
+    const done = await call('checklist', { action: 'done', id, text: 'Compared' });
+    assert.match(done.text, /asked whether to close it in asana/);
+    for (const action of ['done', 'undone', 'edit', 'remove', 'hand']) assert.match((await call('checklist', { action, id, title: 'x' })).text, /propose a card/, action);
+    assert.equal(getLine(db(), id)!.closedAt, null);
+    assert.deepEqual(asked, []);
+  } finally {
+    globalThis.fetch = real;
+    db().prepare('DELETE FROM project_settings WHERE root = ?').run(home);
+    db().prepare('DELETE FROM project_resources WHERE root = ?').run(home);
   }
 });
 

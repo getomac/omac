@@ -1,0 +1,5 @@
+state	known
+name	Camille
+email	camille@example.com
+set: status 0
+git: Camille <camille@example.com>

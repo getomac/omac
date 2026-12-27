@@ -396,23 +396,52 @@ export async function searchAsanaProjects(token: string, query: string, fetcher:
   return [...found.values()];
 }
 
-// The open tasks assigned to the user due on or before UNTIL (#1866, the home's Asana), each with its first Asana project;
-// read whole each time, GET only: nothing is written to Asana.
+// The tasks assigned to the user in every workspace of the account (#2109, « My tasks »), dated or not: the open ones, and
+// those done since DONESINCE (an ISO instant, 'now' for none); each with its first Asana project, a subtask with its parent's.
+// Read whole each time. MORE: a workspace has more of them than the pages read.
 export type DueTask = { gid: string; name: string; due: string; link: string; project: { gid: string; name: string } | null };
+export type MyTask = DueTask & { note: string; done: boolean; doneAt: number | null };
+type InProjects = { projects?: { gid: string; name?: string }[] };
 
-export async function readDueTasks(token: string, until: string, fetcher: typeof fetch): Promise<DueTask[]> {
+const NOTE_MAX = 10_000;
+export async function readMyTasks(token: string, doneSince: string, fetcher: typeof fetch): Promise<{ tasks: MyTask[]; more: boolean }> {
   const caller = { token, fetcher };
   const me = (await getJson(caller, 'Asana', `${ASANA}/users/me?opt_fields=gid,workspaces.gid`)).data ?? {};
-  const tasks: (AsanaTask & { projects?: { gid: string; name?: string }[] })[] = [];
+  const tasks: (AsanaTask & InProjects & { completed_at?: string | null; parent?: InProjects | null })[] = [];
+  let more = false;
   for (const workspace of (me.workspaces ?? []) as { gid: string }[]) {
-    tasks.push(...(await asanaTasks(caller, `${ASANA}/tasks?assignee=me&workspace=${encodeURIComponent(workspace.gid)}&completed_since=now&opt_fields=name,due_on,due_at,permalink_url,completed,projects.name&limit=100`)));
+    const read = await asanaTasks(caller, `${ASANA}/tasks?assignee=me&workspace=${encodeURIComponent(workspace.gid)}&completed_since=${encodeURIComponent(doneSince)}&opt_fields=name,notes,due_on,due_at,permalink_url,completed,completed_at,projects.name,parent.projects.name&limit=100`);
+    more ||= read.length >= PAGES_MAX * 100;
+    tasks.push(...read);
   }
-  return tasks.flatMap((task) => {
-    const due = task.due_on ?? (task.due_at ? task.due_at.slice(0, 10) : '');
-    if (task.completed || !due || due > until) return [];
-    const project = task.projects?.[0];
-    return [{ gid: task.gid, name: clip(task.name ?? '', SUBJECT_MAX), due, link: task.permalink_url ?? `https://app.asana.com/0/0/${task.gid}`, project: project ? { gid: project.gid, name: clip(project.name ?? '', 200) } : null }];
+  return { more, tasks: tasks.map((task) => {
+    const project = task.projects?.[0] ?? task.parent?.projects?.[0];
+    return {
+      gid: task.gid, name: clip(task.name ?? '', SUBJECT_MAX), due: task.due_on ?? (task.due_at ? task.due_at.slice(0, 10) : ''), link: task.permalink_url ?? `https://app.asana.com/0/0/${task.gid}`,
+      project: project ? { gid: project.gid, name: clip(project.name ?? '', 200) } : null,
+      note: (task.notes ?? '').trim().slice(0, NOTE_MAX), done: !!task.completed, doneAt: task.completed ? seconds(task.completed_at) : null,
+    };
+  }) };
+}
+
+// The open ones due on or before UNTIL (the triage's deadlines).
+export async function readDueTasks(token: string, until: string, fetcher: typeof fetch): Promise<DueTask[]> {
+  const { tasks } = await readMyTasks(token, 'now', fetcher);
+  return tasks.flatMap(({ gid, name, due, link, project, done }) => (done || !due || due > until ? [] : [{ gid, name, due, link, project }]));
+}
+
+// The task a link of Asana leads to, or a gid alone; '' for another address.
+export const asanaTaskOf = (link = ''): string => /\/task\/(\d+)/.exec(link)?.[1] ?? /asana\.com\/0\/\d+\/(\d+)/.exec(link)?.[1] ?? /^\s*(\d+)\s*$/.exec(link)?.[1] ?? '';
+
+// The one write omac makes to Asana itself: the task closed, or open again. Done only once Asana says the task is so.
+export async function setAsanaDone(token: string, gid: string, done: boolean, fetcher: typeof fetch): Promise<void> {
+  const response = await fetcher(`${ASANA}/tasks/${encodeURIComponent(gid)}?opt_fields=completed`, {
+    method: 'PUT', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: { completed: done } }), signal: AbortSignal.timeout(20_000),
   });
+  const body = (await response.json().catch(() => ({}))) as Record<string, any>;
+  if (!response.ok) throw failure('Asana', response.status, String(body.errors?.[0]?.message ?? `HTTP ${response.status}`));
+  if (body.data?.completed !== done) throw new SourceError(`Asana: the task is still ${done ? 'open' : 'closed'}`);
 }
 
 // ── Slack ───────────────────────────────────────────────────────────────────

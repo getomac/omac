@@ -14,7 +14,7 @@ import { threadAt } from './threadTree.ts';
 import { answersThread, latestThread, quotesThread, replyText, unquoted } from '@omac/code/threadReplies.ts';
 import { ShellSend, clock, type SendText, type ThreadView } from '@omac/cockpit/web/Chat.tsx';
 import { Button } from '@omac/cockpit/web/Button.tsx';
-import { ChatDock, Markdown, pendingLabel, spanText, type Message } from '@omac/cockpit/web/conversation/index.ts';
+import { ChatDock, Markdown, dateText, pendingLabel, spanText, type Message } from '@omac/cockpit/web/conversation/index.ts';
 import { glider, leavesEnd, threadPosition, watchGesture } from '@omac/cockpit/web/conversation/stick.ts';
 import { DOCK_MOVED, roomOver } from '@omac/cockpit/web/conversation/dock.ts';
 import { threadOpening } from '@omac/cockpit/web/lostPending.ts';
@@ -627,7 +627,7 @@ export function withoutBriefs(messages: Message[], exchanges: Exchanges, brief?:
     return !!exchange && (exchange.items.length > 0 || exchange.agents.length > 0 || exchange.state === 'waits' || exchange.state === 'failed' || briefReply(message, exchange, messages, brief) !== undefined);
   });
 }
-export const archivedWhen = (time: number) => (dayOf(time) === dayOf(Date.now() / 1000) ? clock(time, language()) : new Date(time * 1000).toLocaleDateString(language(), { day: 'numeric', month: 'short' }));
+export const archivedWhen = (time: number) => (dayOf(time) === dayOf(Date.now() / 1000) ? clock(time, language()) : dateText(new Date(time * 1000), language(), { day: 'numeric', month: 'short' }));
 export function inboxRows(exchanges: Exchanges, all: Message[], busy: boolean, brief?: BriefRow): InboxRow[] {
   const messages = withoutBriefs(all, exchanges, brief);
   const roots = messages.filter((message) => exchanges[String(message.id)]);

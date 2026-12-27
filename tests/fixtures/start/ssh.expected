@@ -1,0 +1,11 @@
+  Your cockpit is ready. On your computer, run:
+
+    ssh -L 7685:127.0.0.1:7685 -p 2222 camille@192.168.64.5
+
+  Then, while it stays connected, open:
+
+    http://127.0.0.1:7685/
+
+  Claude and GitHub are set up there.
+status 0
+--- calls

@@ -296,6 +296,12 @@ serve_public_base() {
   serve_relay_base "$1" "$2"
 }
 
+# Another device reaches omac serve, which listens on HOST:PORT: through a relay, or on an address that is not loopback.
+serve_reachable() {
+  [ -n "$(serve_public_base "$1" "$2")" ] && return 0
+  case "$1" in 127.*|localhost|::1|"") return 1 ;; esac
+}
+
 # The first port of 443, 8443 and 10443 that no `tailscale serve` relay holds, 443 left to a reverse proxy that listens on
 # it; empty when they are all taken: a relay already there is never replaced.
 serve_https_port() {
@@ -325,7 +331,7 @@ serve_phone_status() {
   [ "${backend:-}" != Running ] || jq -r '
     (.User[(.Self.UserID // 0) | tostring].LoginName // "" | select(. != "" and . != "tagged-devices") | "account\t" + .),
     (.Self.DNSName // "" | split(".")[0] | select(. != "") | "machine\t" + .)' <<< "$status" 2>/dev/null
-  if [ -n "$(serve_public_base "$host" "$port")" ] || case "$host" in 127.*|localhost|::1|"") false ;; *) true ;; esac; then
+  if serve_reachable "$host" "$port"; then
     printf 'state\tready\nurl\t%s\n' "$url"
     case "$url" in https://*) printf 'secure\t1\n' ;; esac
     return 0
@@ -426,12 +432,9 @@ serve_local_url() {
   printf 'http://%s:%s/#token=%s\n' "$host" "$port" "$(serve_token)"
 }
 
-# serve_api METHOD ROUTE [JSON]: one request to this machine's omac serve as its device default, for the bash that asks the
-# Core (#1201): the answer's body on stdout, failing when the server is not running or answers no 2xx. The token goes
-# through curl's stdin, never an argv that ps shows.
-serve_api() {
-  local method="$1" route="$2" body="${3:-}" host port scheme base out code
-  serve_running || { echo "omac serve is not running: omac serve --start" >&2; return 1; }
+# The address at which this machine reaches its own omac serve, without a trailing slash.
+serve_own_base() {
+  local host port scheme base
   read -r host port scheme < "$(serve_listen_file)" 2>/dev/null && [ -n "$port" ] || { echo "omac serve: no address in $(serve_listen_file)" >&2; return 1; }
   if [ "$scheme" = https ]; then
     base=$(cat "$(serve_url_file)" 2>/dev/null); base="${base%%#*}"; base="${base%/}"
@@ -439,6 +442,16 @@ serve_api() {
     case "$host" in ''|0.0.0.0) host=127.0.0.1 ;; ::) host='[::1]' ;; *:*) host="[$host]" ;; esac
     base="http://$host:$port"
   fi
+  printf '%s' "$base"
+}
+
+# serve_api METHOD ROUTE [JSON]: one request to this machine's omac serve as its device default, for the bash that asks the
+# Core (#1201): the answer's body on stdout, failing when the server is not running or answers no 2xx. The token goes
+# through curl's stdin, never an argv that ps shows.
+serve_api() {
+  local method="$1" route="$2" body="${3:-}" base out code
+  serve_running || { echo "omac serve is not running: omac serve --start" >&2; return 1; }
+  base=$(serve_own_base) || return 1
   out=$(printf 'Authorization: Bearer %s\n' "$(serve_token)" \
     | curl -sS -m "${SERVE_API_TIMEOUT:-60}" -X "$method" -H @- -H 'Content-Type: application/json' ${body:+--data-binary "$body"} -w $'\n%{http_code}' "$base$route" 2>&1) \
     || { echo "omac serve did not answer: ${out##*$'\n'}" >&2; return 1; }
@@ -663,6 +676,8 @@ cmd_serve() {
   printf '%s %s %s\n' "$listen" "$port" "$scheme" > "$(serve_listen_file)"
   git -C "$OMAC_HOME" rev-parse HEAD > "$(serve_commit_file)" 2>/dev/null
   if [ -n "$background" ]; then
+    # A session of its own: node takes SIGHUP again whatever nohup says, and would end with a terminal that closes at once.
+    on_linux && command -v setsid >/dev/null 2>&1 && SERVE_SERVER=(setsid "${SERVE_SERVER[@]}")
     nohup "${SERVE_SERVER[@]}" "$listen" "$port" >> "$(state_file serve.log)" 2>&1 &
     echo $! > "$(serve_pidfile)"
     for _ in $(seq 60); do

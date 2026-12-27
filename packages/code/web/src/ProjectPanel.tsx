@@ -1,5 +1,5 @@
 // omac — a project's panel beside the rail (#2010, docs/mockups/cockpit-iso.html): its name, that opens the other projects,
-// and its pin; « New thread »; what waits on a decision; its companion's threads, each with its tasks under way, the tasks of no thread (#2029) and its pages, a group each. It says
+// and its pin; « New task »; what waits on a decision; its companion's threads, « New thread » on their label, each with its tasks under way, the tasks of no thread (#2029) and its pages, a group each. It says
 // what the home page already reads (HomeData) and asks nothing more. It stays while a page or a task of the project is open.
 import { useEffect } from 'react';
 import { t } from '@omac/cockpit/web/i18n.ts';
@@ -45,9 +45,14 @@ export function ProjectPanel({ data, row }: { data: HomeData; row: string }) {
       tools={<HomePin name={data.name} className="sp-tool" />}
     >
       <TaskDrag>
-      {canWrite ? <button type="button" data-drop="new" className={`sp-new${row === 'new' ? ' on' : ''}`} aria-current={row === 'new' ? 'page' : undefined} onClick={onNewThread}><Glyph name="plus" /><span>{t('panel.new_thread')}</span><kbd>N</kbd><span className="tt-hint">{t('give.create')}</span></button> : null}
+      <button type="button" className="sp-new" onClick={data.onLaunch}><Glyph name="plus" /><span>{t('panel.new_task')}</span></button>
       <div className="tt-dim"><PanelRow icon="inbox" label={t('home.decisions')} count={decisions || undefined} warn on={row === 'decisions'} onClick={() => data.onTab('decisions')} /></div>
-      <PanelGroup id="threads" label={t('panel.threads')} tools={<button type="button" className="sp-tool" title={t('home.launch_agent')} aria-label={t('home.launch_agent')} onClick={data.onLaunch}><Glyph name="plus" /></button>}>
+      <PanelGroup id="threads" label={t('panel.threads')} drop={canWrite ? 'new' : undefined} tools={canWrite ? (
+        <>
+          <span className="tt-hint">{t('give.create')}</span>
+          <button type="button" className={`sp-tool${row === 'new' ? ' on' : ''}`} title={t('panel.new_thread_key')} aria-label={t('panel.new_thread_key')} aria-current={row === 'new' ? 'page' : undefined} onClick={onNewThread}><Glyph name="plus" /></button>
+        </>
+      ) : null}>
         {data.tree}
       </PanelGroup>
       {/* Empty, it only shows while a task that has a thread is held over the panel. */}

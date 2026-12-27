@@ -1,6 +1,7 @@
 
 First steps
-  1. GitHub's CLI is not installed: brew install gh, then gh auth login
+  1. GitHub's CLI is not installed: brew install gh
+  2. omac start, then in the cockpit: connect GitHub
 first steps: status 1
 
 GitHub and agents

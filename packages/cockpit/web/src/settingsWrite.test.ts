@@ -79,7 +79,7 @@ test('a background read cut by the phone going to sleep shows no toast, keeps wh
   page.visibilityState = 'hidden';
   comeBack();
   await settle();
-  assert.deepEqual([settings.get().retrying, settings.get().projects, toasts.get().text], [true, known, '']);
+  assert.deepEqual([settings.get().retrying, settings.get().projects, (toasts.get().list[0]?.text ?? '')], [true, known, '']);
   t.mock.timers.tick(60_000);
   await settle();
   assert.equal(server.asked.length, 2, 'nothing is asked while the page is hidden');
@@ -90,7 +90,7 @@ test('a background read cut by the phone going to sleep shows no toast, keeps wh
   assert.equal(settings.get().retrying, false);
   assert.equal(settings.get().projects?.[0].label, 'Back');
   assert.equal(settings.get().data?.settings[0].value, 'fr');
-  assert.equal(toasts.get().text, '');
+  assert.equal((toasts.get().list[0]?.text ?? ''), '');
 });
 
 test('on a weak network the read waits 1 s, then 2 s, before asking again (#1973)', { timeout: 10_000 }, async (t) => {
@@ -108,7 +108,7 @@ test('on a weak network the read waits 1 s, then 2 s, before asking again (#1973
   server.cut = false;
   t.mock.timers.tick(4000);
   await loading;
-  assert.equal(toasts.get().text, '');
+  assert.equal((toasts.get().list[0]?.text ?? ''), '');
 });
 
 test('a setting whose write fails still says why, a deadline said once (#1973)', { timeout: 10_000 }, async (t) => {
@@ -116,13 +116,13 @@ test('a setting whose write fails still says why, a deadline said once (#1973)',
   const server = cutServer(t);
   assert.equal(await configWrite('OMAC_LANG').write('en'), 'api.no_answer');
   assert.equal(await settingCall('config-set', ['OMAC_LANG', 'en']), null);
-  assert.equal(toasts.get().text, 'api.no_answer');
+  assert.equal((toasts.get().list[0]?.text ?? ''), 'api.no_answer');
   assert.equal(server.asked.length, 2);
   t.mock.method(globalThis, 'fetch', (_path: string, init: RequestInit) => new Promise((_go, reject) => init.signal!.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))));
   const late = settingCall('config-set', ['OMAC_LANG', 'en']);
   t.mock.timers.tick(30_000);
   await late;
-  assert.equal(toasts.get().text, 'api.deadline');
+  assert.equal((toasts.get().list[0]?.text ?? ''), 'api.deadline');
 });
 
 // A phone put away while a request is on its way: the request fails as the browser cuts it, and on return the network is
@@ -155,7 +155,7 @@ const wait = async (t: { mock: { timers: { tick: (ms: number) => void } } }, ms:
 
 test('a setting cut by the phone put away goes again on return, with its key, until the network is back, without a toast (#1990)', { timeout: 10_000 }, async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
-  toasts.set({ text: '' });
+  toasts.set({ list: [] });
   const asked = awayServer(t, 2);
   const writing = settingCall('config-set', ['OMAC_LANG', 'en']);
   await settle();
@@ -167,12 +167,12 @@ test('a setting cut by the phone put away goes again on return, with its key, un
   assert.equal(asked.length, 4);
   assert.match(asked[0].key ?? '', /^[0-9a-f]{24}$/);
   assert.equal(new Set(asked.map((body) => body.key)).size, 1);
-  assert.equal(toasts.get().text, '');
+  assert.equal((toasts.get().list[0]?.text ?? ''), '');
 });
 
 test('an action cut the same way goes again until the network is back, not once only (#1990)', { timeout: 10_000 }, async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
-  toasts.set({ text: '' });
+  toasts.set({ list: [] });
   const asked = awayServer(t, 2);
   const sent = act('feedback', ['/w/1-x', 'go on']);
   await settle();
@@ -181,7 +181,7 @@ test('an action cut the same way goes again until the network is back, not once 
   assert.equal(await sent, 'done');
   assert.equal(asked.length, 4);
   assert.equal(new Set(asked.map((body) => body.key)).size, 1);
-  assert.equal(toasts.get().text, '');
+  assert.equal((toasts.get().list[0]?.text ?? ''), '');
 });
 
 test('a read cut the same way goes again without a key: its answer is never kept (#1990)', { timeout: 10_000 }, async (t) => {
@@ -197,7 +197,7 @@ test('a read cut the same way goes again without a key: its answer is never kept
 
 test('a new access is not asked twice: the state is read again instead, without a toast (#1990)', { timeout: 10_000 }, async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
-  toasts.set({ text: '' });
+  toasts.set({ list: [] });
   const asked = awayServer(t, 0);
   const pairing = settingCall('share', ['phone']);
   await settle();
@@ -205,7 +205,7 @@ test('a new access is not asked twice: the state is read again instead, without 
   assert.equal(await pairing, null);
   await settle();
   assert.deepEqual(asked.map((body) => body.verb), ['share', 'projects', 'settings']);
-  assert.equal(toasts.get().text, '');
+  assert.equal((toasts.get().list[0]?.text ?? ''), '');
 });
 
 test('after half a day away nothing is sent again: the server forgets a key after a day (#1990)', { timeout: 10_000 }, async (t) => {

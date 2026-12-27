@@ -61,8 +61,9 @@ import { latestTest } from './testRuns.ts';
 import { issueCreate, issueEdit } from './verbs.ts';
 import { startWorkflowJob, workflowLaunch, workflowListing, checkedRef } from './workflows.ts';
 import { Refused as WatchRefused, WATCH_CHANNELS, WATCH_EVENTS, WATCH_TARGETS, addWatch, parseDuration, parseWhen, removeWatch } from './watches.ts';
-import { HANDS, Refused as LineRefused, addLine, checklistRoots, doneLines, editLine, getLine, handLine, removeLine, restoreLine, tickLine, type Line } from './checklist.ts';
+import { HANDS, Refused as LineRefused, addLine, doneLines, editLine, getLine, handLine, isProject, leaveOpen, removeLine, restoreLine, tickLine, type Line } from './checklist.ts';
 import { failedPass, passLines, takeBack } from './checklistRuns.ts';
+import { closeFailure, closeTask, handTask, myTasks } from './taskSources.ts';
 import { projectOf } from '@omac/base/projectResources.ts';
 import './register.ts';
 import { folderWritten, useFolderCommits } from '@omac/base/folderGit.ts';
@@ -112,6 +113,8 @@ const BODIES = {
   checklistTick: z.object({ id: z.int(), done: z.boolean() }),
   checklistLine: z.object({ id: z.int() }),
   checklistHand: z.object({ id: z.int(), to: z.enum(HANDS) }),
+  myTaskClose: z.object({ source: z.string().min(1).max(40), id: z.string().min(1).max(200), done: z.boolean() }),
+  myTaskHand: z.object({ source: z.string().min(1).max(40), id: z.string().min(1).max(200), to: z.enum(HANDS), root: z.string().max(4000).optional() }),
   threadRename: z.object({ path: z.string().min(1).max(4000), thread: z.string().min(1).max(64), name: z.string().max(4000) }),
   threadMove: z.object({ path: z.string().min(1).max(4000), thread: z.string().min(1).max(200), before: z.string().max(200) }),
   threadGive: z.object({ path: z.string().min(1).max(4000), task: z.string().min(1).max(4000), thread: z.string().max(64) }),
@@ -577,7 +580,7 @@ mountRoutes((app, { route, send, queryOf, checked, anObject, act, readBody, cont
     }
   }));
 
-  // The checklist of a project without a repo (#2108, checklist.ts): each write answers with the line as it is now. A line
+  // The checklist of a project (#2108, checklist.ts): each write answers with the line as it is now. A line
   // handed is launched by the pass (checklistRuns.ts), which this only wakes; refused, a 400 says why.
   const lineRoute = (write: (call: Call) => Line | Promise<Line>) => route(async (req, res, call) => {
     try {
@@ -592,7 +595,7 @@ mountRoutes((app, { route, send, queryOf, checked, anObject, act, readBody, cont
   const lineId = (call: Call) => checked(call, BODIES.checklistLine, 'id').id;
   app.post('/api/checklist/add', lineRoute((call) => {
     const { root, title, note, due } = checked(call, BODIES.checklistAdd, 'root and title');
-    if (!checklistRoots(db()).includes(root)) throw new LineRefused('this project has no checklist: its backlog is its issues');
+    if (!isProject(db(), root)) throw new LineRefused('root: a project of Settings › Projects');
     return addLine(db(), { root, title, note, due }, now());
   }));
   app.post('/api/checklist/edit', lineRoute((call) => {
@@ -615,6 +618,22 @@ mountRoutes((app, { route, send, queryOf, checked, anObject, act, readBody, cont
     return handLine(db(), id, to, now());
   }));
   app.post('/api/checklist/take', lineRoute((call) => takeBack(lineId(call))));
+  // « My tasks » (#2109, taskSources.ts): the tasks of the user's other tools, read live, the lines of omac being in the state. A
+  // task is closed there by this route alone, on a device's token: no tool of an agent leads here.
+  const vault = () => ({ db: db(), stateDir: STATE });
+  app.get('/api/mytasks', route(async (req, res) => send(req, res, 200, { ok: true, ...(await myTasks(vault(), now(), queryOf(req).get('fresh') === '1')) })));
+  app.post('/api/mytasks/close', route(async (req, res, call) => {
+    const asked = checked(call, BODIES.myTaskClose, 'source, id and done');
+    try {
+      return send(req, res, 200, { ok: true, line: await closeTask(vault(), asked, now) });
+    } catch (error) {
+      if (error instanceof LineRefused) throw new Refused(error.message);
+      console.error(`omac serve: ${asked.source}: ${asked.done ? 'closing' : 'opening'} a task: ${(error as Error).message}`);
+      return send(req, res, 200, { ok: false, cause: closeFailure(error), output: (error as Error).message });
+    }
+  }));
+  app.post('/api/mytasks/hand', lineRoute((call) => handTask(vault(), checked(call, BODIES.myTaskHand, `source, id, and to: ${HANDS.join(', ')}`), now())));
+  app.post('/api/mytasks/leave', lineRoute((call) => leaveOpen(db(), lineId(call), now())));
   app.get('/api/checklist/done', route((req, res) => send(req, res, 200, { ok: true, lines: doneLines(db(), queryOf(req).get('root') ?? '') })));
 
   app.post('/api/recaps/seen', route((req, res, call) => {

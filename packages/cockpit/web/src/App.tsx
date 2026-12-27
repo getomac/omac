@@ -55,10 +55,10 @@ import { openNext } from './waitingOpen.ts';
 const JournalList = lazyPart(() => import('./Journal.tsx').then((loaded) => loaded.JournalList));
 const MailboxList = lazyPart(() => import('./Mailbox.tsx').then((loaded) => loaded.MailboxList));
 
-const TAB_VIEWS: View[] = ['home', 'agents', 'dashboard', 'todo', 'messages', 'backlog'];
+const TAB_VIEWS: View[] = ['home', 'agents', 'dashboard', 'mytasks', 'todo', 'messages', 'backlog'];
 
 const viewName = (view: string) =>
-  ({ home: t('view.home'), dashboard: t('view.dashboard'), agents: t('view.agents'), settings: t('top.settings'), todo: t('view.todo'), backlog: t('view.backlog'), journal: t('view.journal'), machines: t('view.machines'), quota: t('view.quota'), messages: t('view.messages'), project: t('side.projects') })[view] ?? view;
+  ({ home: t('view.home'), dashboard: t('view.dashboard'), agents: t('view.agents'), settings: t('top.settings'), todo: t('view.todo'), mytasks: t('view.mytasks'), backlog: t('view.backlog'), journal: t('view.journal'), machines: t('view.machines'), quota: t('view.quota'), messages: t('view.messages'), project: t('side.projects') })[view] ?? view;
 
 // What the product says is wrong besides the link (extend.tsx, linkProblems), one line.
 const linkProblems = (state: Record<string, unknown>) => EXTENSION.linkProblems.map((problem) => problem(state)).filter(Boolean).join(' ');
@@ -145,6 +145,7 @@ function usePanelAtIcon() {
 const RAIL_VIEWS: { view: View; icon: IconName }[] = [
   { view: 'home', icon: 'home' },
   { view: 'agents', icon: 'agents' },
+  { view: 'mytasks', icon: 'backlog' },
   { view: 'todo', icon: 'inbox' },
   { view: 'messages', icon: 'messages' },
 ];
@@ -167,6 +168,7 @@ function SystemButton({ on, onOpen }: { on: boolean; onOpen: () => void }) {
 function railSub(view: View, { alive, waiting, todo, unread }: { alive: number; waiting: number; todo: number; unread: number }) {
   if (view === 'agents') return [alive ? tn('rail.alive', alive) : '', waiting ? tn('side.waiting', waiting) : ''].filter(Boolean).join(' · ');
   if (view === 'home') return t('rail.home_sub');
+  if (view === 'mytasks') return t('rail.mytasks_sub');
   if (view === 'todo') return todo ? tn('side.waiting', todo) : '';
   if (view === 'messages') return unread ? tn('side.unread', unread) : '';
   return '';
@@ -204,7 +206,7 @@ function WideSide({ counts: allCounts, panel, folded, unfold }: { counts: Return
         top={<span className="logo" role="img" aria-label="omac" />}
         all={<ProjectSwitch rail on={!home && view === 'project'} current={home} onPick={(name) => open(() => openProject(name))} onAll={() => open(() => openProjects())} />}
         bottom={<WorkspacePicker />}
-        onView={(tab) => (tab === 'home' ? leaveFor(tab) : open(() => leaveFor(tab)))}
+        onView={(tab) => (tab === 'home' || tab === 'mytasks' ? leaveFor(tab) : open(() => leaveFor(tab)))}
         onProject={(name) => open(() => openProject(name))}
         onTask={openCardTask}
         onPin={(name) => void togglePin(name)}
@@ -321,6 +323,7 @@ const PHONE_TABS: { view: View; icon: IconName; name: () => string }[] = [
   { view: 'home', icon: 'home', name: () => t('view.home') },
   { view: 'agents', icon: 'agents', name: () => t('view.agents') },
   { view: 'project', icon: 'folder', name: () => t('side.projects') },
+  { view: 'mytasks', icon: 'backlog', name: () => t('view.mytasks') },
   { view: 'todo', icon: 'inbox', name: () => t('view.todo') },
 ];
 
@@ -499,7 +502,7 @@ const LISTS: Partial<Record<View, ReactNode>> = {
 };
 
 // The command palette's entries: every view the cockpit has, then each tab of the Settings (#1576).
-const PALETTE_VIEWS: View[] = ['home', 'agents', 'dashboard', 'todo', 'messages', 'backlog', 'journal', 'machines'];
+const PALETTE_VIEWS: View[] = ['home', 'agents', 'dashboard', 'mytasks', 'todo', 'messages', 'backlog', 'journal', 'machines'];
 
 function Palette() {
   const view = useShown().view;

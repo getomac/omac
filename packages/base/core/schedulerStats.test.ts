@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { linuxMemoryPressure, parseProcessCount, parseSwapPages, parseTimes, statsTable, taskStats } from './schedulerStats.ts';
+import { OBSERVE, linuxMemoryPressure, parseProcessCount, parseSwapPages, parseTimes, stateMaxAge, statsTable, taskStats } from './schedulerStats.ts';
 
 test('bash times: the shell and its children, user and system', () => {
   assert.deepEqual(parseTimes('0m0.010s 0m0.020s\n1m2.500s 0m3.000s\n'), { user: 62.51, system: 3.02 });
@@ -40,4 +40,8 @@ test('per run and per minute figures, and the total of processes per minute', ()
   const table = statsTable(taskStats([row], 120));
   assert.match(table, /^observe\t5\.0\t50\t12\.0\t2\.00\t1\.00\t60\t300$/m);
   assert.match(table, /^total\t.*300$/m);
+});
+
+test('the state may be as old as observe rests, waits and runs, never less', () => {
+  assert.ok(stateMaxAge() >= OBSERVE.idle + OBSERVE.cooldown + OBSERVE.timeout);
 });

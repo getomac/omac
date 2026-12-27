@@ -15,14 +15,14 @@ const on: FirstStartHandlers = {
   name: none, claude: none, relaunch: none, claudeCode: none, meet: none, google: none, cancel: none, without: none, token: none, use: none, handed: none, back: none,
   saveToken: async () => '', send: async () => true, next: none, leave: none,
   named: none, rows: none, label: none, add: none, confirm: none, none, check: none, skipDrafts: none, retryTriage: none, accounts: none, onward: none, home: none,
-  github: none, githubCancel: none, githubCopy: none, githubInstalled: none, choose: none, readRepos: none, addRepos: none,
+  github: none, githubCancel: none, githubCopy: none, githubInstalled: none, choose: none, readRepos: none, addRepos: none, sign: async () => true, signLater: none,
   handIssue: none, handWritten: none, prepare: none, byHand: none, write: none, writeIn: none, taskAgain: none, readIssues: none, clonesAgain: none, toCode: none, openTool: none, checkTools: none,
   phone: { start: none, stop: none, address: none, copy: none, stuck: none, test: none, end: none },
 };
 const google: AccountCard = { state: 'ok', account: 'camille@exemple.fr', error: '' };
 const todo: AccountCard = { state: 'todo', account: '', error: '' };
 const claudeOk: ClaudeCard = { state: 'ok', url: '', prompt: false, sent: false, cause: '', account: '', missing: false };
-const noGithub: GithubCard = { state: 'todo', account: '', missing: false, login: null, choosing: false, list: null, repos: [] };
+const noGithub: GithubCard = { state: 'todo', account: '', missing: false, install: 'sudo apt install gh', identity: null, login: null, choosing: false, list: null, repos: [] };
 const githubOk: GithubCard = { ...noGithub, state: 'ok', account: 'camille-dev' };
 const ago = (hours: number) => Math.floor(Date.now() / 1000) - hours * 3600;
 const repos: GithubRepo[] = [
@@ -115,6 +115,7 @@ const STATES: [string, string, string, State, number?][] = [
   ['github-code', 'GitHub’s code', 'the one-time code to copy and GitHub’s page; the screen follows the sign-in.', at('code', { uses: code, github: { ...noGithub, state: 'run', login: { state: 'running', code: '7F3K-92QD', url: 'https://github.com/login/device', output: '' } } })],
   ['github-ko', 'GitHub refused', 'the sign-in did not complete: a fresh try, or without it.', at('code', { uses: code, github: { ...noGithub, state: 'ko' } })],
   ['github-missing', 'GitHub’s tool missing', 'gh is not on this computer: the command to install it.', at('code', { uses: code, github: { ...noGithub, missing: true } })],
+  ['github-identity', 'who signs the commits', 'git knows no one on this machine: the account’s name and its private address, to accept or change.', at('code', { uses: code, github: { ...githubOk, choosing: true, identity: { known: false, name: 'Camille Durand', email: '1204518+camille-dev@users.noreply.github.com', nameSet: false, emailSet: false } } })],
   ['github-repos', 'the repositories', 'the latest ones, two already picked; each becomes a project.', at('code', { uses: code, github: { ...githubOk, choosing: true, list: repos } })],
   ['github-many', 'many repositories', 'more than ten: a search.', at('code', { uses: code, github: { ...githubOk, choosing: true, list: manyRepos } }), 1240],
   ['github-cloning', 'repositories being added', 'one added, one under way, one refused with git’s own reason.', at('code', { uses: code, github: { ...githubOk, repos: [cloned, { repo: 'initech/acme-docs', state: 'failed', root: '', error: 'Could not clone initech/acme-docs: ERROR: Repository not found.' }, { repo: 'camille-dev/acme-mobile', state: 'cloning', root: '', error: '' }] } })],

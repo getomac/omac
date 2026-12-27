@@ -419,12 +419,12 @@ function HomePage({ work = false, view, apart = true, folded = false, repos, art
 export const projectHomeDemos: Demo[] = [
   {
     id: 'project-home', title: 'Project home page',
-    note: 'A project folder, in the Agents view at /agents?item=home:LABEL: its companion\'s thread at the centre (its live status in the bar; it has no other place, #1736), and at a glance beside it what waits on a decision, the alerts, the latest results and the artifacts. Its panel beside the rail (#2010): « New thread », the decisions, the threads with their tasks under them, the tasks of no thread (#2029) and the project\'s pages; the bar says where you are. Under 900 px the threads fill the page, its sections behind ☰.',
+    note: 'A project folder, in the Agents view at /agents?item=home:LABEL: its companion\'s thread at the centre (its live status in the bar; it has no other place, #1736), and at a glance beside it what waits on a decision, the alerts, the latest results and the artifacts. Its panel beside the rail (#2010): « New task », the decisions, the threads, « New thread » on their label, with their tasks under them, the tasks of no thread (#2029) and the project\'s pages; the bar says where you are. Under 900 px the threads fill the page, its sections behind ☰.',
     render: () => <Home repos={false} />,
   },
   {
     id: 'project-home-repos', title: 'Project home page with two repos',
-    note: 'A project with two repos under dev/: the decisions show a task\'s question in short and two proposals; the tasks under way in the panel under the thread that launched them (#2029), then those of no thread, a free session marked « Libre »; a click lights a task\'s line. Drag one onto a thread, on « New thread » or into « No thread », or use its menu ⋯ (#2040): the whole thread lights up, what is no target dims, Escape puts it back, and a message offers to see it or take it back.',
+    note: 'A project with two repos under dev/: the decisions show a task\'s question in short and two proposals; the tasks under way in the panel under the thread that launched them (#2029), then those of no thread, a free session marked « Libre »; a click lights a task\'s line. Drag one onto a thread, on « Threads » for a new one or into « No thread », or use its menu ⋯ (#2040): the whole thread lights up, what is no target dims, Escape puts it back, and a message offers to see it or take it back.',
     render: () => <Home repos />,
   },
   {

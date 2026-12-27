@@ -96,7 +96,7 @@ export function CodeStep({ github, on }: FirstStartProps) {
   return (
     <>
       <div className="fs-box"><GithubRow card={github} on={on} /></div>
-      {github.state === 'ok' && github.choosing ? null : (
+      {github.state === 'ok' && githubOpen(github) ? null : (
         <div className="fs-acts fs-foot"><button type="button" className={added && !githubOpen(github) ? 'primary' : 'ghost'} onClick={on.next}>{added ? t('first.go_on') : t('first.next')}</button></div>
       )}
     </>

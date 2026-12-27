@@ -167,7 +167,7 @@ pkg_hint() {
   [ "$pkg" = node ] && pkg=nodejs
   if command -v apt-get >/dev/null 2>&1; then printf 'sudo apt install %s' "$pkg"
   elif command -v dnf >/dev/null 2>&1; then printf 'sudo dnf install %s' "$pkg"
-  elif command -v pacman >/dev/null 2>&1; then printf 'sudo pacman -S %s' "$pkg"
+  elif command -v pacman >/dev/null 2>&1; then [ "$pkg" = gh ] && pkg=github-cli; printf 'sudo pacman -S %s' "$pkg"
   elif command -v zypper >/dev/null 2>&1; then printf 'sudo zypper install %s' "$pkg"
   else printf 'install %s' "$pkg"; fi
 }

@@ -14,7 +14,7 @@ const day = (days: number) => {
 };
 const line = (id: number, title: string, fields: Partial<ChecklistLine> = {}): ChecklistLine => ({
   id, root: '/omac-demo/acme', title, note: '', due: '', remindAt: null, state: 'todo', author: 'user', created: NOW, hands: '', handedAt: null, step: '', session: '', message: '', thread: '',
-  nudgedAt: null, missingAt: null, waits: '', doing: '', artifact: null, result: '', doneAt: null, back: '', backText: '', deleted: false, rev: id, ...fields,
+  nudgedAt: null, missingAt: null, waits: '', doing: '', artifact: null, result: '', doneAt: null, back: '', backText: '', deleted: false, rev: id, source: '', outsideId: '', outsideLink: '', closedAt: null, ...fields,
 });
 const LINES = (french: boolean): ChecklistLine[] => (french ? [
   line(1, 'Comparer trois transporteurs pour la livraison', { state: 'running', hands: 'agent', step: 'live', doing: 'web', handedAt: NOW - 260, due: day(3), note: 'Colis de moins de 2 kg, France et Belgique.' }),
@@ -61,18 +61,19 @@ function useDemo(first: ChecklistLine[]): ChecklistData {
     },
     hand: (one, to) => change(one.id, { state: 'running', hands: to, step: to === 'user' ? '' : 'starting', handedAt: Date.now() / 1000, back: '' }),
     take: (one) => change(one.id, { state: 'todo', hands: '', waits: '' }),
+    leave: () => Promise.resolve(true),
     more: () => Promise.resolve([]),
   };
   const shown = lines.filter((one) => !one.deleted);
   const french = language().startsWith('fr');
   return {
-    lines: shown, done: shown.filter((one) => one.state === 'done').length, removed: [], companion: true, ops,
+    lines: shown, done: shown.filter((one) => one.state === 'done').length, removed: [], companion: () => true, ops,
     asked: () => (french ? 'Je garde le point sur les retours clients ?' : 'Do I keep the item on customer feedback?'), onAnswer: () => toast(t('files.demo')), onTalk: (one) => (one.hands === 'agent' ? () => toast(t('files.demo')) : null),
     document: (one) => (one.id === 7 ? (french ? 'Ventes de novembre' : 'November sales') : t('checklist.document')), onDocument: () => toast(t('files.demo')),
   };
 }
 
-function Page({ empty, open, state }: { empty?: boolean; open?: number; state?: 'loading' | 'unread' }) {
+function Page({ empty, open, state }: { empty?: boolean; open?: string; state?: 'loading' | 'unread' }) {
   const data = useDemo(empty ? [] : LINES(language().startsWith('fr')));
   return <div className="pt-page" style={{ minHeight: 640 }}><ChecklistPage data={state ? { ...data, lines: null, failed: state === 'unread' } : data} now={NOW} opened={open} /></div>;
 }
@@ -83,9 +84,9 @@ function Part() {
 }
 
 export const checklistDemos: Demo[] = [
-  { id: 'checklist', title: 'Checklist', note: 'What there is to do in a project without a repo (#2108), a line each: what is under way (who has it, what they do, what waits on you in citron), what is to do by its date, what is done, folded. Hand over opens the three choices. Write « Call Paul on Friday »: the day shows before it is sent.', render: () => <Page /> },
-  { id: 'checklist-open', title: 'Checklist, a line open', note: 'A line opens in place: its title, its note and its date change there; Escape closes it. On a phone, Hand over is there.', render: () => <Page open={4} /> },
-  { id: 'checklist-back', title: 'Checklist, a line that came back', note: 'An agent that stopped without saying it was done: the line is to do again, says why, and keeps the document.', render: () => <Page open={5} /> },
+  { id: 'checklist', title: 'Checklist', note: 'What there is to do in a project (#2108), a line each: what is under way (who has it, what they do, what waits on you in citron), what is to do by its date, what is done, folded. Hand over opens the three choices. Write « Call Paul on Friday »: the day shows before it is sent.', render: () => <Page /> },
+  { id: 'checklist-open', title: 'Checklist, a line open', note: 'A line opens in place: its title, its note and its date change there; Escape closes it. On a phone, Hand over is there.', render: () => <Page open="omac:4" /> },
+  { id: 'checklist-back', title: 'Checklist, a line that came back', note: 'An agent that stopped without saying it was done: the line is to do again, says why, and keeps the document.', render: () => <Page open="omac:5" /> },
   { id: 'checklist-empty', title: 'Checklist, empty', note: 'One sentence and three examples; a click writes one.', render: () => <Page empty /> },
   { id: 'checklist-loading', title: 'Checklist, loading', note: 'Grey lines at the height of the real ones.', render: () => <Page state="loading" /> },
   { id: 'checklist-unread', title: 'Checklist, not read', note: 'The state cannot be read: said, and tried again on its own.', render: () => <Page state="unread" /> },

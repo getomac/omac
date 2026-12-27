@@ -4,6 +4,19 @@ lang.auto	Automatique (la langue de ce Mac)
 lang.en	English
 lang.fr	Français
 agent.language	French
+start.starting	omac démarre…
+start.ready	Ton cockpit est prêt : {url}
+start.opening	Il s’ouvre dans ton navigateur.
+start.setup	Claude et GitHub s’y connectent.
+start.ready_away	Ton cockpit est prêt, sur Tailscale :
+start.ready_ssh	Ton cockpit est prêt. Sur ton ordinateur, tape :
+start.ssh_address	ADDRESS est l’adresse par laquelle tu joins cette machine en SSH.
+start.then_open	Puis, tant que cette connexion reste ouverte, ouvre :
+start.worker	Cette machine travaille pour un autre omac : ouvre ton cockpit sur {url}
+start.failed	omac n’a pas démarré.
+start.hung	omac tourne mais ne répond pas : omac serve --stop, puis omac start.
+start.failed.next	omac doctor dit comment corriger. Le journal complet : {log}
+start.no_argument	omac start ouvre le cockpit, sans argument. Une tâche se lance depuis le cockpit.
 login.hint	Sur le Mac, associe cet appareil (omac serve --pair NOM, ou Réglages › Partager vers un appareil) et colle l'adresse qu'il donne (…/#token=…), ou juste son jeton.
 login.placeholder	https://…/#token=… ou le jeton
 login.connect	Se connecter
@@ -765,7 +778,9 @@ panel.side	Panneau de ce qui est ouvert
 panel.fold	Replier le panneau
 panel.unfold	Ouvrir le panneau
 panel.usage_week	Usage de la semaine
+panel.new_task	Nouvelle tâche
 panel.new_thread	Nouveau fil
+panel.new_thread_key	Nouveau fil (N)
 panel.new_thread_hint	Écris au compagnon : ton message ouvre un fil.
 panel.threads	Fils
 panel.threads_none	Aucun fil pour l’instant.
@@ -4189,16 +4204,10 @@ home.points.other	{n} points à traiter
 home.meetings.one	{n} rendez-vous
 home.meetings.other	{n} rendez-vous
 home.meeting_first	({title} à {time})
-home.asana.one	{n} tâche Asana
-home.asana.other	{n} tâches Asana
-home.asana_due	à échéance
-home.asana_today	du jour
 home.stat.todo	À traiter
 home.stat.mails	Mails
 home.stat.meetings	Rendez-vous
-home.stat.asana_today	Asana aujourd'hui
 home.stat.meetings_tomorrow	Rendez-vous demain
-home.stat.asana_tomorrow	Asana demain
 home.stat.tonight	Reste ce soir
 home.live	Au travail
 home.retry	Réessayer
@@ -4234,20 +4243,8 @@ home.agenda.join	Rejoindre
 home.agenda.all_day	Journée
 home.in.minutes	{n} min
 home.in.hours	{h} h {m}
-home.asana.title	Asana
-home.asana.mine	Mes tâches
-home.asana.count	{n} à échéance
-home.asana.open	Ouvrir dans Asana
-home.asana.empty	Aucune tâche à échéance cette semaine.
-home.asana.group.today	Aujourd'hui
-home.asana.group.today_evening	Encore aujourd'hui
-home.asana.group.week	Cette semaine
-home.asana.group.late	En retard
-home.asana.group.tomorrow	Demain
 home.absent.google	Google n'est pas connecté : ton agenda apparaîtra ici.
-home.absent.asana	Asana n'est pas connecté : tes tâches à échéance apparaîtront ici.
 home.absent.connect	Connecter dans Réglages › Comptes
-home.failed.asana_refused	Ta clé Asana ne marche plus. Remplace-la pour revoir tes tâches.
 home.failed.google_refused	Google ne donne plus accès à ton agenda. Reconnecte ton compte.
 home.failed.quota	{name} demande de patienter. Reviens dans quelques minutes.
 home.failed.unreachable	{name} ne répond pas pour l'instant. Réessaie dans quelques minutes.
@@ -4287,7 +4284,7 @@ first.claude.ko_timeout	Le temps pour coller le code est écoulé. Recommence : 
 first.claude.ko_claude	Claude a arrêté la connexion avant la fin. Réessaie ; si ça recommence, demande à la personne qui t'a donné omac.
 first.claude.code_refused	Claude n'a pas reconnu ce code.
 first.claude.restart	demande-en un nouveau.
-first.claude.missing	Claude n'est pas encore installé sur cet ordinateur. Demande à la personne qui t'a donné omac.
+first.claude.missing	Claude Code n'est pas sur la machine où tourne omac. Lance cette commande dans son terminal, puis recharge cette page.
 first.claude.ok	Ton compte Claude
 first.google.desc	Lecture seule de tes mails et de ton agenda.
 first.google.run	Choisis le compte à suivre dans la page de Google qui vient de s'ouvrir, puis accepte les deux accès. Cette fenêtre se met à jour toute seule.
@@ -4313,7 +4310,13 @@ first.github.step_copy	Copie ce code.
 first.github.step_open	Ouvre GitHub, colle-le et autorise omac.
 first.github.waiting	En attente de ton accord sur GitHub…
 first.github.ko	La connexion à GitHub n'a pas abouti. Recommence : tu auras un nouveau code. Tu peux aussi continuer sans.
-first.github.missing	Il manque l'outil de GitHub sur cet ordinateur. Copie cette commande dans l'application Terminal, puis reviens ici.
+first.github.missing	L'outil de GitHub manque sur la machine où tourne omac. Lance cette commande dans son terminal, puis reviens ici.
+first.github.identity	Qui signe tes commits ?
+first.github.identity_why	Tes agents livrent leur travail sous ce nom.
+first.github.identity_private	Cette adresse GitHub remplace la tienne, qui reste privée.
+first.github.identity_name	Nom
+first.github.identity_email	E-mail
+first.github.identity_save	Signer ainsi
 first.github.which	Sur quels dépôts tes agents vont-ils travailler ?
 first.github.each	Chacun devient un projet dans omac. Tu pourras en ajouter d'autres plus tard.
 first.github.reading	Je lis tes dépôts…
@@ -5145,6 +5148,7 @@ checklist.todo	À faire
 checklist.done	Fait
 checklist.more_done	Voir {n} de plus
 checklist.add	Ajouter une ligne
+checklist.add_hint	Ajouter une ligne : « Relancer Paul vendredi »
 checklist.leave_day	Ne pas retenir la date ({day})
 checklist.empty	Écris ce que tu dois faire, omac peut en prendre une partie.
 checklist.empty_note	Une ligne suffit. Avec un jour dedans, omac te le rappelle ce jour-là.
@@ -5218,4 +5222,56 @@ checklist.chat.added_day	Dans ta liste, {day}
 checklist.chat.gone	Retiré de ta liste
 checklist.chat.done	Fait
 checklist.chat.running	En cours
+view.mytasks	Mes tâches
+rail.mytasks_sub	tous les projets
+mytasks.group.late	En retard
+mytasks.group.today	Aujourd’hui
+mytasks.group.week	Cette semaine
+mytasks.group.later	Plus tard
+mytasks.group.none	Sans date
+mytasks.all_projects	Tous les projets
+mytasks.filter	Filtrer par projet
+mytasks.into	Projet
+mytasks.added	Ajoutée à {project}
+mytasks.no_project	Sans projet dans {tool}
+mytasks.which_project	Dans quel projet ?
+mytasks.no_companion	Aucun projet n’a encore de compagnon.
+mytasks.no_projects	Aucun projet ici pour l’instant.
+mytasks.no_projects_note	Une tâche appartient à un projet : ajoutes-en d’abord un dans Projets.
+mytasks.reading	Lecture des tâches de tes autres outils…
+mytasks.more	Tu as plus de 1 000 tâches dans {tool} : seules les premières s’affichent.
+mytasks.unread.core	Les tâches de tes autres outils n’ont pas pu être lues.
+mytasks.unread.refused	Ta clé {tool} ne marche plus : remplace-la.
+mytasks.unread.quota	{tool} demande de patienter quelques minutes.
+mytasks.unread.unreachable	{tool} ne répond pas.
+mytasks.unread.never	Ses tâches manquent ici.
+mytasks.unread.since	Ses tâches datent de {time}.
+mytasks.again_ok	{tool} est à jour
+mytasks.again_failed	{tool} n’a toujours pas pu être lu
+mytasks.connect_note	Connecte Asana pour voir aussi ses tâches ici.
+mytasks.connect	Connecter
+mytasks.close	Clôturer ici et dans {tool} : {title}
+mytasks.close_short	Clôturer ici et dans {tool}
+mytasks.reopen	Rouvrir ici et dans {tool} : {title}
+mytasks.reopen_short	Rouvrir ici et dans {tool}
+mytasks.closed	Clôturée ici et dans {tool}
+mytasks.reopened	Rouverte ici et dans {tool}
+mytasks.close_too	C’est fait. La fermer aussi dans {tool} ?
+mytasks.close_it	Fermer
+mytasks.leave	La laisser ouverte
+mytasks.left	Elle reste ouverte dans {tool}
+mytasks.open_in	Ouvrir dans {tool}
+mytasks.still_open	Toujours ouverte : {reason}
+mytasks.still_closed	Toujours fermée : {reason}
+mytasks.why.denied	{tool} ne te laisse pas changer cette tâche.
+mytasks.why.refused	ta clé {tool} ne marche plus. Remplace-la dans Réglages › Comptes.
+mytasks.why.quota	{tool} demande de patienter quelques minutes.
+mytasks.why.unreachable	{tool} n’a pas répondu.
+mytasks.home_count	{n} cette semaine
+mytasks.home_empty	Rien de prévu cette semaine.
+home.tasks.one	{n} tâche
+home.tasks.other	{n} tâches
+home.tasks_today	du jour
+home.stat.tasks_today	Tâches du jour
+home.stat.tasks_tomorrow	Tâches demain
 proposal.field.reminder.line	Ligne de la liste À faire

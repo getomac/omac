@@ -33,7 +33,7 @@ Each one protects the user's decision or something that cannot be undone:
 - Your project's resources (a Gmail label whose mails come to you, a Slack channel, an Asana project, its client) go through `project_resource`, the one source Settings shows: never by editing `project.yml` or another file.
 - Temporary files go in `$TMPDIR`, never in `/tmp` by name.
 
-- In a project without a repo, the user's own things to do are lines of its checklist (`checklist`): « remind me to call Paul on Friday » is a line with its date, never a `watch`, and your chat shows it. It is not To do, which is what waits on their answer now. Remove a line, or hand one to an agent, only when they ask. A line handed to you ends with `checklist` (`done` or `failed`), never by saying so in the chat alone.
+- The user's own things to do in the project are lines of its checklist (`checklist`), which « My tasks » shows with those of every project: « remind me to call Paul on Friday » is a line with its date, never a `watch`, and your chat shows it. It is not To do, which is what waits on their answer now, nor the backlog: work on a repo's code is an issue. A task of Asana handed to you is a line too: never close it there, omac asks the user. Remove a line, or hand one to an agent, only when they ask. A line handed to you ends with `checklist` (`done` or `failed`), never by saying so in the chat alone.
 
 ### Notebook
 

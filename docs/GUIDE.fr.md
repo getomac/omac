@@ -96,12 +96,18 @@ elle est terminée, bloquée ou en échec ; dans le cockpit, sur le téléphone 
 allumée tant qu'une veille est active ; *Réglages › Veilles* les liste toutes, celles du compagnon aussi (il pose les
 siennes avec son outil `watch`, pour être réveillé avec sa consigne).
 
-Un projet sans dépôt a une liste *À faire* : une ligne par chose à faire. Écris « Relancer Paul vendredi » et OMAC te le
+*Mes tâches*, dans la barre de gauche, réunit ce que tu as à faire dans tous tes projets, et tes tâches Asana si tu as connecté
+ton compte (*Réglages › Comptes*). Tu y écris une tâche en choisissant son projet, tu en confies une, ou tu la coches : une
+tâche d'Asana se ferme alors aussi dans Asana, et *Annuler* la rouvre. Quand un agent en a fini une, OMAC te demande s'il
+faut la fermer là-bas.
+
+Chaque projet a sa liste *À faire* : une ligne par chose à faire. Écris « Relancer Paul vendredi » et OMAC te le
 rappelle ce jour-là à 9 h, par une carte d'*À traiter* ; ou dis-le au compagnon, qui montre la ligne créée dans sa réponse,
 avec *Annuler*. *Confier* donne une ligne au compagnon, qui s'en occupe dans le chat, ou à un agent, qui travaille à part et
 rend un document ; *Je m'en occupe* la passe seulement en cours. La ligne dit qui l'a et ce qu'il fait, te demande par
 *Répondre*, et passe toute seule en *Fait* une fois le travail vraiment fini, son document à portée. Un agent qui s'arrête ou
-ne peut pas la faire la rend, avec la raison ; *Reprendre la main* l'arrête. Un projet avec un dépôt garde son backlog.
+ne peut pas la faire la rend, avec la raison ; *Reprendre la main* l'arrête. Dans un projet avec un dépôt, sa page apparaît dès la première ligne ; le travail sur le code reste
+dans le backlog.
 
 Les agents d'un projet y *proposent aussi des leçons* (`omac report --lesson "…"`, ou la relecture après un renvoi) : une phrase
 chacune, jamais active tant que tu ne l'as pas acceptée, modifiée ou refusée. Les leçons acceptées (*Projet › Leçons*) sont
@@ -1179,7 +1185,7 @@ liste. `install.sh` installe Claude Code avec son propre installateur (sans
 sudo, il se met à jour seul), sur Linux aussi, et se rabat sur le cask Homebrew sur Mac.
 
 Sur grand écran comme sur téléphone, pas d'en-tête. Sur grand écran, une seule barre à gauche porte
-les vues (Accueil, Agents, À traiter, À lire), puis tes projets : tous ceux que tu as épinglés
+les vues (Accueil, Agents, Mes tâches, À traiter, À lire), puis tes projets : tous ceux que tu as épinglés
 (clic droit sur une tuile, l'épingle d'une ligne de la page Projets ou celle de la page du projet ; les mêmes sur le Mac et
 le téléphone), complétés jusqu'à 4 par les derniers ouverts, chacun son icône sur une tuile de sa couleur, avec un point citron quand un agent t'y attend
 (un clic ouvre le projet), et une grille qui ouvre à côté la liste de tous les projets,
@@ -1190,12 +1196,12 @@ tête) et les Réglages. Sur téléphone, le
 tiroir garde la liste des vues. Dans le panneau d'un projet, sur grand écran, chaque fil du compagnon porte
 dessous ses tâches en cours (un clic ouvre la tâche) ; « Hors fil » liste celles qu'aucun fil n'a lancées et les
 sessions libres. Glisse une tâche sur un fil pour qu'il la pilote (ou ⋯ › *Confier à un fil…*, au téléphone aussi) :
-il lit où elle en est, te le dit en deux lignes, et reçoit ensuite ses nouvelles ; sur « Nouveau fil », un fil à son nom
+il lit où elle en est, te le dit en deux lignes, et reçoit ensuite ses nouvelles ; sur le titre « Fils », un nouveau fil à son nom
 s'ouvre ; dans « Hors fil », elle est détachée. *Annuler* reste proposé quelques secondes. Un fil qui a lancé des tâches porte dans sa barre un switch *Conversation / Tâches* : Tâches montre
 une carte par tâche en cours, celles qui t'attendent d'abord ; tu y réponds, fusionnes, écris à l'agent ou l'arrêtes, et
 un message envoyé te ramène à la conversation. À côté, l'état du fil, *Lire à voix haute* et ⋯ (nombre de messages,
 *Renommer*, *Repartir à neuf*, *Clôturer le fil*). Un clic sur son titre le renomme aussi, sur place : Entrée ou un
-clic ailleurs enregistre, Échap annule, vide lui rend sa première ligne. « Lancer un agent » est à droite du titre « Fils ». Le Backlog et les Réglages
+clic ailleurs enregistre, Échap annule, vide lui rend sa première ligne. En haut du panneau, « Nouvelle tâche » lance un agent dans ce projet ; le + à droite du titre « Fils » (ou la touche N) ouvre un nouveau fil. Le Backlog et les Réglages
 ont chacun un champ de recherche (⌘K y va) ; dans les Réglages, il filtre les
 pages, les onglets d'OMAC et leurs lignes. Les icônes sont des glyphes de JetBrainsMono Nerd
 Font, fines et petites.
@@ -1297,6 +1303,7 @@ La roue dentée en haut à droite (**Settings**, ⌘,) ouvre :
   ont chacun les leurs.
 
 ```sh
+omac start                      # ouvre le cockpit, ou dit quoi ouvrir depuis un autre ordinateur
 omac serve --start --tailscale   # en arrière-plan, sur l'adresse Tailscale du Mac
 omac serve --pair iPad           # un lien pour cet appareil, et son QR code : montré une fois
 omac serve --devices             # les appareils, ajoutés quand, utilisés quand

@@ -7,4 +7,5 @@ tmux sessions while gh waits: 1
 ended: state/done
 gh runs: 1/1, args: auth login --hostname github.com --web --git-protocol https
 active after: camille-acme, switches: 
+git's access to GitHub: auth setup-git --hostname github.com
 logs left: 0

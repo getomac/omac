@@ -76,10 +76,12 @@ export type ChecklistLine = {
   hands: '' | 'user' | 'companion' | 'agent'; handedAt: number | null; step: '' | 'asked' | 'starting' | 'live'; session: string; message: string; thread: string;
   nudgedAt: number | null; missingAt: number | null; waits: string; doing: string; artifact: number | null; result: string; doneAt: number | null;
   back: '' | 'start' | 'cut' | 'stopped' | 'gone' | 'silent' | 'failed' | 'unsent'; backText: string; deleted: boolean; rev: number;
+  // A task of another tool (#2109): which one ('' omac's own), its id and page there; CLOSEDAT: closed there too.
+  source: string; outsideId: string; outsideLink: string; closedAt: number | null;
 };
-// ROOTS: the projects that have one; LINES: theirs, open and last done; DONE: how many are done, by project; REMOVED: the lines removed lately; SESSIONS: those lines
+// PROJECTS: every one a line may be written in, by its name; ROOTS: those whose page shows; LINES: every project's, open and last done, and the tasks of other tools ever handed; DONE: how many are done, by project; REMOVED: the lines removed lately; SESSIONS: those lines
 // were handed to, by their folder.
-export type Checklists = { roots: string[]; lines: ChecklistLine[]; done: Record<string, number>; removed: number[]; sessions: string[] };
+export type Checklists = { projects: { root: string; label: string }[]; roots: string[]; lines: ChecklistLine[]; done: Record<string, number>; removed: number[]; sessions: string[] };
 
 export type QaCriterion = { id?: string; criterion: string; status: 'ok' | 'ko' | 'unknown'; proof: string };
 export type QaVerdict = {
@@ -145,5 +147,5 @@ export type TaskEvent = { id: string; root: string; path: string; number: number
 
 export type Selected = { kind: 'task'; id: string } | null;
 
-export const VIEWS = ['home', 'dashboard', 'todo', 'agents', 'backlog', 'journal', 'machines', 'quota', 'messages', 'settings', 'project'] as const;
+export const VIEWS = ['home', 'dashboard', 'todo', 'agents', 'backlog', 'journal', 'machines', 'quota', 'messages', 'settings', 'project', 'mytasks'] as const;
 export type View = (typeof VIEWS)[number];

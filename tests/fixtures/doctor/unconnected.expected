@@ -1,0 +1,12 @@
+
+First steps
+  ✓ Nothing left: an agent signed in, the cockpit runs, a project is there
+first steps: status 0
+
+GitHub and agents
+  ✓ Agents: claude
+
+Optional (only some projects need it)
+  - GitHub is not connected: only for a project whose code is on GitHub (its issues, PRs and tasks)
+      in the cockpit's Settings › GitHub, or gh auth login
+problems: 0

@@ -146,7 +146,7 @@ export function DeliveryFoot({ task, actions, lead, also, busy = false, busyLabe
   const label = (action: DeliveryAction) => (action === 'test' && test?.run ? t('delivery.test_rerun') : LABELS[action]());
   const commits = unpushedCommits(task);
   return (
-    <div className="ctx-foot" onClick={keepOpen}>
+    <div className="ctx-foot" data-foot onClick={keepOpen}>
       <PushFailed task={task} />
       {committing ? <CommitForm path={task.path} proposed={proposed} onCancel={() => setCommitting(false)} onSend={(message) => { setCommitting(false); onCommit(message); }} /> : null}
       <div className="ctx-foot-actions">

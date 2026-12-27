@@ -30,6 +30,8 @@ cmd_help() {
   cat <<'USAGE'
 omac — OMAC command layer (Orchestrated Multi-Agent Coding)
 
+  omac start [--no-open]    Open the cockpit: started if needed, waited for, then in the browser; without a
+                            screen, the address to open from your computer (--no-open: only say it)
   omac keys [--list|--md]   Print the keybindings
   omac keys --bindings      OMAC's keys in force (key, command, description),
                             for a window manager to bind
@@ -137,7 +139,7 @@ omac — OMAC command layer (Orchestrated Multi-Agent Coding)
   omac report [--status S] [--summary T] [--question T --option T…] …
                             An agent's report when it stops, for the cockpit (omac report --help)
   omac doctor               Check the setup and say how to fix what is missing
-  omac startup              Launch omac watch and omac serve (at login)
+  omac startup              Launch omac watch and omac serve, silently (what the login runs)
   omac settings-app         Open OMAC's Settings
   omac settings map [SEARCH] Where a setting lives, its help, its key and the cockpit link that opens it
   omac config get|set|unset OMAC_KEY [VALUE] | list OMAC_KEY…
@@ -218,6 +220,7 @@ case "${1:-help}" in
   free) shift; cmd_free "$@" ;;
   metier) shift; cmd_metier "$@" ;;
   batch) shift; cmd_batch "$@" ;;
+  start) shift; cmd_start "$@" ;;
   startup) shift; cmd_startup "$@" ;;
   doctor) shift; cmd_doctor "$@" ;;
   settings-app) shift; cmd_dashboard --settings ;;

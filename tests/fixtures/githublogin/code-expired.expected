@@ -5,4 +5,5 @@ tmux sessions while gh waits: 1
 ended: state/failed|output/Failed to authenticate via web browser: This code has expired
 gh runs: 1/1, args: auth login --hostname github.com --web --git-protocol https
 active after: none, switches: 
+git's access to GitHub: untouched
 logs left: 0

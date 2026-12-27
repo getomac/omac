@@ -131,8 +131,8 @@ export function StartForm({ issue, focus, groupNumbers, batch = false, submit, p
     const answer = await act(startVerb, fields);
     if (answer === null) {
       knownJobs.current = null;
-      const refused = toasts.get();
-      if (refused.bad && refused.shown >= sentAt) setError(refused.text);
+      const refused = toasts.get().list.find((one) => one.bad && one.shown >= sentAt);
+      if (refused) setError(refused.text);
     }
     setStarting(false);
   };

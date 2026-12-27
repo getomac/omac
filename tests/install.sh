@@ -4,9 +4,9 @@
 # /bin/bash 3.2) without git, curl, tmux or jq, and a stub brew that installs
 # what it is asked for (git, jq and curl linked from this machine, the rest as
 # stubs that succeed). launchctl, open and osascript are stubs too, tmux's
-# sockets are in the sandbox, and omac serve listens from port 17685. macOS only,
-# except the shared VPS (#889), which runs anywhere.
-#   ask    a bare Mac answering no: a question per missing tool, nothing installed
+# sockets are in the sandbox, and omac serve listens from port 17685. A bare Mac
+# (ask, yes, app, worker) is tested on a Mac only, the rest anywhere.
+#   ask    a bare Mac answering no: one question that names every missing tool, nothing installed
 #   yes    a bare Mac with --yes: every tool installed, the cockpit in the
 #          browser, and omac doctor clean once signed in (gh's stub is, and a
 #          Claude credentials file stands for /login)
@@ -14,6 +14,9 @@
 #          is not opened
 #   linux  uname says Linux: apt-get (a stub, as sudo) installs the missing tools, then on;
 #          linux-no: the answer is no, and it stops on the command to run
+#   screen Linux on a terminal (#2111): one question, the bar, the detail in the log, the cockpit's address at the end; run
+#          again, nothing asked; screen-no: refused; screen-fails: a build that fails; screen-lines: without colours;
+#          screen-narrow: 60 columns, in French, ~/.local/bin not on the PATH; plain: no terminal, the lines the Mac app reads
 #   server uname says Linux, no desktop, node 24 downloaded from a local copy of
 #          nodejs.org, its checksum verified (a wrong one installs nothing)
 #   worker --worker URL TOKEN (#1178): what a worker needs, joined and started with
@@ -38,18 +41,18 @@ fail() { printf 'FAIL %s\n' "$*"; failures=$((failures + 1)); }
 stub() { printf '#!/bin/sh\n%s\n' "${3:-exit 0}" > "$1/$2"; chmod +x "$1/$2"; }
 
 sandbox() {
-  local box="$root/$1" tool
+  local box="$root/$1" tools
   mkdir -p "$box/home" "$box/omac" "$box/sys" "$box/stubs" "$box/brewbin"
   (cd "$here" && git ls-files -z -co --exclude-standard | tar --null -T - -cf -) | tar -xf - -C "$box/omac"
-  for tool in /usr/sbin/* /sbin/* /usr/bin/* /bin/*; do
-    case "${tool##*/}" in git|curl|tmux|jq) continue ;; esac
-    ln -sf "$tool" "$box/sys/${tool##*/}"
-  done
+  for tools in /usr/sbin /sbin /usr/bin /bin; do ln -sfn "$tools"/* "$box/sys/"; done
+  rm -f "$box/sys/git" "$box/sys/curl" "$box/sys/tmux" "$box/sys/jq"
   stub "$box/stubs" launchctl
   stub "$box/stubs" sudo 'exec "$@"'
   stub "$box/stubs" apt-get 'echo "$*" >> "$SANDBOX/apt.log"'
   stub "$box/stubs" open
   stub "$box/stubs" osascript
+  stub "$box/stubs" systemctl 'exit 1'
+  stub "$box/stubs" loginctl
   cat > "$box/stubs/brew" <<'BREW'
 #!/bin/sh
 echo "$*" >> "$SANDBOX/brew.log"
@@ -60,8 +63,34 @@ real=$(PATH=$SANDBOX_HOST_PATH; command -v "$tool")
 case "$tool" in git|jq|curl) [ -n "$real" ] && exec ln -s "$real" "$SANDBOX/brewbin/$tool" ;; esac
 case "$tool" in node) printf '#!/bin/sh\necho 24\n' > "$SANDBOX/brewbin/$tool" ;; *) printf '#!/bin/sh\nexit 0\n' > "$SANDBOX/brewbin/$tool" ;; esac
 chmod +x "$SANDBOX/brewbin/$tool"
+[ "$tool" != node ] || cp "$SANDBOX/npm-stub" "$SANDBOX/brewbin/npm"
 BREW
   chmod +x "$box/stubs/brew"
+  # npm: the packages in, the front built; FAIL_BUILD: it stops.
+  stub "$box" npm-stub 'echo "$*" >> "$SANDBOX/npm.log"
+case "$1" in
+  ci) mkdir -p node_modules ;;
+  run) [ ! -e "$SANDBOX/fail-build" ] || { echo "vite: no space left on device" >&2; exit 1; }; mkdir -p dist.next; echo page > dist.next/index.html ;;
+esac'
+}
+
+# A Linux machine with node 24, whose omac serve is a server that answers 401, and curl and jq of this machine.
+linux_sandbox() {
+  local box="$root/$1"
+  sandbox "$1"
+  stub "$box/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+  stub "$box/stubs" sudo 'case "$1" in -n|-v) exit 0 ;; esac; exec "$@"'
+  ln -s "$(command -v curl)" "$box/stubs/curl"; ln -s "$(command -v jq)" "$box/stubs/jq"
+  cp "$box/npm-stub" "$box/stubs/npm"
+  stub "$box/stubs" node 'case "$*" in *process.versions*) echo 24 ;; *core/server.ts*) exec python3 "$SANDBOX/server.py" "$@" ;; esac'
+  cat > "$box/server.py" <<'SERVER'
+import http.server, sys
+class Answer(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(401); self.end_headers()
+    def log_message(self, *_): pass
+http.server.HTTPServer((sys.argv[-2], int(sys.argv[-1])), Answer).serve_forever()
+SERVER
 }
 
 run() {
@@ -74,9 +103,10 @@ run() {
 # python3 -c "$on_terminal" COMMAND...: COMMAND on a terminal of its own, stdin
 # typed into it up front (macOS's script(1) types an end of file first).
 on_terminal='
-import os, pty, sys
+import fcntl, os, pty, struct, sys, termios
 pid, fd = pty.fork()
 if pid == 0:
+    fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 40, int(os.environ.get("WIDTH", "100")), 0, 0))
     os.execvp(sys.argv[1], sys.argv[1:])
 os.write(fd, sys.stdin.buffer.read())
 while True:
@@ -101,11 +131,12 @@ trap cleanup EXIT
 
 if [ -n "$on_mac" ]; then
 sandbox ask
-yes n | head -n 14 > "$root/ask/answers"
+echo n > "$root/ask/answers"
 run ask python3 -c "$on_terminal" bash "$root/ask/omac/install.sh" < "$root/ask/answers" > "$root/ask/out" 2>&1
-for tool in git node jq tmux curl gh terminal-notifier claude; do
-  grep -q "Install $tool (" "$root/ask/out" || fail "ask: a bare Mac is not asked for $tool"
+for tool in git node jq tmux curl gh terminal-notifier; do
+  grep -q "^    - .*\b$tool\b.*(Homebrew)" "$root/ask/out" || fail "ask: the question does not name $tool"
 done
+[ "$(grep -c 'Go ahead?' "$root/ask/out")" = 1 ] || fail "ask: a bare Mac is not asked once"
 grep -q '^install' "$root/ask/brew.log" 2>/dev/null && fail "ask: brew installed though every answer was no: $(tr '\n' ',' < "$root/ask/brew.log")"
 
 sandbox yes
@@ -123,52 +154,6 @@ run app bash "$root/app/omac/install.sh" --yes --no-browser > "$root/app/out" 2>
 [ -s "$root/app/open.log" ] && fail "app: --no-browser opened the cockpit: $(cat "$root/app/open.log")"
 grep -q "Opening the cockpit" "$root/app/out" && fail "app: --no-browser says it opens the cockpit"
 
-sandbox linux
-stub "$root/linux/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
-stub "$root/linux/stubs" node 'echo 18'
-run linux bash "$root/linux/omac/install.sh" > "$root/linux/out" 2>&1 || fail "linux: install.sh exits $?: $(tail -n 5 "$root/linux/out")"
-grep -qx "update -qq" "$root/linux/apt.log" 2>/dev/null || fail "linux: no apt-get update before the install"
-for tool in git tmux jq curl; do
-  grep -Eq "^install -y -qq .*(^| )$tool( |$)" "$root/linux/apt.log" 2>/dev/null || fail "linux: apt-get does not install $tool: $(cat "$root/linux/apt.log" 2>/dev/null)"
-done
-grep -q "OMAC needs node 24 or newer: sudo apt install nodejs" "$root/linux/out" || fail "linux: no package to install for a node older than 24"
-grep -q "OMAC is installed" "$root/linux/out" || fail "linux: install.sh stops before the end"
-
-sandbox linux-no
-stub "$root/linux-no/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
-echo n | run linux-no python3 -c "$on_terminal" bash "$root/linux-no/omac/install.sh" > "$root/linux-no/out" 2>&1 && fail "linux-no: install.sh goes on without git, tmux, jq and curl"
-grep -q "OMAC needs .*git.*: sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq .*git" "$root/linux-no/out" || fail "linux-no: no command to run: $(tail -n 3 "$root/linux-no/out")"
-[ -s "$root/linux-no/apt.log" ] && fail "linux-no: apt-get ran though the answer was no: $(cat "$root/linux-no/apt.log")"
-grep -q "OMAC is installed" "$root/linux-no/out" && fail "linux-no: install.sh says it is installed"
-
-fake_node_dist() {
-  local dist="$1" arch="$2" bad="${3:-}" name="node-v24.0.0-linux-$2" sum
-  mkdir -p "$dist/$name/bin"
-  printf '#!/bin/sh\necho 24\n' > "$dist/$name/bin/node"
-  printf '#!/bin/sh\ncase "$*" in *pnpm*) echo "$*" >> "$SANDBOX/npm.log" ;; *) exit 1 ;; esac\n' > "$dist/$name/bin/npm"
-  chmod +x "$dist/$name/bin/node" "$dist/$name/bin/npm"
-  tar -czf "$dist/$name.tar.gz" -C "$dist" "$name"
-  sum=$(shasum -a 256 "$dist/$name.tar.gz" | cut -d' ' -f1)
-  [ -z "$bad" ] || sum=$(printf '%064d' 0)
-  printf '%s  %s.tar.gz\n' "$sum" "$name" > "$dist/SHASUMS256.txt"
-}
-
-for variant in good bad; do
-  sandbox "server-$variant"
-  stub "$root/server-$variant/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
-  stub "$root/server-$variant/stubs" node 'echo 18'
-  ln -s "$(command -v curl)" "$root/server-$variant/stubs/curl"
-  case "$(uname -m)" in arm64|aarch64) arch=arm64 ;; *) arch=x64 ;; esac
-  if [ "$variant" = good ]; then fake_node_dist "$root/server-$variant/dist" "$arch"; else fake_node_dist "$root/server-$variant/dist" "$arch" bad; fi
-  run "server-$variant" env OMAC_NODE_DIST="file://$root/server-$variant/dist" bash "$root/server-$variant/omac/install.sh" > "$root/server-$variant/out" 2>&1 \
-    || fail "server-$variant: install.sh exits $?: $(tail -n 5 "$root/server-$variant/out")"
-  grep -q "What is left, in order" "$root/server-$variant/out" || fail "server-$variant: no list of what is left"
-done
-[ "$(run server-good "$root/server-good/home/.local/bin/node")" = 24 ] || fail "server: node 24 is not in ~/.local/bin"
-grep -qx "install -g pnpm --prefix $root/server-good/home/.local" "$root/server-good/npm.log" 2>/dev/null || fail "server: pnpm is not installed in ~/.local"
-[ -e "$root/server-bad/home/.local/bin/node" ] && fail "server: a node with a wrong checksum was installed"
-grep -q "OMAC needs node 24 or newer" "$root/server-bad/out" || fail "server: a wrong checksum is not warned about"
-
 sandbox worker
 run worker bash "$root/worker/omac/install.sh" --yes --worker https://vps.example.ts.net 0123abcd > "$root/worker/out" 2>&1 || fail "worker: install.sh --worker exits $?: $(tail -n 5 "$root/worker/out")"
 for formula in git node jq tmux curl gh "--cask claude-code"; do
@@ -183,6 +168,112 @@ run worker omac doctor > "$root/worker/doctor" 2>&1
 grep -q "Worker" "$root/worker/doctor" && ! grep -q "omac serve)" "$root/worker/doctor" || fail "worker: omac doctor is not a worker's: $(head -n 40 "$root/worker/doctor")"
 
 fi
+
+sandbox linux
+stub "$root/linux/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+stub "$root/linux/stubs" node 'echo 18'
+run linux bash "$root/linux/omac/install.sh" > "$root/linux/out" 2>&1 && fail "linux: install.sh goes on without a node omac runs on"
+grep -qx "update -qq" "$root/linux/apt.log" 2>/dev/null || fail "linux: no apt-get update before the install"
+for tool in git tmux jq curl; do
+  grep -Eq "^install -y -qq (.* )?$tool( |$)" "$root/linux/apt.log" 2>/dev/null || fail "linux: apt-get does not install $tool: $(cat "$root/linux/apt.log" 2>/dev/null)"
+done
+grep -q "OMAC needs node 24 or newer: sudo apt install nodejs" "$root/linux/out" || fail "linux: no package to install for a node older than 24"
+grep -q "OMAC is installed" "$root/linux/out" && fail "linux: install.sh says it is installed without node"
+
+sandbox linux-no
+stub "$root/linux-no/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+echo n | run linux-no python3 -c "$on_terminal" bash "$root/linux-no/omac/install.sh" > "$root/linux-no/out" 2>&1 && fail "linux-no: install.sh goes on without git, tmux, jq and curl"
+grep -q "^    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq .*git" "$root/linux-no/out" || fail "linux-no: no command to run: $(tail -n 3 "$root/linux-no/out")"
+[ -s "$root/linux-no/apt.log" ] && fail "linux-no: apt-get ran though the answer was no: $(cat "$root/linux-no/apt.log")"
+grep -q "OMAC is installed" "$root/linux-no/out" && fail "linux-no: install.sh says it is installed"
+
+fake_node_dist() {
+  local dist="$1" arch="$2" bad="${3:-}" name="node-v24.0.0-linux-$2" sum
+  mkdir -p "$dist/$name/bin"
+  printf '#!/bin/sh\necho 24\n' > "$dist/$name/bin/node"
+  printf '#!/bin/sh\nexec "$SANDBOX/npm-stub" "$@"\n' > "$dist/$name/bin/npm"
+  chmod +x "$dist/$name/bin/node" "$dist/$name/bin/npm"
+  tar -czf "$dist/$name.tar.gz" -C "$dist" "$name"
+  sum=$({ sha256sum "$dist/$name.tar.gz" 2>/dev/null || shasum -a 256 "$dist/$name.tar.gz"; } | cut -d' ' -f1)
+  [ -z "$bad" ] || sum=$(printf '%064d' 0)
+  printf '%s  %s.tar.gz\n' "$sum" "$name" > "$dist/SHASUMS256.txt"
+}
+
+for variant in good bad; do
+  sandbox "server-$variant"
+  stub "$root/server-$variant/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+  stub "$root/server-$variant/stubs" node 'echo 18'
+  ln -s "$(command -v curl)" "$root/server-$variant/stubs/curl"
+  case "$(uname -m)" in arm64|aarch64) arch=arm64 ;; *) arch=x64 ;; esac
+  if [ "$variant" = good ]; then fake_node_dist "$root/server-$variant/dist" "$arch"; else fake_node_dist "$root/server-$variant/dist" "$arch" bad; fi
+  run "server-$variant" env OMAC_NODE_DIST="file://$root/server-$variant/dist" bash "$root/server-$variant/omac/install.sh" --no-browser > "$root/server-$variant/out" 2>&1; echo $? > "$root/server-$variant/status"
+done
+[ "$(cat "$root/server-good/status")" = 0 ] || fail "server-good: install.sh fails: $(tail -n 5 "$root/server-good/out")"
+[ "$(cat "$root/server-bad/status")" = 1 ] || fail "server-bad: install.sh goes on with no node"
+[ "$(run server-good "$root/server-good/home/.local/bin/node")" = 24 ] || fail "server: node 24 is not in ~/.local/bin"
+grep -qx "install -g pnpm --prefix $root/server-good/home/.local" "$root/server-good/npm.log" 2>/dev/null || fail "server: pnpm is not installed in ~/.local"
+[ -e "$root/server-bad/home/.local/bin/node" ] && fail "server: a node with a wrong checksum was installed"
+grep -q "OMAC needs node 24 or newer" "$root/server-bad/out" || fail "server: a wrong checksum is not warned about"
+
+# What a sandbox started stopped, its port free for the next.
+quiet() { pkill -f "$root/$1/"; while pgrep -f "$root/$1/" >/dev/null; do sleep 0.1; done; }
+
+# screen_run BOX ANSWER [NAME=VALUE…]: the installer on a terminal, its question answered; WIDTH, its columns.
+screen_run() {
+  local box="$1" answer="$2"; shift 2
+  printf '%s\n' "$answer" | run "$box" env TERM=xterm-256color LANG=C.UTF-8 DISPLAY=:9 "$@" python3 -c "$on_terminal" bash "$root/$box/omac/install.sh" > "$root/$box/out" 2>&1
+}
+screen_text() { sed $'s/\r/\\\n/g; s/\033\\[[0-9;?]*[A-Za-z]//g' "$root/$1/out"; }
+escape=$(printf '\033')
+
+linux_sandbox screen
+screen_run screen "" || fail "screen: install.sh exits $?: $(screen_text screen | tail -n 5)"
+[ "$(screen_text screen | grep -c 'Go ahead?')" = 1 ] || fail "screen: not one question"
+screen_text screen | grep -q "^    - git, tmux (apt-get, with sudo)" || fail "screen: the question does not say what sudo installs"
+screen_text screen | grep -q "■■■■□□□□.*Installing Claude Code" || screen_text screen | grep -q "■□□□□.*Building the cockpit" || fail "screen: no bar on a real step"
+screen_text screen | grep -q "==>" && fail "screen: the detail runs on the screen"
+grep -q "==> Building the cockpit" "$root/screen/home/.local/state/omac-install.log" || fail "screen: the detail is not in the log"
+screen_text screen | grep -q "Your cockpit is ready: http://127.0.0.1:17685/#token=" || fail "screen: no address at the end: $(screen_text screen | tail -n 5)"
+grep -q "token=" "$root/screen/home/.local/state/omac-install.log" && fail "screen: the log holds the cockpit's token"
+screen_text screen | grep -q "Later, omac start opens it again" || fail "screen: no way back is given"
+quiet screen
+for tool in git tmux gh qrencode claude; do stub "$root/screen/stubs" "$tool"; done
+screen_run screen "" || fail "screen: a second run exits $?"
+screen_text screen | grep -q 'Go ahead?' && fail "screen: a second run asks again with nothing to install"
+quiet screen
+
+linux_sandbox screen-no
+screen_run screen-no n && fail "screen-no: install.sh goes on"
+[ -s "$root/screen-no/apt.log" ] && fail "screen-no: apt-get ran though the answer was no"
+screen_text screen-no | grep -q "^    sudo env .*apt-get install .*git" || fail "screen-no: no command to run"
+
+linux_sandbox screen-fails
+touch "$root/screen-fails/fail-build"
+screen_run screen-fails "" && fail "screen-fails: a build that fails passes"
+for said in "stopped: Building the cockpit" "vite: no space left" "omac-install.log"; do
+  screen_text screen-fails | grep -q "$said" || fail "screen-fails: not said: $said"
+done
+screen_text screen-fails | grep -q "Installed\." && fail "screen-fails: it says it is installed"
+
+linux_sandbox screen-lines
+screen_run screen-lines "" NO_COLOR=1 || fail "screen-lines: install.sh exits $?"
+grep -q "$escape" "$root/screen-lines/out" && fail "screen-lines: escape codes without colours"
+grep -q "^  5/6  Building the cockpit" "$root/screen-lines/out" || fail "screen-lines: no line per step"
+grep -q "Your cockpit is ready" "$root/screen-lines/out" || fail "screen-lines: no address at the end"
+quiet screen-lines
+
+linux_sandbox screen-narrow
+screen_run screen-narrow "" WIDTH=60 OMAC_LANG=fr SHELL=/bin/bash PATH="$root/screen-narrow/stubs:$root/screen-narrow/sys" || fail "screen-narrow: install.sh exits $?"
+screen_text screen-narrow | grep "■" | awk 'length($0) > 60 { exit 1 }' || fail "screen-narrow: the bar is wider than the terminal"
+screen_text screen-narrow | grep -q "Plus tard, ~/.local/bin/omac start le rouvre" || fail "screen-narrow: omac start would not be found in this terminal: $(screen_text screen-narrow | tail -n 5)"
+quiet screen-narrow
+
+linux_sandbox plain
+run plain env DISPLAY=:9 bash "$root/plain/omac/install.sh" --yes > "$root/plain/out" 2>&1 || fail "plain: install.sh exits $?"
+for line in "==> Installing claude with its own installer" "==> Installing OMAC Core's packages" "==> Building the cockpit" "==> Linking "; do
+  grep -q "^$line" "$root/plain/out" || fail "plain: no line for the Mac app: $line"
+done
+grep -q "■\|$escape\|token=" "$root/plain/out" && fail "plain: a bar, escape codes or the token without a terminal"
 
 sandbox worker-linux
 stub "$root/worker-linux/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
@@ -213,11 +304,18 @@ stub "$root/worker-nobus/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; el
 stub "$root/worker-nobus/stubs" node 'echo 18'
 stub "$root/worker-nobus/stubs" systemctl 'echo "systemctl $*" >> "$SANDBOX/systemctl.log"; [ "$1" = --user ] && { echo "Failed to connect to bus: No medium found" >&2; exit 1; }; exit 0'
 stub "$root/worker-nobus/stubs" loginctl 'case "$1" in show-user) echo no ;; enable-linger) echo "Could not enable linger: Access denied" >&2; exit 1 ;; esac'
-run worker-nobus bash "$root/worker-nobus/omac/install.sh" --worker https://vps.example.ts.net 0123abcd > "$root/worker-nobus/out" 2>&1 \
+# A bare machine: ~/.local/bin is not on its PATH, only on the installer's own once it put claude there.
+ln -s "$(command -v curl)" "$root/worker-nobus/stubs/curl"
+printf 'mkdir -p "$HOME/.local/bin"; printf "#!/bin/sh\\n" > "$HOME/.local/bin/claude"; chmod +x "$HOME/.local/bin/claude"\n' > "$root/worker-nobus/claude.sh"
+bare_path="$root/worker-nobus/stubs:$root/worker-nobus/sys"
+run worker-nobus env PATH="$bare_path" SHELL=/bin/bash OMAC_CLAUDE_INSTALL_URL="file://$root/worker-nobus/claude.sh" \
+  bash "$root/worker-nobus/omac/install.sh" --worker https://vps.example.ts.net 0123abcd > "$root/worker-nobus/out" 2>&1 \
   && fail "worker-nobus: install.sh --worker succeeds with no systemd session"
 grep -q "loginctl enable-linger ${USER:-omac}" "$root/worker-nobus/out" && grep -q "ssh ${USER:-omac}@" "$root/worker-nobus/out" \
   || fail "worker-nobus: install.sh does not say to log in over SSH and turn linger on: $(tail -n 5 "$root/worker-nobus/out")"
 grep -q "enable --now" "$root/worker-nobus/systemctl.log" 2>/dev/null && fail "worker-nobus: systemctl enable is run with no bus"
+grep -qs '\.local/bin' "$root"/worker-nobus/home/.bash* || fail "worker-nobus: ~/.local/bin is not put on the shell's PATH"
+grep -q "open a new terminal to run omac" "$root/worker-nobus/out" || fail "worker-nobus: install.sh does not say omac needs a new terminal"
 run worker-nobus omac worker install > "$root/worker-nobus/install" 2>&1 && fail "worker-nobus: omac worker install succeeds with no systemd session"
 grep -q "loginctl enable-linger ${USER:-omac}" "$root/worker-nobus/install" || fail "worker-nobus: omac worker install does not say what to do: $(cat "$root/worker-nobus/install")"
 
@@ -384,4 +482,4 @@ grep -q '^deluser' "$root/shared/cmd.log" && fail "shared: --yes deleted the use
 grep -q 'deluser --remove-home omac' "$root/shared/out3" || fail "shared: no way to delete the user is given"
 
 [ "$failures" -eq 0 ] || { echo "$failures failure(s); outputs in $root"; exit 1; }
-echo "install.sh: ${on_mac:+a bare Mac (asked, --yes, omac doctor), Linux, a server and a Mac worker, }a Linux worker and the shared VPS pass"
+echo "install.sh: ${on_mac:+a bare Mac (asked, --yes, omac doctor), a Mac worker, }Linux, its screen, a server, a Linux worker and the shared VPS pass"

@@ -99,12 +99,17 @@ ready, it asks a question, its PR opens, is ready to merge or conflicts, it is d
 on the phone or on Slack, once. The bell stays lit while a watch is on; *Settings › Watches* lists them all, the
 companion's too (it sets its own with its `watch` tool, to be woken with its instruction).
 
-A project without a repository has a *Checklist*: what you have to do, a line each. Write « Call Paul on Friday » and OMAC
+*My tasks*, in the left bar, brings together what you have to do in every project, and your Asana tasks once your account is
+connected (*Settings › Accounts*). Write a task there and pick its project, hand one over, or tick it: an Asana task is then
+closed in Asana too, and *Undo* opens it again. When an agent finished one, OMAC asks you whether to close it there.
+
+Each project has a *Checklist*: what you have to do, a line each. Write « Call Paul on Friday » and OMAC
 reminds you that day at 9:00, on a card of *To do*; or tell the companion, which writes the line in its answer, with
 *Undo*. *Hand over* gives a line to the companion, which does it in the chat, or to an agent, which works apart and hands
 in a document; *I'll do it* only marks it in progress. The line says who has it and what they do, asks you with *Answer*,
 and goes to *Done* by itself once the work is really finished, its document at hand. An agent that stops or cannot do it
-gives the line back, with the reason; *Take it back* stops it. A project with a repository keeps its backlog instead.
+gives the line back, with the reason; *Take it back* stops it. In a project with a repository, its page appears with the first line; work on the code stays in the
+backlog.
 
 On a Mac, OMAC's notifications (`omac watch`, the commands) go through
 `terminal-notifier`, and a click only brings the already open cockpit window
@@ -1212,6 +1217,7 @@ The gear at the top right (**Settings**, ⌘,) opens:
   JetBrains alone, Space Grotesk + Inter, the system's). Kept in the browser: the iPad and the Mac each have their own.
 
 ```sh
+omac start                      # opens the cockpit, or says what to open from another computer
 omac serve --start --tailscale   # in the background, on the Mac's Tailscale address
 omac serve --pair iPad           # a link for this device, and its QR code: shown once
 omac serve --devices             # the devices, when added, when last used

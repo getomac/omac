@@ -103,13 +103,14 @@ export function PanelRow({ icon, lead, number, label, count, warn, on, title, on
 }
 
 // A group of lines under its label and its COUNT; ID given, it folds, and stays as you left it on this device. TOOLS: its buttons, beside the label.
-export function PanelGroup({ id, label, count, tools, children }: { id?: string; label: string; count?: number; tools?: ReactNode; children: ReactNode }) {
+// DROP: what its label means to a line dragged onto it (data-drop), folded or not.
+export function PanelGroup({ id, label, count, tools, drop, children }: { id?: string; label: string; count?: number; tools?: ReactNode; drop?: string; children: ReactNode }) {
   const key = `panel:${id}`;
   const folded = useSelector(ui, (state) => !!id && isFolded(state.folded, key));
   const toggle = useCallback(() => foldGroup(key), [key]);
   return (
     <section className={`sp-group${folded ? ' shut' : ''}`} aria-label={label}>
-      <div className="sp-lab">
+      <div className="sp-lab" data-drop={drop}>
         {id ? <button type="button" className="sp-fold" aria-expanded={!folded} onClick={toggle}><span>{label}</span><Glyph name="chevron" /></button> : <span className="sp-fold">{label}</span>}
         {tools}
         {count ? <span className="sp-n">{count}</span> : null}

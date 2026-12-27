@@ -171,6 +171,39 @@ gh_env_use() {
   return 0
 }
 
+# ── Who signs the commits (#2111) ────────────────────────────────────────────
+# Read from git's configuration, never from `git var`: a machine with a full host name gives an address git makes up.
+git_identity_set() { ( cd / && command git config --get "user.$1" 2>/dev/null ); }
+
+# `omac github identity`, KEY<TAB>VALUE: state known, or missing with the name and email to propose, what is set already as
+# it is (name_set, email_set) and the rest from gh's active account, its private address unless the user types another.
+github_identity() {
+  local name email id="" login="" full=""
+  name=$(git_identity_set name); email=$(git_identity_set email)
+  if [ -n "$name" ] && [ -n "$email" ]; then printf 'state\tknown\nname\t%s\nemail\t%s\n' "$name" "$email"; return 0; fi
+  IFS=$'\037' read -r id login full < <(env -u GH_TOKEN -u GITHUB_TOKEN gh api user --jq '[.id, .login, (.name // "")] | map(tostring) | join("\u001f")' 2>/dev/null)
+  printf 'state\tmissing\nname\t%s\nemail\t%s\n' "${name:-${full:-$login}}" "${email:-${id:+$id+$login@users.noreply.github.com}}"
+  [ -z "$name" ] || printf 'name_set\t1\n'
+  [ -z "$email" ] || printf 'email_set\t1\n'
+}
+
+# `omac github identity-set NAME EMAIL`: git's global identity, only the part that is not set: one already there is never
+# replaced.
+github_identity_set() {
+  local name="${1:-}" email="${2:-}"
+  case "$name" in ''|-*|*[\<\>]*|*$'\n'*) echo "a name is needed, without < nor >" >&2; return 1 ;; esac
+  [[ "$email" =~ ^[^[:space:]\<\>@-][^[:space:]\<\>@]*@[^[:space:]\<\>@]+$ ]] || { echo "not an email address: $email" >&2; return 1; }
+  [ -n "$(git_identity_set name)" ] || command git config --global user.name "$name" || return 1
+  [ -n "$(git_identity_set email)" ] || command git config --global user.email "$email"
+}
+
+# git asks gh for GitHub's password (gh auth git-credential) once an account is signed in here: gh sets it up by itself only
+# in a terminal, where it can ask. What answers for github.com already stays.
+github_git_access() {
+  [ -z "$(cd / && command git config --get-urlmatch credential.helper https://github.com 2>/dev/null)" ] || return 0
+  env -u GH_TOKEN -u GITHUB_TOKEN gh auth setup-git --hostname github.com >/dev/null 2>&1
+}
+
 # Every gh call omac makes runs as the account of the repo it runs in ($PWD);
 # outside a repo, as the project loaded last.
 gh() {

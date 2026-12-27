@@ -6,6 +6,20 @@ lang.en	English
 lang.fr	Français
 # Agents: the language they speak with the user, named in English (their briefs are in English)
 agent.language	English
+# omac start (packages/cockpit/lib/start.sh)
+start.starting	Starting omac…
+start.ready	Your cockpit is ready: {url}
+start.opening	Opening it in your browser.
+start.setup	Claude and GitHub are set up there.
+start.ready_away	Your cockpit is ready, on Tailscale:
+start.ready_ssh	Your cockpit is ready. On your computer, run:
+start.ssh_address	ADDRESS is the one you use to reach this machine over SSH.
+start.then_open	Then, while it stays connected, open:
+start.worker	This machine works for another omac: open your cockpit at {url}
+start.failed	omac did not start.
+start.hung	omac runs but does not answer: omac serve --stop, then omac start.
+start.failed.next	omac doctor says how to fix it. The whole log: {log}
+start.no_argument	omac start opens the cockpit, it takes no argument. A task is started from the cockpit.
 login.hint	On the Mac, pair this device (omac serve --pair NAME, or Settings › Share to device) and paste the address it gives (…/#token=…), or just its token.
 login.placeholder	https://…/#token=… or the token
 login.connect	Connect
@@ -767,7 +781,9 @@ panel.side	Panel of what is open
 panel.fold	Fold the panel
 panel.unfold	Open the panel
 panel.usage_week	This week's usage
+panel.new_task	New task
 panel.new_thread	New thread
+panel.new_thread_key	New thread (N)
 panel.new_thread_hint	Write to the companion: your message opens a thread.
 panel.threads	Threads
 panel.threads_none	No thread yet.
@@ -4191,16 +4207,10 @@ home.points.other	{n} things to handle
 home.meetings.one	{n} meeting
 home.meetings.other	{n} meetings
 home.meeting_first	({title} at {time})
-home.asana.one	{n} Asana task
-home.asana.other	{n} Asana tasks
-home.asana_due	due
-home.asana_today	of the day
 home.stat.todo	To do
 home.stat.mails	Mails
 home.stat.meetings	Meetings
-home.stat.asana_today	Asana today
 home.stat.meetings_tomorrow	Meetings tomorrow
-home.stat.asana_tomorrow	Asana tomorrow
 home.stat.tonight	Left tonight
 home.live	At work
 home.retry	Try again
@@ -4236,20 +4246,8 @@ home.agenda.join	Join
 home.agenda.all_day	All day
 home.in.minutes	{n} min
 home.in.hours	{h} h {m}
-home.asana.title	Asana
-home.asana.mine	My tasks
-home.asana.count	{n} due
-home.asana.open	Open in Asana
-home.asana.empty	No task due this week.
-home.asana.group.today	Today
-home.asana.group.today_evening	Still today
-home.asana.group.week	This week
-home.asana.group.late	Late
-home.asana.group.tomorrow	Tomorrow
 home.absent.google	Google is not connected: your calendar will show here.
-home.absent.asana	Asana is not connected: your tasks due will show here.
 home.absent.connect	Connect in Settings › Accounts
-home.failed.asana_refused	Your Asana key no longer works. Replace it to see your tasks again.
 home.failed.google_refused	Google no longer gives access to your calendar. Connect your account again.
 home.failed.quota	{name} asks to wait. Come back in a few minutes.
 home.failed.unreachable	{name} is not answering right now. Try again in a few minutes.
@@ -4289,7 +4287,7 @@ first.claude.ko_timeout	The time to paste the code ran out. Start again: Claude 
 first.claude.ko_claude	Claude stopped the connection before the end. Try again; if it happens again, ask the person who gave you omac.
 first.claude.code_refused	Claude did not recognise this code.
 first.claude.restart	ask for a new one.
-first.claude.missing	Claude is not installed on this computer yet. Ask the person who gave you omac.
+first.claude.missing	Claude Code is not on the machine where omac runs. Run this command in its terminal, then reload this page.
 first.claude.ok	Your Claude account
 first.google.desc	Read only, your mail and your calendar.
 first.google.run	Pick the account to follow in the Google page that just opened, then allow both accesses. This window updates by itself.
@@ -4315,7 +4313,13 @@ first.github.step_copy	Copy this code.
 first.github.step_open	Open GitHub, paste it and authorize omac.
 first.github.waiting	Waiting for your approval on GitHub…
 first.github.ko	The GitHub sign-in did not complete. Start again: you will get a new code. You can also go on without it.
-first.github.missing	GitHub's tool is missing on this computer. Copy this command into the Terminal application, then come back here.
+first.github.missing	GitHub's tool is missing on the machine where omac runs. Run this command in its terminal, then come back here.
+first.github.identity	Who signs your commits?
+first.github.identity_why	Your agents deliver their work under this name.
+first.github.identity_private	This GitHub address stands for yours, which stays private.
+first.github.identity_name	Name
+first.github.identity_email	Email
+first.github.identity_save	Sign with this
 first.github.which	Which repositories will your agents work on?
 first.github.each	Each one becomes a project in omac. You can add others later.
 first.github.reading	Reading your repositories…
@@ -5147,6 +5151,7 @@ checklist.todo	Upcoming
 checklist.done	Done
 checklist.more_done	Show {n} more
 checklist.add	Add a line
+checklist.add_hint	Add a line: “Call Paul on Friday”
 checklist.leave_day	Leave the date out ({day})
 checklist.empty	Write what you have to do, omac can take some of it.
 checklist.empty_note	One line is enough. With a day in it, omac reminds you that day.
@@ -5220,4 +5225,56 @@ checklist.chat.added_day	In your checklist, {day}
 checklist.chat.gone	Removed from your checklist
 checklist.chat.done	Done
 checklist.chat.running	In progress
+view.mytasks	My tasks
+rail.mytasks_sub	every project
+mytasks.group.late	Late
+mytasks.group.today	Today
+mytasks.group.week	This week
+mytasks.group.later	Later
+mytasks.group.none	No date
+mytasks.all_projects	All projects
+mytasks.filter	Filter by project
+mytasks.into	Project
+mytasks.added	Added to {project}
+mytasks.no_project	No project in {tool}
+mytasks.which_project	In which project?
+mytasks.no_companion	No project has a companion yet.
+mytasks.no_projects	No project here yet.
+mytasks.no_projects_note	A task belongs to a project: add one first in Projects.
+mytasks.reading	Reading the tasks of your other tools…
+mytasks.more	You have more than 1,000 tasks in {tool}: only the first ones show.
+mytasks.unread.core	The tasks of your other tools could not be read.
+mytasks.unread.refused	Your {tool} key no longer works: replace it.
+mytasks.unread.quota	{tool} asks to wait a few minutes.
+mytasks.unread.unreachable	{tool} is not answering.
+mytasks.unread.never	Its tasks are missing here.
+mytasks.unread.since	Its tasks are those of {time}.
+mytasks.again_ok	{tool} is up to date
+mytasks.again_failed	{tool} still could not be read
+mytasks.connect_note	Connect Asana to see its tasks here too.
+mytasks.connect	Connect
+mytasks.close	Close here and in {tool}: {title}
+mytasks.close_short	Close here and in {tool}
+mytasks.reopen	Open again here and in {tool}: {title}
+mytasks.reopen_short	Open again here and in {tool}
+mytasks.closed	Closed here and in {tool}
+mytasks.reopened	Open again here and in {tool}
+mytasks.close_too	It is done. Close it in {tool} too?
+mytasks.close_it	Close
+mytasks.leave	Leave it open
+mytasks.left	It stays open in {tool}
+mytasks.open_in	Open in {tool}
+mytasks.still_open	Still open: {reason}
+mytasks.still_closed	Still closed: {reason}
+mytasks.why.denied	{tool} does not let you change this task.
+mytasks.why.refused	your {tool} key no longer works. Replace it in Settings › Accounts.
+mytasks.why.quota	{tool} asks to wait a few minutes.
+mytasks.why.unreachable	{tool} did not answer.
+mytasks.home_count	{n} this week
+mytasks.home_empty	Nothing due this week.
+home.tasks.one	{n} task
+home.tasks.other	{n} tasks
+home.tasks_today	of the day
+home.stat.tasks_today	Tasks today
+home.stat.tasks_tomorrow	Tasks tomorrow
 proposal.field.reminder.line	Line of the checklist

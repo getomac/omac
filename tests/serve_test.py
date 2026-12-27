@@ -1090,6 +1090,15 @@ class ServeTest(ServerCase):
                          [["github", "login"], ["github", "login-show"], ["github", "login-cancel"]])
         self.assertEqual(self.api("/api/settings", {"verb": "github-login-show", "args": ["x"]})[0], 400)
 
+    def test_who_signs_the_commits_is_read_and_set_by_omac_github(self):
+        self.clear_calls()
+        self.assertEqual(self.api("/api/settings", {"verb": "github-identity"})[0], 200)
+        self.assertEqual(self.api("/api/settings", {"verb": "github-identity-set", "args": ["Camille Durand", "12+camille-dev@users.noreply.github.com"]})[0], 200)
+        self.assertEqual([a for a in self.calls() if a[:1] == ["github"] and a[1].startswith("identity")],
+                         [["github", "identity"], ["github", "identity-set", "Camille Durand", "12+camille-dev@users.noreply.github.com"]])
+        for bad in (["Camille"], ["", "a@b.c"], ["--unset", "a@b.c"], ["Camille <x>", "a@b.c"], ["Camille", "no address"], ["Camille", "-a@b.c"]):
+            self.assertEqual(self.api("/api/settings", {"verb": "github-identity-set", "args": bad})[0], 400, bad)
+
     def test_the_setup_token_of_a_pool_account_goes_to_omac_pool_on_stdin_only(self):
         self.clear_calls()
         self.assertEqual(self.api("/api/secret", {"verb": "pool-token", "args": ["claude-perso"], "secret": "sk-ant-oat01-secret"})[0], 200)

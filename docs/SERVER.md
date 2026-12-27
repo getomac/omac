@@ -59,15 +59,17 @@ without failing anything.
 ### On a headless server
 
 On a Linux server with no desktop (a VPS in the tailnet), `install.sh` installs
-Node 24 (the official binary, checksum verified, in `~/.local`), offers
+Node 24 (the official binary, checksum verified, in `~/.local`), turns on
 `loginctl enable-linger` so `omac watch` and `omac serve` start at boot with no
 one logged in, and sets `OMAC_SERVE_HOST` to the Tailscale address. Plan 4 to 8
 vCPU and 16 GB for a few agents at a time with their builds and Docker, and at
 least 10 GB of free disk (`omac doctor` warns below 10 GB of disk or 2 GB of
-memory). Sign the agents in once from a phone: with Tailscale SSH
-(`sudo tailscale up --ssh`), `ssh <MagicDNS name>` from Termius or Blink, then
-`claude` and `/login`, and `gh auth login` with a fine-grained token limited to
-the repositories omac works on (contents, issues and pull requests). A server
+memory). The installer ends on what to open from your computer, and
+`omac start` says it again: the Tailscale address and its QR code when the server is on your tailnet; else a command
+to run on your computer, `ssh -L 7685:127.0.0.1:7685 you@server`, then the address to open while it stays connected
+(port 7685 must be free on your computer: an omac that runs there holds it). Claude and GitHub are connected in the
+cockpit, no terminal needed; to limit GitHub to some repositories, `gh auth login` with a fine-grained token
+(contents, issues and pull requests). A server
 has no Secret Service: keys typed in Settings go to `~/.local/state/omac/secrets`
 (mode 600); API keys can also go in `agents.env`. Open no port to the Internet:
 `omac serve` only listens on the Tailscale address. `omac doctor` has a "Server"

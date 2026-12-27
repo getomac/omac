@@ -141,7 +141,11 @@ l'étape des comptes, sur la question ; plus loin, là où elle en était.
    `useGithubLogin`), puis les dépôts (`omac github repos` : organisations comprises, archivés exclus, dernier envoi
    d'abord ; dix affichés, une recherche au-delà). Ceux qu'on choisit sont clonés un par un par le Core dans le dossier de
    code (`firstStartRepos.ts`, `first_start.repos`) et deviennent des projets sans fermer l'écran ; un clone refusé dit la
-   raison de git avec Réessayer, un clone coupé par un arrêt d'omac est dit échoué. Sans `gh`, la commande qui l'installe.
+   raison de git avec Réessayer, un clone coupé par un arrêt d'omac est dit échoué. Sans `gh`, la commande du système qui l'installe
+   (`pkg_hint`). Entre les deux, **Qui signe tes commits ?** (#2111) quand git n'a pas d'identité globale sur la machine : le
+   nom du compte et son adresse masquée `ID+compte@users.noreply.github.com`, modifiables, ou Plus tard (`omac github
+   identity`, `identity-set`). Lue dans la configuration de git, jamais par `git var`, qui invente une adresse sur une machine
+   au nom complet ; ce qui est déjà réglé n'est jamais remplacé.
 4. **Mails et agenda** : Google s'ouvre dans un onglet (`back: first-start` au démarrage ; le callback y affiche une page « tu
    peux fermer cet onglet ») et l'écran suit la fin du parcours (`GET /api/credentials/google/flow`) : connecté, un accès
    manquant (Réessayer, ou les mails seuls s'il ne manque que l'agenda), refusé. Sans application Google sur la machine, la
@@ -229,17 +233,16 @@ omac tant que l'ordinateur est allumé et réveillé.
 L'Accueil (#1866, redessiné en #2022, maquette `docs/mockups/cockpit-iso-vues.html`) est la première entrée du rail et la page où le
 cockpit s'ouvre (`/home`, `HomeView` de `packages/cockpit/web/src/Home.tsx`, démos `accueil-matin`, `accueil-soir`,
 `accueil-vide`). Il parle de la journée de l'utilisateur : « Bonjour PRÉNOM » (`OMAC_USER_NAME`), la date et quatre
-chiffres (à traiter, mails, rendez-vous restants, Asana du jour) qui mènent à leur partie. À partir de 17 h (le Core le décide, `packages/cockpit/core/home.ts`, dans le fuseau du
-navigateur), « Bonsoir », une phrase aux liens et cap sur demain : rendez-vous et Asana de demain, « Reste à traiter ce soir », l'agenda de
+chiffres (à traiter, mails, rendez-vous restants, tâches du jour, retards compris) qui mènent à leur partie. À partir de 17 h (le Core le décide, `packages/cockpit/core/home.ts`, dans le fuseau du
+navigateur), « Bonsoir », une phrase aux liens et cap sur demain : rendez-vous et tâches de demain, « Reste à traiter ce soir », l'agenda de
 demain avec ce qui reste ce soir en tête ; à minuit, retour au matin. Dessous : **Au travail** (les agents en cours, un
 clic ouvre la tâche ; « N t'attend » et Agents → la vue Agents ; toujours sur la page, qui n'a pas de panneau, #2044) ; **À traiter**, ses 4 premières cartes, « Encore N » et « Tout voir » ; **Mails du jour**,
 tels que le tri les a classés (« À traiter » en citron, les écartés comptés) → À lire ; **Agenda**, une frise 8 h–23 h avec
 la ligne « maintenant », le prochain rendez-vous dans la couleur de son projet (son lien visio), la liste, demain en une
-ligne ; **Asana**, les tâches par échéance (En retard, replié au-delà de trois, puis Aujourd'hui et Cette semaine ; le soir En retard, Demain,
-Encore aujourd'hui), chacune avec son projet Asana et l'icône du projet omac quand une ressource `asana` du projet le nomme. Agenda et
-Asana sont lus en direct, en lecture seule : le rond d'une tâche l'ouvre dans Asana. Un service sans compte affiche un
-état vide qui mène à Réglages › Comptes ; un service en panne dit pourquoi en mots simples (clé refusée, attente
-demandée, pas de réponse : `failureCause`) et quoi faire. Une seule colonne sous 720 px.
+ligne ; **Mes tâches** (#2109), celles d'omac et d'Asana : En retard, replié au-delà de trois, Aujourd'hui, Cette semaine, chacune avec sa
+case, son projet et « Tout voir » vers la page ; sans compte Asana, celles d'omac, sans message. L'agenda est lu en direct, en
+lecture seule ; sans compte, il affiche un état vide qui mène à Réglages › Comptes, et en panne il dit pourquoi en mots
+simples (accès refusé, attente demandée, pas de réponse : `failureCause`) et quoi faire. Une seule colonne sous 720 px.
 
 ## Le Dashboard (Activité)
 
@@ -370,7 +373,8 @@ décisions qui t'attendent.
   fois : la cloche s'allume tant qu'elle est active, la ligne dit quand elle s'est déclenchée, une croix la retire ;
   Réglages › Veilles les liste toutes, celles du compagnon avec leur consigne. Le carnet du compagnon n'a plus de
   section `watches` : sa reprise (`orchestrator_takeover`) imprime celles qu'omac garde.
-- **La liste « À faire »** (#2108, `docs/mockups/a-faire-projet.html`) : une page des projets sans dépôt, à côté d'Artefacts,
+- **La liste « À faire »** (#2108, `docs/mockups/a-faire-projet.html`) : une page des projets sans dépôt, et des autres dès
+  qu'ils ont une ligne, à côté d'Artefacts,
   Fichiers et Routines. Trois groupes : En cours (ce qui t'attend d'abord), À faire (par date, les retards d'abord), Fait (replié).
   Une ligne s'ouvre sur place : titre, note, date, Supprimer ; au téléphone, Confier y est, et le champ d'ajout est en bas. Le
   jour dit dans la phrase se montre avant l'envoi, un clic le retire. Confier : au compagnon, à un agent, ou « Je m'en
@@ -378,6 +382,14 @@ décisions qui t'attendent.
   traiter. Finie, elle passe seule en Fait, son document au bout ; arrêtée ou ratée, elle revient à faire et dit pourquoi.
   À côté du chat, les quatre prochaines ; rien quand elle est vide (au téléphone, une ligne qui mène à la page). Dite au
   compagnon, la ligne s'affiche dans le chat avec Annuler.
+- **« Mes tâches »** (#2109, `docs/mockups/mes-taches.html`, `/mytasks`) : dans le rail et la barre du téléphone, les lignes « À faire »
+  de tous les projets de l'espace affiché et les tâches d'Asana assignées à la personne, avec son logo. En cours (ce qui
+  t'attend d'abord), En retard, Aujourd'hui, Cette semaine (jusqu'à dimanche), Plus tard, Sans date, Fait (replié). Le champ
+  écrit une ligne d'omac dans le projet choisi à côté ; un filtre par projet est en haut à droite. Une tâche d'Asana se confie par le
+  même menu, qui demande le projet quand le sien n'est relié à aucun ; sa case la ferme aussi dans Asana, sans carte, et
+  Annuler la rouvre. Refusée, elle revient et dit pourquoi. Finie par un agent ou le compagnon, elle demande « La fermer
+  aussi dans Asana ? » : Fermer, ou La laisser ouverte. Titre, note et date se changent dans Asana. Asana en panne : ses
+  dernières tâches lues restent, avec leur heure et « Réessayer » ; clé refusée : le chemin pour la remplacer. Démos `mytasks*`.
 - **Les rappels** (#1740) : une veille à une date plutôt qu'un événement (`time`). Le panneau de la cloche a deux
   onglets, « Sur un événement » et « Me le rappeler… » : dans 1 h, demain 9 h, dans une semaine ou une date au
   choix, « De quoi ? » (facultatif, sinon le titre de la cible) et les canaux. Une carte de « À traiter » n'a pas de
@@ -794,8 +806,13 @@ tâche en worktree (#1122 : le diff complet de la branche depuis sa base, commit
 du champ du chat quand le panneau n'est pas à côté (téléphone, chat seul) : la raison donnée par git, traduite quand
 `pushCause` (`pushFailure.ts`) la reconnaît, et quoi faire. La ligne part au push suivant. La cloche garde les mots de git.
 
-**Une annonce** (`toast`, `Toast.tsx`) tombe du haut de ce qui est visible, clavier ouvert compris : jamais sur le champ ni son
-bouton d'envoi. **Un message refusé** revient dans le champ et reste dans le chat avec *Renvoyer* ; parti de l'un, il quitte
+**Une annonce** (`toast`, `toasts.ts` et `Toast.tsx`, #2112) se pose en bas à droite, à la taille de ses mots ; au téléphone
+(sous 900 px), en haut au centre de ce qui est visible, clavier ouvert compris. Elle ne couvre ni le champ de message ni les
+boutons au pied d'un panneau : elle monte de ce qu'il faut pour être juste au-dessus de ce qui porte `data-foot`
+(`toastLift`) ; un nouveau pied de panneau prend cet attribut. Elle part après 2,5 s, 6 s avec une action, son anneau se
+vidant d'autant ; un échec reste jusqu'à son ×, sa raison sur une seconde ligne quand son texte la sépare (`failureParts`),
+et le même échec redit prend la place du premier. Trois au plus s'empilent, une quatrième fait partir la plus ancienne ; sous
+le pointeur, le focus ou un doigt posé dessus, la pile se déplie et le temps s'arrête pour toutes. **Un message refusé** revient dans le champ et reste dans le chat avec *Renvoyer* ; parti de l'un, il quitte
 l'autre, et ce qui a été tapé entre-temps reste (`resend`, `attaching.ts`).
 
 - **Diff** (`DiffView` en `listed`) : le nombre de fichiers et les totaux, puis une ligne par fichier, repliée ; un clic
@@ -1461,7 +1478,7 @@ projets sont dans le rail ; les compagnons vivent sur l'accueil de leur projet e
   libellés du Start, *Automatique*, ce serveur (le défaut) et chaque worker avec sa place, un worker hors ligne ou pas à
   jour grisé avec sa raison (`launchChoices`, `GET /api/workers`). Un agent démarre une session libre (`free-start`,
   son modèle en 6e argument, la machine en 7e).
-- **Le téléphone** a une barre en bas : Accueil (où il démarre), Agents, Projets, À traiter, chacune avec son compte (`PhoneTabs`,
+- **Le téléphone** a une barre en bas : Accueil (où il démarre), Agents, Projets, Mes tâches, À traiter, chacune avec son compte (`PhoneTabs`,
   `packages/cockpit/web/src/App.tsx`) ; le rond du menu reste au-dessus d'elle pour le reste de la navigation. Le compte
   d'une vue enregistrée vient de son `useCount` (`registerView`, `extend.tsx`).
 

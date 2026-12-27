@@ -6,6 +6,7 @@
 // system's demos. Imported by the product's entry (web/src/main.tsx) before the cockpit starts.
 import { BacklogActions, BacklogList } from './Backlog.tsx';
 import { WrittenLine } from './Checklist.tsx';
+import { MyTasksView, homeTasks } from './MyTasks.tsx';
 import { ContractCard } from './Contract.tsx';
 import { Detail } from './Detail.tsx';
 import { DashboardView } from './DashboardPage.tsx';
@@ -51,6 +52,7 @@ const WorkspaceConnectors = lazyPart(() => import('./WorkspaceConnectors.tsx').t
 
 registerView('dashboard', { list: () => <DashboardView /> });
 registerView('agents', { list: () => <AgentsView />, useCount: useAgentsWaiting });
+registerView('mytasks', { list: () => <MyTasksView /> });
 registerView('backlog', { list: () => <BacklogList /> });
 registerView('project', { list: () => <ProjectsList /> });
 
@@ -152,6 +154,7 @@ extend({
     openComposer(message.root);
   },
   todoSources: [{ useEntries: useIssueEntries }, { useEntries: useReviewEntries }],
+  homeTasks,
   serverNotes: [{ key: 'night', useNote: useNightNote }],
   demos: () => import('./omacDemos.ts'),
   takeover: { useShown: useTaken, Screen: Taken },

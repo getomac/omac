@@ -1,0 +1,4 @@
+  omac runs but does not answer: omac serve --stop, then omac start.
+  omac doctor says how to fix it. The whole log: TMP/state/omac/serve.log
+status 1
+--- calls

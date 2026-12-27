@@ -25,9 +25,9 @@ installer brings the rest (Claude Code too). In a terminal:
 curl -fsSL https://raw.githubusercontent.com/getomac/omac/main/install.sh | bash
 ```
 
-It ends with what is left, in order (sign Claude and GitHub in, a first
-project), and `omac doctor` says it again. No GitHub
-account is needed to install or update OMAC itself.
+It asks one question, installs, and ends on the address of your cockpit, whose
+first steps connect Claude and GitHub and add a project. Later, `omac start`
+opens it again. No GitHub account is needed to install or update OMAC itself.
 The installer's options, updating and uninstalling: [docs/INSTALL.md](docs/INSTALL.md);
 a server, the phone and Tailscale: [docs/SERVER.md](docs/SERVER.md).
 

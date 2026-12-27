@@ -185,7 +185,7 @@ export function Composer({ value, onChange, onSend, onPaste, placeholder, quick 
           ))}
         </div>
       ) : null}
-      <div className={`${value.startsWith('!') ? 'row shell' : value.startsWith('/') ? 'row command' : mentions ? 'row mentions' : 'row'}${opts ? ' opts-open' : ''}${multi ? ' multi' : ''}`}>
+      <div className={`${value.startsWith('!') ? 'row shell' : value.startsWith('/') ? 'row command' : mentions ? 'row mentions' : 'row'}${opts ? ' opts-open' : ''}${multi ? ' multi' : ''}`} data-foot>
         {mentions ? <MentionMirror value={value} marks={marks} field={field} /> : null}
         <textarea
           id="draft"

@@ -9,8 +9,7 @@ Il te faut :
 - **macOS 15** (Sequoia) ou plus récent, et **Homebrew**
   ([brew.sh](https://brew.sh)) : son installation apporte aussi les Command
   Line Tools de Xcode, donc `git`. Ou **Linux** avec `curl` (l'installation apporte le reste, avec `sudo`).
-- **Un agent de code connecté** : l'installation propose Claude Code s'il
-  n'y en a aucun ; connecte-le avec `claude`, puis `/login`.
+- **Un compte Claude** : l'installation apporte Claude Code, le cockpit le connecte.
 
 Dans un terminal :
 
@@ -23,59 +22,59 @@ L'installation clone en HTTPS, sans `gh` ni compte GitHub.
 d'abord `gh auth login`, puis `gh auth setup-git`. Un clone garde le dépôt d'où il vient :
 `omac update`, et l'installation relancée, le suivent.
 
-Ouvre un nouveau terminal (l'installation a mis `~/.local/bin` dans ton
-`PATH`) et vérifie :
+Elle pose une seule question, qui dit ce qu'elle va installer et si `sudo` servira, puis montre une barre qui avance par
+étapes réelles : les outils, Node, Claude Code, les paquets, le cockpit, le service. Elle finit sur l'**adresse de ton
+cockpit**, une fois qu'il répond. Ses premiers pas connectent Claude et GitHub, demandent qui signe tes commits quand git
+ne le sait pas, et lancent une première tâche. Sur un serveur sans écran, elle donne ce qu'il faut ouvrir depuis ton
+ordinateur ([Sur un serveur sans bureau](SERVER.fr.md#sur-un-serveur-sans-bureau)).
 
-```sh
-omac doctor
-```
+Plus tard, `omac start` rouvre le cockpit (dans un terminal ouvert avant l'installation, `~/.local/bin/omac start`).
 
-Sa première section, **First steps**, liste dans l'ordre ce qui reste, la
-liste sur laquelle finit l'installation : connecter Claude (`claude`, puis
-`/login`), GitHub (`gh auth login`) quand un projet est sur GitHub, lancer le cockpit quand aucun service ne
-le fait, et cloner un premier projet dans `~/Dev`. Ce dont seuls certains
-projets ont besoin (Docker, lazygit, lazydocker, un Chrome pour le navigateur
-du QA, et GitHub tant qu'aucun projet n'y est) est rangé à part, sous **Optional**.
+Le détail est dans `~/.local/state/omac-install.log`. Si une étape échoue, l'installation dit laquelle, pourquoi, et la
+fin de ce journal ; relance-la une fois le problème corrigé, ce qui est fait n'est pas refait. Sans terminal, avec
+`NO_COLOR` ou dans un terminal étroit, elle écrit de simples lignes.
+
+`omac doctor` vérifie la machine à tout moment. Sa première section, **First steps**, dit ce qui reste ; ce dont seuls
+certains projets ont besoin (Docker, lazygit, lazydocker, un Chrome pour le navigateur du QA, et GitHub tant qu'aucun
+projet n'y est) est rangé à part, sous **Optional**.
 
 Pour une personne qui n'utilise omac que pour ses mails, son agenda et ses décisions, sans code : le cockpit s'ouvre
 sur ses **Premiers pas** : Claude, ses mails et son agenda, son téléphone, dans l'ordre.
 
 L'installation clone la branche `main` d'OMAC dans `~/.local/share/omac`
 (`OMAC_DIR` pour changer ; [Mises à jour](#mises-à-jour)), ou tourne depuis un clone (`./install.sh`). Sur un Mac, elle a
-besoin de Homebrew, et propose chaque outil qui manque en disant à quoi il
-sert : `git`, `jq`, `tmux`, `curl`, `gh`, `node` (24 ou plus, pour OMAC Core), `terminal-notifier`, et Claude Code
-s'il n'y a aucun agent ; brew installe chacun de ceux auxquels tu dis oui (tous
-avec `--yes`). Elle lie `omac` dans `~/.local/bin` (ajouté au `PATH` dans
-`~/.zshrc` s'il n'y est pas). Le cockpit est dans le navigateur
-(ci-dessous) : rien à compiler ni à signer. Elle propose de lancer
-`omac watch` et `omac serve` à l'ouverture de session, puis ouvre le cockpit.
+besoin de Homebrew, qui apporte chaque outil manquant : `git`, `jq`, `tmux`, `curl`, `gh`, `node` (24 ou plus, pour OMAC
+Core), `terminal-notifier`, et Claude Code si son propre installateur ne marche pas. Elle lie `omac` dans
+`~/.local/bin` (ajouté au `PATH` dans `~/.zshrc` s'il n'y est pas), et lance `omac watch` et `omac serve` à l'ouverture
+de session. Relancée sur une installation où tu as coupé ce démarrage, elle le laisse coupé. Le cockpit est dans le
+navigateur (ci-dessous) : rien à compiler ni à signer.
 
 Ses options se passent après `bash -s --` (`curl -fsSL … | bash -s -- --yes`) :
 
 | Option | Effet |
 | --- | --- |
-| `--yes` | Prendre toutes les réponses par défaut : installer chaque outil qui manque |
+| `--yes` | Ne rien demander : installer chaque outil qui manque |
 | `--branch NOM` | Cloner une autre branche que `main` (ou `OMAC_BRANCH=NOM`) |
-| `--no-browser` | Ne pas ouvrir le cockpit à la fin : l'app Mac ([apps/mac](../apps/mac/README.md)) l'ouvre dans sa fenêtre |
+| `--no-browser` | Ni attendre le cockpit ni donner son adresse : l'app Mac ([apps/mac](../apps/mac/README.md)) l'ouvre dans sa fenêtre |
 
 **Sous Linux**, le même `install.sh` installe le CLI, `omac watch` et
 `omac serve` : le cockpit en fenêtre d'app (et sur l'iPad).
 Il installe les outils qui manquent (git, curl, tmux, jq, sqlite3, perl, lsof, libatomic,
 et gh et qrencode quand il peut) par apt, dnf, pacman ou zypper, avec `sudo` s'il n'est pas root,
-après un oui (`--yes`) ; refusé ou en échec, il s'arrête sur la commande exacte à lancer. Node 24,
+après ton oui (ou `--yes`) ; refusé ou en échec, il s'arrête sur la commande exacte à lancer. Node 24,
 pnpm et Claude Code vont dans `~/.local`, sans sudo ; il
-propose de lancer `omac watch` et `omac serve` comme services systemd
+lance `omac watch` et `omac serve` comme services systemd
 utilisateur (`omac login on`) ([Sous Linux](SERVER.fr.md#sous-linux)).
 
 **Sur un Mac**, rien à compiler, à
 signer ni à télécharger en release. Le cockpit est celui d'`omac
 serve`, dans le navigateur, comme sous Linux :
-`omac dashboard` l'ouvre en fenêtre d'app de Chrome (sans onglets ni barre
+`omac start` l'ouvre en fenêtre d'app de Chrome (sans onglets ni barre
 d'adresse ; un onglet dans un autre navigateur), et `omac login on` lance
 `omac watch` et `omac serve` à l'ouverture de session. Pour le garder dans le
 Dock comme une app : **Fichier › Ajouter au Dock** dans Safari (macOS 14 ou
 plus), ou l'icône d'installation au bout de la barre d'adresse dans Chrome.
-Après avoir ouvert l'adresse de `omac serve --url`, l'app du Dock s'ouvre
+Une fois ouvert par `omac start`, l'app du Dock s'ouvre
 connectée, directement sur le board.
 OMAC n'enregistre aucune touche globale : un gestionnaire de fenêtres peut
 les lier

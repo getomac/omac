@@ -624,6 +624,24 @@ registerProposalKind('mail', {
 // to its [before, after], and/or a comment), create (name in project, its fields in changes as [before, after] too), or
 // complete (the task closed, with a comment if any).
 const ASANA_ACTIONS = ['update', 'create', 'complete'];
+
+// A task to complete, without a comment, is closed by omac itself (#2109) when the vault holds an Asana key for the project, else
+// a common one: one call, no agent, no model. Anything else, or a task that key may not change, goes through the connector.
+const runAsana = async (fields: Fields, context: ProposalRun) => {
+  const { asanaTaskOf, setAsanaDone, SourceError } = await import('./sourceCards.ts');
+  const task = fields.action === 'complete' && !fields.comment?.trim() ? asanaTaskOf(fields.task) : '';
+  const found = task && context.db && context.stateDir ? credentialFor(context.db, context.root, 'asana') : null;
+  if (!found) return runDirect('asana')(fields, context);
+  try {
+    await setAsanaDone(await credential(context.root, 'asana', { db: context.db!, stateDir: context.stateDir!, fetcher: context.fetcher }), task, true, context.fetcher ?? fetch);
+  } catch (error) {
+    if (error instanceof SourceError && [403, 404].includes(error.status)) return runDirect('asana')(fields, context);
+    throw error;
+  }
+  const { ASANA_TASKS } = await import('./asanaTasks.ts');
+  ASANA_TASKS.wrote(task, true, Date.now() / 1000);
+  return { ok: true, result: `task completed ${fields.task}` };
+};
 registerProposalKind('asana', {
   title: 'Asana change',
   key: 'proposal.kind.asana',
@@ -657,7 +675,7 @@ registerProposalKind('asana', {
     }
     return checked;
   },
-  run: runDirect('asana'),
+  run: runAsana,
 });
 
 // A Slack message accepted goes out from omac itself (#1587) when the vault holds the user's own token (xoxp-) for the project,

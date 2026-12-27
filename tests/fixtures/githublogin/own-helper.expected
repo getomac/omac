@@ -1,0 +1,9 @@
+start: state/running
+waiting: state/running|code/DAE9-3723|url/https://github.com/login/device
+click again: state/running
+tmux sessions while gh waits: 1
+ended: state/done
+gh runs: 1/1, args: auth login --hostname github.com --web --git-protocol https
+active after: none, switches: 
+git's access to GitHub: untouched
+logs left: 0

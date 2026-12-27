@@ -7,6 +7,7 @@ import { ServiceRow } from './FirstStartParts.tsx';
 import type { FirstStartHandlers, FirstStartProps, ClaudeCard } from './FirstStartView.tsx';
 import type { SignInCause } from './firstStartSignIn.ts';
 
+const CLAUDE_INSTALL = 'curl -fsSL https://claude.ai/install.sh | bash';
 const NEW_ACCOUNT = 'https://claude.ai/login';
 
 function claudeFailure(cause: SignInCause): string {
@@ -28,7 +29,7 @@ function ClaudeRow({ claude, on }: { claude: ClaudeCard; on: FirstStartHandlers 
   const refused = claude.state === 'run' && claude.cause === 'code';
   return (
     <ServiceRow logos={['claude']} name="Claude" state={claude.missing ? 'unready' : refused ? 'ko' : claude.state} sub={sub} onConnect={on.claude}>
-      {claude.missing ? <div className="fs-more bad fs-in" role="alert">{t('first.claude.missing')}</div> : null}
+      {claude.missing ? <div className="fs-more bad fs-in" role="alert">{t('first.claude.missing')}<div className="fs-code"><code>{CLAUDE_INSTALL}</code></div></div> : null}
       {claude.state === 'run' ? (
         <div className="fs-more fs-in">
           {!claude.url ? <p className="fs-wait"><i className="fs-spin" />{t('first.claude.starting')}</p> : (

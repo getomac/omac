@@ -387,8 +387,8 @@ compagnon y mène. C'est le seul endroit du compagnon (#1736) : tout ce qui ouvr
 « Travailler dessus » d'À traiter, une notification, une adresse `?task=`) arrive ici (`companionHome`, `Detail.tsx`).
 
 Sur grand écran, **son panneau** (#2010, `ProjectPanel.tsx`, `docs/mockups/cockpit-iso.html`) porte la navigation : son
-nom, qui ouvre le sélecteur de projet (`ProjectPicker.tsx`, #2011), et son épingle ; « Nouveau fil » (touche N) ; Décisions et son compte ; Fils
-(« Lancer un agent » à côté du titre), chacun avec ses tâches ; Hors fil ; Projet (À faire pour un projet sans dépôt, Artefacts, Fichiers, Dépôts, Routines, Réglages, leurs
+nom, qui ouvre le sélecteur de projet (`ProjectPicker.tsx`, #2011), et son épingle ; « Nouvelle tâche » (l'écran « Lancer un agent », ce projet choisi) ; Décisions et son compte ; Fils
+(« Nouveau fil », le + à côté du titre, ou la touche N, s'il a un compagnon), chacun avec ses tâches ; Hors fil ; Projet (À faire pour un projet sans dépôt ou qui a des lignes, Artefacts, Fichiers, Dépôts, Routines, Réglages, leurs
 comptes). Il reste là quand on ouvre une page ou une tâche du projet, la ligne ouverte allumée (`panelOf`). La barre de la
 page dit où l'on est (« OMA suite / Fils ») et, au bout, l'état du compagnon et Repartir à neuf, son anneau de contexte.
 Un fil ouvert n'a pas d'autre barre que celle-là (#2033, `ThreadBar.tsx`) : le switch **Conversation / Tâches N**, l'état du
@@ -413,7 +413,7 @@ téléphone, la même barre garde le retour vers la liste et ☰, le switch dess
   clôturé à la main, que l'infobulle nomme. Tant que les fils ne sont pas lus, un squelette et pas de « Hors fil » ; sans
   compagnon ou si la lecture échoue, toutes y sont. Fusionnée ou nettoyée, une tâche quitte le panneau et reste dans son fil.
 - **Confier une tâche à un fil** (#2040, `TaskDrag.tsx`, `GiveMenu.tsx`, `docs/mockups/fil-pilote.html`) : sa ligne se glisse
-  (souris, stylet) sur un fil, dont toute la zone est la cible, sur « Nouveau fil » (un fil à son nom, ouvert aussitôt) ou
+  (souris, stylet) sur un fil, dont toute la zone est la cible, sur le titre « Fils » (un nouveau fil à son nom, ouvert aussitôt) ou
   dans « Hors fil » pour la détacher. Ce fil devient son pilote : la tâche passe sous lui et dans son onglet Tâches, les avis
   d'omac sur elle y vont, et son compagnon dit en deux lignes où elle en est et ce qu'il surveille. L'ancien fil n'a qu'une
   ligne ; l'agent de la tâche n'est pas prévenu. Un message offre « Voir » et « Annuler ». Échap ou lâcher ailleurs annule.
@@ -479,8 +479,9 @@ l'action de la page à droite (Nouvelle routine, Ajouter un dépôt, Téléverse
 une ligne par élément à même le fond, des filets entre elles, leurs actions au bout, un seul état vide. L'adresse seule dit laquelle est ouverte (`homeTab.ts`, #2024) : ouvrir un fil, une tâche ou une
 décision la ferme, le retour du navigateur la ramène. L'état local ne garde que l'onglet **Projet** du téléphone.
 
-- **À faire** (#2108, `Checklist.tsx`) : dans un projet sans aucun dépôt, ce qu'il y a à faire, une ligne chacune, qui se
-  confie au compagnon ou à un agent ([COCKPIT.md](COCKPIT.md#compagnon)). Un dépôt ajouté plus tard ne la retire pas tant qu'elle a des lignes.
+- **À faire** (#2108, `Checklist.tsx`) : ce que tu as à faire dans le projet, une ligne chacune, qui se
+  confie au compagnon ou à un agent ([COCKPIT.md](COCKPIT.md#compagnon)). Toujours là sans dépôt ; avec un dépôt, dès qu'il y a une ligne
+  (écrite depuis « Mes tâches » ou par le compagnon) ou une tâche d'Asana confiée en cours.
 - **Artefacts** : les types avec leur compte (Tous, Pages, Documents…) et la recherche, puis les vignettes (le dessin du type ; version,
   auteur, âge) ; un clic ouvre le visualiseur `ArtifactsTab` en place, « Artefacts / son nom » ramène à la grille. Ce nom suit
   l'artefact choisi dans le visualiseur. Une maquette à une variante remplit la hauteur sous son en-tête ; à plusieurs,

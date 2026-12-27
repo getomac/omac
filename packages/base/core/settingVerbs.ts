@@ -12,14 +12,14 @@ export type Resend = 'repeat' | 'keyed' | 'never';
 const REPEAT = new Set([
   'projects', 'settings', 'project-branches', 'project-owners', 'project-repos', 'project-export', 'project-env', 'project-env-read',
   'project-docs', 'project-doc-read', 'project-pickers', 'project-asana-search', 'project-gmail-labels', 'project-test-account', 'agents-env', 'prompts',
-  'github-login-show', 'pool-connect-show', 'pool-share-preview', 'doctor', 'idle', 'claude-permissions', 'share-devices',
+  'github-login-show', 'github-identity', 'pool-connect-show', 'pool-share-preview', 'doctor', 'idle', 'claude-permissions', 'share-devices',
   'phone-status', 'phone-on', 'phone-off',
 ]);
 const KEYED = new Set([
   'project-save', 'project-remove', 'project-clone', 'project-create', 'project-repo-add', 'project-repo-create', 'project-companion',
   'project-import', 'project-env-write', 'project-env-from-example', 'project-resource-add', 'project-resource-remove', 'project-setting',
   'workspace-save', 'workspace-remove', 'config-set', 'config-unset', 'login-on', 'login-off', 'github-login', 'github-login-cancel',
-  'github-switch', 'agents-env-write', 'prompt-write', 'prompt-reset', 'skill-install', 'skill-uninstall', 'pool-connect', 'pool-reconnect',
+  'github-switch', 'github-identity-set', 'agents-env-write', 'prompt-write', 'prompt-reset', 'skill-install', 'skill-uninstall', 'pool-connect', 'pool-reconnect',
   'pool-connect-cancel', 'pool-forget', 'pool-share', 'idle-free', 'idle-remove', 'phone-test', 'share-revoke', 'supervise-allow',
   'look', 'claude-permission-add', 'claude-permission-remove',
 ]);

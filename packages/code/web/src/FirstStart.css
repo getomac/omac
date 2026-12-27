@@ -19,6 +19,10 @@
 .fs-more.bad { background: var(--bad-tint); color: var(--ink); }
 .fs-more form, .fs-acts { display: flex; gap: var(--space-8); margin-top: var(--space-10); flex-wrap: wrap; }
 .fs-more form input { flex: 1; min-width: 160px; }
+/* Its fields one under the other, at the width of an address. */
+.fs-more .fs-identity { flex-direction: column; gap: var(--space-12); max-width: 420px; } .fs-app .fs-more .fs-identity { align-items: stretch; }
+.fs-identity label { display: grid; gap: var(--space-6); font-size: 13px; color: var(--secondary); } .fs-more .fs-identity input { width: 100%; box-sizing: border-box; min-width: 0; }
+.fs-identity input:read-only { color: var(--dim); } .fs-app .fs-identity .fs-acts { margin-top: var(--space-4); }
 .fs-more .fs-page { display: inline-flex; align-items: center; gap: var(--space-6); margin-top: var(--space-10); }
 .fs-more .fs-page svg { width: 12px; height: 12px; }
 .fs-more .fs-help { margin: var(--space-8) 0 0; font-size: 12px; color: var(--dim); }

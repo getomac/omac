@@ -1,0 +1,13 @@
+
+First steps
+  1. No coding agent installed (claude codex): curl
+  2. GitHub's CLI is not installed: brew install gh
+  3. omac start, then in the cockpit: connect Claude, connect GitHub
+first steps: status 1
+
+GitHub and agents
+  ✗ gh is not installed
+      brew install gh && gh auth login
+  ✗ No coding agent ready (claude codex)
+      No coding agent installed (claude codex): curl
+problems: 2

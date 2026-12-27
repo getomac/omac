@@ -18,7 +18,7 @@ import { taskSummary } from './summary.ts';
 import { taskLaunching } from './taskPilots.ts';
 import { runVerb } from './taskProposal.ts';
 import { addWatch, listWatches, parseDuration, parseWhen, removeWatch, WATCH_ACTIONS, WATCH_CHANNELS, WATCH_EVENTS, WATCH_TARGETS, watchSaid } from './watches.ts';
-import { addLine, checklistRoots, doneLines, editLine, getLine, handLine, openLines, removeLine, tickLine, type Line } from './checklist.ts';
+import { addLine, doneLines, editLine, getLine, handLine, isProject, openLines, outsideLines, removeLine, tickLine, type Line } from './checklist.ts';
 import { lineAnswered, lineReported } from './checklistRuns.ts';
 import './register.ts';
 
@@ -316,11 +316,11 @@ registerTool('watch', ['orchestrator'], {
 const LINE_BACK: Record<string, string> = { start: 'its agent did not start', cut: 'its start was cut', stopped: 'its agent stopped', gone: 'its session was removed', silent: 'its agent ended without saying it was done', failed: 'not done', unsent: 'the companion was never told' };
 function lineSaid(line: Line): string {
   const state = line.state === 'running' ? `under way, ${line.hands === 'user' ? 'the user has it' : line.hands === 'companion' ? 'handed to you' : 'an agent has it'}`
-    : line.state === 'done' ? `done${line.result ? `: ${line.result}` : ''}` : line.back ? `to do again: ${[LINE_BACK[line.back], line.backText].filter(Boolean).join(', ')}` : 'to do';
-  return `line ${line.id}: ${line.title}${line.due ? ` (for ${line.due})` : ''} — ${state}${line.note ? `\n   note: ${line.note.replace(/\s+/g, ' ').slice(0, 300)}` : ''}`;
+    : line.state === 'done' ? `done${line.result ? `: ${line.result}` : ''}${line.source && line.closedAt === null ? `, the user is asked whether to close it in ${line.source}` : ''}` : line.back ? `to do again: ${[LINE_BACK[line.back], line.backText].filter(Boolean).join(', ')}` : 'to do';
+  return `line ${line.id}${line.source ? ` (a task of ${line.source}, ${line.outsideLink})` : ''}: ${line.title}${line.due ? ` (for ${line.due})` : ''} — ${state}${line.note ? `\n   note: ${line.note.replace(/\s+/g, ' ').slice(0, 300)}` : ''}`;
 }
 registerTool('checklist', ['orchestrator'], {
-  description: "The user's checklist, in a project without a repo: what THEY have to do later (To do is what waits on their answer; tasks are agents'). « Remind me to call Paul on Friday »: add, with title and due; omac reminds them at 9:00 that day (set no watch) and your chat shows the line with Undo: answer in one short sentence. list (default). add: title, due, note. edit: id and what changes (due empty: no date). done: id; for a line handed to you, text (one sentence) and artifact (its document's id). failed: id, text, for one handed to you. undone: id. Only if the user asked in writing: remove (id); hand (id): an agent apart does it and gives back a document.",
+  description: "The user's checklist in your project: what THEY have to do later (To do is what waits on their answer; tasks are agents'; work on a repo's code is an issue, never a line). « Remind me to call Paul on Friday »: add, with title and due; omac reminds them at 9:00 that day (set no watch) and your chat shows the line with Undo: answer in one short sentence. list (default). add: title, due, note. edit: id and what changes (due empty: no date). done: id; for a line handed to you, text (one sentence) and artifact (its document's id). failed: id, text, for one handed to you. undone: id. Only if the user asked in writing: remove (id); hand (id): an agent apart does it and gives back a document.",
   input: {
     action: z.enum(['list', 'add', 'edit', 'done', 'failed', 'undone', 'remove', 'hand']).optional(),
     id: z.number().int().positive().optional().describe('The line, as list or your brief gives it'),
@@ -331,8 +331,8 @@ registerTool('checklist', ['orchestrator'], {
     const own = projectRoot(context);
     const at = Date.now() / 1000;
     const base = db();
-    if (!checklistRoots(base).includes(own)) throw new Refused('your project has a repo, so no checklist: what there is to do is an issue');
-    if (action === 'list') return [...openLines(base, own), ...doneLines(base, own, 10)].map(lineSaid).join('\n') || 'the checklist is empty';
+    if (!isProject(base, own)) throw new Refused('no project here, so no checklist');
+    if (action === 'list') return [...openLines(base, own), ...outsideLines(base).filter((line) => line.root === own && line.state === 'running'), ...doneLines(base, own, 10)].map(lineSaid).join('\n') || 'the checklist is empty';
     if (action === 'add') return `added, ${lineSaid(addLine(base, { root: own, title: title ?? '', note, due, author: 'companion' }, at))}`;
     const line = id === undefined ? null : getLine(base, id);
     if (!line || line.deleted || line.root !== own) throw new Refused(`${action} needs the id of a line of your checklist`);

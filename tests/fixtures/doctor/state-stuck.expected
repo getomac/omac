@@ -1,0 +1,5 @@
+
+Notifications
+  ✓ omac watch is running — agents and PRs that need you are notified
+  ! cockpit state is stale
+      OMAC Core's scheduler is not running or is stuck: omac serve --stop; omac serve --start

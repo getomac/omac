@@ -402,7 +402,7 @@ un module « seul écrivain » est le seul à l'ouvrir en écriture.
 | `companion_said`, `user_decisions`, `decision_points`, `decision_asked` | `packages/conversation/core/decisions.ts` | §10 |
 | `task_events` | `packages/code/core/events.ts` | §10 |
 | `watches` | `packages/code/core/watches.ts` | §10 |
-| `checklist_lines`, `checklist_sessions` | `packages/code/core/checklist.ts` | les lignes « À faire » d'un projet sans dépôt (`todo`, `running`, `done`), les sessions à qui elles ont été confiées (#2108) |
+| `checklist_lines`, `checklist_sessions` | `packages/code/core/checklist.ts` | les lignes « À faire » d'un projet (`todo`, `running`, `done`), les sessions à qui elles ont été confiées (#2108) ; le lien d'une tâche d'Asana confiée (`source`, `outside_id`, `closed_at` : fermée aussi là-bas, #2109) |
 | `night_tests` | `packages/code/core/nightTests.ts` | la passe `night` du scheduler : une ligne par nuit lancée, son code, l'issue de réparation d'une nuit rouge (#1496) |
 | `agent_proposals` | `packages/conversation/core/agentProposals.ts` | §10 |
 | `inbox_messages` | `packages/conversation/core/inbox.ts` (`packages/conversation/core/lessons.ts` y lie la carte d'une leçon) | la boîte de réception (`read_at`, `archived_at`) |

@@ -1,0 +1,13 @@
+
+First steps
+  1. omac start, then in the cockpit: connect Claude, add a first project
+first steps: status 1
+
+GitHub and agents
+  ✗ No coding agent ready (claude codex)
+      Claude is not signed in: claude, then /login
+
+Optional (only some projects need it)
+  - GitHub is not connected: only for a project whose code is on GitHub (its issues, PRs and tasks)
+      in the cockpit's Settings › GitHub, or gh auth login
+problems: 1

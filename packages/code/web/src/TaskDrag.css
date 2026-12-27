@@ -3,16 +3,24 @@
 .tt-drag { display: contents; }
 .tt-drag.on [data-drop] { border-radius: var(--radius-row); transition: background var(--motion-fast), box-shadow var(--motion-fast); }
 .tt-drag.on :is(.tt > li, .tt-apart)[data-drop] { margin: 0 calc(-1 * var(--space-4)); padding: 0 var(--space-4); }
+/* « Threads », where a task makes a new one: taller than another label, so that it is easy to aim at. */
+.tt-drag .sp-lab[data-drop] { height: 34px; margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: 0 var(--space-12) 0 var(--space-4); }
 .tt-hint { display: none; flex: none; margin-left: auto; font: 500 12px var(--text); color: var(--accent-text); }
+.sp-lab[data-drop] .tt-hint { margin-right: var(--space-4); }
 .tt-apart.empty { display: none; }
 :is(.tt-apart, .tt-dim-group) > .sp-group > .sp-lab.sp-lab { margin-top: var(--space-10); }
 .tt-apart-none { display: flex; align-items: center; min-height: 35px; margin: 0; padding: 0 var(--space-8); border-radius: var(--radius-switch); box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 13px; color: var(--dim); }
 
 .tt-drag[data-dragging="held"] .tt-apart.empty { display: block; }
-.tt-drag[data-dragging] :is(.tt-dim, .tt > li:not([data-drop])) { opacity: .38; }
+.tt-drag[data-dragging] :is(.sp-new, .tt-dim, .tt > li:not([data-drop])) { opacity: .38; }
 .tt-dim, .tt-drag .tt > li { transition: opacity var(--motion-fast); }
 .tt-dim-group { display: contents; }
 .tt-drag[data-dragging] .tt-dim-group > * { opacity: .38; }
+/* It stays in sight however far the panel is scrolled: its group gives way, or it would leave with the last thread. */
+.tt-drag[data-dragging] .sp-group:has(> .sp-lab[data-drop]) { display: contents; }
+.tt-drag[data-dragging] .sp-lab[data-drop] { position: sticky; z-index: 1; top: 0; background: var(--panel); }
+.tt-drag[data-dragging] .sp-lab[data-drop] .sp-fold { color: var(--ink); }
+.tt-drag[data-dragging] .sp-lab[data-drop][data-over] { background: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--panel); }
 .tt-drag [data-lifted] { opacity: .32; }
 /* Nothing answers the hover while a task is held, but its targets. */
 .tt-drag[data-dragging] :is(.tt-end, .give-more) { display: none; }
@@ -20,8 +28,8 @@
 @media (hover: hover) and (pointer: fine) { .tt-drag[data-dragging] .sp-row:not(.on):hover { background: none; } }
 .tt-drag [data-drop][data-over] { background: var(--accent-tint); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); }
 .tt-drag [data-over] .tt-hint { display: block; }
-.tt-drag [data-over] :is(kbd, .tt-item > .sp-row > .sp-n) { display: none; }
-.tt-drag [data-over] > .icon, .tt-drag [data-over] > .tt-item > .sp-row > .icon { color: var(--accent-text); }
+.tt-drag [data-over] .tt-item > .sp-row > .sp-n { display: none; }
+.tt-drag [data-over] > :is(.icon, .sp-tool), .tt-drag [data-over] > .tt-item > .sp-row > .icon { color: var(--accent-text); }
 .tt-drag [data-over] > .tt-item > .sp-row { color: var(--ink); }
 .tt-drag [data-over] .tt-apart-none { box-shadow: none; color: var(--accent-text); }
 

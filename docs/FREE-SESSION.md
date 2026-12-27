@@ -190,7 +190,7 @@ Ce sont les verbes `push` et `ship` d'une tâche ; `ship_pr_text` titre la PR d'
 `Closes`. Sur la carte (`packages/cockpit/web/src/List.tsx`), un chip « Libre » remplace le numéro d'issue ; libellés : clés
 `free.*` de `i18n/`.
 
-Une ligne « À faire » confiée à un agent est une session libre sans métier, sur ce serveur (#2108) : elle a en plus l'outil
+Une ligne « À faire », ou une tâche d'Asana de « Mes tâches » (#2109), confiée à un agent est une session libre sans métier, sur ce serveur (#2108) : elle a en plus l'outil
 `line_report`, sa fin est dite par sa ligne (ni carte, ni attente quand son tour finit), et le panneau du projet ne la
 liste que si elle attend une réponse. « La liste « À faire » » dans [ARCHITECTURE.md](ARCHITECTURE.md).
 

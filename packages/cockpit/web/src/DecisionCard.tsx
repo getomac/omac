@@ -111,7 +111,7 @@ export function DecisionCard({ tone, label, number, state, title, sentence, opin
       {top}
       {middle ? <div ref={scroller} className={`decision-scroll${more ? ' more' : ''}`}>{inside}</div> : null}
       {buttons || footer ? (
-        <div className="decision-bottom">
+        <div className="decision-bottom" data-foot>
           {buttons ? <div className="decision-buttons">{buttons}</div> : null}
           {footer ? <div className="decision-foot">{footer}</div> : null}
         </div>

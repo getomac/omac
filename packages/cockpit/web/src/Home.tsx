@@ -1,8 +1,8 @@
 // omac — the Home (#1866, drawn as docs/mockups/cockpit-iso-vues.html since #2022): the first page, about the user's day.
 // Bonjour and the day under way before 17 h, Bonsoir and tomorrow from then (the Core decides it, packages/cockpit/core/home.ts,
 // from the browser's time zone), with four figures; the agents at work; then in two columns the last cards to handle, the
-// calendar's day as a strip, the day's mails as the triage sorted them, the Asana tasks by due date. It has no panel beside the
-// rail (#2044): the page takes the whole width. Calendar and Asana are read only: a task opens in Asana. A service with no account says so, with the way to Settings › Accounts. Home draws given
+// calendar's day as a strip, the day's mails as the triage sorted them, what the user has to do by due date (the product's part, extend.tsx homeTasks, #2109). It has no panel beside the
+// rail (#2044): the page takes the whole width. The calendar is read only. Without an account it says so, with the way to Settings › Accounts. Home draws given
 // data (the demo's); HomeView wires it to the Core.
 
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
@@ -12,6 +12,7 @@ import { api } from './api.ts';
 import { Button } from './Button.tsx';
 import { domains } from './data.ts';
 import { threadGroups } from './dashboard.ts';
+import { EXTENSION } from './extend.tsx';
 import { useTick } from './hooks.ts';
 import { language, t, tn } from './i18n.ts';
 import { Glyph } from './icons.tsx';
@@ -34,16 +35,15 @@ export type DayMode = { part: 'morning' | 'evening'; today: string; tomorrow: st
 export type MailRow = { id: number; root: string; from: string; subject: string; summary: string; at: number; verdict: 'decide' | 'inform' | 'ignore'; link: string };
 export type HomeEvent = { id: string; title: string; start: number; end: number; allDay: boolean; link: string; visio: string; who: string; project: string; past: boolean; lane: 0 | 1 };
 export type Agenda = { day: string; events: HomeEvent[]; next: HomeEvent | null; tonight: HomeEvent[]; tomorrow: { first: HomeEvent | null; count: number } | null; remaining: number; total: number };
-export type DueTask = { gid: string; name: string; due: string; link: string };
-export type AsanaGroup = { key: 'today' | 'week' | 'late' | 'tomorrow'; count: number; projects: { gid: string; name: string; tile: string; tasks: DueTask[] }[] };
 type Live<T> = ({ state: 'ok' } & T) | { state: 'absent' } | { state: 'error'; error: string; cause?: FailureCause };
 type FailureCause = 'refused' | 'quota' | 'unreachable';
 export type HomeData = {
   mode: DayMode;
   mails: { toHandle: MailRow[]; info: MailRow[]; ignored: number; total: number };
   agenda: Live<Agenda>;
-  asana: Live<{ groups: AsanaGroup[]; late: number; today: number; week: number; tomorrow: number }>;
 };
+// What the user has to do, as the product draws it: its part of the page, and how much is for today and tomorrow.
+export type HomeTasks = { counts: { today: number; tomorrow: number } | null; part: ReactNode };
 export type AtWork = { project: string; what: string; path?: string };
 
 const TODO_SHOWN = 4;
@@ -69,11 +69,11 @@ const Tile = ({ project, size = 18 }: { project: string; size?: number }) => (pr
 const Part = ({ id, head, children }: { id: string; head: ReactNode; children: ReactNode }) => <section id={id} className="acc-part">{head}{children}</section>;
 
 // A service with no account: what it would show, and where to connect it; never an error.
-function Absent({ service }: { service: 'google' | 'asana' }) {
+function Absent() {
   return (
     <div className="acc-absent">
-      <ServiceLogo service={service === 'google' ? 'calendar' : 'asana'} size={22} />
-      <span>{service === 'google' ? t('home.absent.google') : t('home.absent.asana')}</span>
+      <ServiceLogo service="calendar" size={22} />
+      <span>{t('home.absent.google')}</span>
       <LinesMore label={t('home.absent.connect')} onClick={openAccountsSettings} />
     </div>
   );
@@ -81,14 +81,12 @@ function Absent({ service }: { service: 'google' | 'asana' }) {
 
 // A service that fails: why in the user's words and what to do (the Core's cause), a refused access leading to where it is
 // replaced; the service's own message goes to the console.
-function Unread({ service, error, cause }: { service: 'google' | 'asana'; error: string; cause?: FailureCause }) {
-  useEffect(() => console.warn(`omac home: ${service}: ${error}`), [service, error]);
-  const google = service === 'google';
-  const name = google ? 'Google' : 'Asana';
-  const said = cause === 'refused' ? (google ? t('home.failed.google_refused') : t('home.failed.asana_refused')) : cause === 'quota' ? t('home.failed.quota', { name }) : t('home.failed.unreachable', { name });
+function Unread({ error, cause }: { error: string; cause?: FailureCause }) {
+  useEffect(() => console.warn(`omac home: google: ${error}`), [error]);
+  const said = cause === 'refused' ? t('home.failed.google_refused') : cause === 'quota' ? t('home.failed.quota', { name: 'Google' }) : t('home.failed.unreachable', { name: 'Google' });
   return (
     <div className="acc-absent">
-      <ServiceLogo service={google ? 'calendar' : 'asana'} size={22} />
+      <ServiceLogo service="calendar" size={22} />
       <span>{said}</span>
       {cause === 'refused' ? <LinesMore label={t('home.failed.replace')} onClick={openAccountsSettings} /> : null}
     </div>
@@ -105,8 +103,8 @@ function joined(parts: ReactNode[]): ReactNode[] {
   return parts.flatMap((part, index) => (index === 0 ? [part] : [index === parts.length - 1 ? ` ${t('home.and')} ` : ', ', part]));
 }
 
-function Hero({ data, name, pending, now }: { data: HomeData; name: string; pending: number; now: number }) {
-  const { mode, mails, agenda, asana } = data;
+function Hero({ data, tasks, name, pending, now }: { data: HomeData; tasks: HomeTasks['counts']; name: string; pending: number; now: number }) {
+  const { mode, mails, agenda } = data;
   const evening = mode.part === 'evening';
   const hello = evening ? (name ? t('home.evening', { name }) : t('home.evening_plain')) : name ? t('home.hello', { name }) : t('home.hello_plain');
   const date = capital(dayAt(mode.today).toLocaleDateString(lang(), { weekday: 'long', day: 'numeric', month: 'long' }));
@@ -117,19 +115,19 @@ function Hero({ data, name, pending, now }: { data: HomeData; name: string; pend
     stats.push({ key: 'todo', value: pending, label: t('home.stat.todo'), tone: pending ? 'warn' : '', go: () => leaveFor('todo') });
     stats.push({ key: 'mails', value: mails.total, label: t('home.stat.mails'), go: () => leaveFor('messages') });
     if (agenda.state === 'ok') stats.push({ key: 'agenda', value: <>{agenda.remaining}<i>/{agenda.total}</i></>, label: t('home.stat.meetings'), go: () => scrollTo('acc-agenda') });
-    if (asana.state === 'ok') stats.push({ key: 'asana', value: asana.today, label: t('home.stat.asana_today'), go: () => scrollTo('acc-asana') });
+    if (tasks) stats.push({ key: 'tasks', value: tasks.today, label: t('home.stat.tasks_today'), go: () => scrollTo('acc-tasks') });
   } else {
     const tomorrow: ReactNode[] = [];
     if (agenda.state === 'ok') {
       const first = agenda.next;
       tomorrow.push(<span key="agenda"><Hl onClick={() => scrollTo('acc-agenda')}>{tn('home.meetings', agenda.remaining)}</Hl>{first ? ` ${t('home.meeting_first', { title: first.title, time: clock(first.start) })}` : ''}</span>);
     }
-    if (asana.state === 'ok') tomorrow.push(<span key="asana"><Hl tone="accent" onClick={() => scrollTo('acc-asana')}>{tn('home.asana', asana.tomorrow)}</Hl> {t('home.asana_due')}</span>);
+    if (tasks) tomorrow.push(<Hl key="tasks" tone="accent" onClick={() => scrollTo('acc-tasks')}>{tn('home.tasks', tasks.tomorrow)}</Hl>);
     const tonight: ReactNode[] = [todo];
-    if (asana.state === 'ok' && asana.today) tonight.push(<span key="asana"><Hl tone="bad" onClick={() => scrollTo('acc-asana')}>{tn('home.asana', asana.today)}</Hl> {t('home.asana_today')}</span>);
+    if (tasks?.today) tonight.push(<span key="tasks"><Hl tone="bad" onClick={() => scrollTo('acc-tasks')}>{tn('home.tasks', tasks.today)}</Hl> {t('home.tasks_today')}</span>);
     lead = <>{tomorrow.length ? <>{t('home.lead.tomorrow')} {joined(tomorrow)}. </> : null}{t('home.lead.tonight')} {joined(tonight)}.</>;
     if (agenda.state === 'ok') stats.push({ key: 'agenda', value: agenda.remaining, label: t('home.stat.meetings_tomorrow'), go: () => scrollTo('acc-agenda') });
-    if (asana.state === 'ok') stats.push({ key: 'asana', value: asana.tomorrow, label: t('home.stat.asana_tomorrow'), go: () => scrollTo('acc-asana') });
+    if (tasks) stats.push({ key: 'tasks', value: tasks.tomorrow, label: t('home.stat.tasks_tomorrow'), go: () => scrollTo('acc-tasks') });
     stats.push({ key: 'todo', value: pending, label: t('home.stat.tonight'), tone: pending ? 'warn' : '', go: () => leaveFor('todo') });
   }
   return (
@@ -243,7 +241,7 @@ function AgendaPart({ agenda, mode, now }: { agenda: HomeData['agenda']; mode: D
   const evening = mode.part === 'evening';
   const day = evening ? t('home.agenda.tomorrow', { day: dayAt(mode.tomorrow).toLocaleDateString(lang(), { weekday: 'short', day: 'numeric' }) }) : t('home.agenda.today');
   const head = <LinesHead mark={<ServiceLogo service="calendar" size={16} />} title={t('home.agenda.title')} count={day} action={<LinesMore out label={t('home.agenda.open')} onClick={() => openLink('https://calendar.google.com/')} />} />;
-  if (agenda.state !== 'ok') return <Part id="acc-agenda" head={head}>{agenda.state === 'absent' ? <Absent service="google" /> : <Unread service="google" error={agenda.error} cause={agenda.cause} />}</Part>;
+  if (agenda.state !== 'ok') return <Part id="acc-agenda" head={head}>{agenda.state === 'absent' ? <Absent /> : <Unread error={agenda.error} cause={agenda.cause} />}</Part>;
   const { next } = agenda;
   const rest = agenda.events.filter((event) => event.id !== next?.id);
   return (
@@ -272,38 +270,6 @@ function AgendaPart({ agenda, mode, now }: { agenda: HomeData['agenda']; mode: D
   );
 }
 
-// ---- Asana: the late tasks first, folded past a few, then by due date
-
-const LATE_SHOWN = 3;
-const GROUP_ORDER: AsanaGroup['key'][] = ['late', 'tomorrow', 'today', 'week'];
-const asanaDue = (asana: HomeData['asana']) => (asana.state === 'ok' ? asana.groups.reduce((sum, group) => sum + group.count, 0) : 0);
-
-function AsanaPart({ asana, mode }: { asana: HomeData['asana']; mode: DayMode }) {
-  const due = asanaDue(asana);
-  const head = <LinesHead mark={<ServiceLogo service="asana" size={16} />} title={t('home.asana.title')} count={due ? t('home.asana.count', { n: due }) : ''} action={<LinesMore out label={t('home.asana.mine')} onClick={() => openLink('https://app.asana.com/')} />} />;
-  if (asana.state !== 'ok') return <Part id="acc-asana" head={head}>{asana.state === 'absent' ? <Absent service="asana" /> : <Unread service="asana" error={asana.error} cause={asana.cause} />}</Part>;
-  const names: Record<AsanaGroup['key'], string> = {
-    today: mode.part === 'evening' ? t('home.asana.group.today_evening') : t('home.asana.group.today'),
-    week: t('home.asana.group.week'), late: t('home.asana.group.late'), tomorrow: t('home.asana.group.tomorrow'),
-  };
-  const groups = GROUP_ORDER.flatMap((key) => asana.groups.find((group) => group.key === key && group.count) ?? []);
-  const when = (task: DueTask, key: AsanaGroup['key']) => (key === 'week' || key === 'late' ? dayAt(task.due).toLocaleDateString(lang(), { weekday: 'short' }) : '');
-  return (
-    <Part id="acc-asana" head={head}>
-      {groups.map((group) => (
-        <details key={group.key} className={`acc-due${group.key === 'late' ? ' late' : ''}`} open={group.key !== 'late' || group.count <= LATE_SHOWN}>
-          <summary><b>{names[group.key]}</b>{group.count}<Glyph name="chevron" /></summary>
-          {group.projects.flatMap((project) => project.tasks.map((task) => (
-            <Line key={`${project.gid}-${task.gid}`} tight lead={<span className="acc-ring" />} title={task.name} full={`${task.name} · ${t('home.asana.open')}`}
-              end={<>{project.name ? <span className="acc-where">{project.name}</span> : null}<Tile project={project.tile} />{when(task, group.key)}</>} onClick={() => openLink(task.link)} />
-          )))}
-        </details>
-      ))}
-      {groups.length ? null : <p className="ln-note">{t('home.asana.empty')}</p>}
-    </Part>
-  );
-}
-
 // ---- The page
 
 const Bar = ({ now }: { now: number }) => (
@@ -313,20 +279,20 @@ const Bar = ({ now }: { now: number }) => (
   </header>
 );
 
-export function Home({ data, entries, pending, atWork, waiting, name, now }: { data: HomeData; entries: TodoEntry[]; pending: number; atWork: AtWork[]; waiting: number; name: string; now: number }) {
+export function Home({ data, tasks, entries, pending, atWork, waiting, name, now }: { data: HomeData; tasks: HomeTasks | null; entries: TodoEntry[]; pending: number; atWork: AtWork[]; waiting: number; name: string; now: number }) {
   const evening = data.mode.part === 'evening';
   return (
     <div className="acc" data-part={data.mode.part}>
       <Bar now={now} />
       <div className="acc-body">
         <div className="acc-wrap">
-          <Hero data={data} name={name} pending={pending} now={now} />
+          <Hero data={data} tasks={tasks?.counts ?? null} name={name} pending={pending} now={now} />
           <Live atWork={atWork} waiting={waiting} />
           <div className="acc-parts">
             <Todo entries={entries} pending={pending} evening={evening} now={now} />
             <AgendaPart agenda={data.agenda} mode={data.mode} now={now} />
             <Mails mails={data.mails} />
-            <AsanaPart asana={data.asana} mode={data.mode} />
+            {tasks?.part}
           </div>
         </div>
       </div>
@@ -350,16 +316,20 @@ const Loading = () => (
 
 const ZONE = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
+const NO_TASKS = () => null;
 export function HomeView() {
   useTick(60_000);
   const tasks = useSelector(domains, (state) => state.tasks);
   const name = useSelector(domains, (state) => state.userName) ?? '';
   const entries = coreTodo.useEntries();
   const marks = coreTodo.useMarks();
+  // The product registers its part before the page renders: the hook called never changes.
+  const counts = (EXTENSION.homeTasks?.useCounts ?? NO_TASKS)();
+  const Tasks = EXTENSION.homeTasks?.Part;
   const now = Date.now() / 1000;
   const { feed, pending } = todoFeed(entries, marks, now);
   const { data, isError, refetch } = useQuery({ queryKey: ['home'], queryFn: () => api<HomeData & { ok?: boolean }>(`/api/home?tz=${encodeURIComponent(ZONE())}`), refetchInterval: 300_000 });
   if (!data?.mode && isError) return <div className="acc"><Bar now={now} /><DetailEmpty icon="alert" tone="bad" title={t('home.unread')} action={<Button onClick={() => void refetch()}>{t('home.retry')}</Button>} /></div>;
   if (!data?.mode) return <Loading />;
-  return <Home data={data} entries={feed} pending={pending} atWork={atWorkOf(tasks)} waiting={waitingTasks(tasks).length} name={name} now={now} />;
+  return <Home data={data} tasks={Tasks ? { counts, part: <Tasks /> } : null} entries={feed} pending={pending} atWork={atWorkOf(tasks)} waiting={waitingTasks(tasks).length} name={name} now={now} />;
 }

@@ -170,7 +170,7 @@ for (const [ok, to] of [[false, { id: 'b', thread: 'tb', name: 'B' }], [true, { 
   const giving = giveTask({ path: '/w/shop', exchanges: board, shown: 'a', open: (id) => opened.push(id) }, task, to);
   const during = holders();
   await giving;
-  const { text, bad, action, also } = toasts.get();
+  const { text, bad, action, also } = toasts.get().list[0];
   gives.push({ during, after: holders(), asked: asked[0].thread, opened: opened.join(), said: [text, bad, action?.label ?? '', also?.label ?? ''] });
   moves.forget(moves.saved());
 }
@@ -183,7 +183,7 @@ for (const [ok, to] of [[false, { id: 'b', thread: 'tb', name: 'B' }], [true, { 
     const both = Promise.all([moveThread('/w/shop', 'c', 'ta'), moveThread('/w/shop', 'tb', 'c')]);
     const during = shownOrder();
     await both;
-    moving.push({ during, after: shownOrder(), sent: sentMoves.map(({ thread, before }) => thread + '>' + before).join(), bad: toasts.get().bad });
+    moving.push({ during, after: shownOrder(), sent: sentMoves.map(({ thread, before }) => thread + '>' + before).join(), bad: toasts.get().list[0].bad });
     places.forget(places.saved());
   }
   globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, output: 'opening', thread: 'tnew' }), { status: 200, headers: { 'Content-Type': 'application/json' } });

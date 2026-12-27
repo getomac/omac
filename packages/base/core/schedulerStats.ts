@@ -30,6 +30,13 @@ export type TaskStats = {
   processesPerMinute: number | null;
 };
 
+// What observe's pass waits for (packages/base/core/scheduler.ts), in seconds: at most `busy` or `idle` since its last one, as an
+// agent works or none does; `cooldown` between two; `timeout` for each of its two ticks.
+export const OBSERVE = { busy: 12, idle: 300, cooldown: 15, timeout: 120 };
+
+// How old the state may get while the scheduler works: past it, it is stuck (omac doctor).
+export const stateMaxAge = () => OBSERVE.idle + OBSERVE.cooldown + 2 * OBSERVE.timeout;
+
 // Bash's `times`: two lines, `0m0.010s 0m0.020s` (the shell's user and system time) then the same for its children.
 export function parseTimes(text: string | null): { user: number; system: number } | null {
   if (!text) return null;
@@ -105,7 +112,9 @@ export function statsTable(stats: TaskStats[]): string {
   return lines.join('\n');
 }
 
-if (runAsCommand(import.meta)) {
+if (runAsCommand(import.meta) && process.argv[2] === '--state-max-age') {
+  console.log(stateMaxAge());
+} else if (runAsCommand(import.meta)) {
   const folder = process.argv[2] ?? '';
   const database = openDatabase(path.join(folder, 'omac.db'), { migrating: false });
   const rows = database.prepare('SELECT name, every_seconds, runs, skips, cpu_user, cpu_system, procs, last_started, last_ended, since FROM scheduler_tasks ORDER BY name').all() as TaskRow[];

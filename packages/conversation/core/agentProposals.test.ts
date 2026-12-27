@@ -386,6 +386,32 @@ test('a calendar event is refused without what its action needs, and done by oma
   await assert.rejects(answerProposal(db, proposeEvent({ ...event, title: 'Autre' }), { decision: 'accept', fields: { conflict: 'none' } }, 200), /conflict cannot be changed/);
 });
 
+test('an Asana task to complete is closed by omac itself with the vault\'s key, by the connector otherwise', async (t) => {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omac-proposals-'));
+  t.after(() => fs.rmSync(stateDir, { recursive: true, force: true }));
+  const db = memory();
+  const calls: string[] = [];
+  let status = 200;
+  const fetcher = (async (url: string, init: RequestInit) => {
+    calls.push(`${init.method} ${new URL(url).pathname}`);
+    return new Response(JSON.stringify(status === 200 ? { data: { completed: true } } : { errors: [{ message: 'no' }] }), { status });
+  }) as unknown as typeof fetch;
+  const close = async (fields: Fields) => {
+    const before = acted.length;
+    const answered = await answerProposal(db, propose(db, { kind: 'asana', fields: { action: 'complete', ...fields }, why: JSON.stringify(fields) + status, root: '/agency' }, 100), { decision: 'accept' }, 200, { stateDir, fetcher });
+    return [answered.state, calls.splice(0).join(), acted.length - before];
+  };
+  const link = 'https://app.asana.com/0/12/34';
+  assert.deepEqual(await close({ task: link }), ['done', '', 1], 'no key');
+  addTokenCredential({ db, stateDir }, { name: 'Me', type: 'asana', root: '', token: 'asana-key' });
+  assert.deepEqual(await close({ task: `${link}/f` }), ['done', 'PUT /api/1.0/tasks/34', 0]);
+  assert.deepEqual(await close({ task: link, comment: 'Sent' }), ['done', '', 1], 'a comment to leave');
+  status = 404;
+  assert.deepEqual(await close({ task: link, name: 'x' }), ['done', 'PUT /api/1.0/tasks/34', 1], 'a task this key does not see');
+  status = 500;
+  assert.deepEqual(await close({ task: link, name: 'y' }), ['failed', 'PUT /api/1.0/tasks/34', 0]);
+});
+
 test('a Slack message accepted is posted by omac with the user\'s token of the vault, in the thread of its link; no token, the connector', async (t) => {
   const db = memory();
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omac-proposals-'));

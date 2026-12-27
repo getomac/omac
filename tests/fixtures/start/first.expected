@@ -1,0 +1,7 @@
+  Your cockpit is ready: http://127.0.0.1:7685/
+  Opening it in your browser. Claude and GitHub are set up there.
+status 0
+--- calls
+omac watch
+omac serve --start
+browser http://127.0.0.1:7685/#token

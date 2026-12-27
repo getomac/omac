@@ -26,7 +26,7 @@ import { CONNECTORS, byClaude, pathOf, stepAfter, stepIn, toolsOf, type Connecto
 import { signInCause } from './firstStartSignIn.ts';
 import type { ClientRow, ClientsCard, LabelCount } from './FirstStartClients.tsx';
 import type { Drafts } from './FirstStartDrafts.tsx';
-import type { ChosenRepo, GithubCard, GithubRepo } from './FirstStartGithub.tsx';
+import { parseIdentity, type ChosenRepo, type GithubCard, type GithubRepo } from './FirstStartGithub.tsx';
 import type { ServiceState } from './FirstStartParts.tsx';
 import { usePhoneLink } from './usePhoneLink.ts';
 import { triageEnded, type TriageProgress } from './FirstStartTriage.tsx';
@@ -254,7 +254,7 @@ function useTools(asked: boolean, uses: Use[]) {
 // Her GitHub account and the repositories she chooses: the sign-in is the settings' own; done here, the choice opens at
 // once. The clones asked for are followed until the last one ends, her page reloaded or not.
 function useGithub(known: State | null, keep: (state: State) => void, keepRepos: (repos: ChosenRepo[]) => void) {
-  const prefs = useSelector(settings, (current) => current.data?.prefs as { github?: string; gh?: string } | undefined);
+  const prefs = useSelector(settings, (current) => current.data?.prefs as { github?: string; gh?: string; gh_install?: string } | undefined);
   const [signed, setSigned] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const login = useGithubLogin(() => {
@@ -262,6 +262,12 @@ function useGithub(known: State | null, keep: (state: State) => void, keepRepos:
     setChoosing(true);
   });
   const connected = !!prefs?.github || signed;
+  const [later, setLater] = useState(false);
+  const signer = useQuery({
+    queryKey: ['first-start-identity'], enabled: connected, staleTime: 60_000, retry: 0,
+    queryFn: async () => parseIdentity((await settingCall('github-identity', [], undefined, QUIET))?.output),
+  });
+  const identity = later || signer.isError || signer.data?.known ? null : signer.data ?? 'read';
   const { data: list, isError, refetch } = useQuery({
     queryKey: ['first-start-repos'], enabled: connected && choosing, staleTime: 60_000, retry: 0,
     queryFn: async () => {
@@ -291,7 +297,7 @@ function useGithub(known: State | null, keep: (state: State) => void, keepRepos:
   }, [cloning]);
   const failed = login.login?.state === 'failed' || login.login?.state === 'cancelled';
   const card: GithubCard = {
-    state: login.open ? (failed ? 'ko' : 'run') : connected ? 'ok' : 'todo', account: prefs?.github ?? '', missing: !!prefs && prefs.gh !== 'yes',
+    state: login.open ? (failed ? 'ko' : 'run') : connected ? 'ok' : 'todo', account: prefs?.github ?? '', missing: !!prefs && prefs.gh !== 'yes', install: prefs?.gh_install ?? '', identity,
     login: login.login, choosing, list: isError ? 'ko' : list ?? null, repos,
   };
   return {
@@ -300,6 +306,12 @@ function useGithub(known: State | null, keep: (state: State) => void, keepRepos:
       github: () => void login.start(),
       githubCancel: () => (failed ? login.close() : void login.cancel()),
       githubCopy: (text: string) => void login.copy(text),
+      sign: async (name: string, email: string) => {
+        if (!(await settingCall('github-identity-set', [name, email]))) return false;
+        await signer.refetch();
+        return true;
+      },
+      signLater: () => setLater(true),
       githubInstalled: () => void reloadSettings(),
       choose: setChoosing,
       readRepos: () => void refetch(),

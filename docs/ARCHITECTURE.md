@@ -550,13 +550,25 @@ Réglages › Lecture à voix haute. Le texte lu ne part chez personne.
 omac tourne sur un serveur Linux sans bureau, dans le tailnet, et se pilote d'un
 téléphone. `install.sh` reconnaît un serveur (ni `WAYLAND_DISPLAY` ni `DISPLAY`)
 et installe Node 24 (binaire officiel, somme vérifiée, dans `~/.local`) et Claude
-Code (son installateur natif), propose `loginctl enable-linger` pour que
+Code (son installateur natif), active `loginctl enable-linger` pour que
 `omac-watch` et `omac-serve` démarrent au boot, et règle `OMAC_SERVE_HOST` sur
 l'adresse Tailscale. Sans Secret Service, les secrets vont dans
 `~/.local/state/omac/secrets` (« Les secrets »). `omac doctor` (section
 « Server ») ne laisse en rouge que ce qu'une personne doit faire elle-même (se
 connecter) et avertit sous 10 Go de disque ou 2 Go de mémoire.
-`tests/install.sh` couvre l'installation de Node et sa somme de contrôle. Les
+`tests/install.sh` couvre l'installation de Node et sa somme de contrôle.
+
+**L'écran de l'installation** (#2111) est dans `install.sh`, seul fichier présent avant le clone avec `curl | bash`, ses
+mots compris (en, fr) : `screen_open` choisit la barre, de simples lignes, ou rien ; `step` ne parle qu'à un terminal ;
+`say` écrit les lignes `==> `, dans `~/.local/state/omac-install.log` quand il y a un écran, sur la sortie sinon : c'est
+ce que lit l'app Mac. Le script du pipe passe la main à celui du clone avec la réponse et les avertissements
+(`OMAC_INSTALL_HANDED`, `OMAC_INSTALL_NOTES`). La fin est celle d'`omac start --no-open`.
+
+**`omac start`** (`packages/cockpit/lib/start.sh`) est pour la personne : `cmd_startup` (ce que lance l'ouverture de
+session, par les services systemd quand ils sont activés, sinon `omac serve --start`), puis l'attente d'une vraie réponse
+d'`/api/state`, puis le navigateur. Sans écran ou en SSH, il n'ouvre rien de nouveau sur le réseau : l'adresse si un autre
+appareil l'atteint déjà (`serve_reachable`), sinon `ssh -L`, sur le même port des deux côtés car Google revient toujours
+sur `127.0.0.1:7685`. Les
 étapes côté utilisateur : [SERVER.md](SERVER.md#on-a-headless-server).
 
 ## VPS partagé
@@ -1438,15 +1450,15 @@ cockpit (« Me prévenir »).
 
 ### La liste « À faire »
 
-Ce qu'il y a à faire dans un projet sans dépôt (#2108), une ligne par chose. « À traiter » est ce qui attend une réponse de
+Ce que la personne a à faire dans un projet (#2108), une ligne par chose ; tous projets réunis, « Mes tâches » (plus bas). « À traiter » est ce qui attend une réponse de
 la personne, partout ; « À faire » (« Checklist » en anglais), son travail à venir, dans un projet.
 
 - **État** : `checklist_lines` et `checklist_sessions` (migration 147), écrits par `packages/code/core/checklist.ts` seul.
   Trois états, `todo` → `running` → `done`. Chaque marque d'un passage porte sur le passage lu (`handed_at`) : une ligne
   reprise ou confiée de nouveau ne bouge plus par l'ancien. Une ligne supprimée reste une semaine, pour Annuler.
   Domaine `checklist` (`checklistView` : lignes ouvertes, les vingt dernières faites ; le reste par `GET /api/checklist/done`).
-- **Quels projets** : `checklistRoots`, la seule règle : aucun dépôt, ni à la racine ni en ressource ; un projet qui en
-  gagne un garde sa liste tant qu'elle a des lignes. Elle suit `omac project move` et part avec son projet.
+- **Quels projets** : tout projet déclaré peut avoir des lignes (`isProject`). Sa page « À faire », elle, ne se montre
+  (`checklistRoots`, la seule règle) que sans dépôt, ou tant qu'il a des lignes ou une tâche d'Asana en cours. La liste suit `omac project move` et part avec son projet.
 - **Le rappel** : `watches.line`, une veille `time` au plus par ligne (`setLineReminder`), reposée à chaque écriture : à 9 h
   du jour dit, heure du serveur ; aucune si l'heure est passée, ou une fois la ligne faite, supprimée ou confiée. Sa carte
   coche la ligne (Fait), change sa date (Plus tard), et se ferme seule quand la ligne n'attend plus (`reminderOutdated`).
@@ -1468,6 +1480,33 @@ la personne, partout ; « À faire » (« Checklist » en anglais), son travail 
 - **Le cockpit** : `Checklist.tsx` (la page, sa partie à côté du chat, la ligne écrite par le compagnon dans le chat, par
   l'emplacement `line` d'`extend.tsx`), `checklistLines.ts` (pur), `checklistDay.ts` : le jour dit dans une phrase, lu par
   `chrono-node` dans la langue du cockpit, chargé avec la page seule.
+
+### Mes tâches
+
+La vue `mytasks` (#2109, `docs/mockups/mes-taches.html`) : tout ce que la personne a à faire, les lignes d'omac de chaque
+projet et ses tâches d'Asana. Asana reste la référence : omac le lit en direct et n'en garde aucune copie.
+
+- **La lecture** : `packages/conversation/core/asanaTasks.ts` (`ASANA_TASKS.read`), avec toutes les clés Asana du coffre, une
+  tâche vue par deux clés n'étant montrée qu'une fois : les tâches assignées à la personne, datées ou non, et celles faites
+  depuis 7 jours (`readMyTasks`), qui font le groupe Fait. Au plus toutes les 5 min, 1 min après une erreur, 10 s pour
+  « Réessayer », et seulement sur demande : rien quand personne ne regarde, aucun modèle. Un échec garde la dernière bonne
+  lecture et son heure, en mémoire seulement ; après 7 s d'attente, elle est rendue sans attendre la suite.
+- **La frontière** : `packages/code/core/taskSources.ts`. Une source lit des tâches et en ferme une (`TaskSource`) ; la page,
+  les routes et la base ne connaissent qu'une `source` et un identifiant. Asana est la seule ; une autre s'ajoute à `SOURCES`.
+  Son nom est aussi le genre de la ressource qui relie un de ses projets à un projet d'omac.
+- **Clôturer** : `POST /api/mytasks/close`, le clic de la personne, et rien d'autre. `closeTask` ferme dans Asana
+  (`setAsanaDone`, réussi seulement si la réponse le confirme), puis écrit la ligne. Une écriture l'emporte sur une lecture
+  commencée avant elle ; celles d'une même tâche vont à la file. Aucun outil d'agent n'y mène : `checklist` et `line_report`
+  n'écrivent que la ligne. La carte `asana` d'action `complete`, sans commentaire, ferme par le même appel quand le coffre a
+  une clé ; sinon par le connecteur.
+- **Confier** : `POST /api/mytasks/hand` crée une ligne (`source`, `outside_id`, migration 148), le seul lien gardé, son titre
+  et sa note copiés pour le brief ; elle est ensuite lancée et suivie comme les autres. Une tâche a une ligne à la fois
+  (`handOutside`). Sans projet relié, l'agent travaille dans celui choisi au moment de confier, sans rien relier. Finie, elle
+  est `done` avec `closed_at` vide : la page demande s'il faut la fermer aussi dans Asana ; `POST /api/mytasks/leave` la
+  remet à faire, son document gardé. Une tâche fermée dans Asana ou qui n'est plus à la personne ne demande plus rien (`settle`).
+- **Le cockpit** : `myTasks.ts` (pur) joint les lignes du domaine `checklist` à la lecture et fait les groupes ; `MyTasks.tsx`
+  dessine la page et le bloc de l'accueil (emplacement `homeTasks` d'`extend.tsx`) avec les lignes de `Checklist.tsx`. Une
+  case d'Asana bouge au clic et revient avec sa raison si Asana refuse (`closeOutside`).
 
 ### Fins de tâche
 
@@ -1773,9 +1812,8 @@ pousse. C'est la couche que consomme la chaîne source → agent → sortie (#15
   marque ce qu'une chaîne a passé à son agent (une fois son run et sa sortie réussis). Depuis #1582 le tri lit par ces
   curseurs-ci ; ceux de `triage_sources` ne servent plus qu'à une routine de tri qui ne serait pas une chaîne.
 - **Lectures directes de l'Accueil** (#1866) : `readDayEvents` (une fenêtre d'agenda, événements récurrents dépliés,
-  sans curseur) et `readDueTasks` (les tâches ouvertes assignées à moi, échéance au plus tard à une date) relisent tout à
-  chaque appel, en GET seul : rien n'est gardé ni écrit chez Google ou Asana. `packages/cockpit/core/home.ts` les appelle
-  (cache 5 min) pour `GET /api/home?tz=FUSEAU` ; c'est là aussi que se décide, une seule fois, la partie du jour
+  sans curseur) relit tout à chaque appel, en GET seul. `packages/cockpit/core/home.ts` l'appelle (cache 5 min), avec les
+  tâches d'Asana de « Mes tâches » (le champ `asana`, que la page ne lit plus depuis #2109), pour `GET /api/home?tz=FUSEAU` ; c'est là aussi que se décide, une seule fois, la partie du jour
   (`dayMode` : avant 17 h dans le fuseau du navigateur « Bonjour » et la journée, ensuite « Bonsoir » et demain), et que se
   font les regroupements (mails du jour par verdict du tri, agenda, Asana par échéance), testés dans `home.test.ts`. Sans
   credential, la carte dit `absent` (l'Accueil renvoie vers Réglages › Comptes), jamais une erreur.

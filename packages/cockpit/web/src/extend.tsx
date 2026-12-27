@@ -87,6 +87,9 @@ export type Extension = {
   messageTask: ((message: { root: string; title: string; body: string }) => void) | null;
   // The To-do feed's cards a product adds (Todo.tsx, #1540): an issue to start, each with its ready action.
   todoSources: { useEntries: () => TodoEntry[] }[];
+  // The Home's part of what the user has to do (#2109), and how much of it is for today (late included) and tomorrow; null
+  // counts while it is read.
+  homeTasks: { useCounts: () => { today: number; tomorrow: number } | null; Part: ComponentType } | null;
   // Notes the product adds to this server's panel of the Machines view (#1772: the night's tests red), each a hook that
   // says its note, null when there is nothing to say.
   serverNotes: { key: string; useNote: () => MachineNote | null }[];
@@ -117,6 +120,7 @@ export const EXTENSION: Extension = {
   messageBody: (_root, body) => body,
   messageTask: null,
   todoSources: [],
+  homeTasks: null,
   serverNotes: [],
   workspaceSections: [],
   demos: async () => ({}),

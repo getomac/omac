@@ -1,4 +1,5 @@
 import { Fragment, createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { dateText } from './dates.ts';
 import { entriesOf, replyEnds, type Entry } from './entries.ts';
 import { Markdown, markdownBlocks, useIssueLinks } from './Markdown.tsx';
 import { folded } from './fold.ts';
@@ -16,7 +17,7 @@ import './ShellBubble.css';
 import './Threads.css';
 
 export const clock = (epoch: number | undefined, lang: string) =>
-  epoch ? new Date(epoch * 1000).toLocaleTimeString(lang || [], { hour: '2-digit', minute: '2-digit' }) : '';
+  epoch ? dateText(new Date(epoch * 1000), lang, { hour: '2-digit', minute: '2-digit' }) : '';
 
 /** A span of seconds, short: « 41 s », « 3 min 05 ». */
 export const spanText = (seconds: number) => (seconds < 60 ? t('thread.seconds', { s: seconds }) : t('thread.minutes', { m: Math.floor(seconds / 60), s: String(seconds % 60).padStart(2, '0') }));

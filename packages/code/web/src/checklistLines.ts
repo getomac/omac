@@ -2,13 +2,11 @@
 // in a title and a note, and the state once the Core answered a write. Pure.
 import type { ChecklistLine, Checklists } from '@omac/cockpit/web/types.ts';
 
-export type Groups = { running: ChecklistLine[]; todo: ChecklistLine[]; done: ChecklistLine[] };
-
 // What runs, the ones that wait on you first; what is to do by its date, the late ones first and the undated last; what is done, the last first.
-export function groupsOf(lines: ChecklistLine[]): Groups {
+export function groupsOf<L extends ChecklistLine & { closing?: boolean }>(lines: L[]): { running: L[]; todo: L[]; done: L[] } {
   const of = (state: ChecklistLine['state']) => lines.filter((line) => line.state === state && !line.deleted);
   return {
-    running: of('running').sort((a, b) => Number(!!b.waits) - Number(!!a.waits) || (a.handedAt ?? 0) - (b.handedAt ?? 0)),
+    running: of('running').sort((a, b) => Number(!!b.waits || !!b.closing) - Number(!!a.waits || !!a.closing) || (a.handedAt ?? 0) - (b.handedAt ?? 0)),
     todo: of('todo').sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.id - b.id),
     done: of('done').sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0) || b.id - a.id),
   };
@@ -52,8 +50,9 @@ export function titleAndNote(text: string): { title: string; note: string } {
 export function withLine(state: Checklists, line: ChecklistLine): Checklists {
   const before = state.lines.find((one) => one.id === line.id);
   if (before && before.rev >= line.rev) return state;
-  const others = state.lines.filter((one) => one.id !== line.id);
-  const moved = Number(line.state === 'done' && !line.deleted) - Number(!!before && before.state === 'done' && !before.deleted);
+  // A task of another tool has one line: the last.
+  const others = state.lines.filter((one) => one.id !== line.id && !(line.source && one.source === line.source && one.outsideId === line.outsideId));
+  const moved = line.source ? 0 : Number(line.state === 'done' && !line.deleted) - Number(!!before && before.state === 'done' && !before.deleted);
   const removed = state.removed.filter((id) => id !== line.id);
-  return { roots: state.roots, sessions: state.sessions, removed: line.deleted ? [...removed, line.id] : removed, lines: line.deleted ? others : [...others, line], done: { ...state.done, [line.root]: Math.max(0, (state.done[line.root] ?? 0) + moved) } };
+  return { projects: state.projects, roots: state.roots, sessions: state.sessions, removed: line.deleted ? [...removed, line.id] : removed, lines: line.deleted ? others : [...others, line], done: { ...state.done, [line.root]: Math.max(0, (state.done[line.root] ?? 0) + moved) } };
 }

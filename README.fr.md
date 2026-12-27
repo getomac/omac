@@ -27,9 +27,10 @@ l'installation apporte le reste (Claude Code aussi). Dans un terminal :
 curl -fsSL https://raw.githubusercontent.com/getomac/omac/main/install.sh | bash
 ```
 
-Elle finit sur ce qui reste, dans l'ordre (connecter Claude et GitHub, un
-premier projet), et `omac doctor` le redit. Ni l'installation ni les
-mises à jour d'OMAC ne demandent de compte GitHub.
+Elle pose une question, installe, et finit sur l'adresse de ton cockpit, dont
+les premiers pas connectent Claude et GitHub et ajoutent un projet. Plus tard,
+`omac start` le rouvre. Ni l'installation ni les mises à jour d'OMAC ne
+demandent de compte GitHub.
 Les options de l'installation, la mise à jour et la désinstallation :
 [docs/INSTALL.fr.md](docs/INSTALL.fr.md) ; un serveur, le téléphone et
 Tailscale : [docs/SERVER.fr.md](docs/SERVER.fr.md).

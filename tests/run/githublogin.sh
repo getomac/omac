@@ -7,6 +7,7 @@
 #                          waits (its code and link), after a second click, and once gh ended; then how many gh ran.
 #                          ACCOUNTS (gh's accounts before, the active one first), NEW (the account the sign-in adds and
 #                          makes active, as gh does): the active account after, and the `gh auth switch` omac ran.
+#                          HELPER=1: git has an access of its own to github.com, left as it is.
 #                          CLICKS: how many more `omac github login` while gh waits (1 by default).
 #                          The fake gh stops on FIFOs, never on a sleep, and nothing reaches the network.
 # shellcheck disable=SC1090,SC2016,SC2034
@@ -21,7 +22,7 @@ githublogin_step() {
 
 run_githublogin() {
   (
-    STATUS=0 OUTPUT="" CANCEL="" ACCOUNTS="" NEW="" CLICKS=1
+    STATUS=0 OUTPUT="" CANCEL="" ACCOUNTS="" NEW="" CLICKS=1 HELPER=""
     . "$1"
     local home
     home=$(mktemp -d)
@@ -43,6 +44,7 @@ case "$1 $2" in
       printf 'github.com\n  ✓ Logged in to github.com account %s (keyring)\n  - Active account: %s\n' "$account" "$active"
     done < "$d/accounts"
     exit 0 ;;
+  "auth setup-git") echo "$*" >> "$d/setups"; exit 0 ;;
   "auth switch") echo "$*" >> "$d/switches"; printf '%s' "$6" > "$d/active"; exit 0 ;;
 esac
 echo "$*" >> "$d/gh.calls"
@@ -58,6 +60,8 @@ exit "$GITHUBLOGIN_STATUS"
 GH
     chmod +x "$home/bin/gh"
     PATH="$home/bin:$PATH"
+    export GIT_CONFIG_NOSYSTEM=1; unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
+    [ -z "$HELPER" ] || command git config --global credential.helper store
     # The hidden session: its command in the background, alive while it runs; killed, its gh is stopped too.
     tmx() {
       case "$1" in
@@ -89,6 +93,7 @@ GH
     fi
     echo "gh runs: $(grep -c . "$home/gh.calls")/$(grep -c . "$home/sessions"), args: $(head -1 "$home/gh.calls")"
     echo "active after: $(cat "$home/active" | grep . || echo none), switches: $(cat "$home/switches" 2>/dev/null | tr '\n' ';')"
+    echo "git's access to GitHub: $(cat "$home/setups" 2>/dev/null || echo untouched)"
     echo "logs left: $(find "$XDG_STATE_HOME" -name 'github-login.*' | wc -l | tr -d ' ')"
     rm -rf "$home"
   )

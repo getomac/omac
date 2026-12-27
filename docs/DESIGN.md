@@ -238,7 +238,7 @@ Ce qui fait qu'un écran a l'air fini tient à quatre règles, les mêmes partou
 - **Grand écran :** pas d'en-tête, comme sur téléphone. Trois surfaces se touchent, séparées par un filet, sans marge ni
   feuille arrondie (#2011, `docs/mockups/cockpit-iso.html`) : le rail (`ground`), le **panneau** de ce qui y est ouvert
   (`panel`, voir « Le panneau ») et la page (`pane`). Le rail (`Rail.tsx`, `#side-col`, `--side-rail`, 62 px) : en haut le
-  logo omac, puis les vues en icônes au trait (Accueil, Agents, À traiter avec son nombre sur citron, À lire avec celui des
+  logo omac, puis les vues en icônes au trait (Accueil, Agents, Mes tâches, À traiter avec son nombre sur citron, À lire avec celui des
   non lus ; la vue ouverte sur un voile d'encre ; le Backlog par Ctrl K), un court filet, les projets en tuiles de 32 px (`ProjectIcon`, voir « Icône d'un projet ») : tous les épinglés d'abord
   (#1934, dans l'ordre où ils l'ont été, sans marque : être en tête suffit, #2021), complétés jusqu'à 4 par les derniers
   ouverts ; le projet ouvert s'ajoute sans chasser un épinglé. Sur un écran peu haut, seules les tuiles défilent. Le projet ouvert (sa page, ou une de ses tâches) est plein, un repère de 3 px à l'encre au bord gauche. Une
@@ -260,16 +260,16 @@ Ce qui fait qu'un écran a l'air fini tient à quatre règles, les mêmes partou
   `PanelContent` (un portail : son état et ses données restent à elle), jamais la même liste deux fois à l'écran : les
   états, De côté, Boucles, Historique, les machines et les projets dans Agents, les filtres, les projets et « Plus tard » dans À traiter (leurs listes sont sur la page), la recherche et les dossiers d'À lire, les rubriques des Réglages,
   les sources du Journal (sous les entrées du Système). Un projet y a, de haut en bas : son nom, qui ouvre le **sélecteur de projet**, et son épingle ;
-  « Nouveau fil » (touche N), seul élément levé ; Décisions, son compte sur citron léger ; puis trois groupes
+  « Nouvelle tâche » (l'écran « Lancer un agent », ce projet choisi), seul élément levé, là même sans compagnon ; Décisions, son compte sur citron léger ; puis trois groupes
   repliables. Fils (`ThreadTree.tsx`) : l'icône de message à la couleur de l'état, l'âge ; un fil demandé par un autre
-  projet est en léger retrait ; le brief qu'omac envoie au compagnon n'y est pas, sauf si tu y as écrit, s'il a lancé quelque chose ou t'attend ; « Lancer un agent » à droite du titre, là même sans fil ou replié. Sous chaque
+  projet est en léger retrait ; le brief qu'omac envoie au compagnon n'y est pas, sauf si tu y as écrit, s'il a lancé quelque chose ou t'attend ; « Nouveau fil » (touche N), un + à droite du titre, là même sans fil ou replié, sur un voile d'encre tant que le fil s'écrit. Sous chaque
   fil, ses tâches en cours (#2029), en retrait et reliées par un trait fin (`--line-strong`) : un point de 6 px à la couleur
   de l'état (accent au travail, vert PR prête, citron quand elle t'attend, rouge en échec), le numéro en gris, le titre coupé, la durée ; 32 px, une liste imbriquée au
   nom du fil. Hors fil : les tâches qu'aucun fil listé n'a lancées et les sessions libres (« Libre » à la place du
   numéro), absent quand il est vide. Une tâche se glisse sur un fil (#2040, `TaskDrag.tsx`,
   `docs/mockups/fil-pilote.html`) dès 5 px : une étiquette suit le pointeur (`hover`, `--float`), sa ligne et ce qui n'est pas
   une cible s'estompent, le fil visé prend un contour d'accent de 1,5 px, un voile `accent-tint` et « Confier » à la place de son âge ;
-  « Hors fil » vide paraît le temps du geste ; posée, sa ligne luit une seconde. Tout est posé en attributs `data-*`, sans
+  la ligne de titre « Fils » (« Créer et confier ») en fait un nouveau et reste en vue, collée en haut du panneau s'il défile ; « Hors fil » vide paraît le temps du geste ; posée, sa ligne luit une seconde. Tout est posé en attributs `data-*`, sans
   nouveau rendu du panneau. Son ⋯ prend la place de la durée au survol et au focus, il est toujours là sans survol ; au
   téléphone, son menu est une feuille au bas de l'écran, sur un voile, lignes de 46 px. Dans le fil, une ligne grise de
   13 px fermée par un filet le dit (`PilotLine.tsx`). Projet : ses pages, leur compte. Au doigt, toute ligne du panneau fait 40 px au moins. Une ligne (`PanelRow`, 35 px) : une icône au trait, un nom coupé sur une ligne (entier
@@ -329,8 +329,11 @@ Ce qui fait qu'un écran a l'air fini tient à quatre règles, les mêmes partou
   toujours là : chaque tâche est un bouton de 36 px qui l'ouvre, « Agents » au bout ouvre leur vue ; les tâches passent à la
   ligne quand elles ne tiennent pas et, sous 720 px, s'empilent dessous en cibles de 44 px. Puis quatre listes en deux
   colonnes de part et d'autre d'un filet : À traiter, Agenda (une frise de 26 px de 8 h à 23 h, le trait d'encre dit
-  maintenant ; le prochain rendez-vous, puis des lignes à la barre de couleur de leur projet), Mails du jour, Asana (les
-  retards d'abord, repliés au-delà de trois). Agenda, Gmail et Asana portent leur logo en couleur.
+  maintenant ; le prochain rendez-vous, puis des lignes à la barre de couleur de leur projet), Mails du jour, Mes tâches (les
+  retards d'abord, repliés au-delà de trois). Agenda et Gmail portent leur logo en couleur, une tâche d'Asana le sien.
+- **Mes tâches** (`MyTasks.tsx`, #2109) : les lignes d'« À faire » dans une colonne de 820 px, leur projet sous le titre, précédé du logo
+  d'Asana (13 px) quand elles en viennent. Le citron ne va qu'à ce qui t'attend, « Fermer » compris. Au téléphone, le champ
+  est en bas et le projet n'y garde que son icône.
 - **À faire, Artefacts, Fichiers, Dépôts, Routines** (`ProjectTabs.tsx`) : une bande d'outils de 60 px (les types et leur compte, la
   recherche au bout ; ou une phrase), l'action de la page dans sa barre (`PageActions`). Les artefacts en grille de vignettes
   de 138 px, le dessin de leur type ; les autres en lignes. Une routine s'ouvre sous sa ligne.
@@ -400,6 +403,12 @@ Ce qui fait qu'un écran a l'air fini tient à quatre règles, les mêmes partou
   `--motion-slow` pour les marques et les panneaux. Les boutons s'enfoncent à
   97 % ; les cartes jamais : une carte survolée s'affiche comme choisie et ses
   détails montent.
+- **Annonces** (`toast`, `Toast.tsx`, #2112, `docs/mockups/annonces.html`, démo `toast`) : en bas à droite à 16 px des bords,
+  ou 10 px au-dessus du champ ou des boutons qu'elles couvriraient (`data-foot`) ; en haut au centre au téléphone. À la taille
+  de leurs mots, 44 px de haut au moins et 420 de large au plus, sur `--surface-high` et `--float`. Une icône dans un anneau
+  qui se vide avec le temps (`--good-text`, `--bad-text` pour un échec, plein puisqu'il reste), les mots, la raison d'un échec
+  dessous en `--dim`, puis l'action en lien `--accent-text`, la seconde avant elle en `--secondary`. Trois au plus, empilées
+  vers le haut, les bords de celles de derrière seuls visibles ; survol ou focus les déplie. Immobiles si le mouvement est réduit.
 - **Texte streamé :** chaque mot qu'un agent écrit apparaît en fondu d'opacité de 450 ms (`FADE_MS`), sans flou ; le
   texte déjà là quand la conversation s'ouvre apparaît d'un coup, et tout d'un coup si le mouvement est réduit.
 - **Icônes :** traits fins sur une grille de 24, `currentColor`, épaisseur 1.8

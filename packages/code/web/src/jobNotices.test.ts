@@ -33,7 +33,7 @@ test('a job that fails says nothing on screen, whether its card moved or not: th
     const failed = { ...(running as object), state: 'failed', finished: Date.now() / 1000, reason: 'boom' } as never;
     noticeJobs([], [running]);
     noticeJobs([running], [failed]);
-    assert.equal(toasts.get().text, '', verb);
+    assert.deepEqual(toasts.get().list, [], verb);
     assert.equal(ui.get().panel, '', verb);
   }
 });

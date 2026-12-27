@@ -399,7 +399,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
    where it was when the list is drawn again (--moment-ago, a negative delay).
    A card: its agent finished (green), asks (blue), its CI failed (red), it
    moved to another stage or arrived; a count that changed bumps, the bell
-   rings when a job ends, its mark pops, the toast rises. None with reduced motion. */
+   rings when a job ends, its mark pops. None with reduced motion. */
 .card.moment.finished { animation: finished 1.6s ease-out var(--moment-ago, 0ms) backwards; }
 .card.moment.finished .status { color: var(--good-text); animation: nudge .5s var(--ease-out) var(--moment-ago, 0ms) backwards; }
 .card.moment.asks { animation: asks .8s ease-in-out var(--moment-ago, 0ms) 2 backwards; }
@@ -411,7 +411,6 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .n.moment.bump, .count.bump { display: inline-block; animation: pop var(--motion-slow) var(--ease-out) var(--moment-ago, 0ms) backwards; }
 #jobs .icon.moment.ding { animation: ding .7s ease-in-out var(--moment-ago, 0ms) backwards; transform-origin: 50% 10%; }
 .job .mark.moment { animation: pop var(--motion-slow) var(--ease-out) var(--moment-ago, 0ms) backwards; }
-#toast.shown, #toast:not([hidden]) { animation: toast-down var(--motion) var(--ease-out) both; }
 @keyframes finished {
   0% { background-color: rgba(var(--good-rgb), .28); }
 }
@@ -441,10 +440,9 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 @keyframes enter-left { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 @-webkit-keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes toast-down { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translateX(-50%); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .moment, .moment .status, .count.bump, #toast.shown, #detail[data-open], #list:not([hidden]), .more-menu, #jobs-panel, #usage-panel, #health-panel, .pages-menu { -webkit-animation: none !important; animation: none !important; }
+  .moment, .moment .status, .count.bump, #detail[data-open], #list:not([hidden]), .more-menu, #jobs-panel, #usage-panel, #health-panel, .pages-menu { -webkit-animation: none !important; animation: none !important; }
 }
 
 #suggest, .ask, .help { -webkit-animation: enter-up var(--motion) var(--ease-out); animation: enter-up var(--motion) var(--ease-out); }
@@ -1353,7 +1351,6 @@ button.qa-proof { height: 24px; padding: 0 var(--space-8); border-radius: var(--
 .view-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-6); margin-left: auto; }
 button .chip { margin-left: var(--space-6); }
 button.primary .chip { background: rgba(var(--on-button-rgb), .78); }
-#toast button { margin-left: var(--space-10); }
 .form .compose-body { min-height: 220px; max-height: none; }
 .form .compose-preview { min-height: 220px; padding: var(--space-10) var(--space-12); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-transform: none; letter-spacing: normal; font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--ink); }
 .compose-state { display: flex; align-items: center; gap: var(--space-6); margin-bottom: var(--space-12); font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--accent-text); white-space: pre-wrap; }
@@ -1382,19 +1379,6 @@ button.primary .chip { background: rgba(var(--on-button-rgb), .78); }
 .help { width: 520px; max-width: 100%; max-height: 100%; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-dialog); }
 .help > .none { padding: var(--space-8) var(--space-14) var(--space-12); border-top: 1px solid var(--line); }
 
-/* From the top of what is seen (--viewport-top, the keyboard open), under the bar of the page and the link's pill (#link-pill): never over a field nor its send
-   button, which stand at the foot. A long message scrolls in it. */
-#toast {
-  position: fixed; left: 50%; top: calc(var(--viewport-top, 0px) + env(safe-area-inset-top) + 56px);
-  max-height: calc(var(--viewport-height, 100vh) * .4); overflow-y: auto; overflow-wrap: anywhere;
-  -webkit-transform: translateX(-50%); transform: translateX(-50%);
-  max-width: 560px; width: calc(100% - 32px); padding: var(--space-12) var(--space-16); border-radius: var(--radius-card);
-  background: var(--surface-high); border: 1px solid var(--line-strong); font: var(--regular) 13px/var(--leading-text) var(--text);
-  white-space: pre-wrap; z-index: 10; box-shadow: var(--float);
-}
-/* What the message says, for screen readers alone. */
-.toast-said { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#toast.bad { border-color: rgba(var(--bad-rgb), .6); color: var(--bad-text); }
 
 @media (max-width: 500px) {
   #top-actions { gap: var(--space-10); }
