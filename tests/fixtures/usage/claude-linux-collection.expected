@@ -1,0 +1,8 @@
+{"id":"claude","name":"Claude Code","tierLabel":"Team 5x","usageStatusText":"","limits":[{"label":"Session (5-hour)","percent":0.06},{"label":"Weekly (7-day)","percent":0.51},{"label":"Fable Weekly","percent":0}]}
+claude.json
+-- records: claude 
+-- token refused
+{"usageStatusText":"Sign-in refused","signinRefused":true,"limits":3}
+{"usageStatusText":"","signinRefused":false}
+-- with Omarchy
+claude-omarchy.json

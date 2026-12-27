@@ -1,0 +1,6 @@
+> start 1 --parallel 1 --merge
+Loop started on #1 (up to 1 at once, merge: when green)
+> row 1 step=done
+> clear
+Loop cleared
+> tick

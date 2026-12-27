@@ -1,0 +1,1 @@
+Your turn ended without a word on the line {id} of the checklist, « {title} ». If it is done, say so now with `{tool}`; if you need an answer from the user, ask it with {ask}; if you cannot do it, say why with `{tool}`. Without one of these, the line goes back to the user as not done.

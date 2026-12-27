@@ -1,0 +1,2 @@
+{"type":"user","uuid":"capture-companion-1","timestamp":"2026-10-18T19:10:00.000Z","isSidechain":false,"message":{"role":"user","content":"Where is mission 8?"}}
+{"type":"assistant","uuid":"capture-companion-2","timestamp":"2026-10-18T19:10:05.000Z","isSidechain":false,"message":{"role":"assistant","model":"claude-opus-5-5","content":[{"type":"text","text":"Reading the reports of mission 8…"}]}}

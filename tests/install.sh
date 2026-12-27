@@ -1,0 +1,387 @@
+#!/usr/bin/env bash
+# omac — install.sh on a bare Mac and on Linux, each in a throwaway sandbox: its
+# own HOME and copy of the repository, a PATH of macOS's own tools (so
+# /bin/bash 3.2) without git, curl, tmux or jq, and a stub brew that installs
+# what it is asked for (git, jq and curl linked from this machine, the rest as
+# stubs that succeed). launchctl, open and osascript are stubs too, tmux's
+# sockets are in the sandbox, and omac serve listens from port 17685. macOS only,
+# except the shared VPS (#889), which runs anywhere.
+#   ask    a bare Mac answering no: a question per missing tool, nothing installed
+#   yes    a bare Mac with --yes: every tool installed, the cockpit in the
+#          browser, and omac doctor clean once signed in (gh's stub is, and a
+#          Claude credentials file stands for /login)
+#   app    a bare Mac with --yes --no-browser (the Mac app, apps/mac): the cockpit
+#          is not opened
+#   linux  uname says Linux: apt-get (a stub, as sudo) installs the missing tools, then on;
+#          linux-no: the answer is no, and it stops on the command to run
+#   server uname says Linux, no desktop, node 24 downloaded from a local copy of
+#          nodejs.org, its checksum verified (a wrong one installs nothing)
+#   worker --worker URL TOKEN (#1178): what a worker needs, joined and started with
+#          the session, no cockpit, omac serve nor omac watch, omac doctor of a
+#          worker; on a bare Mac with --yes, and on Linux (anywhere): linger turned
+#          on, the claude of ~/.local/bin in its inventory; with no systemd session
+#          (su), what to do said instead of a systemctl failure
+#   shared --shared-vps as root, every system command a stub with its state: the
+#          ceilings from a made-up meminfo, a second run that changes nothing, the
+#          system's Docker left alone, the terminfo, the uninstall
+set -uo pipefail
+
+on_mac=""; [ "$(uname -s)" = Darwin ] && on_mac=yes
+here=$(cd "$(dirname "$0")/.." && pwd)
+tmp="${TMPDIR:-/tmp}"
+root=$(mktemp -d "${tmp%/}/omac-install.XXXXXX")
+host_path="$PATH"
+failures=0
+
+fail() { printf 'FAIL %s\n' "$*"; failures=$((failures + 1)); }
+
+stub() { printf '#!/bin/sh\n%s\n' "${3:-exit 0}" > "$1/$2"; chmod +x "$1/$2"; }
+
+sandbox() {
+  local box="$root/$1" tool
+  mkdir -p "$box/home" "$box/omac" "$box/sys" "$box/stubs" "$box/brewbin"
+  (cd "$here" && git ls-files -z -co --exclude-standard | tar --null -T - -cf -) | tar -xf - -C "$box/omac"
+  for tool in /usr/sbin/* /sbin/* /usr/bin/* /bin/*; do
+    case "${tool##*/}" in git|curl|tmux|jq) continue ;; esac
+    ln -sf "$tool" "$box/sys/${tool##*/}"
+  done
+  stub "$box/stubs" launchctl
+  stub "$box/stubs" sudo 'exec "$@"'
+  stub "$box/stubs" apt-get 'echo "$*" >> "$SANDBOX/apt.log"'
+  stub "$box/stubs" open
+  stub "$box/stubs" osascript
+  cat > "$box/stubs/brew" <<'BREW'
+#!/bin/sh
+echo "$*" >> "$SANDBOX/brew.log"
+[ "$1" = install ] || exit 0
+for formula; do :; done
+case "$formula" in claude-code) tool=claude ;; *) tool=$formula ;; esac
+real=$(PATH=$SANDBOX_HOST_PATH; command -v "$tool")
+case "$tool" in git|jq|curl) [ -n "$real" ] && exec ln -s "$real" "$SANDBOX/brewbin/$tool" ;; esac
+case "$tool" in node) printf '#!/bin/sh\necho 24\n' > "$SANDBOX/brewbin/$tool" ;; *) printf '#!/bin/sh\nexit 0\n' > "$SANDBOX/brewbin/$tool" ;; esac
+chmod +x "$SANDBOX/brewbin/$tool"
+BREW
+  chmod +x "$box/stubs/brew"
+}
+
+run() {
+  local box="$root/$1"; shift
+  ( cd "$box/home" && env -i HOME="$box/home" USER="${USER:-omac}" TERM=dumb TMPDIR="$box/" TMUX_TMPDIR="$box" \
+    PATH="$box/stubs:$box/brewbin:$box/home/.local/bin:$box/sys" \
+    OMAC_CLAUDE_INSTALL_URL=file:///nonexistent OMAC_SERVE_PORT=17685 OMAC_SERVE_PORT_TRIES=20 SANDBOX="$box" SANDBOX_HOST_PATH="$host_path" "$@" )
+}
+
+# python3 -c "$on_terminal" COMMAND...: COMMAND on a terminal of its own, stdin
+# typed into it up front (macOS's script(1) types an end of file first).
+on_terminal='
+import os, pty, sys
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp(sys.argv[1], sys.argv[1:])
+os.write(fd, sys.stdin.buffer.read())
+while True:
+    try:
+        chunk = os.read(fd, 4096)
+    except OSError:
+        break
+    if not chunk:
+        break
+    sys.stdout.buffer.write(chunk)
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+'
+
+# What the installs started (omac serve, omac watch) runs from the sandbox.
+cleanup() {
+  local tries=50
+  pkill -f "$root/"
+  while pgrep -f "$root/" >/dev/null && [ "$tries" -gt 0 ]; do tries=$((tries - 1)); sleep 0.1; done
+  [ "$failures" -gt 0 ] || rm -rf "$root"
+}
+trap cleanup EXIT
+
+if [ -n "$on_mac" ]; then
+sandbox ask
+yes n | head -n 14 > "$root/ask/answers"
+run ask python3 -c "$on_terminal" bash "$root/ask/omac/install.sh" < "$root/ask/answers" > "$root/ask/out" 2>&1
+for tool in git node jq tmux curl gh terminal-notifier claude; do
+  grep -q "Install $tool (" "$root/ask/out" || fail "ask: a bare Mac is not asked for $tool"
+done
+grep -q '^install' "$root/ask/brew.log" 2>/dev/null && fail "ask: brew installed though every answer was no: $(tr '\n' ',' < "$root/ask/brew.log")"
+
+sandbox yes
+run yes bash "$root/yes/omac/install.sh" --yes > "$root/yes/out" 2>&1 || fail "yes: install.sh --yes exits $?: $(tail -n 5 "$root/yes/out")"
+for formula in git node jq tmux curl gh terminal-notifier "--cask claude-code"; do
+  grep -qx "install $formula" "$root/yes/brew.log" 2>/dev/null || fail "yes: no brew install $formula"
+done
+mkdir -p "$root/yes/home/.claude" && echo '{}' > "$root/yes/home/.claude/.credentials.json"
+run yes env PATH="$root/yes/stubs:$root/yes/brewbin:$root/yes/home/.local/bin:$root/yes/sys:/opt/homebrew/bin:/usr/local/bin" \
+  omac doctor > "$root/yes/doctor" 2>&1 || fail "yes: omac doctor is not clean: $(grep -A1 '✗' "$root/yes/doctor")"
+
+sandbox app
+stub "$root/app/stubs" open 'echo "$*" >> "$SANDBOX/open.log"'
+run app bash "$root/app/omac/install.sh" --yes --no-browser > "$root/app/out" 2>&1 || fail "app: install.sh --yes --no-browser exits $?: $(tail -n 5 "$root/app/out")"
+[ -s "$root/app/open.log" ] && fail "app: --no-browser opened the cockpit: $(cat "$root/app/open.log")"
+grep -q "Opening the cockpit" "$root/app/out" && fail "app: --no-browser says it opens the cockpit"
+
+sandbox linux
+stub "$root/linux/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+stub "$root/linux/stubs" node 'echo 18'
+run linux bash "$root/linux/omac/install.sh" > "$root/linux/out" 2>&1 || fail "linux: install.sh exits $?: $(tail -n 5 "$root/linux/out")"
+grep -qx "update -qq" "$root/linux/apt.log" 2>/dev/null || fail "linux: no apt-get update before the install"
+for tool in git tmux jq curl; do
+  grep -Eq "^install -y -qq .*(^| )$tool( |$)" "$root/linux/apt.log" 2>/dev/null || fail "linux: apt-get does not install $tool: $(cat "$root/linux/apt.log" 2>/dev/null)"
+done
+grep -q "OMAC needs node 24 or newer: sudo apt install nodejs" "$root/linux/out" || fail "linux: no package to install for a node older than 24"
+grep -q "OMAC is installed" "$root/linux/out" || fail "linux: install.sh stops before the end"
+
+sandbox linux-no
+stub "$root/linux-no/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+echo n | run linux-no python3 -c "$on_terminal" bash "$root/linux-no/omac/install.sh" > "$root/linux-no/out" 2>&1 && fail "linux-no: install.sh goes on without git, tmux, jq and curl"
+grep -q "OMAC needs .*git.*: sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq .*git" "$root/linux-no/out" || fail "linux-no: no command to run: $(tail -n 3 "$root/linux-no/out")"
+[ -s "$root/linux-no/apt.log" ] && fail "linux-no: apt-get ran though the answer was no: $(cat "$root/linux-no/apt.log")"
+grep -q "OMAC is installed" "$root/linux-no/out" && fail "linux-no: install.sh says it is installed"
+
+fake_node_dist() {
+  local dist="$1" arch="$2" bad="${3:-}" name="node-v24.0.0-linux-$2" sum
+  mkdir -p "$dist/$name/bin"
+  printf '#!/bin/sh\necho 24\n' > "$dist/$name/bin/node"
+  printf '#!/bin/sh\ncase "$*" in *pnpm*) echo "$*" >> "$SANDBOX/npm.log" ;; *) exit 1 ;; esac\n' > "$dist/$name/bin/npm"
+  chmod +x "$dist/$name/bin/node" "$dist/$name/bin/npm"
+  tar -czf "$dist/$name.tar.gz" -C "$dist" "$name"
+  sum=$(shasum -a 256 "$dist/$name.tar.gz" | cut -d' ' -f1)
+  [ -z "$bad" ] || sum=$(printf '%064d' 0)
+  printf '%s  %s.tar.gz\n' "$sum" "$name" > "$dist/SHASUMS256.txt"
+}
+
+for variant in good bad; do
+  sandbox "server-$variant"
+  stub "$root/server-$variant/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+  stub "$root/server-$variant/stubs" node 'echo 18'
+  ln -s "$(command -v curl)" "$root/server-$variant/stubs/curl"
+  case "$(uname -m)" in arm64|aarch64) arch=arm64 ;; *) arch=x64 ;; esac
+  if [ "$variant" = good ]; then fake_node_dist "$root/server-$variant/dist" "$arch"; else fake_node_dist "$root/server-$variant/dist" "$arch" bad; fi
+  run "server-$variant" env OMAC_NODE_DIST="file://$root/server-$variant/dist" bash "$root/server-$variant/omac/install.sh" > "$root/server-$variant/out" 2>&1 \
+    || fail "server-$variant: install.sh exits $?: $(tail -n 5 "$root/server-$variant/out")"
+  grep -q "What is left, in order" "$root/server-$variant/out" || fail "server-$variant: no list of what is left"
+done
+[ "$(run server-good "$root/server-good/home/.local/bin/node")" = 24 ] || fail "server: node 24 is not in ~/.local/bin"
+grep -qx "install -g pnpm --prefix $root/server-good/home/.local" "$root/server-good/npm.log" 2>/dev/null || fail "server: pnpm is not installed in ~/.local"
+[ -e "$root/server-bad/home/.local/bin/node" ] && fail "server: a node with a wrong checksum was installed"
+grep -q "OMAC needs node 24 or newer" "$root/server-bad/out" || fail "server: a wrong checksum is not warned about"
+
+sandbox worker
+run worker bash "$root/worker/omac/install.sh" --yes --worker https://vps.example.ts.net 0123abcd > "$root/worker/out" 2>&1 || fail "worker: install.sh --worker exits $?: $(tail -n 5 "$root/worker/out")"
+for formula in git node jq tmux curl gh "--cask claude-code"; do
+  grep -qx "install $formula" "$root/worker/brew.log" 2>/dev/null || fail "worker: no brew install $formula"
+done
+grep -qx "install terminal-notifier" "$root/worker/brew.log" && fail "worker: terminal-notifier installed, though a worker notifies through the cockpit"
+grep -q "Building the cockpit" "$root/worker/out" && fail "worker: the cockpit is built"
+[ -s "$root/worker/home/.local/state/omac/worker.env" ] || fail "worker: not joined"
+[ "$(ls "$root/worker/home/Library/LaunchAgents" 2>/dev/null)" = dev.omac.worker.plist ] || fail "worker: the LaunchAgents are not the worker's alone: $(ls "$root/worker/home/Library/LaunchAgents" 2>/dev/null)"
+grep -q "installed as a worker" "$root/worker/out" || fail "worker: install.sh stops before the end"
+run worker omac doctor > "$root/worker/doctor" 2>&1
+grep -q "Worker" "$root/worker/doctor" && ! grep -q "omac serve)" "$root/worker/doctor" || fail "worker: omac doctor is not a worker's: $(head -n 40 "$root/worker/doctor")"
+
+fi
+
+sandbox worker-linux
+stub "$root/worker-linux/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+stub "$root/worker-linux/stubs" node 'echo 18'
+stub "$root/worker-linux/stubs" systemctl 'echo "systemctl $*" >> "$SANDBOX/systemctl.log"'
+stub "$root/worker-linux/stubs" loginctl 'echo "loginctl $*" >> "$SANDBOX/loginctl.log"; [ "$1" = show-user ] && echo no; exit 0'
+ln -s "$(command -v jq)" "$root/worker-linux/stubs/jq"
+mkdir -p "$root/worker-linux/home/.local/bin"
+stub "$root/worker-linux/home/.local/bin" claude 'echo "2.1.330 (Claude Code)"'
+run worker-linux bash "$root/worker-linux/omac/install.sh" --worker https://vps.example.ts.net > "$root/worker-linux/out" 2>&1 && fail "worker-linux: --worker without a token is accepted"
+run worker-linux bash "$root/worker-linux/omac/install.sh" --worker https://vps.example.ts.net 0123abcd > "$root/worker-linux/out" 2>&1 || fail "worker-linux: install.sh --worker exits $?: $(tail -n 5 "$root/worker-linux/out")"
+grep -qx "systemctl --user enable --now omac-worker.service" "$root/worker-linux/systemctl.log" || fail "worker-linux: the worker does not start with the session"
+grep -q "omac-watch\|omac-serve" "$root/worker-linux/systemctl.log" && fail "worker-linux: omac watch or omac serve started"
+grep -qx "loginctl enable-linger ${USER:-omac}" "$root/worker-linux/loginctl.log" || fail "worker-linux: linger is not turned on: $(cat "$root/worker-linux/loginctl.log" 2>/dev/null)"
+unit_path=$(sed -n 's/^Environment=PATH=//p' "$root/worker-linux/home/.config/systemd/user/omac-worker.service")
+inventory=$(run worker-linux env PATH="$unit_path" omac worker inventory 2>/dev/null)
+[ "$(printf '%s' "$inventory" | jq -r '.versions.claude // empty' 2>/dev/null)" = 2.1.330 ] \
+  || fail "worker-linux: the service's inventory does not declare the claude of ~/.local/bin, signed in or not: $inventory"
+[ -f "$root/worker-linux/home/.config/systemd/user/omac-worker.service" ] || fail "worker-linux: no omac-worker unit"
+grep -q "Building the cockpit" "$root/worker-linux/out" && fail "worker-linux: the cockpit is built"
+[ "$(sed -n 's/^OMAC_WORKER_URL=//p' "$root/worker-linux/home/.local/state/omac/worker.env" 2>/dev/null)" = https://vps.example.ts.net ] || fail "worker-linux: not joined to the Core"
+grep -q "installed as a worker" "$root/worker-linux/out" || fail "worker-linux: install.sh stops before the end"
+run worker-linux omac doctor > "$root/worker-linux/doctor" 2>&1
+grep -q "Worker" "$root/worker-linux/doctor" && ! grep -q "omac serve)" "$root/worker-linux/doctor" || fail "worker-linux: omac doctor is not a worker's: $(head -n 40 "$root/worker-linux/doctor")"
+
+sandbox worker-nobus
+stub "$root/worker-nobus/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+stub "$root/worker-nobus/stubs" node 'echo 18'
+stub "$root/worker-nobus/stubs" systemctl 'echo "systemctl $*" >> "$SANDBOX/systemctl.log"; [ "$1" = --user ] && { echo "Failed to connect to bus: No medium found" >&2; exit 1; }; exit 0'
+stub "$root/worker-nobus/stubs" loginctl 'case "$1" in show-user) echo no ;; enable-linger) echo "Could not enable linger: Access denied" >&2; exit 1 ;; esac'
+run worker-nobus bash "$root/worker-nobus/omac/install.sh" --worker https://vps.example.ts.net 0123abcd > "$root/worker-nobus/out" 2>&1 \
+  && fail "worker-nobus: install.sh --worker succeeds with no systemd session"
+grep -q "loginctl enable-linger ${USER:-omac}" "$root/worker-nobus/out" && grep -q "ssh ${USER:-omac}@" "$root/worker-nobus/out" \
+  || fail "worker-nobus: install.sh does not say to log in over SSH and turn linger on: $(tail -n 5 "$root/worker-nobus/out")"
+grep -q "enable --now" "$root/worker-nobus/systemctl.log" 2>/dev/null && fail "worker-nobus: systemctl enable is run with no bus"
+run worker-nobus omac worker install > "$root/worker-nobus/install" 2>&1 && fail "worker-nobus: omac worker install succeeds with no systemd session"
+grep -q "loginctl enable-linger ${USER:-omac}" "$root/worker-nobus/install" || fail "worker-nobus: omac worker install does not say what to do: $(cat "$root/worker-nobus/install")"
+
+sandbox worker-clone
+stub "$root/worker-clone/stubs" git 'echo "git $*" >> "$SANDBOX/git.log"; case "$*" in *" rev-parse "*) echo gone ;; *" ls-remote "*) exit 2 ;; "clone "*) exit 1 ;; esac'
+run worker-clone env OMAC_DIR="$root/worker-clone/dest" bash -s -- --worker https://vps.example.ts.net 0123abcd < "$root/worker-clone/omac/install.sh" > "$root/worker-clone/out" 2>&1
+grep -q "clone -q -b main " "$root/worker-clone/git.log" || fail "worker-clone: a worker does not clone main: $(cat "$root/worker-clone/git.log")"
+: > "$root/worker-clone/git.log"
+run worker-clone env OMAC_DIR="$root/worker-clone/dest" bash -s < "$root/worker-clone/omac/install.sh" > "$root/worker-clone/out" 2>&1
+grep -q "clone -q -b main https://github.com/getomac/omac.git " "$root/worker-clone/git.log" || fail "worker-clone: an install that is not a worker's does not clone main over HTTPS: $(cat "$root/worker-clone/git.log")"
+mkdir -p "$root/worker-clone/dest/.git" && : > "$root/worker-clone/git.log"
+run worker-clone env OMAC_DIR="$root/worker-clone/dest" bash -s < "$root/worker-clone/omac/install.sh" > "$root/worker-clone/out" 2>&1
+grep -q "checkout -q main" "$root/worker-clone/git.log" || fail "worker-clone: a clone on a branch gone from origin stays on it: $(cat "$root/worker-clone/git.log")"
+
+shared_stubs() {
+  local box="$root/$1"
+  mkdir -p "$box/state" "$box/sysroot/run/user/1001" "$box/sysroot/etc" "$box/sysroot/sys/fs/cgroup/user.slice/user-1001.slice/user@1001.service"
+  : > "$box/cmd.log"
+  rm -f "$box"/sys/tailscale "$box"/sys/chromium "$box"/sys/chromium-browser "$box"/sys/google-chrome "$box"/sys/google-chrome-stable "$box"/sys/brave-browser "$box"/sys/microsoft-edge
+  printf '#!/bin/sh\necho "tailscale $*" >> "$SANDBOX/cmd.log"\n' > "$box/ts-stub"; chmod +x "$box/ts-stub"
+  : > "$box/sysroot/run/user/1001/bus"
+  echo "cpu memory pids" > "$box/sysroot/sys/fs/cgroup/user.slice/user-1001.slice/user@1001.service/cgroup.controllers"
+  echo "other:100000:65536" > "$box/sysroot/etc/subuid"
+  printf 'MemTotal:       16777216 kB\nMemAvailable:   10485760 kB\n' > "$box/meminfo"
+  printf 'git\nsystemd\ndocker-ce\n' > "$box/state/pkgs"
+  stub "$box/stubs" uname 'if [ "${1:-}" = -s ]; then echo Linux; else exec /usr/bin/uname "$@"; fi'
+  stub "$box/stubs" id 'case "$*" in
+  -u) echo 0 ;;
+  "-u omac") [ -e "$SANDBOX/state/user" ] && echo 1001 || exit 1 ;;
+  omac) [ -e "$SANDBOX/state/user" ] ;;
+  "-nG omac") cat "$SANDBOX/state/groups" 2>/dev/null || echo omac ;;
+  *) exec /usr/bin/id "$@" ;;
+esac'
+  stub "$box/stubs" getent 'echo "omac:x:1001:1001::$SANDBOX/home/omac:/bin/bash"'
+  stub "$box/stubs" adduser 'echo "adduser $*" >> "$SANDBOX/cmd.log"; touch "$SANDBOX/state/user"'
+  stub "$box/stubs" usermod 'echo "usermod $*" >> "$SANDBOX/cmd.log"
+case "$1" in --add-subuids) echo "omac:100000:65536" >> "$SANDBOX/sysroot/etc/subuid" ;; --add-subgids) echo "omac:100000:65536" >> "$SANDBOX/sysroot/etc/subgid" ;; esac'
+  stub "$box/stubs" deluser 'echo "deluser $*" >> "$SANDBOX/cmd.log"'
+  stub "$box/stubs" nproc 'echo 8'
+  stub "$box/stubs" visudo 'echo "visudo $*" >> "$SANDBOX/cmd.log"; grep -Eq "^omac ALL=\\(root\\) NOPASSWD: /usr/local/sbin/omac-tailscale-serve$|^#|^$" "$2"'
+  stub "$box/stubs" install 'echo "install $*" >> "$SANDBOX/cmd.log"; m=$2; shift 6; exec /usr/bin/install -m "$m" "$@"'
+  stub "$box/stubs" dpkg '[ "${1:-}" = --print-architecture ] && echo amd64'
+  stub "$box/stubs" dpkg-query 'for last; do :; done
+case "$*" in
+  *Version*) echo "5:27.0.1-1" ;;
+  *) grep -qx "$last" "$SANDBOX/state/pkgs" && printf "install ok installed" ;;
+esac'
+  stub "$box/stubs" apt-get 'echo "apt-get $*" >> "$SANDBOX/cmd.log"
+[ "$1" = install ] || exit 0
+shift
+for arg; do case "$arg" in -*) ;; *.deb) printf "#!/bin/sh\nexit 0\n" > "$SANDBOX/stubs/google-chrome-stable"; chmod +x "$SANDBOX/stubs/google-chrome-stable" ;; *) name=${arg%%=*}; name=${name##*/}; echo "$name" >> "$SANDBOX/state/pkgs" ;; esac; done'
+  stub "$box/stubs" loginctl 'echo "loginctl $*" >> "$SANDBOX/cmd.log"
+case "$1" in
+  show-user) [ -e "$SANDBOX/state/linger" ] && echo yes || echo no ;;
+  enable-linger) touch "$SANDBOX/state/linger" ;;
+  disable-linger) rm -f "$SANDBOX/state/linger" ;;
+esac'
+  stub "$box/stubs" systemctl 'echo "systemctl $*" >> "$SANDBOX/cmd.log"
+case "$1" in
+  show) case "$*" in
+    *MemoryMax*) cat "$SANDBOX/state/MemoryMax" 2>/dev/null || echo infinity ;;
+    *CPUQuota*) cat "$SANDBOX/state/CPUQuota" 2>/dev/null || echo infinity ;;
+  esac ;;
+  set-property) for arg; do case "$arg" in MemoryMax=*) echo "${arg#*=}" > "$SANDBOX/state/MemoryMax" ;; CPUQuota=*) echo "${arg#*=}" > "$SANDBOX/state/CPUQuota" ;; esac; done ;;
+esac'
+  stub "$box/stubs" runuser 'echo "runuser $*" >> "$SANDBOX/cmd.log"
+case "$*" in
+  *is-active*) [ -e "$SANDBOX/state/rootless" ] ;;
+  *"enable --now docker"*) touch "$SANDBOX/state/rootless" ;;
+  *"omac serve --url"*) echo "http://100.64.0.1:7685/?token=test" ;;
+  *"omac doctor"*) exit 1 ;;
+esac'
+  stub "$box/stubs" infocmp '[ -e "$SANDBOX/state/terminfo" ] && exit 0
+[ "$HOME" = /nonexistent ] && exit 1
+echo "xterm-ghostty|ghostty,"'
+  stub "$box/stubs" tic 'echo "tic $*" >> "$SANDBOX/cmd.log"; cat > /dev/null; touch "$SANDBOX/state/terminfo"'
+  stub "$box/stubs" curl 'echo "curl $*" >> "$SANDBOX/cmd.log"
+while [ $# -gt 0 ]; do
+  case "$1" in -o) touch "$2"; exit 0 ;; esac
+  last=$1; shift
+done
+case "$last" in
+  *tailscale.com/install.sh) echo "cp \$SANDBOX/ts-stub \$SANDBOX/stubs/tailscale" ;;
+  *) echo "exit 0" ;;
+esac'
+}
+
+shared_run() {
+  local box="$1"; shift
+  run "$box" env OMAC_SYSROOT="$root/$box/sysroot" OMAC_MEMINFO="$root/$box/meminfo" TERM=xterm-ghostty \
+    bash "$root/$box/omac/install.sh" --shared-vps --yes "$@"
+}
+
+sandbox shared
+shared_stubs shared
+shared_run shared > "$root/shared/out" 2>&1 || fail "shared: install.sh --shared-vps exits $?: $(tail -n 5 "$root/shared/out")"
+log="$root/shared/cmd.log"
+grep -q '^adduser --disabled-password' "$log" || fail "shared: the user is not created"
+grep -q '^usermod --add-subuids 165536-231071 omac' "$log" || fail "shared: no subuid range after the existing ones"
+grep -q '^loginctl enable-linger omac' "$log" || fail "shared: no linger"
+grep -qx 'systemctl set-property user-1001.slice MemoryHigh=7372M MemoryMax=8G CPUQuota=400%' "$log" \
+  || fail "shared: ceilings are not the free memory minus a margin and half the cores: $(grep set-property "$log")"
+grep -q 'Ceilings for everything omac runs (user-1001.slice): MemoryMax=8G MemoryHigh=7372M, CPUQuota=400%' "$root/shared/out" || fail "shared: the ceilings are not shown before they are set"
+grep -qx 'apt-get install -y docker-ce-rootless-extras=5:27.0.1-1' "$log" || fail "shared: rootless extras are not pinned to the system's docker-ce"
+grep -E '^apt-get .*(docker\.io|docker-ce( |$)|containerd)' "$log" && fail "shared: a Docker package of the system is touched"
+grep -E '^systemctl (stop|disable|mask|restart|reload|start) .*docker' "$log" && fail "shared: the system's docker.service is touched"
+grep -E -- '-aG|gpasswd|--force' "$log" && fail "shared: a group or --force is used"
+grep -q 'dockerd-rootless-setuptool.sh install' "$log" || fail "shared: rootless Docker is not set up"
+grep -q 'enable --now docker' "$log" || fail "shared: rootless Docker is not started"
+grep -q 'export DOCKER_HOST' "$log" || fail "shared: DOCKER_HOST is not written for the user"
+grep -q '^tic -x -o '"$root/shared/sysroot"'/usr/share/terminfo -' "$log" || fail "shared: the admin's terminfo is not installed"
+grep -q 'tailscale up --accept-dns=false' "$log" || fail "shared: tailscale is not started with --accept-dns=false"
+grep -E 'tailscale.*(--operator|--ssh)' "$log" && fail "shared: tailscale is given --operator or --ssh"
+grep -q '^visudo -cf ' "$log" || fail "shared: the sudoers rule is not checked by visudo"
+sudoers="$root/shared/sysroot/etc/sudoers.d/omac-tailscale-serve"
+helper="$root/shared/sysroot/usr/local/sbin/omac-tailscale-serve"
+[ "$(grep -vc '^#' "$sudoers")" = 1 ] && grep -qx 'omac ALL=(root) NOPASSWD: /usr/local/sbin/omac-tailscale-serve' "$sudoers" || fail "shared: the sudoers rule is not a single line on the helper: $(cat "$sudoers")"
+[ -x "$helper" ] || fail "shared: the helper is not installed"
+grep -q 'omac config set OMAC_FRONT_HOST tailscale' "$log" || fail "shared: OMAC_FRONT_HOST is not set"
+printf '#!/bin/sh\necho "$*" >> "%s/ts.calls"\n' "$root/shared" > "$root/shared/tsbin"; chmod +x "$root/shared/tsbin"; mkdir -p "$root/shared/hbin"; cp "$root/shared/tsbin" "$root/shared/hbin/tailscale"
+sed "s#^PATH=.*#PATH=$root/shared/hbin:/usr/bin:/bin#" "$helper" > "$root/shared/helper.sh"
+: > "$root/shared/ts.calls"
+bash "$root/shared/helper.sh" on 28001 18001 && bash "$root/shared/helper.sh" off 28001 \
+  && bash "$root/shared/helper.sh" on-https 28001 18001 && bash "$root/shared/helper.sh" off-https 28001 || fail "shared: the helper refuses its four forms"
+[ "$(cat "$root/shared/ts.calls")" = "serve --bg --yes --http=28001 http://localhost:18001
+serve --http=28001 off
+serve --bg --yes --https=28001 http://localhost:18001
+serve --https=28001 off" ] || fail "shared: the helper calls tailscale otherwise: $(cat "$root/shared/ts.calls")"
+: > "$root/shared/ts.calls"
+for refused in "down" "funnel 443" "on 28001 18001 --funnel" "on 28001 18001/../x" "on 28001 18001 18002" "on 28001 1" "on 443 18001" "on 18001 18001" "off 8443" "off 28001 extra" "on 28001 0x4651" "on -1 18001" "on-https 443 18001" "on-https 28001 18001 --funnel" "off-https 8443" "on-http 28001 18001" ""; do
+  # shellcheck disable=SC2086
+  bash "$root/shared/helper.sh" $refused 2>/dev/null && fail "shared: the helper accepts: $refused"
+done
+bash "$root/shared/helper.sh" on 28001 "18001 --funnel" 2>/dev/null && fail "shared: the helper accepts an argument with a space"
+[ ! -s "$root/shared/ts.calls" ] || fail "shared: a refused call reached tailscale: $(cat "$root/shared/ts.calls")"
+grep -q 'google-chrome-stable_current_amd64.deb' "$log" || fail "shared: no Chrome for the QA"
+grep -q 'bash "$1/install.sh" --yes' "$log" || fail "shared: OMAC's installer does not run as the user"
+grep -q 'Cockpit: http://100.64.0.1:7685' "$root/shared/out" || fail "shared: no cockpit address at the end"
+grep -q 'tailscale serve --bg --https=[0-9]* http://100.64.0.1:7685' "$root/shared/out" || fail "shared: the tailscale serve command is not given to the admin"
+grep -q 'gh auth login' "$root/shared/out" && grep -q '/login' "$root/shared/out" || fail "shared: the two commands left are not given"
+
+cp "$log" "$root/shared/first.log"; : > "$log"
+shared_run shared > "$root/shared/out2" 2>&1 || fail "shared: the second run exits $?: $(tail -n 5 "$root/shared/out2")"
+grep -E '^(adduser|usermod|loginctl enable-linger|systemctl set-property|apt-get install|tic|install) ' "$log" && fail "shared: a second run changes what is there"
+grep -q 'Rootless Docker already runs' "$root/shared/out2" || fail "shared: a second run sets rootless Docker up again"
+
+sandbox shared-options
+shared_stubs shared-options
+shared_run shared-options --memory 4G --cpus 2 > "$root/shared-options/out" 2>&1 || fail "shared-options: exits $?"
+grep -qx 'systemctl set-property user-1001.slice MemoryHigh=3686M MemoryMax=4G CPUQuota=200%' "$root/shared-options/cmd.log" || fail "shared-options: --memory and --cpus are not the ceilings"
+
+sandbox shared-groups
+shared_stubs shared-groups
+touch "$root/shared-groups/state/user"; echo "omac docker" > "$root/shared-groups/state/groups"
+shared_run shared-groups > "$root/shared-groups/out" 2>&1 && fail "shared-groups: a user of the docker group is accepted"
+grep -q 'gives it the machine' "$root/shared-groups/out" || fail "shared-groups: no explanation for the docker group"
+grep -E '^(usermod|systemctl|loginctl)' "$root/shared-groups/cmd.log" && fail "shared-groups: something changed before the refusal"
+
+shared_run shared --uninstall > "$root/shared/out3" 2>&1 || fail "shared: --uninstall exits $?: $(tail -n 5 "$root/shared/out3")"
+grep -q 'dockerd-rootless-setuptool.sh uninstall' "$root/shared/cmd.log" || fail "shared: rootless Docker is not uninstalled"
+grep -q '^loginctl disable-linger omac' "$root/shared/cmd.log" || fail "shared: linger stays"
+grep -q '^systemctl revert user-1001.slice' "$root/shared/cmd.log" || fail "shared: the ceilings stay"
+grep -q '^deluser' "$root/shared/cmd.log" && fail "shared: --yes deleted the user"
+grep -q 'deluser --remove-home omac' "$root/shared/out3" || fail "shared: no way to delete the user is given"
+
+[ "$failures" -eq 0 ] || { echo "$failures failure(s); outputs in $root"; exit 1; }
+echo "install.sh: ${on_mac:+a bare Mac (asked, --yes, omac doctor), Linux, a server and a Mac worker, }a Linux worker and the shared VPS pass"

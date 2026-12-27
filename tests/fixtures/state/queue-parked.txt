@@ -1,0 +1,6 @@
+# A parked task (park, #911) takes no slot of OMAC_MAX_AGENTS, even with its agent's pane still there.
+set OMAC_MAX_AGENTS 2
+file tasks.tsv stage\tproject\troot\tpath\tagent\tmain\nparked\tproj\t/r\t/r-a\tclaude-a\t-\nworking\tproj\t/r\t/r-b\tclaude-b\t-\n
+file backlog.tsv project\troot\tnumber\ttitle\tnext\nproj\t/r\t1\tfirst\t1\n
+run state_queue
+show queue.tsv

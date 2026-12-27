@@ -1,0 +1,4 @@
+# The same start outside autopilot creates no loop row.
+begin 1
+rows
+tick

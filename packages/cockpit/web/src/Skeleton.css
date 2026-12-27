@@ -1,0 +1,15 @@
+/* A view loading (Skeleton.tsx): rows on hairlines, each a grey bar that breathes; still under reduced motion. */
+.skeleton { display: flex; flex-direction: column; min-width: 0; }
+.skeleton-row { display: flex; align-items: center; min-height: var(--row-comfy); padding: 0 var(--space-12); border-bottom: 1px solid var(--line); }
+.skeleton.row .skeleton-row { min-height: var(--row); }
+.skeleton-row i, .skeleton-bar { display: block; height: 10px; border-radius: var(--radius-bar); background: var(--line-strong); animation: skeleton-breathe 1.4s ease-in-out infinite; }
+.skeleton-row:nth-child(2n) i { animation-delay: .2s; }
+/* A bar alone, in a view's own skeleton drawn with its real rows (the Agents view's, #1683). */
+.skeleton-bar { flex: none; }
+@keyframes skeleton-breathe { 50% { opacity: .45; } }
+/* A conversation's (ChatSkeleton): the chat's column, a bubble's height and radius on the right, lines of text on the left. */
+.chat-skeleton { display: flex; flex-direction: column; gap: var(--space-24); width: calc(100% - 2 * var(--space-24)); max-width: var(--chat-width); margin: var(--space-24) auto; }
+.chat-skeleton-you { align-self: flex-end; height: 40px; border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-tag) var(--radius-bubble); background: var(--bubble-you); animation: skeleton-breathe 1.4s ease-in-out infinite; }
+.chat-skeleton-agent { display: flex; flex-direction: column; gap: var(--space-10); }
+.chat-skeleton-agent i { display: block; height: 10px; border-radius: var(--radius-bar); background: var(--line-strong); animation: skeleton-breathe 1.4s ease-in-out infinite .2s; }
+@media (prefers-reduced-motion: reduce) { .skeleton-row i, .skeleton-bar, .chat-skeleton-you, .chat-skeleton-agent i { animation: none; } }

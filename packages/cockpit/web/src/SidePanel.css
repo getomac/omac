@@ -1,0 +1,97 @@
+/* The panel beside the rail (SidePanel.tsx, #2010), wide only, as docs/mockups/cockpit-iso.html draws it: the rail, the
+   panel and the page touch, each parted from the next by a hairline. */
+.sheet-page { display: contents; }
+@media (min-width: 900px) {
+  .sheet-page { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: var(--pane); }
+  #side-col { border-right: 1px solid var(--line); }
+  #page > #detail:not([data-pane="over"]) { position: relative; }
+}
+.side-panel {
+  flex: none; width: 300px; min-height: 0; overflow: hidden; box-sizing: border-box; border-right: 1px solid var(--line); background: var(--panel);
+  transition: width var(--motion-slow) var(--ease-out), opacity var(--motion-fast), border-color var(--motion-slow), visibility 0s;
+}
+.side-panel.folded { width: 0; opacity: 0; visibility: hidden; border-color: transparent; transition: width var(--motion-slow) var(--ease-out), opacity var(--motion-fast), border-color var(--motion-slow), visibility 0s var(--motion-slow); }
+/* Its content keeps its width while it folds: no line wraps nor jumps. */
+.sp-in { display: flex; flex-direction: column; width: 299px; height: 100%; min-height: 0; font: var(--regular) 14px/var(--leading-text) var(--text); }
+.sp-host { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sp-head { flex: none; display: flex; align-items: center; gap: var(--space-6); height: var(--bar); padding: 0 var(--space-12) 0 20px; }
+.sp-head > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px var(--text); letter-spacing: var(--tracking); color: var(--ink); }
+.sp-tools { display: flex; gap: var(--space-2); margin-left: auto; }
+.sp-tool {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--radius-switch); background: none; box-shadow: none;
+  color: var(--icon); font-size: 16px; transition: background var(--motion-pop), color var(--motion-pop);
+}
+.sp-tool[aria-pressed="true"] { color: var(--ink); }
+.sp-open { margin-left: calc(-1 * var(--space-6)); }
+.sp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-12) var(--space-12); scrollbar-width: none; }
+.sp-body::-webkit-scrollbar { display: none; }
+/* The one thing lifted in the panel: what starts something. */
+.sp-new {
+  display: flex; align-items: center; gap: var(--space-10); width: 100%; height: 37px; margin-bottom: var(--space-10); padding: 0 var(--space-10); border: 0;
+  border-radius: var(--radius-switch); background: var(--surface-high); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: var(--regular) 14px var(--text); text-align: left; transition: background var(--motion-pop);
+}
+.sp-new .icon { font-size: 16px; color: var(--quoted); }
+.sp-new kbd { margin-left: auto; font: 500 11px var(--mono); color: var(--dim); }
+.sp-new.on { background: var(--hover); }
+.sp-row {
+  display: flex; align-items: center; gap: var(--space-10); width: 100%; height: auto; min-height: 35px; padding: 0 var(--space-8); border: 0; border-radius: var(--radius-switch);
+  background: none; box-shadow: none; color: var(--quoted); font: var(--regular) 14px/var(--leading-text) var(--text); text-align: left; transition: background var(--motion-pop), color var(--motion-pop);
+}
+.sp-row > .icon { flex: none; font-size: 18px; color: var(--icon); }
+.sp-row.on > .icon { color: var(--ink); }
+.sp-row > .project-icon { flex: none; }
+/* A task's dot, its name in line with those the icons lead. */
+.sp-row > .dot:first-child { width: 6px; height: 6px; margin: 0 5px 0 6px; }
+.sp-num { flex: none; margin-right: -2px; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dim); }
+/* A thread's icon takes the colour of its state. */
+.sp-row > .sp-state.warn { color: var(--warn-text); } .sp-row > .sp-state.accent { color: var(--accent-text); }
+.sp-row > .sp-state.good { color: var(--good-text); } .sp-row > .sp-state.bad { color: var(--bad-text); } .sp-row > .sp-state.rest { color: var(--dim); }
+.sp-row > .sp-state.live { animation: sp-live 1.4s ease-in-out infinite alternate; }
+@keyframes sp-live { to { opacity: .45; } }
+/* What is open: a veil of ink, seen on the light themes too, where --hover is nearly the pane. */
+.sp-row.on { background: rgba(var(--ink-rgb), .08); color: var(--ink); }
+.sp-row.on .sp-n:not(.warn) { color: var(--ink); }
+.sp-row:active, .sp-new:active, .sp-tool:active, .sp-fold:active { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .sp-tool:hover, .sp-new:hover { background: var(--hover); color: var(--ink); }
+  .sp-row:hover { background: var(--quiet); color: var(--ink); }
+  .sp-row.on:hover { background: rgba(var(--ink-rgb), .08); }
+}
+@media (pointer: coarse) { .sp-row { min-height: 40px; } }
+.sp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-n { flex: none; margin-left: auto; font: var(--regular) 12px/1 var(--text); font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.sp-n.warn { display: grid; place-items: center; min-width: 21px; height: 20px; padding: 0 var(--space-6); border-radius: var(--radius); background: var(--warn-tint); color: var(--warn-text); font-size: 12px; font-weight: 500; }
+.sp-lab { display: flex; align-items: center; gap: var(--space-2); height: 28px; margin-top: var(--space-10); padding-right: var(--space-8); }
+.sp-lab > .sp-n { margin-left: var(--space-6); }
+.sp-fold {
+  display: flex; align-items: center; gap: var(--space-4); flex: 1; min-width: 0; height: 28px; padding: 0 var(--space-6) 0 var(--space-8); border: 0; border-radius: var(--radius); background: none; box-shadow: none;
+  font: var(--regular) 13px/1 var(--text); color: var(--dim); text-align: left;
+}
+.sp-fold .icon { flex: none; font-size: 14px; opacity: 0; transition: transform var(--motion) var(--ease-out), opacity var(--motion-pop); }
+:is(.sp-lab:hover, .sp-group.shut) .sp-fold .icon, .sp-fold:focus-visible .icon { opacity: 1; }
+@media (hover: none) { .sp-fold .icon { opacity: 1; } }
+.sp-group.shut .sp-fold .icon { transform: rotate(-90deg); }
+@media (hover: hover) and (pointer: fine) { button.sp-fold:hover { background: none; color: var(--ink); } }
+.sp-lab .sp-tool { width: 26px; height: 26px; font-size: 15px; }
+.sp-group:first-child > .sp-lab { margin-top: 0; }
+.sp-quiet { margin: 0; padding: var(--space-6) var(--space-10); font-size: 13px; color: var(--dim); }
+:is(.sp-row, .sp-new, .sp-tool, button.sp-fold):focus-visible { outline: var(--focus-outline); outline-offset: -1px; }
+/* The week's usage at its foot. */
+.sp-foot { flex: none; padding: 0 var(--space-12) var(--space-4); }
+.sp-foot:empty { display: none; }
+.quota-week {
+  display: flex; align-items: center; gap: var(--space-10); width: 100%; height: 50px; padding: 0 var(--space-8); border: 0; border-radius: 0;
+  background: none; box-shadow: inset 0 1px 0 var(--line-strong); color: var(--quoted); font: var(--regular) 13px var(--text); text-align: left; transition: background var(--motion-pop), color var(--motion-pop);
+}
+@media (hover: hover) and (pointer: fine) { .quota-week:hover { background: none; color: var(--ink); } }
+.quota-week:active { opacity: 1; }
+.quota-week:focus-visible { outline: var(--focus-outline); }
+.quota-week svg { flex: none; width: 17px; height: 17px; transform: rotate(-90deg); fill: none; stroke-width: 3.2; color: var(--good-text); }
+.quota-week.low svg { color: var(--warn-text); } .quota-week.critical svg { color: var(--bad-text); } .quota-week.unknown svg { color: var(--dim); }
+.quota-week .track { stroke: var(--hover); }
+.quota-week .fill { stroke: currentColor; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) { .side-panel, .side-panel.folded, .sp-fold .icon { transition: none; } .sp-row > .sp-state.live { animation: none; } }
+
+/* Its demos (ds/DemoSheet.tsx). */
+.ds-sheet { display: flex; width: 100%; }
+.ds-sheet-page { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }

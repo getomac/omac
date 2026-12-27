@@ -1,0 +1,10 @@
+# Cancel: the worktree goes, nothing is held, no agent starts.
+STACK_WAIT_SECONDS=10 DB_DELAY=1000
+# A Start held before #1320, the agent never held for its environment since: what is left of it still ends.
+stack_hold "$home/wt-1" 1 "issue 1" "1-issue" local claude plan-code "" "" "" held "the environment is coming up" 0
+tick
+decide 1 cancel
+held
+started
+notes
+decide 1 cancel

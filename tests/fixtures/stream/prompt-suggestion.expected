@@ -1,0 +1,13 @@
+journal session id-1
+settings default ⇥ claude-model
+status working
+journal › Say hello.
+journal Hello.
+activity {"kind":"text","text":"Hello."}
+activity null
+status done
+journal ✓ 1 turns 1.2s
+finished
+suggestion Now add a test for it
+suggestion 
+claude {"type":"user","message":{"role":"user","content":"Something else"}}

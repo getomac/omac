@@ -1,0 +1,14 @@
+# `omac loop requeue N` (#1285): a row whose agent stopped on a question goes back to queued at its place, its untouched
+# worktree removed; it starts again when its turn comes. A worktree with work, a PR, a done or queued row: nothing moves.
+start 1 2 3 --profile dependent --review off
+row 1 step=needs need=question
+world WORKED=it+has+uncommitted+changes
+requeue 1
+rows
+world WORKED=
+requeue 1
+untask 1
+rows
+requeue 1
+requeue 3
+tick

@@ -1,0 +1,12 @@
+# The environment brought up in the background (#1145): the agent is never held, project_launch brings it up; without room for it
+# (memory pressure), nothing comes up, as a Start that does not wait (off).
+DOCKER_STATE=up
+project_stack_wait_set bg
+gate 1
+held
+echo "  stack-wait $(project_stack_wait_get)"
+PRESSURE=4
+gate 1
+held
+echo "  stack-wait $(project_stack_wait_get)"
+started

@@ -1,0 +1,27 @@
+> gate on
+> check
+omac: the project asks for an acceptance contract and none is agreed.
+Write the criteria and run omac report --status contract --criteria - (the JSON on stdin), then stop again.
+exit 1
+> core
+exit 0 refused: omac: the project asks for an acceptance contract and none is agreed.
+> gate off
+> core
+exit 0
+> gate on
+> report-gate off
+> core
+exit 1
+> report-gate on
+> done
+Reported (done).
+exit 0
+> qa {"answer":"agree","missing":[],"wrong":[],"summary":"it matches the issue"}
+> report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+Contract agreed: it matches the issue
+acceptance.json is frozen: start the code. A change is proposed with omac report --status blocked.
+exit 0
+> check
+exit 0
+> core
+exit 0

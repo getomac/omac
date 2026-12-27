@@ -1,0 +1,104 @@
+== batch-wip save: a clean tree leaves nothing aside
+rc 0 {"ok":true,"result":{"already":true}}
+== save: a change, a new file and a file git ignores; the tree made clean, the ignored file kept
+rc 0 {"ok":true,"result":{"commit":"SHA","ref":"refs/omac/batch/8"}}
+!! ignored.env
+set aside: omac: the work of #8 set aside, new.txt | 1 +, shared.txt | 2 +-
+stash untouched: 0
+== restore on a HEAD that moved: the work back uncommitted, the ref dropped
+rc 0 {"ok":true,"result":{"conflicts":[]}}
+ M shared.txt
+!! ignored.env
+?? new.txt
+shared: v2; ref: 0
+== restore with nothing set aside
+rc 0 {"ok":true,"result":{"already":true}}
+== a conflict at the restore: the files named, their markers left, the ref kept
+rc 0 {"ok":true,"result":{"commit":"SHA","ref":"refs/omac/batch/10"}}
+rc 0 {"ok":true,"result":{"conflicts":["shared.txt"]}}
+ M shared.txt
+!! ignored.env
+1
+ref kept: refs/omac/batch/10
+== refused or failed
+rc 2 {"ok":false,"error":"~/repo has uncommitted changes"}
+rc 2 {"ok":false,"error":"first argument: save or restore"}
+rc 2 {"ok":false,"error":"not an issue number: x"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"could not set the work of #10 aside"}
+rc 1 {"ok":false,"error":"could not put the work of #10 back"}
+== agent-fresh: the agent stopped, then started in its session on the new prompt alone, never resumed
+rc 0 {"ok":true,"result":{"session":"shop-8","prompt":"~/brief-9.md"}}
+stopped shop-8
+typed in shop-8:ia.0: node OMAC/packages/agents/lib/stream.ts run shop-8 ~/state/omac --plan-rule OMAC/packages/code/core/plan.ts --plan-wait 60 --prompt-file ~/brief-9.md
+the new prompt given: 1; resumed or continued: 0
+== refused or failed
+rc 2 {"ok":false,"error":"no prompt at ~/none.md"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"No tmux session for repo"}
+== batch-brief: the brief of one item, in a prompt file of its own
+rc 0 {"ok":true,"result":{"file":"~/state/omac/prompts/repo-9.md"}}
+context of #9 alone
+## Batch of tasks: item 2 of 3
+- #8: done — Added the cart
+- #9: this session
+- #10: todo (waits for #9)
+(environment)
+(mode code)
+(report)
+-- an item taken up again after the user answered its question (batch-item answer, #1252): the answer in its brief
+- #8: skipped
+- #9: this session
+The user answered the question this issue was blocked on: Use the v2 API, not v1
+rc 2 {"ok":false,"error":"not an issue number: x"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"~/repo is not a worktree of ~/elsewhere"}
+== batch-brief with the branch of a batch a worker runs (#1256): made from the root here, with what task-start needs
+{"repo":"o/r","settings":{"PROJECT_TEST":"pnpm test"},"file":true}
+context of #9 alone
+- #8: done — Added the cart
+- #9: this session
+- #10: todo (waits for #9)
+(mode code)
+(report)
+rc 2 {"ok":false,"error":"not an omac branch: ../main"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== batch-enroll (#1255): the batch's primary issue put in the loop when its PR opens, only with batch-review on
+rc 0 {"ok":true,"result":{"enrolled":false}}
+loop rows: 0
+Batch review on for ~/repo
+rc 0 {"ok":true,"result":{"enrolled":true}}
+60 queued path merge=0 stopped=0
+the loop told: 1
+-- asked again while its row runs: already, the row left as it is
+rc 0 {"ok":true,"result":{"already":true}}
+60 queued path merge=0 stopped=0
+-- the other rows, stopped ones of this project or another, are never touched, nor their settings
+60 queued merge=0 stopped=0 auto
+7 queued merge=1 stopped=1 serial
+5 queued merge=1 stopped=1 serial
+61 queued merge=0 stopped=0 auto
+== refused
+rc 2 {"ok":false,"error":"not an issue number: x"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"the loop did not take #62"}
+usage: omac batch review PATH on|off
+== omac batch (#1325): the Core's job followed to its end, its real result said, the error included
+-- done
+asked the Core: ["batch-start",["8 1317","1317:8"]]
+Started #8
+rc 0
+-- failed
+asked the Core: ["batch-start",["8 1317","1317:8"]]
+#1317 is not an available open issue
+rc 1
+-- refused
+asked the Core: ["batch-start",["8 1317","1317:8"]]
+batch: choose 2 to 50 distinct issue numbers
+rc 1
+== omac batch item: skip, retry or answer an item through the Core, with no session
+asked the Core: ["batch-item",["8","9","answer","Use the v2 API"]]
+Started #8
+rc 0
+usage: omac batch item ROOT PRIMARY N skip|retry|answer [VALUE]
+rc 1

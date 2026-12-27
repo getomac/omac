@@ -1,0 +1,16 @@
+> DOCKER_STATE=up SERVICES=1 SERVICES_UP_RC=1
+> project_stack_wait_set bg
+> gate 1
+  gate rc 0
+> stack_background_up envstack_ready stack_environment_up; echo "  rc $?"
+  rc 1
+> held
+  held:
+> stack_down_list | sed "s|$home|<home>|"
+<home>/wt-1	stack-failed:could not copy proj to proj_1 on db: see <home>/services.log
+> notes
+  notify: proj: could not copy proj to proj_1 on db: see <home>/services.log
+> SERVICES_UP_RC=0
+> stack_background_up envstack_ready stack_environment_up; echo "  rc $?"
+  rc 0
+> stack_down_list | sed "s|$home|<home>|"

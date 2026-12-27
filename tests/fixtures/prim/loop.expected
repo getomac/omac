@@ -1,0 +1,25 @@
+== loop-do: an action's exit code, its words on stderr
+too many QA runs for #7
+rc 0 {"ok":true,"result":{"rc":3}}
+== loop-do: usage, then the budget, hold a start
+rc 0 {"ok":true,"result":{"rc":0}}
+rc 0 {"ok":true,"result":{"rc":2}}
+rc 0 {"ok":true,"result":{"rc":1}}
+== loop-do pr-target: the PR's base read now, the worktree's files against BASE; empty when GitHub did not answer
+rc 0 {"ok":true,"result":{"target":"main","files":["src/app.ts","migrations/001.sql"]}}
+rc 0 {"ok":true,"result":{"target":"","files":[]}}
+== loop-do pr-merged: the branch, the commit of the PR and what it changed; nothing found, empty
+rc 0 {"ok":true,"result":{"branch":"main","commit":"HASH","stat":" x.txt | 1 +\n 1 file changed, 1 insertion(+)"}}
+rc 0 {"ok":true,"result":{"branch":"","commit":"","stat":""}}
+== loop-do projects: each project's issues file and CI, the review tries
+rc 0 {"ok":true,"result":{"projects":[{"root":"~/repo","issues":"~/state/omac/issues-REPO.tsv","ci":"on","base":"main","checks":[],"hold":[],"holdDefault":true,"omac":false}],"reviewTries":3,"qaDryRun":false,"maxAgents":0}}
+rc 0 {"ok":true,"result":{"reviewTries":2,"qaDryRun":true,"maxAgents":0}}
+== loop-do: an action it does not know, too few arguments
+rc 2 {"ok":false,"error":"no loop action launch"}
+rc 2 {"ok":false,"error":"usage: loop-do ACTION ARGS…"}
+== loop-control: the cockpit's controls of the loop, run whole, what they said
+rc 0 {"ok":true,"result":{"said":"Stopped the loop of ROOT"}}
+rc 0 {"ok":true,"result":{"said":"loop_start [42] [43] [--parallel] [2] [--merge] [--profile] [serial] [--review] [ai] [--wait-budget]"}}
+rc 1 {"ok":false,"error":"Nothing waits on #7"}
+rc 2 {"ok":false,"error":"no loop control loop-jump"}
+rc 2 {"ok":false,"error":"usage: loop-control loop-stop ARGS…"}

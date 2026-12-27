@@ -1,0 +1,7 @@
+# OMAC's own keys, for a window manager to bind (`omac keys --bindings`).
+# key<TAB>omac command<TAB>description.
+#
+# Keys are physical positions (US layout names).
+alt-d	dashboard	Dashboard
+alt-h	inbox	The next thing that waits on you, opened on the board
+alt-i	issue	GitHub issues

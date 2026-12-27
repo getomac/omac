@@ -1,0 +1,3 @@
+project	root	running	limit	number	title	next_project	next_root	blocked
+cockpit	@WORK@/project	2	3	46	Keep long issue titles inside the phone	cockpit	@WORK@/project	-
+-	-	2	3	46	Keep long issue titles inside the phone	cockpit	@WORK@/project	-

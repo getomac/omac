@@ -1,0 +1,63 @@
+== the VPS's settings of a project a task on a worker needs: those of its project, never a machine's own, and its config.sh's that decide (an empty model too)
+{"PROJECT_TEST":"pnpm test","PROJECT_PRECHECK":"pnpm lint","PROJECT_QA_CONTRACT":"1","PROJECT_TASK_CONNECTORS":"-","OMAC_REPORT_GATE":"off","OMAC_CLAUDE_CODE_MODEL":""}
+{"PROJECT_TASK_CONNECTORS":"-"}
+== task-start on a worker: a project it does not have is cloned into its projects folder, the VPS's settings written there
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/shop/30-clone","session":"s1","branch":"30-clone"}}
+shop
+shop	~/Dev/shop
+gh repo clone https://github.com/acme/shop
+launched with test 'pnpm test --run' dev 'pnpm dev:web' mode 'code' contract '' model 'unset' gate 'unset'
+== task-start on a worker (#1187): only the machine's own settings of its project stay; the VPS's settings decide the task, whatever the worker's project settings and config.sh say
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/shop/32-again","session":"s1","branch":"32-again"}}
+shop	~/Dev/shop
+  PROJECT_CLAUDE_CONFIG_DIR=~/.claude-work
+launched with test 'pnpm vitest' dev 'pnpm run dev' mode 'plan-code' contract '' model 'claude-opus-5-5' gate 'unset'
+== a hook of that task on the worker reads the same VPS settings; another task keeps its own
+32: test 'pnpm vitest' contract '' mode 'plan-code' model 'claude-opus-5-5' gate 'unset' account '~/.claude-work'
+30: test 'pnpm test --run' dev 'pnpm dev:web' model 'unset'
+== deliver-prepare on a worker: the gates the Core decided, never its own contract nor OMAC_REPORT_GATE; an unfinished work list never holds it
+rc 0 {"ok":true,"result":{"outcome":"refused","kind":"gate","reason":"the project asks for an acceptance contract and none is agreed.","next":"","loop":false}}
+{"outcome":"ready","committed":true}
+{"outcome":"ready","committed":true}
+== deliver-prepare of a batch's item on a worker (#1256): the item the Core gives, its commit ends in (#N), no contract asked of it
+{"outcome":"ready","committed":true,"message":"Work on 32-again (#33)"}
+{"outcome":"refused","kind":"contract"}
+== task-start on a worker: a clone refused says git's reason, nothing is made
+rc 2 {"ok":false,"error":"Could not clone acme/gone: GraphQL: Could not resolve to a Repository with the name 'acme/gone'."}
+shop
+gh repo clone https://github.com/acme/gone
+== task-start on a worker (#1821): the project's GitHub account the VPS sent clones it, not gh's active one, and stays in the worker's settings of the project
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/food/34-food","session":"s1","branch":"34-food"}}
+gh repo clone https://github.com/acme/food token=tok-alice
+launched with test '' dev 'pnpm run dev' mode 'plan-code' contract '' model 'unset' gate 'unset'
+food	~/Dev/food
+  PROJECT_GH_USER=alice
+== a worker not signed in to that account refuses in clear before any clone
+rc 2 {"ok":false,"error":"HOST is not signed in to the GitHub account carol: Machines › HOST › GitHub"}
+== task-start: settings outside the closed list (a machine's own, a secret, one a newer Core sends: #1999) do not refuse the start and are never written
+valid
+PROJECT_TEST=pnpm\ test
+== task-start: settings too long or not in their shape are refused before anything is made
+rc 2 {"ok":false,"error":"not the settings of a project: {\"
+rc 2 {"ok":false,"error":"not the settings of a project: {\"PROJECT_DOCKER\":\"yes\"}"}
+rc 2 {"ok":false,"error":"not the settings of a project: [\"test\"]"}
+== a free session of a folder without a repository on a worker (#1917): the VPS briefs it with no repo and the folder's name, the worker clones nothing and runs it in a folder of its own under that project
+{"repo":"","project":"agence","role":"","agent":"claude","account":"claude-perso","name":true,"prompt":true,"rules":true}
+rc 0 {"ok":true,"result":{"path":"~/worker-projects/agence/.omac/sessions/free-try-0a1b","session":"s1","branch":""}}
+free-try-0a1b
+launched with test '' dev 'pnpm run dev' mode 'free' contract '' model 'unset' gate 'unset'
+== the same for a project folder without a repository at its root and its repos under dev/ (#1917): the folder's session, none of its repos cloned
+{"repo":"","project":"lbe","role":""}
+rc 0 {"ok":true,"result":{"path":"~/Projets/lbe/.omac/sessions/free-check-0a1b","session":"s1","branch":""}}
+~/Projets/lbe/.omac/sessions:
+free-check-0a1b
+
+~/Projets/lbe/dev:
+site-web
+launched with test '' dev 'pnpm run dev' mode 'free' contract '' model 'unset' gate 'unset'
+== a free session with no repository and no project to put it in is refused
+rc 2 {"ok":false,"error":"not a GitHub repository: "}
+== a worker forces its mode: fronts on the tailnet, no browser window, no notification to its OS
+front host 'tailscale' stay '1'
+calls: ''
+not a worker: front host '' stay ''

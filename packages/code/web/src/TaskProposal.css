@@ -1,0 +1,68 @@
+/* The card of a task an agent proposes (#1597, TaskProposal.tsx), inside its decision card: the project with its planet and
+   the issue on one line, the title, the description folded, then the mode and the repo as switches always in sight, the
+   agent's suggestion marked « suggested ». On a phone the switches take the whole width, the fields at 16 px. */
+.task-prop { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; }
+.task-prop-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6) var(--space-10); min-width: 0; }
+.task-prop-project { display: inline-flex; align-items: center; gap: var(--space-6); min-width: 0; font: 600 13px var(--text); color: var(--ink); }
+.task-prop-repo { font: 500 13px var(--mono); color: var(--secondary); }
+.task-prop-number { display: inline-flex; align-items: baseline; gap: var(--space-2); font: 600 13px var(--mono); color: var(--accent-text); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { a.task-prop-number:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.task-prop-new {
+  padding: 1px var(--space-6); border-radius: var(--radius-tag); background: var(--accent-tint);
+  font: 600 11px var(--meta); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--accent-text);
+}
+.task-prop-source { margin-left: auto; font-size: 13px; }
+.task-prop-title { margin: 0; font: 600 15px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.task-prop-body summary { cursor: pointer; width: fit-content; list-style: none; font: 600 12px var(--meta); color: var(--secondary); }
+.task-prop-body summary::-webkit-details-marker { display: none; }
+.task-prop-body summary::before { content: "›"; display: inline-block; width: 10px; transition: transform var(--fade); }
+.task-prop-body[open] summary::before { transform: rotate(90deg); }
+.task-prop-body > :not(summary) {
+  margin-top: var(--space-6); max-height: 320px; overflow: auto; padding: var(--space-8) var(--space-12); border-radius: var(--radius);
+  background: var(--surface-alt); font: var(--regular) 13px/var(--leading-long) var(--text); color: var(--ink);
+}
+.task-prop-edit { display: flex; flex-direction: column; gap: var(--space-8); }
+.task-prop-edit label { display: flex; flex-direction: column; gap: var(--space-4); }
+.task-prop-edit label > span, .task-prop-label { font: 600 12px var(--meta); color: var(--secondary); }
+.task-prop-edit input, .task-prop-edit textarea { width: 100%; box-sizing: border-box; font: var(--regular) 14px/var(--leading-text) var(--text); resize: vertical; }
+.task-prop-choices { display: flex; flex-direction: column; gap: var(--space-6); padding-top: var(--space-8); border-top: 1px solid var(--line); }
+.task-prop-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: var(--space-10); }
+.task-prop-choice { display: inline-flex; flex-wrap: wrap; gap: var(--space-4); width: fit-content; max-width: 100%; padding: var(--space-2); border-radius: var(--radius-switch); background: var(--surface-alt); }
+.task-prop-option {
+  display: inline-flex; align-items: center; gap: var(--space-6); height: 30px; padding: 0 var(--space-12); border: 0; border-radius: var(--radius);
+  background: transparent; font: 500 13px var(--text); color: var(--secondary); cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .task-prop-option:hover:not(:disabled) { color: var(--ink); } }
+.task-prop-option.on { background: var(--surface); color: var(--ink); box-shadow: var(--raised); font-weight: 600; }
+.task-prop-option:disabled { cursor: default; opacity: .45; }
+.task-prop-suggested {
+  padding: 0 var(--space-4); border-radius: var(--radius-tag); background: var(--accent-tint);
+  font: 600 10px/16px var(--meta); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--accent-text);
+}
+.task-prop-why { margin: 0 0 0 calc(64px + var(--space-10)); font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.task-prop-launched { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-10); }
+.task-prop-open { font-weight: 600; color: var(--accent-text); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .task-prop-open:hover { text-decoration: underline; text-underline-offset: 3px; } }
+@container (max-width: 520px) {
+  .task-prop-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .task-prop-choice { display: flex; flex-wrap: nowrap; width: 100%; }
+  .task-prop-option { flex: 1 1 auto; justify-content: center; padding: 0 var(--space-6); white-space: nowrap; }
+  .task-prop-why { margin-left: 0; }
+  .task-prop-source { margin-left: 0; }
+  .task-prop-edit input, .task-prop-edit textarea { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .task-prop-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .task-prop-choice { display: flex; flex-wrap: nowrap; width: 100%; }
+  .task-prop-option { flex: 1 1 auto; justify-content: center; padding: 0 var(--space-6); white-space: nowrap; }
+  .task-prop-why { margin-left: 0; }
+  .task-prop-source { margin-left: 0; }
+  .task-prop-edit input, .task-prop-edit textarea { font-size: 16px; }
+}
+/* The machine (#1746): each with its computer and state's dot, wrapped on as many lines as it takes; one offline said so. */
+.task-prop .task-prop-choice.wrap { flex-wrap: wrap; }
+.task-prop-option .machine-face { width: 16px; height: 16px; margin-right: var(--space-4); }
+.task-prop-option .machine-face .icon { font-size: 14px; }
+.task-prop-option .machine-face .dot { box-shadow: 0 0 0 2px var(--surface-alt); }
+.task-prop-option.on .machine-face .dot { box-shadow: 0 0 0 2px var(--surface); }
+.task-prop-offline { color: var(--warn-text); }

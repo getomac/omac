@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by omac supervise rule: outside-worktree: Stay in your worktree WORK/agent-wt: read the main checkout or another worktree, never write there"}}
+log: permission	deny	Bash	cd WORK/main && cat .env	outside-worktree

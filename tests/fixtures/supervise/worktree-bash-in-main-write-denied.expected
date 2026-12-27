@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by omac supervise rule: outside-worktree: You are no longer in your worktree: cd WORK/agent-wt first, or only read here"}}
+log: permission	deny	Bash	ls > files.txt	outside-worktree

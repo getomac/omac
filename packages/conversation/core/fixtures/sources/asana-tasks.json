@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "gid": "1209000000000001", "name": "Livrer la maquette mobile", "notes": "Voir les retours du client",
+      "modified_at": "2026-12-02T15:30:12.345Z", "permalink_url": "https://app.asana.com/0/1209000000000900/1209000000000001",
+      "due_on": "2026-12-05", "due_at": null, "completed": false,
+      "assignee": { "gid": "1100000000000001", "name": "Moi" }
+    },
+    {
+      "gid": "1209000000000002", "name": "Recette formulaire", "notes": "",
+      "modified_at": "2026-12-02T11:00:00.000Z", "permalink_url": "https://app.asana.com/0/1209000000000900/1209000000000002",
+      "due_on": null, "due_at": null, "completed": true,
+      "assignee": { "gid": "1100000000000002", "name": "Alex Durand" }
+    }
+  ],
+  "next_page": null
+}

@@ -1,0 +1,12 @@
+push with <token>
+claude key <token>
+openai key <token>
+aws <token> in env
+curl 'https://x/?api_key=<secret>&page=2'
+gh auth login --token <secret> --hostname github.com
+mysql --password=<secret> -u root
+omac config set --api-key <secret>
+{"GH_TOKEN":"<secret>","name":"shop","client_secret": "<secret>"}
+db_password=<secret> user=bob
+ls <home>/projects and <home>/omac
+--key-file is a flag, not a secret: --verbose stays

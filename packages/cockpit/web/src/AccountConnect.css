@@ -1,0 +1,9 @@
+/* AccountConnect (AccountConnect.tsx): the form that connects an account to the pool, and the card of its sign-in. */
+.connect-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); width: 100%; }
+.connect-form input { flex: 1 1 12em; min-width: 0; }
+.connect-card { width: 100%; box-sizing: border-box; padding: var(--space-12) var(--space-14); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.connect-card h4 { margin: 0 0 var(--space-6); }
+.connect-card p { margin: var(--space-4) 0; overflow-wrap: anywhere; }
+.connect-code { display: flex; flex-wrap: wrap; gap: var(--space-8); margin: var(--space-8) 0; }
+.connect-code input { flex: 1 1 14em; min-width: 0; font-family: var(--mono); }
+.connect-actions { display: flex; gap: var(--space-8); margin-top: var(--space-8); }

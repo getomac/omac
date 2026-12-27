@@ -1,0 +1,27 @@
+== a rule of this omac's supervise.local allows
+rc 0 {"ok":true,"result":{"answer":"{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"allow\"}}}"}}
+== $OMAC_HOME in a rule is the worker's
+rc 0 {"ok":true,"result":{"answer":"{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"allow\"}}}"}}
+== the worker's guard refuses
+rc 0 {"ok":true,"result":{"answer":"{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Blocked by omac supervise rule: outside-worktree: Write inside your worktree\"}}"}}
+== npm test with package.json changed on the worker: asked
+rc 0 {"ok":true,"result":{"answer":""}}
+== npm test as committed: allowed by rule
+rc 0 {"ok":true,"result":{"answer":"{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"allow\"}}}"}}
+== a Read of a file git tracks on the worker
+rc 0 {"ok":true,"result":{"answer":"{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"allow\"}}}"}}
+== no rule, no judge: nothing, Claude Code asks
+rc 0 {"ok":true,"result":{"answer":""}}
+== the Supervisor off here: nothing
+rc 0 {"ok":true,"result":{"answer":""}}
+== arguments
+rc 2 {"ok":false,"error":"no tool or no subject"}
+rc 2 {"ok":false,"error":"facts: an object with home and tmp"}
+== supervise.tsv
+/w/shop/7-fix	7	permission	allow	Bash	make lint	make lint*
+/w/shop/7-fix	7	permission	allow	Write	/w/home/notes/a.md	/w/home/notes/*
+/w/shop/7-fix	7	permission	deny	Edit	/w/shop/x.sh	outside-worktree
+/w/shop/7-fix	7	permission	ask	Bash	npm test	-
+/w/shop/7-fix	7	permission	allow	Bash	npm test	npm test
+/w/shop/7-fix	7	permission	allow	Read	/w/shop/7-fix/a.ts	git-tracked
+/w/shop/7-fix	7	permission	ask	Bash	make deploy	-

@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+// omac — the stand-in `claude` of an isolated cockpit (isolated.sh): it calls no model. Behind the bridge
+// (packages/agents/lib/stream.ts) it speaks Claude Code's stream-json, runs the session's hooks and writes its transcript.
+// It answers what it was told; a message that holds one of these words plays another case:
+//   trial:question  a question with choices      trial:plan   a plan to approve
+//   trial:slow      a long answer, written slowly             trial:error  a turn that fails
+// With omac's tools (its MCP server, really called), for the checklist of a project (#2108):
+//   trial:add       the companion writes a line               trial:done   a line handed to it is done, an agent's with
+//   trial:cannot    a line handed to it cannot be done                     its document
+import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import readline from 'node:readline';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const args = process.argv.slice(2);
+const valueOf = (name) => args.find((arg) => arg.startsWith(`${name}=`))?.slice(name.length + 1) ?? (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const print = (event) => process.stdout.write(`${JSON.stringify(event)}\n`);
+
+if (args.includes('--version')) {
+  console.log('2.1.999 (Claude Code)');
+  process.exit(0);
+}
+if (!args.includes('-p') && !args.includes('--print')) {
+  console.error(`claude ${args.join(' ')}: not in an isolated cockpit, this is a stand-in`);
+  process.exit(1);
+}
+if (valueOf('--output-format') !== 'stream-json' || valueOf('--input-format') !== 'stream-json') {
+  console.log('An answer of the stand-in claude.');
+  process.exit(0);
+}
+
+const folder = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects', process.cwd().replace(/[^A-Za-z0-9]/g, '-'));
+fs.mkdirSync(folder, { recursive: true });
+const newest = () => fs.readdirSync(folder).filter((name) => name.endsWith('.jsonl'))
+  .sort((a, b) => fs.statSync(path.join(folder, b)).mtimeMs - fs.statSync(path.join(folder, a)).mtimeMs)[0]?.slice(0, -'.jsonl'.length);
+const resumes = args.includes('--continue') || args.includes('-c');
+const forked = args.includes('--fork-session') ? randomUUID() : '';
+const session = forked || valueOf('--resume') || (resumes && newest()) || valueOf('--session-id') || randomUUID();
+if (resumes && !newest()) {
+  console.error('No conversation found to continue');
+  process.exit(1);
+}
+const transcript = path.join(folder, `${session}.jsonl`);
+if (forked) fs.copyFileSync(path.join(folder, `${valueOf('--resume')}.jsonl`), transcript);
+const model = valueOf('--model') || 'claude-stand-in';
+let mode = valueOf('--permission-mode') || 'default';
+
+const keep = (type, message) => fs.appendFileSync(transcript, `${JSON.stringify({ type, uuid: randomUUID(), timestamp: new Date().toISOString(), isSidechain: false, sessionId: session, cwd: process.cwd(), permissionMode: mode, message })}\n`);
+const hooks = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(valueOf('--settings'), 'utf8')).hooks ?? {};
+  } catch {
+    return {};
+  }
+})();
+function hook(name, extra = {}) {
+  for (const { command } of (hooks[name] ?? []).flatMap((entry) => entry.hooks)) {
+    spawnSync('sh', ['-c', command], { input: JSON.stringify({ hook_event_name: name, session_id: session, transcript_path: transcript, cwd: process.cwd(), ...extra }), stdio: ['pipe', 'ignore', 'inherit'] });
+  }
+}
+
+const asked = new Map();
+let interrupted = false;
+const ask = (tool, input) => new Promise((resolve) => {
+  const id = randomUUID();
+  asked.set(id, resolve);
+  print({ type: 'control_request', request_id: id, request: { subtype: 'can_use_tool', tool_name: tool, input } });
+});
+
+function say(content) {
+  const message = { role: 'assistant', model, content, usage: { input_tokens: 1200, output_tokens: 40 } };
+  keep('assistant', message);
+  print({ type: 'assistant', message, session_id: session });
+}
+
+async function write(text, pause) {
+  print({ type: 'stream_event', event: { type: 'message_start', message: {} }, session_id: session });
+  print({ type: 'stream_event', event: { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }, session_id: session });
+  let said = '';
+  for (const piece of text.match(/\S+\s*/g) ?? []) {
+    if (interrupted) break;
+    said += piece;
+    print({ type: 'stream_event', event: { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: piece } }, session_id: session });
+    if (pause) await wait(pause);
+  }
+  print({ type: 'stream_event', event: { type: 'content_block_stop', index: 0 }, session_id: session });
+  say([{ type: 'text', text: said || '…' }]);
+}
+
+async function useTool(tool, input) {
+  const id = `toolu_${randomUUID().slice(0, 8)}`;
+  say([{ type: 'tool_use', id, name: tool, input }]);
+  const answer = await ask(tool, input);
+  const allowed = answer?.behavior === 'allow';
+  const result = allowed ? `Answered: ${JSON.stringify(answer.updatedInput?.answers ?? 'yes')}` : String(answer?.message ?? 'refused');
+  keep('user', { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: !allowed, content: result }] });
+  return result;
+}
+
+// TOOL of omac called on the MCP server the session was given, as Claude Code calls it, and shown in the conversation.
+async function omacTool(tool, input) {
+  const { command, args: given, env } = JSON.parse(valueOf('--mcp-config') ?? '{}').mcpServers.omac;
+  const server = spawn(command, given, { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, ...env } });
+  const waiting = new Map();
+  readline.createInterface({ input: server.stdout }).on('line', (line) => {
+    const { id, result } = JSON.parse(line);
+    waiting.get(id)?.(result);
+  });
+  const send = (id, method, params) => new Promise((resolve) => {
+    waiting.set(id, resolve);
+    server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+  });
+  await send(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'stand-in', version: '1' } });
+  server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
+  const id = `toolu_${randomUUID().slice(0, 8)}`;
+  say([{ type: 'tool_use', id, name: `mcp__omac__${tool}`, input }]);
+  const answer = await send(2, 'tools/call', { name: tool, arguments: input });
+  server.kill();
+  const text = (answer.content ?? []).map((block) => block.text).join('\n');
+  keep('user', { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: !!answer.isError, content: text }] });
+  return text;
+}
+
+// What a line of the checklist handed to this session gets: an agent's document and word, or the companion's word.
+async function endLine(text) {
+  const done = !text.includes('trial:cannot');
+  const said = done ? 'Done by the stand-in claude.' : 'The stand-in claude has no access to it.';
+  const id = Number(/^\[omac\] (?:Line|Your turn ended without a word on the line) ([0-9]+)/m.exec(text)?.[1]);
+  if ((valueOf('--mcp-config') ?? '').includes('orchestrator')) return omacTool('checklist', { action: done ? 'done' : 'failed', id, text: said });
+  if (done) await omacTool('artifact', { name: 'The result', kind: 'markdown', content: '# The result\n\nWhat the stand-in claude found.\n' });
+  return omacTool('line_report', { done, text: said });
+}
+
+async function turn(content) {
+  const text = typeof content === 'string' ? content : (content ?? []).filter((block) => block.type === 'text').map((block) => block.text).join('\n');
+  const started = Date.now();
+  interrupted = false;
+  hook('UserPromptSubmit', { prompt: text });
+  keep('user', { role: 'user', content });
+  print({ type: 'user', message: { role: 'user', content }, session_id: session, isReplay: true });
+  const failed = text.includes('trial:error');
+  if (failed) await write('The stand-in claude fails this turn, as asked.', 0);
+  else if (text.includes('trial:question')) {
+    const result = await useTool('AskUserQuestion', { questions: [{ question: 'Which of the two does the trial take?', header: 'Trial', multiSelect: false, options: [{ label: 'The first', description: 'Go on with the first' }, { label: 'The second', description: 'Go on with the second' }] }] });
+    if (text.includes('trial:done')) await endLine(text);
+    await write(result, 0);
+  } else if (text.includes('trial:add')) {
+    await omacTool('checklist', { action: 'add', title: 'Relancer Paul', due: new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10) });
+    await write("C'est noté.", 0);
+  } else if (/trial:(done|cannot)/.test(text)) {
+    await write(`I look into it. ${await endLine(text)}`, 0);
+  } else if (text.includes('trial:plan')) {
+    const result = await useTool('ExitPlanMode', { plan: '## Summary\n\n- One step, then its check.\n\n## Steps\n\n1. Change the header.\n2. Look at it on a phone.\n' });
+    await write(result, 0);
+  } else if (text.includes('trial:slow')) await write(Array.from({ length: 40 }, (_, at) => `Line ${at + 1} of a long answer, written slowly.\n`).join('\n'), 60);
+  else await write(`The stand-in claude read: ${text}`, 0);
+  print({ type: 'result', subtype: failed ? 'error_during_execution' : 'success', is_error: failed, result: failed ? 'The turn failed' : '', duration_ms: Date.now() - started, num_turns: 1, total_cost_usd: 0, session_id: session });
+  if (!failed) hook('Stop');
+}
+
+hook('SessionStart', { source: resumes ? 'resume' : 'startup' });
+print({ type: 'system', subtype: 'init', session_id: session, model, permissionMode: mode, cwd: process.cwd(), tools: [], mcp_servers: [] });
+
+let turns = Promise.resolve();
+readline.createInterface({ input: process.stdin }).on('line', (line) => {
+  let event;
+  try {
+    event = JSON.parse(line);
+  } catch {
+    return;
+  }
+  if (event.type === 'user') turns = turns.then(() => turn(event.message?.content));
+  else if (event.type === 'control_response') {
+    asked.get(event.response?.request_id)?.(event.response?.response);
+    asked.delete(event.response?.request_id);
+  } else if (event.type === 'control_request') {
+    if (event.request?.subtype === 'interrupt') {
+      interrupted = true;
+      for (const resolve of asked.values()) resolve({ behavior: 'deny', message: 'Interrupted' });
+      asked.clear();
+    }
+    if (event.request?.subtype === 'set_permission_mode') mode = event.request.mode;
+    print({ type: 'control_response', response: { subtype: 'success', request_id: event.request_id, response: {} } });
+  }
+}).on('close', () => void turns.then(() => process.exit(0)));

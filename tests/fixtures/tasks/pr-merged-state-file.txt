@@ -1,0 +1,7 @@
+# The PRs read from one file (prs-state): a branch merged for the very commit of the worktree is cleanup, and the old
+# caches (prs-merged) are not read at all (#1010).
+worktree 40-landed
+commit 40-landed 1
+push 40-landed
+prsstate 40-landed merged head=40-landed at=1760900000
+merged 40-landed

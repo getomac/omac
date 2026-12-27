@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Programmable CLI boundary for HTTP tests; all configuration is beside us."""
+
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import signal
+import sys
+import time
+
+
+folder = Path(__file__).resolve().parent
+args = sys.argv[1:]
+with (folder / "calls.jsonl").open("a", encoding="utf-8") as calls:
+    fcntl.flock(calls, fcntl.LOCK_EX)
+    calls.write(json.dumps(args) + "\n")
+
+try:
+    answers = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
+except FileNotFoundError:
+    answers = {}
+
+
+def hold_at_gate(name):
+    # A call the test holds (answers["gate"][name]): it says it began, then waits for the test to release it.
+    if not answers.get("gate", {}).get(name):
+        return
+    slug = name.replace(" ", "-")
+    (folder / ("started-" + slug)).write_text("", encoding="utf-8")
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline and not (folder / ("gate-" + slug)).exists():
+        time.sleep(0.01)
+
+
+if args == ["lang"]:
+    try:
+        print((folder / "lang").read_text(encoding="utf-8").strip())
+    except FileNotFoundError:
+        print("en")
+elif args == ["config", "get", "OMAC_QUICK_REPLIES"]:
+    print(answers.get("quick_replies", ""))
+elif args == ["github", "targets"]:
+    print(answers.get("targets", ""))
+elif args == ["editor", "--name"]:
+    print(answers.get("editor", "Visual Studio Code"))
+elif args and args[0] == "transcript":
+    script = folder / "transcript"
+    if os.access(script, os.X_OK):
+        os.execv(str(script), [str(script), *args])
+elif args and args[0] == "update":
+    print("omac: git pull failed: local changes in README.md", file=sys.stderr)
+    sys.exit(1)
+elif args and args[0] == "usage":
+    print(json.dumps({"agents": [], "collector": False,
+                      "audit": [{"project": "shop", "role": "worktree", "sessions": 1, "calls": 2, "tokens": 3}]}))
+elif args and args[0] == "journal":
+    print(json.dumps([{"ts": 1700000000, "source": "sent", "project": "shop", "kind": "board_feedback",
+                       "summary": "Run the tests", "origin": "cockpit", "detail": "Run the tests · session: shop-12"}]))
+elif args[:2] == ["loop", "status"]:
+    print("#12 Fix the header: working")
+elif args[:2] == ["state", "tasks"] or args[:2] == ["state", "queue"]:
+    print("table " + args[1])
+elif args == ["anomalies"]:
+    print("kind-a\tkey-a\tfixture\t1\t2\t1\tevidence\topen")
+    print("kind-b\tkey-b\tother\t1\t2\t1\tevidence\topen")
+elif args[:2] == ["budget", "show"]:
+    print(json.dumps({"state": "no_estimate", "vars": {}, "account": "claude", "windows": [], "wait": True, "estimate": None}))
+elif args and args[0] == "prim":
+    # A primitive the Core decided on (docs/PRIMITIVES.md): refused with fail_prim's reason, else
+    # done with prim's result or a default one.
+    name = args[1] if len(args) > 1 else ""
+    if name == "loop-do":
+        # The loop's pass (packages/code/core/loopPass.ts) runs in the server: it stops at its first question, the fixture state untouched.
+        print(json.dumps({"ok": False, "error": "no loop here"}))
+        sys.exit(2)
+    with (folder / "origins.jsonl").open("a", encoding="utf-8") as origins:
+        origins.write(json.dumps(["prim " + name, os.environ.get("OMAC_ORIGIN"), os.environ.get("OMAC_ACTION_ID")]) + "\n")
+    hold_at_gate("prim " + name)
+    time.sleep(answers.get("sleep", {}).get("prim " + name, 0))
+    if name in answers.get("fail_prim", {}):
+        print(json.dumps({"ok": False, "error": answers["fail_prim"][name]}))
+        sys.exit(2)
+    if name == "shell-run":
+        run = Path(os.environ["OMAC_SERVE_STATE"]) / "shell" / args[3]
+        run.mkdir(parents=True, exist_ok=True)
+        (run / "output").write_text("shell output\n", encoding="utf-8")
+        (run / "code").write_text("0\n", encoding="utf-8")
+    defaults = {"changelog": {"commits": [{"hash": "abc1234", "time": 1793829664, "subject": "Edit a project's .env files", "pr": 12}], "more": True}, "shell-run": {"code": 0}, "push": {"branch": "45-ready-to-ship"}, "commit": {"sha": "abc1234", "message": "Add the cart"}, "deliver-prepare": {"outcome": "nothing"}, "test-run": {"code": 0, "sha": "abc1234", "command": "pnpm test", "seconds": 2, "timedOut": False}, "pr-for-branch": {"open": None, "merged": None, "remote": False}, "next": {"next": True}, "feedback-text": {"text": "THE TEXT"}, "checkpoint-restore": {"files": 3, "saved": 1792300100, "snapshot": 1792300000}, "handoff-text": {"text": "THE HANDOFF"}, "agent-switch": {"agent": "claude"}, "free-start": {"path": "/work/free-make-the-send-0a1b", "said": ""}}
+    defaults.update({whole: {"said": "ran " + whole} for whole in ("ship", "issue-start", "front-restart", "orchestrator", "stack-decide", "agent-update")})
+    defaults.update({"git-read": {"text": "ran " + (args[2] if len(args) > 2 else "")}, "loop-control": {"said": "ran " + (args[2] if len(args) > 2 else "")}})
+    print(json.dumps({"ok": True, "result": answers.get("prim", {}).get(name, defaults.get(name, {}))}))
+elif args[:2] == ["metier", "draft"]:
+    # The metier drafted from the words of the idea file (packages/code/lib/metier.sh): the recorded draft, or the failure.
+    idea = json.loads(Path(args[3]).read_text(encoding="utf-8"))
+    if "metier_draft_fail" in answers:
+        print(answers["metier_draft_fail"], file=sys.stderr)
+        sys.exit(1)
+    print(json.dumps({**answers.get("metier_draft", {}), "idea": idea}))
+elif args[:1] == ["serve"] and " ".join(args[1:]) in answers.get("serve", {}):
+    print(answers["serve"][" ".join(args[1:])])
+elif args[:2] == ["dashboard", "--create"]:
+    print("42")
+elif args[:3] == ["dashboard", "--act", "board"]:
+    verb = args[3].split("\t")[0]
+    with (folder / "origins.jsonl").open("a", encoding="utf-8") as origins:
+        origins.write(json.dumps([verb, os.environ.get("OMAC_ORIGIN"), os.environ.get("OMAC_ACTION_ID")]) + "\n")
+    if verb == "follow":
+        sys.exit(0)
+    if answers.get("spawn", {}).get(verb):
+        child = subprocess.Popen(["sleep", "60"])
+        def terminated(signum, frame):
+            # Do not re-enter Popen.wait's lock from a signal handler.
+            try:
+                os.waitpid(child.pid, 0)
+            except ChildProcessError:
+                pass
+            sys.exit(128 + signum)
+        signal.signal(signal.SIGTERM, terminated)
+        (folder / "spawn.pid").write_text(str(child.pid), encoding="utf-8")
+        child.wait()
+    hold_at_gate(verb)
+    time.sleep(answers.get("sleep", {}).get(verb, 0))
+    if verb in answers.get("fail", {}):
+        print("line 1\n" + answers["fail"][verb])
+        sys.exit(1)
+    print(answers.get("said", {}).get(verb, "ran " + verb))

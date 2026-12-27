@@ -1,0 +1,1 @@
+omac (session_stopped): the user stopped computer use for this session from the cockpit; your gestures on the Mac are refused until they press Resume. Do not try again nor go around it. Go on with what needs no Mac, or ask the user with omac report --status blocked if the task needs the Mac.

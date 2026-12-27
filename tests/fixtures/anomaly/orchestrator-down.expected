@@ -1,0 +1,36 @@
+== down-for-100s
+-- omac anomalies
+-- omac anomalies --all
+-- status 0
+== down-for-10min
+kind	key	project	first	last	count	evidence	status
+orchestrator-down	/work/shop	shop	800	800	1	Turned on, without an agent for 10 min	open
+-- omac anomalies
+orchestrator-down	/work/shop	shop	800	800	1	Turned on, without an agent for 10 min	open
+-- omac anomalies --all
+orchestrator-down	/work/shop	shop	800	800	1	Turned on, without an agent for 10 min	open
+-- status 0
+== running-again
+kind	key	project	first	last	count	evidence	status
+orchestrator-down	/work/shop	shop	800	800	1	Turned on, without an agent for 10 min	cleared
+-- omac anomalies
+-- omac anomalies --all
+orchestrator-down	/work/shop	shop	800	800	1	Turned on, without an agent for 10 min	cleared
+-- status 0
+== paused-by-hand
+kind	key	project	first	last	count	evidence	status
+orchestrator-down	/work/shop	shop	800	800	1	Turned on, without an agent for 10 min	cleared
+-- omac anomalies
+-- omac anomalies --all
+orchestrator-down	/work/shop	shop	800	800	1	Turned on, without an agent for 10 min	cleared
+-- status 0
+== refused
+kind	key	project	first	last	count	evidence	status
+orchestrator-down	/work/shop	shop	800	1610	2	Resume refused: Claude Code moved its conversation to a background session (2f050990): Resume takes back its original conversation	open
+-- omac anomalies
+orchestrator-down	/work/shop	shop	800	1610	2	Resume refused: Claude Code moved its conversation to a background session (2f050990): Resume takes back its original conversation	open
+-- omac anomalies --all
+orchestrator-down	/work/shop	shop	800	1610	2	Resume refused: Claude Code moved its conversation to a background session (2f050990): Resume takes back its original conversation	open
+-- status 0
+== agentless sessions
+/work/shop-2	shop-2	Session opened without a known agent (none)

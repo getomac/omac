@@ -1,0 +1,39 @@
+== claim
+--- .env
+PORT=18010
+PUBLIC_URL=http://localhost:18010
+ASTRO_URL=http://127.0.0.1:18011/
+API=http://localhost:18012/v1
+DB_PORT=3306
+--- apps/astro/.env
+PORT=3001
+front-<worktree>.front.dev:18010
+front-<worktree>.p-api.dev:18012
+front-<worktree>.p-astro.dev:18011
+== all three up
+OK   front-webapp http://localhost:18010/ → 200 (webapp, pid 101)
+OK   front-astro http://localhost:18011/ → 200 (astro, pid 102)
+OK   front-api  http://localhost:18012/health → 204 (api, pid 103)
+down: none
+test on:
+http://localhost:18010
+http://localhost:18011
+== astro slid to the next port
+OK   front-webapp http://localhost:18010/ → 200 (webapp, pid 101)
+KO   front-astro astro does not listen on its port 18011 (log ~/state/omac/dev-logs/acme-----524-cart.astro.log)
+                → omac check --fix
+OK   front-api  http://localhost:18012/health → 204 (api, pid 103)
+KO   front-port node astro (pid 102) listens on 18013, the port of no process: it slid off its own
+                → give it its port argument in .omac.yml (Vite: --strictPort), then omac check --fix
+down: front-astro front-port
+test on:
+http://localhost:18010
+== the api's port held by another checkout, the webapp erroring
+KO   front-webapp http://localhost:18010/ → 500: webapp runs but errors
+                → read its log: ~/state/omac/dev-logs/acme-----524-cart.webapp.log
+OK   front-astro http://localhost:18011/ → 200 (astro, pid 102)
+KO   front-api  port 18012 of api is held by pid 999 in /m/other (127.0.0.1:18012)
+                → stop it, then omac check --fix
+down: front-webapp front-api (settled: front-api)
+test on:
+http://localhost:18011

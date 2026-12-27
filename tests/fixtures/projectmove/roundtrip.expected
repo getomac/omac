@@ -1,0 +1,57 @@
+before:
+project_settings:
+  shop|~/Dev/shop
+project_resources:
+  ~/Dev/shop|repo|~/Dev/shop
+repos, issues, task_leases:
+  repo|~/Dev/shop
+  issue|~/Dev/shop#12
+  lease|~/Dev/shop#12
+state rows:
+  tasks|~/wt/shop-12|{"path":"~/wt/shop-12","root":"~/Dev/shop","number":"12"}
+journal:
+  ~/Dev/shop
+  ~/Dev/shop
+projection:
+  ~/Dev/shop	shop
+  @repo	~/Dev/shop	~/Dev/shop	shop	
+worktree: ## 12-task, gitdir: ~/Dev/shop/.git/worktrees/shop-12
+An agent of ~/Dev/shop is working (shop-12): stop it, or wait for it, before moving it
+refused: 1, still in place: yes, rows unchanged: yes
+Moved ~/Dev/shop to ~/Projets/shop (7 rows; copy of omac.db: ~/state/omac/backups/omac-move-STAMP.db)
+~/Dev/shop is a link to it until you remove it
+after the move:
+project_settings:
+  shop|~/Projets/shop
+project_resources:
+  ~/Projets/shop|repo|~/Projets/shop
+repos, issues, task_leases:
+  repo|~/Projets/shop
+  issue|~/Projets/shop#12
+  lease|~/Projets/shop#12
+state rows:
+  tasks|~/wt/shop-12|{"path":"~/wt/shop-12","root":"~/Projets/shop","number":"12"}
+journal:
+  ~/Dev/shop
+  ~/Dev/shop
+projection:
+  ~/Projets/shop	shop
+  @repo	~/Projets/shop	~/Projets/shop	shop	
+files:
+  .claude/projects/~-Dev-shop/session.jsonl
+  .claude/projects/~-Projets-shop/session.jsonl
+  Dev/shop -> ~/Projets/shop
+  state/omac/memory/~-Projets-shop.merged
+  state/omac/memory/~-Projets-shop/MEMORY.md
+.env: 
+worktree: ## 12-task, gitdir: ~/Projets/shop/.git/worktrees/shop-12
+backups: 1
+Moved ~/Projets/shop to ~/Dev/shop (7 rows; copy of omac.db: ~/state/omac/backups/omac-move-STAMP.db)
+moved back, rows as before: yes
+files:
+  .claude/projects/~-Dev-shop/session.jsonl
+  .claude/projects/~-Projets-shop/session.jsonl
+  state/omac/memory/~-Dev-shop.merged
+  state/omac/memory/~-Dev-shop/MEMORY.md
+.env: none
+worktree: ## 12-task, gitdir: ~/Dev/shop/.git/worktrees/shop-12

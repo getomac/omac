@@ -1,0 +1,1 @@
+omac (authorization_suspended): the user stopped computer use on this whole Mac; no agent acts on it until they resume it in Settings › Agents › Computer use. Do not try again nor go around it. Go on with what needs no Mac, or ask the user with omac report --status blocked if the task needs the Mac.

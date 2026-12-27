@@ -1,0 +1,12 @@
+# A clean up that fails after the merge (work left in the worktree) ends the row all the same: the worktree is kept, its
+# reason on its task's page, and nothing is asked again (#2046). With no task to say it on, the row
+# needs you until the worktree is gone (#594).
+start 1 2 --parallel 2 --merge
+row 1 step=merged pr=7
+task 1 stage=cleanup agent_status=done pr=-
+row 2 step=merged pr=8
+world CLEAN_RC=1
+tick
+rows
+tick
+rows

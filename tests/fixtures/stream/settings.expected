@@ -1,0 +1,21 @@
+journal session id-1
+settings default ⇥ claude-haiku-5-5
+claude {"type":"control_request","request_id":"omac-0","request":{"subtype":"set_permission_mode","mode":"acceptEdits"}}
+claude {"type":"control_request","request_id":"omac-1","request":{"subtype":"set_model","model":"sonnet"}}
+claude {"type":"control_request","request_id":"omac-2","request":{"subtype":"set_permission_mode","mode":"nonsense"}}
+journal ✓ mode acceptEdits
+settings acceptEdits ⇥ claude-haiku-5-5
+journal ✗ mode nonsense: Cannot set permission mode: must be one of acceptEdits, auto, bypassPermissions, default, dontAsk, plan
+status working
+journal › <local-command-stdout>Set model to `sonnet (claude-sonnet-5-5)`</local-command-stdout>
+journal ✓ model sonnet
+settings acceptEdits ⇥ sonnet
+journal › say ok
+activity {"kind":"thinking"}
+activity {"kind":"text","text":"OK."}
+journal OK. Donne-moi la tâche suivante, et je la lance.
+activity {"kind":"text","text":"OK. Donne-moi la tâche suivante, et je la lance."}
+activity null
+status done
+journal ✓ 1 turns 2.3s $0.0055
+finished

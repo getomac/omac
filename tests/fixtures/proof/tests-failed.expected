@@ -1,0 +1,121 @@
+after line 3:
+{
+  "runs": [],
+  "reports": [],
+  "missing": [
+    "no test run"
+  ],
+  "declared": null
+}
+after line 5:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": false,
+      "time": 1794301210
+    }
+  ],
+  "reports": [],
+  "missing": [],
+  "declared": null
+}
+after line 7:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": false,
+      "time": 1794301210
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": true,
+      "stale": false,
+      "time": 1794301225
+    }
+  ],
+  "reports": [],
+  "missing": [],
+  "declared": null
+}
+after line 9:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": true,
+      "time": 1794301210
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": true,
+      "stale": true,
+      "time": 1794301225
+    }
+  ],
+  "reports": [],
+  "missing": [
+    "no test run since the last edit",
+    "no lint since the last edit"
+  ],
+  "declared": null
+}
+after line 11:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "pnpm test -- parser",
+      "ok": false,
+      "stale": false,
+      "time": 1794301240
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": true,
+      "stale": true,
+      "time": 1794301225
+    }
+  ],
+  "reports": [],
+  "missing": [
+    "the last test run failed",
+    "no lint since the last edit"
+  ],
+  "declared": null
+}
+after line 13:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "pnpm test -- parser",
+      "ok": false,
+      "stale": true,
+      "time": 1794301240
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": true,
+      "stale": true,
+      "time": 1794301225
+    }
+  ],
+  "reports": [],
+  "missing": [
+    "the last test run failed",
+    "no lint since the last edit"
+  ],
+  "declared": null
+}

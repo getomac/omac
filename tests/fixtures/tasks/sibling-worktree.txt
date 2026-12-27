@@ -1,0 +1,5 @@
+# A worktree made outside omac in the projects dir, detached: not a task (only ~/.omac/worktrees/ ones are), nor a project of its own.
+sibling qa
+agent helper qa done
+report qa {"at":130,"status":"done"}
+since helper done 120 100

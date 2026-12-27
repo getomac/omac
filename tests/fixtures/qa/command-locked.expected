@@ -1,0 +1,6 @@
+permission mode: dontAsk
+bare Bash allowed: 0
+Bash commands allowed: `git diff`, `git log`, `git show`, `git grep`, `git ls-files`, `curl -s http://localhost:PORT/...`, `omac check`, `omac qa verdict`
+browser_evaluate allowed: 1
+setting sources: project,local
+env files denied in settings: Read(**/.env*) Read(.env*) Bash(git * *.env*) Bash(curl * *.env*)

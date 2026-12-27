@@ -1,0 +1,13 @@
+# This server's limit (OMAC_MAX_AGENTS, #1203) holds whatever --parallel says: a start in progress takes its place, the next
+# row waits for the machine and starts once there is room again; a server full of memory starts nothing.
+world OMAC_MAX_AGENTS=1
+start 1 2 3 --parallel 3
+tick
+tick
+task 1 stage=working agent_status=working
+tick
+rows
+world LOOP_TEST_FULL=1 OMAC_MAX_AGENTS=3
+tick
+world LOOP_TEST_FULL=
+tick

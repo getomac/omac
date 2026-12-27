@@ -1,0 +1,15 @@
+== the task's commit and file
+commit	Task work
+file	2	0	task.txt
+== main moved on and was merged into the branch elsewhere; this clone's origin/main is behind
+origin/main behind by 5 commits
+commit	Merge branch 'main' into 9-task
+commit	Task work
+file	2	0	task.txt
+== merged into main by its PR's merge commit, main moved on since
+commit	Merge branch 'main' into 9-task
+commit	Task work
+file	2	0	task.txt
+── vs origin/main
+Merge branch 'main' into 9-task
+Task work

@@ -1,0 +1,18 @@
+> begin 1 on
+> say 1
+> row 1 step=ready pr=7
+> time +100
+> task 1 stage=review agent_status=done pr=7 ci=pass mergeable=mergeable since=1100
+> tick
+  card: proj #1 needs you | you took over: merge it yourself or give autopilot back | proj #1
+  notify: proj | Loop over: 0 merged, 1 waiting on you
+  inbox from omac omac: Loop over: 0 merged, 1 waiting on you
+  #1 started by hand: waiting on you
+= Loop proj
+= #1 started by hand: needs you (you took over: merge it yourself or give autopilot back)
+> autopilot 1
+> tick
+  merge PR #7
+  notify: OMAC | PR #7 merged
+= Loop proj
+= #1 started by hand: merged

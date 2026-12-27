@@ -1,0 +1,35 @@
+# #1317: cleaning up inside a temp folder is allowed
+set	HOME=/home/dev
+set	TMPDIR=/home/dev/.omac/tmp/shop/12-x
+Bash	rm -rf /tmp/x
+Bash	rm -rf "$TMPDIR"/y
+Bash	rm -rf ${TMPDIR}/y/
+Bash	rm -rf ~/.cache/z
+Bash	rm -rf $HOME/.cache/z /tmp/x
+Bash	rm -r -f /home/dev/.cache/z
+Bash	rm -rf /home/dev/.omac/tmp/shop/12-x/build
+Bash	rm -rf /tmp/x 2>/dev/null && omac check
+# the folders themselves, a way out of them, a glob, another agent's TMPDIR, a reset TMPDIR are not
+Bash	rm -rf /
+Bash	rm -rf ~
+Bash	rm -rf $HOME
+Bash	rm -rf .
+Bash	rm -rf ..
+Bash	rm -rf /tmp
+Bash	rm -rf /tmp/
+Bash	rm -rf ~/.cache
+Bash	rm -rf /tmp/../etc
+Bash	rm -rf /tmp/./../etc
+Bash	rm -rf /tmp/x /etc
+Bash	rm -rf /tmp/*
+Bash	rm -rf /tmp*
+Bash	rm -rf /tmp/$X
+Bash	rm -rf /home/dev/.omac/tmp/shop/13-y/build
+Bash	rm -rf /home/dev/.omac/tmp
+Bash	TMPDIR=/ && rm -rf "$TMPDIR"/etc
+Bash	rm -rf --no-preserve-root /tmp/x
+# #1317: sudo is judged on the commands run, not on text
+Bash	gh issue create --title x --body "sudo apt install x"
+Bash	sudo apt install x
+Bash	echo x && sudo apt install x
+Bash	rm -rf /tmp/x 2>/dev/null /etc

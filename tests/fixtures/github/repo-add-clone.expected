@@ -1,0 +1,7 @@
+--- prints
+Cloned account/Hub into ~/Dev/initech/dev/hub: the repo hub of initech.
+--- repos of initech
+repo	~/Dev/initech/dev/hub	hub
+exit: 0
+--- gh
+gh repo clone https://github.com/account/Hub ~/Dev/initech/dev/hub -- -q

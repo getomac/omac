@@ -1,0 +1,8 @@
+== without Docker: the compose is read as YAML
+0
+{"files":[".env.example","apps/web/package.json","compose.yaml","package.json"],"manifests":["apps/web/package.json","compose.yaml","package.json"],"compose":null,"composeFiles":["compose.yaml"],"composeSource":"yaml","composeWarnings":[],"envFiles":[".env"],"envPorts":{".env":{"PORT":4100,"API_PORT":8081}}}
+== with Docker: its config, and the variables it says are missing
+{"compose":{"services":{"db":{"image":"postgres:17","environment":{"POSTGRES_PASSWORD":"${PG_PASSWORD}"}}},"volumes":{},"networks":{}},"composeSource":"docker","composeWarnings":["level=warning msg=\"The \\\"PG_PASSWORD\\\" variable is not set. Defaulting to a blank string.\""]}
+== refused, failed
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"not a git repository: ~/plain"}

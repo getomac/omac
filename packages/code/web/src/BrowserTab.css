@@ -1,0 +1,132 @@
+/* The Browser tab of a task (#2081, BrowserTab.tsx, docs/mockups/navigateur-unique.html): one bar, the same for both pages, then
+   the user's page or the agent's, edge to edge. The agent's says so by its edge, its cursor and the bar that floats at its
+   foot; from one to the other the bar keeps its place and its height. */
+.ctx-body.browser { padding: 0; overflow: hidden; }
+.nb { --nb-mark: #5b6ee0; --nb-mark-ink: #fff; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; container: nb / inline-size; }
+.nb-address { position: relative; z-index: 6; flex: none; display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-10); border-bottom: 1px solid var(--line); }
+.nb-tool { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--dim); }
+.nb-tool .icon { font-size: 16px; }
+.nb-tool:disabled { opacity: .35; }
+.nb-tool[aria-expanded="true"], .nb-tool[aria-pressed="true"] { background: var(--picked); color: var(--accent-text); }
+@media (hover: hover) and (pointer: fine) { .nb-tool:not(:disabled):hover { background: var(--hover); color: var(--ink); } }
+.nb-url { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-10); height: 30px; margin: 0 var(--space-6); padding: 0 var(--space-10); border: 0; border-radius: var(--radius); background: var(--surface); box-shadow: none; color: var(--secondary); font: var(--regular) 13px var(--text); text-align: left; }
+button.nb-url .icon { flex: none; margin-left: auto; font-size: 14px; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { button.nb-url:hover { background: var(--hover); } }
+.nb-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-url i { font-style: normal; color: var(--dim); }
+.nb-url em { flex: none; font-style: normal; font-size: 12px; color: var(--dim); }
+
+.nb-sizes { flex: none; display: flex; padding: var(--space-2); border-radius: var(--radius-switch); background: var(--surface); }
+.nb-sizes .nb-tool { width: 30px; height: 28px; }
+.nb-sizes .nb-tool[aria-pressed="true"] { background: var(--hover); color: var(--ink); }
+.nb-more { display: none; }
+/* Too narrow for all of them, the quieter tools go to ⋯. */
+@container nb (max-width: 639px) { .nb-wide { display: none; } .nb-more { display: inline-grid; } }
+/* The path is what counts: the machine's own name goes first. */
+@container nb (max-width: 799px) { .nb-url em, .nb-url i { display: none; } }
+
+/* Where the agent is, and the way to its page: on the accent while it is followed, on the ink with the hand. */
+.nb-pill { flex: 0 1 auto; min-width: 0; min-height: 0; max-width: 46%; display: flex; align-items: center; gap: var(--space-8); height: 32px; margin-left: var(--space-6); padding: 0 5px 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: var(--regular) 13px var(--text); white-space: nowrap; transition: background var(--motion) var(--ease-out); }
+.nb-pill i { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--nb-mark); color: var(--nb-mark-ink); }
+.nb-pill i .icon { font-size: 14px; }
+.nb-pill.nb-busy i::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--nb-mark); animation: nb-ring 1.8s ease-out infinite; }
+@keyframes nb-ring { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
+.nb-pill span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--secondary); }
+.nb-pill .nb-full { display: none; }
+.nb-pill em { flex: none; display: flex; align-items: center; height: 24px; padding: 0 var(--space-10); border-radius: var(--radius-pill); background: var(--surface-alt); color: var(--ink); font-style: normal; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .nb-pill:not(:disabled):not(.nb-on):not(.nb-has):hover { background: var(--hover); } }
+.nb-pill:disabled { opacity: 1; padding-right: var(--space-12); cursor: default; }
+.nb-pill:disabled i { background: var(--hover); color: var(--dim); }
+.nb-pill:disabled span { color: var(--dim); }
+.nb-pill.nb-on { background: var(--accent); box-shadow: none; }
+.nb-pill.nb-on span { color: var(--on-accent); font-weight: 500; }
+.nb-pill.nb-on em { background: color-mix(in srgb, var(--on-accent) 14%, transparent); color: var(--on-accent); }
+.nb-pill.nb-has { padding-right: var(--space-12); background: var(--ink); box-shadow: none; cursor: default; }
+.nb-pill.nb-has span { color: var(--ground); font-weight: 500; }
+
+.nb-menu { position: absolute; z-index: 7; top: calc(100% + var(--space-6)); right: var(--space-8); min-width: 220px; max-width: calc(100% - 16px); padding: var(--space-6); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--float); }
+.nb-menu button { display: flex; align-items: center; gap: var(--space-12); width: 100%; height: var(--control); padding: 0 var(--space-10); border: 0; border-radius: var(--radius-switch); background: none; box-shadow: none; color: var(--ink); font: var(--regular) 14px var(--text); text-align: left; }
+.nb-menu button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-menu button .icon { flex: none; font-size: 16px; color: var(--dim); }
+.nb-menu button.on, .nb-menu button.on .icon { color: var(--accent-text); }
+@media (hover: hover) and (pointer: fine) { .nb-menu button:not(:disabled):hover { background: var(--hover); } }
+
+.nb-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--surface); }
+.nb-stage > canvas { position: absolute; top: 0; display: block; }
+/* The user's page stays there under the agent's, hidden once this one has its image: nothing of it is lost, nothing blinks. */
+.nb-own { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.nb-own.off { visibility: hidden; }
+.nb-opening .nb-own { opacity: .55; }
+.nb-frame { position: relative; flex: 1; min-height: 0; width: 100%; margin: 0 auto; }
+.nb-frame iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--paper); }
+.nb-frame[style] { box-shadow: 0 0 0 1px var(--line-strong); }
+.nb-own > .pick-tray { padding: var(--space-6) var(--space-10); background: var(--panel); }
+.nb-start { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 22px var(--space-20) 28px; overflow-y: auto; background: var(--pane); }
+.nb-cover { position: absolute; inset: 0; z-index: 3; touch-action: none; }
+.nb-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.nb-toast { position: absolute; z-index: 5; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-14); max-width: calc(100% - 24px); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--float); color: var(--ink); font-size: 14px; animation: rise var(--motion-slow) var(--ease-out); }
+.nb-toast small { display: block; font-size: 13px; color: var(--dim); }
+.nb-toast button { flex: none; height: 34px; }
+.nb-closed .nb-stage > canvas, .nb-asleep .nb-stage > canvas, .nb-cut .nb-stage > canvas, .nb-offline .nb-stage > canvas { opacity: .55; }
+.nb-stage > canvas { transition: opacity var(--motion) var(--ease-out); }
+.nb-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 14px; }
+.nb-edge { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: box-shadow var(--motion) var(--ease-out); }
+.nb-edge { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--nb-mark) 78%, #fff); }
+.nb-mine .nb-edge { box-shadow: inset 0 0 0 4px var(--nb-mark); }
+.nb-cut .nb-edge, .nb-offline .nb-edge { box-shadow: inset 0 0 0 3px var(--line-strong); }
+.nb-hands { position: absolute; inset: 0; z-index: 2; touch-action: none; }
+/* Never seen, but there: iOS opens its keyboard only for a field on the screen, and enlarges the page under 16 px. */
+.nb-hands input { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; }
+
+.nb-cursor { position: absolute; z-index: 3; left: 0; top: 0; pointer-events: none; transition: transform var(--motion-travel) var(--ease-out); }
+.nb-cursor svg { display: block; width: 24px; height: 24px; margin: -2px 0 0 -4px; fill: var(--nb-mark); stroke: var(--nb-mark-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.nb-cursor span { position: absolute; left: 16px; top: 18px; padding: var(--space-2) var(--space-8); border-radius: var(--radius-pill); background: var(--nb-mark); color: var(--nb-mark-ink); font: 500 12px var(--text); white-space: nowrap; }
+.nb-cursor i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--nb-mark); opacity: 0; animation: nb-press .5s var(--ease-out); }
+@keyframes nb-press { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(1.3); } }
+
+.nb-dock { position: absolute; z-index: 4; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-6); height: 52px; max-width: calc(100% - 24px); padding: 0 var(--space-8) 0 18px; border-radius: var(--radius-dialog); background: var(--panel); box-shadow: var(--float); white-space: nowrap; }
+.nb-dock strong { min-width: 0; margin: 0 var(--space-12) 0 var(--space-4); overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+.nb-dock .nb-hand { flex: none; height: 34px; margin-left: var(--space-4); }
+.nb-log { position: absolute; z-index: 5; left: 50%; bottom: 82px; transform: translateX(-50%); width: 380px; max-width: calc(100% - 24px); max-height: 60%; overflow: auto; padding: var(--space-8) var(--space-16) var(--space-12); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--float); }
+.nb-log h4 { margin: 0; padding: var(--space-6) 0; font: var(--regular) 13px var(--text); color: var(--dim); }
+.nb-log p { margin: 0; padding: var(--space-6) 0; font-size: 13px; color: var(--dim); }
+.nb-log ul { list-style: none; margin: 0; padding: 0; }
+.nb-log li { display: flex; align-items: center; gap: var(--space-12); height: 32px; font-size: 13px; color: var(--dim); }
+.nb-log li:first-child { color: var(--ink); }
+.nb-log li .icon { flex: none; font-size: 16px; }
+.nb-log li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-log time { font-size: 12px; font-variant-numeric: tabular-nums; }
+.nb-log .nb-you .icon { color: var(--accent-text); }
+.nb-dialog { position: absolute; z-index: 4; left: 50%; top: 24px; transform: translateX(-50%); width: 360px; max-width: calc(100% - 24px); padding: var(--space-16); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--float); color: var(--ink); font-size: 14px; }
+.nb-dialog p { margin: 0 0 var(--space-12); overflow-wrap: anywhere; }
+.nb-dialog div { display: flex; justify-content: flex-end; gap: var(--space-8); }
+
+/* Narrower than the panel: a line under the thread (ChatDock), and the page over the whole screen. */
+.nb-line { display: flex; align-items: center; gap: var(--space-12); width: calc(100% - 2 * var(--chat-edge)); max-width: var(--chat-width); min-height: 60px; margin: 0 auto var(--space-8); padding: var(--space-12) var(--space-14); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); color: var(--ink); text-align: left; }
+.nb-line > span:nth-child(2) { flex: 1; min-width: 0; }
+.nb-line b { display: block; font-size: 14px; font-weight: 500; line-height: 20px; }
+.nb-line small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--dim); }
+.nb-line .icon { flex: none; font-size: 16px; color: var(--dim); }
+.nb-layer { position: fixed; z-index: 60; left: 0; right: 0; top: var(--viewport-top, 0px); height: var(--viewport-height, 100dvh); display: flex; padding-top: env(safe-area-inset-top); background: var(--panel); animation: rise var(--motion-slow) var(--ease-out); }
+.nb-layer .nb-leave .icon { font-size: 18px; }
+@media (max-width: 599px) {
+  .nb-layer .nb-address { flex-wrap: wrap; row-gap: var(--space-6); height: auto; padding: var(--space-6); }
+  .nb-layer .nb-tool { width: 44px; height: 44px; }
+  .nb-layer .nb-next { display: none; }
+  .nb-layer .nb-url { height: 36px; margin: 0 var(--space-2); }
+  .nb-layer .nb-pill { order: 1; flex: 1 0 100%; max-width: none; height: 44px; margin: 0; padding: 0 var(--space-6) 0 var(--space-10); border-radius: var(--radius-card); }
+  .nb-layer .nb-pill span { flex: 1; text-align: left; }
+  .nb-layer .nb-pill .nb-short { display: none; }
+  .nb-layer .nb-pill .nb-full { display: block; }
+  .nb-layer .nb-pill em { height: 32px; border-radius: var(--radius-switch); }
+  .nb-layer .nb-menu { top: 58px; }
+  .nb-layer .nb-menu button { height: 44px; font-size: 15px; }
+  .nb-layer .nb-toast { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; max-width: none; }
+  .nb-layer .nb-toast span { flex: 1; }
+  .nb-layer .nb-toast button { height: 44px; }
+  .nb-layer .nb-dock { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; max-width: none; height: 60px; padding-left: var(--space-16); }
+  .nb-layer .nb-dock strong { flex: 1; margin-right: 0; white-space: normal; line-height: 18px; max-height: 36px; }
+  .nb-layer .nb-dock .nb-hand { height: 44px; }
+  .nb-layer .nb-log { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .nb-cursor, .nb-edge, .nb-stage > canvas { transition: none; } .nb-pill { transition: none; } .nb-cursor i, .nb-pill.nb-busy i::after, .nb-toast, .nb-layer { animation: none; } }

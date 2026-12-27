@@ -1,0 +1,36 @@
+metier code "", account default:
+  orchestrator: all / stream all
+  task: none / stream none
+  task on a worker, none from the VPS: none
+  main checkout, not the orchestrator: all
+  routine: no MCP (strict), tools 
+metier code "mcp_google_agence Slack Unknown", account default:
+  orchestrator: all / stream all
+  task: denied claude.ai Crm,claude.ai Docs,claude.ai Gmail / stream denied claude.ai Crm,claude.ai Docs,claude.ai Gmail
+  task on a worker, none from the VPS: none
+  main checkout, not the orchestrator: all
+  routine: denied claude.ai Crm,claude.ai Docs,claude.ai Gmail, tools mcp__claude_ai_MCP_Google_agence,mcp__claude_ai_Slack
+metier code "MCP_Google_agence", account .claude-perso:
+  orchestrator: all / stream all
+  task: none / stream none
+  task on a worker, none from the VPS: none
+  main checkout, not the orchestrator: all
+  routine: no MCP (strict), tools 
+metier code "Notion", account .claude-perso:
+  orchestrator: all / stream all
+  task: denied  / stream denied 
+  task on a worker, none from the VPS: none
+  main checkout, not the orchestrator: all
+  routine: denied , tools mcp__claude_ai_Notion
+metier code "Docs", bot metier "Gmail Slack", account default:
+  orchestrator: denied claude.ai Crm,claude.ai Docs,claude.ai MCP Google agence / stream denied claude.ai Crm,claude.ai Docs,claude.ai MCP Google agence
+  task: denied claude.ai Crm,claude.ai Gmail,claude.ai MCP Google agence,claude.ai Slack / stream denied claude.ai Crm,claude.ai Gmail,claude.ai MCP Google agence,claude.ai Slack
+  task on a worker, none from the VPS: none
+  main checkout, not the orchestrator: all
+  routine: denied claude.ai Crm,claude.ai Docs,claude.ai MCP Google agence, tools mcp__claude_ai_Gmail,mcp__claude_ai_Slack
+metier code "Gmail", bot metier "Gmail Slack", account .claude-neuve:
+  orchestrator: all / stream all
+  task: all / stream all
+  task on a worker, none from the VPS: none
+  main checkout, not the orchestrator: all
+  routine: all, tools mcp__claude_ai_Gmail,mcp__claude_ai_Slack

@@ -1,0 +1,6 @@
+--- prints
+Access refused: the GitHub account account cannot read account/secret, or it does not exist (ERROR: Repository not found.).
+--- repos of initech
+exit: 1
+--- gh
+gh repo clone https://github.com/account/secret ~/Dev/initech/dev/secret -- -q

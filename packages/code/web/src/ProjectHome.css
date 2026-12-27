@@ -1,0 +1,410 @@
+/* A project's home page (ProjectHome.tsx, #1691; #1756 after docs/mockups/cockpit-redesign.html): its bar, the project's
+   name and where you are in it (#2010, its pages are listed in the panel beside the rail); under it the thread open, and
+   beside it a column to take in at a glance, its sections on the pane with air between them: the decisions' pile, the
+   alerts, what came out lately, the artifacts. A phone (.narrow): the threads fill the page and the column, the tasks in
+   it, is the Project tab. */
+.project-home { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--pane); container-type: inline-size; container-name: project-home; }
+.view-bar.home-bar { position: static; flex: none; gap: var(--space-12); min-height: var(--bar); padding-top: var(--space-8); padding-bottom: var(--space-8); }
+@media (min-width: 900px) { .view-bar.home-bar:not(.narrow) { padding-left: 20px; padding-right: 20px; } }
+.home-bar-fill { flex: 1; }
+/* The badge: the project's tile in its colour and its name; it leads back home. */
+.home-badge {
+  display: flex; align-items: center; gap: var(--space-10); height: var(--control); min-width: 0; margin-left: calc(-1 * var(--space-6));
+  padding: 0 var(--space-10) 0 var(--space-6); border-radius: var(--radius); background: none; box-shadow: none; color: var(--ink);
+  transition: background var(--motion-pop), color var(--motion-pop), box-shadow var(--motion-pop);
+}
+@media (hover: hover) and (pointer: fine) { .home-badge:hover { background: var(--hover); } }
+.home-badge:focus-visible { outline: var(--focus-outline); }
+.home-badge h1 { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/1 var(--text); }
+/* Wide (#2010): the project, a slash, where you are in it. */
+.home-crumb { flex: none; max-width: 40%; height: 28px; margin: 0 calc(-1 * var(--space-6)); padding: 0 var(--space-6); overflow: hidden; border: 0; border-radius: var(--radius); background: none; box-shadow: none; color: var(--dim); font: 400 14px var(--text); text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .home-crumb:hover { background: var(--hover); color: var(--ink); } }
+.home-crumb-sep { flex: none; color: var(--dim); }
+.home-bar:not(.narrow) h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-bar > h1 { font: 600 14px var(--text); white-space: nowrap; }
+/* A thread's name, renamed in place (#2034, ThreadName.tsx): its veil and its field take the room around the text, never move it. */
+.view-bar.home-bar > h1.thread-name { display: flex; margin: 0 calc(-1 * var(--space-6)); overflow: visible; }
+.thread-name > button, .thread-name-field { flex: 0 1 auto; min-width: 0; height: 28px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius); background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; }
+.thread-name > button { display: block; line-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+.thread-name-field { display: grid; align-items: center; background: var(--hover); }
+.thread-name-field:focus-within { outline: var(--focus-outline); }
+.thread-name-field > * { grid-area: 1 / 1; min-width: 0; font: inherit; white-space: pre; }
+.thread-name-field > span { overflow: hidden; visibility: hidden; }
+.thread-name .thread-name-field > input { width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0; color: inherit; }
+/* A phone leaves a title a few letters beside its tools: its field takes their room while you write. */
+.home-bar.narrow .thread-name-field { flex: 1; }
+.home-bar.narrow:has(.thread-name-field) .thb-tools { flex: none; width: 0; overflow: hidden; visibility: hidden; }
+@media (hover: hover) and (pointer: fine) { .thread-name > button:hover { background: var(--hover); color: inherit; } }
+.view-bar.home-bar.narrow { gap: var(--space-4); padding: var(--space-6) var(--space-6) var(--space-6) var(--gutter); }
+.home-bar.narrow .home-badge { margin-left: 0; padding-left: 0; min-width: 0; flex: 0 1 auto; }
+/* On the threads' list, the companion's state under the project's name. */
+.home-badge-who { display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); min-width: 0; text-align: left; }
+.home-bar.narrow .home-badge { height: var(--control-touch, 44px); }
+.home-bar.narrow .home-badge .thi-now { height: auto; min-width: 0; padding: 0 0 0 var(--space-2); background: none; font: var(--regular) 12px/1 var(--text); }
+.home-badge .thi-now > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.home-bar.narrow .home-badge small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 14px var(--text); color: var(--secondary); }
+.home-bar.narrow .home-back { margin-left: calc(-1 * var(--space-10)); }
+.home-back, .home-burger, .home-pin { position: relative; flex: none; display: grid; place-items: center; width: var(--control-touch, 44px); height: var(--control-touch, 44px); padding: 0; border: 0; border-radius: var(--radius); background: none; box-shadow: none; color: var(--secondary); }
+.home-back .icon, .home-burger .icon { font-size: 18px; }
+/* The project's pin (#1934): dim until pinned, beside its name. */
+.home-pin .icon { font-size: 18px; }
+@media (hover: hover) and (pointer: fine) { .home-pin:hover { background: var(--hover); color: var(--ink); } }
+.home-pin.on { color: var(--ink); }
+.home-pin:focus-visible { outline: var(--focus-outline); }
+.home-burger .dot { position: absolute; top: 10px; right: 9px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--pane); }
+/* Its sections, under the page at the right: the page (#main, its stacking SideNav.css's) slides left to show them,
+   with its bar, no veil. */
+:root { --menu-w: min(320px, 84vw); }
+.home-menu { display: contents; }
+/* Only a phone's page lies over it (SideNav.css), a narrow page on a wide screen never shows it. */
+@media (min-width: 900px) { .home-menu { display: none; } }
+.home-menu-panel { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; width: var(--menu-w); display: flex; flex-direction: column; gap: var(--space-2); padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-8) var(--space-16); background: var(--ground); }
+body.home-menu-open #main, body.home-menu-open #phone-tabs { transform: translateX(calc(-1 * var(--menu-w))); }
+.home-menu-panel header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 var(--space-6) var(--space-8); }
+.home-menu-panel header b { font: 600 15px var(--text); color: var(--ink); }
+.home-menu-row { display: flex; align-items: center; gap: var(--space-8); width: 100%; height: 44px; padding: 0 var(--space-8); border: 0; border-radius: var(--radius-switch); background: none; box-shadow: none; color: var(--secondary); font: 500 15px var(--text); text-align: left; }
+.home-menu-row > span:first-child { display: inline-flex; align-items: center; gap: var(--space-6); }
+.home-menu-row.on { background: var(--surface-high); color: var(--ink); box-shadow: var(--raised); }
+.home-menu-n { margin-left: auto; font: 500 12px var(--mono); color: var(--dim); }
+
+/* The centre, the thread open (or a new one being written), and the column at a glance beside it, 336 px, less on a
+   narrow page. */
+.home-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 32cqw, 336px); grid-template-rows: minmax(0, 1fr); }
+/* The thread open (#1788, Threads.tsx's panel), over the companion's column, which stays laid out under it. */
+.home-thread { display: none; }
+.home-thread:has(> .thp) { display: block; position: relative; grid-area: 1 / 1; min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+:where(.project-home:not(.narrow)) .home-chat { grid-area: 1 / 1; }
+:where(.project-home:not(.narrow)) .home-chat:has(+ .home-thread > .thp) { visibility: hidden; }
+.project-home:not(.narrow) .thp { background: var(--pane); }
+/* The words and the field on one reading column, however wide the page. */
+.project-home:not(.narrow) { --chat-edge: var(--space-24); }
+.project-home:not(.narrow) :is(.thp-in, .thp .composer, .home-compose .composer) { width: 100%; max-width: calc(var(--chat-width) + 2 * var(--space-24)); margin-inline: auto; box-sizing: border-box; }
+/* Too narrow for both (a window under 1236 px, the panel open): the column is the Decisions page alone. */
+@container project-home (max-width: 899px) {
+  :where(.project-home:not(.narrow)) .home-body { grid-template-columns: minmax(0, 1fr); }
+  :where(.project-home:not(.narrow)) .home-body:not([data-pane="decisions"]) .home-rail { display: none; }
+  :where(.project-home:not(.narrow)) :is(.home-chat, .home-thread:has(> .thp)) { border-right: 0; }
+}
+/* The Decisions page: the column at a glance, whole, centred on the page. */
+.home-body[data-pane="decisions"] .home-rail { grid-area: 1 / 1 / 2 / -1; z-index: 1; width: 100%; max-width: 680px; margin: 0 auto; box-sizing: border-box; }
+.home-body[data-pane="decisions"] :is(.home-chat, .home-thread) { visibility: hidden; }
+/* Out of sight but laid out, at the same size, under another page of the project or one of its tasks: the chat keeps its
+   place and its draft. */
+.home-body[data-pane="away"] { position: absolute; inset: var(--bar) 0 0; visibility: hidden; }
+.project-home.away { position: absolute; inset: 0; visibility: hidden; }
+/* Writing a new thread: the words that say so, or the message on its way, over the field. */
+.home-new { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-6); padding: var(--space-24); text-align: center; }
+.home-new b { font: 600 18px var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); }
+.home-new p { margin: 0; font-size: 14px; color: var(--secondary); }
+.home-new:has(.th-pending), .home-new:has(> [hidden]) { flex: 0; justify-content: flex-end; align-items: stretch; padding: 0; }
+.home-new .th-pending { align-self: center; width: 100%; max-width: var(--chat-width); padding: 0 28px var(--space-16); box-sizing: border-box; }
+.home-new .th-pending .th-root { align-items: flex-end; }
+.home-chat.composing > #conversation { flex: 0 0 auto; max-height: 60%; }
+.home-chat.composing:has(.home-new > :not([hidden])) > #conversation { display: none; }
+.home-chat.composing > #conversation .th-journal > :not(.th-pending) { display: none; }
+.home-chat.composing:has(.home-new > [hidden]) { justify-content: flex-end; }
+
+/* The chat: the conversation centred, its field under it. */
+.home-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--pane); }
+:where(.project-home.narrow) .home-chat { background: var(--console); }
+/* The companion's chat as black as a task's (.task-main wide, #detail on a phone). */
+@media (max-width: 599px) { .project-home, .home-chat { background: var(--void); } }
+.home-chat > .empty-state { margin: auto; padding: var(--space-16); }
+.home-chat #conversation, .home-chat .scroll { flex: 1; min-height: 0; }
+.home-demo-thread { overflow-y: auto; padding: var(--space-20) var(--space-24); display: flex; flex-direction: column; justify-content: flex-end; }
+.home-demo-thread > * { width: 100%; max-width: var(--chat-width); margin: 0 auto; }
+
+/* The column: its sections one under the other, 32 px apart. */
+.home-rail { isolation: isolate; font: 400 13px/var(--leading-text) var(--text); min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: var(--space-32); padding: var(--space-20) var(--gutter) var(--space-32); }
+.home-part { flex: none; display: flex; flex-direction: column; min-width: 0; }
+.home-sect-head { display: flex; align-items: center; gap: var(--space-8); margin: 0 0 var(--space-12); }
+.home-sect-head .dl-run { margin-left: auto; }
+.home-sect-head h2 { margin: 0; font: 600 14px var(--text); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.home-count {
+  display: inline-block; min-width: 16px; height: 16px; padding: 0 var(--space-4); box-sizing: border-box; border-radius: var(--radius-pill);
+  background: var(--hover); color: var(--secondary); font: 600 10px/16px var(--mono); text-align: center; font-variant-numeric: tabular-nums;
+}
+.home-count.warn { background: var(--warn); color: var(--on-warn); }
+.home-bar [role="tab"] .home-count { margin-left: var(--space-6); }
+.home-link {
+  margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-4); height: auto; min-height: 0; padding: 0; border: 0;
+  background: none; box-shadow: none; color: var(--dim); font: 400 13px var(--text); transition: color var(--motion-pop);
+}
+.home-link svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .home-link:hover { color: var(--ink); background: none; } }
+.home-quiet { margin: 0; padding: 0 var(--space-8); color: var(--dim); font: 400 13px/var(--leading-text) var(--text); }
+/* Under the tasks, a free session or a metier launched on this project (NewAgent.tsx, its project fixed). */
+.home-launch {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-6); width: 100%; height: 40px; margin-top: var(--space-8);
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-card); background: none; box-shadow: none; color: var(--secondary); font: 500 13px var(--text);
+}
+.home-launch svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .home-launch:hover { border-color: var(--accent); color: var(--ink); background: none; } }
+@media (max-width: 599px) { .home-launch { height: 48px; font-size: 16px; } }
+
+/* The tasks under way, on a card: a row each, its dot, number and title, its state on the right; under them its way to
+   main in five segments, its repo, how long or its PR. */
+.home-tasks { list-style: none; margin: 0; padding: var(--space-4); display: flex; flex-direction: column; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); }
+.home-task {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: var(--space-4) var(--space-10); align-items: center; width: 100%; height: auto;
+  padding: var(--space-12); border-radius: var(--radius); background: none; box-shadow: none; text-align: left; color: var(--ink);
+  transition: background var(--motion-pop), color var(--motion-pop);
+}
+@media (hover: hover) and (pointer: fine) { .home-task:hover { background: var(--hover); } }
+.home-task .dot { justify-self: start; }
+/* Its menu ⋯ (#2040), at its end. */
+.home-tasks > li { position: relative; }
+.home-tasks > li:has(> .give-more) > .home-task { padding-right: 44px; }
+.home-tasks > li > .give-more { position: absolute; top: 0; bottom: 0; right: var(--space-4); width: 36px; height: 44px; margin: auto 0; }
+.home-task-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px var(--text); }
+.home-task-n { margin-right: var(--space-6); font: 400 13px var(--mono); color: var(--dim); }
+.home-task-st { font-size: 12px; white-space: nowrap; color: var(--secondary); }
+.home-task-st.warn { color: var(--warn-text); } .home-task-st.accent { color: var(--accent-text); } .home-task-st.good { color: var(--good-text); } .home-task-st.bad { color: var(--bad-text); }
+.home-task-meta { grid-column: 2 / 4; display: flex; align-items: center; gap: var(--space-10); min-width: 0; font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; }
+.home-flow { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.home-flow i { width: 14px; height: 4px; border-radius: var(--radius-mark); background: var(--hover); }
+.home-flow i.done { background: rgba(var(--good-rgb), .6); }
+.home-flow i.now { background: var(--accent); }
+.home-flow i.wait { background: var(--warn-text); }
+.home-flow i.bad { background: var(--bad); }
+
+/* The alerts: two lines each, when then what; a click shows the whole text, × on hover removes it. */
+.home-alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.home-more { align-self: flex-start; min-height: 32px; margin: var(--space-4) 0 0; padding: 0 var(--space-8); }
+@media (pointer: coarse) { .home-more { min-height: 44px; } }
+.home-alert {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: var(--space-10); align-items: start;
+  padding: var(--space-10) var(--space-8); border-radius: var(--radius); transition: background var(--motion-pop), opacity var(--motion), transform var(--motion);
+}
+@media (hover: hover) and (pointer: fine) { .home-alert:hover { background: var(--hover); } }
+.home-alert.open { background: var(--hover); }
+.home-alert.leaving { opacity: 0; transform: translateX(-8px); }
+.home-alert-main { white-space: normal; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-10); align-items: start; width: 100%; height: auto; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .home-alert-main:hover { background: none; } }
+.home-alert-ic { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius); background: var(--accent-tint); color: var(--accent-text); }
+.home-alert-ic svg { width: 14px; height: 14px; }
+.home-alert-x { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.home-alert-head { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; }
+.home-alert-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px var(--text); }
+.home-alert-left { margin-left: auto; flex: none; font: 400 12px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.home-alert-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--secondary); }
+.home-alert-full { font-size: 12px; line-height: var(--leading-text); color: var(--secondary); overflow-wrap: anywhere; }
+.home-alert-full small { display: block; margin-top: var(--space-6); font-size: 11px; color: var(--dim); }
+.home-alert-del {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: var(--radius); background: none; box-shadow: none;
+  color: var(--dim); opacity: 0; transition: opacity var(--motion-pop);
+}
+.home-alert-del svg { width: 14px; height: 14px; }
+.home-alert:hover .home-alert-del, .home-alert:focus-within .home-alert-del { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .home-alert-del:hover { background: var(--surface-alt); color: var(--ink); } }
+@media (pointer: coarse) { .home-alert-del { opacity: 1; } }
+
+/* What came out lately: a tile of its kind, its text and where, the hour. */
+.home-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.home-res {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-10); align-items: center; width: 100%; height: auto;
+  padding: var(--space-10) var(--space-8); border: 0; border-radius: var(--radius); background: none; box-shadow: none; text-align: left; color: var(--ink);
+  transition: background var(--motion-pop), color var(--motion-pop);
+}
+@media (hover: hover) and (pointer: fine) { .home-res:hover { background: var(--hover); } }
+button.home-res { cursor: pointer; }
+.home-res-ic { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius); background: var(--surface-alt); color: var(--secondary); }
+.home-res-ic svg { width: 14px; height: 14px; }
+.home-res-ic.good { background: var(--good-tint); color: var(--good-text); }
+.home-res-ic.accent { background: var(--accent-tint); color: var(--accent-text); }
+.home-res-ic.bad { background: var(--bad-tint); color: var(--bad-text); }
+.home-res-x { min-width: 0; }
+.home-res-x > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px var(--text); }
+.home-res-x small { display: block; margin-top: var(--space-2); font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-res-ic.bad + .home-res-x small { color: var(--bad-text); }
+.home-res time { font: 400 12px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+
+/* The artifacts: three thumbnails of their kind, their name, version and author. */
+.home-arts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+.home-art { display: block; min-width: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; color: var(--ink); font: var(--regular) 14px/var(--leading-text) var(--text); }
+.home-art-th { display: block; height: 72px; border-radius: var(--radius-switch); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; transition: box-shadow var(--motion-pop); }
+.home-art-th svg { display: block; width: 100%; height: 100%; }
+.home-art-line { fill: var(--line-strong); } .home-art-card { fill: var(--surface-alt); } .home-art-deep { fill: var(--ground); } .home-art-panel { fill: var(--panel); }
+.home-art-strong { fill: var(--dim); opacity: .7; } .home-art-soft { fill: var(--dim); opacity: .5; } .home-art-accent { fill: var(--accent); opacity: .8; }
+.home-art b { display: block; margin-top: var(--space-6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/var(--leading-text) var(--text); }
+.home-art small { display: flex; align-items: center; gap: var(--space-6); font-size: 11px; color: var(--dim); }
+.home-art small .icon { flex: none; font-size: 14px; }
+.home-art small span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .home-art:hover { background: none; } .home-art:hover .home-art-th { box-shadow: inset 0 0 0 1px var(--dim); } }
+.home-art:active { opacity: 1; }
+
+/* Narrow (a phone, #1736): the chat fills the page, its field at the bottom as the keyboard rises (viewport.ts); the column
+   is the Project tab, over the chat, scrolling by itself. Both stay laid out, so the switch is instant and the chat keeps
+   its place. */
+:where(.project-home.narrow) .home-body { position: relative; display: flex; flex-direction: column; }
+:where(.project-home.narrow) .home-chat { flex: 1; border-right: 0; }
+:where(.project-home.narrow) .home-demo-thread { padding-left: var(--space-12); padding-right: var(--space-12); }
+:where(.project-home.narrow) .home-rail { position: absolute; inset: 0; z-index: 1; padding: var(--space-16) var(--space-16) var(--space-32); background: var(--pane); visibility: hidden; }
+:where(.project-home.narrow) .home-rail .home-sect-head h2 { font-size: 15px; }
+:where(.project-home.narrow) .home-badge .home-count { margin-left: var(--space-6); }
+:where(.project-home.narrow) .home-body[data-pane="project"] .home-rail { visibility: visible; }
+:where(.project-home.narrow) .home-body[data-pane="project"] .home-chat { visibility: hidden; }
+/* A thread opens on the whole page, Back to the chat in its head. */
+:where(.project-home.narrow) .home-thread:has(> .thp) { position: static; border-right: 0; }
+/* Back is the page's, left of the project's name (HomeBar); the thread's head keeps its state line (below). */
+@media (prefers-reduced-motion: reduce) { .home-alert, .home-art-th { transition: none; } }
+
+/* The explorer (ProjectFiles.tsx). */
+.files { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.files-crumbs { flex: 1; min-width: 0; overflow: hidden; }
+.files-crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.files-crumbs li { display: flex; align-items: center; flex: none; min-width: 0; }
+.files-crumbs li + li::before { content: '›'; padding: 0 var(--space-2); color: var(--dim); font: var(--regular) 13px var(--text); }
+.files-crumbs button { display: inline-flex; align-items: center; gap: var(--space-6); max-width: 180px; height: 26px; padding: 0 var(--space-6); border-radius: var(--radius); background: none; color: var(--secondary); font: var(--regular) 13px var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-crumbs button[aria-current] { color: var(--ink); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .files-crumbs button:hover { background: var(--hover); color: var(--ink); } }
+.files-row.current { background: var(--accent-tint); }
+.files-in { margin-left: var(--space-8); color: var(--dim); font: var(--regular) 11px var(--mono); }
+.files-sub { display: flex; align-items: center; gap: var(--space-8); min-height: var(--row); margin: 0; padding-right: var(--space-8); color: var(--dim); font: var(--regular) 12px var(--meta); }
+.files-sub.files-error { margin: 0; }
+.files-more-note { color: var(--secondary); }
+.files-spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: files-spin .8s linear infinite; }
+@keyframes files-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .files-spinner { animation: none; } }
+.files svg { width: 14px; height: 14px; flex: none; }
+.files-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.files.with-preview .files-body { grid-template-columns: minmax(200px, 2fr) minmax(0, 3fr); }
+.files-tree { min-height: 0; overflow-y: auto; padding: var(--space-6) var(--space-4); }
+.files.with-preview .files-tree { border-right: 1px solid var(--line); }
+.files-row { position: relative; display: flex; align-items: center; border-radius: var(--radius); }
+.files-row.on { background: var(--picked); }
+@media (hover: hover) and (pointer: fine) { .files-row:hover:not(.on) { background: var(--hover); } }
+.files-line { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-6); height: var(--row); padding: 0 var(--space-4); background: none; color: var(--ink); text-align: left; font: var(--regular) 13px var(--text); }
+.files-line .icon.folded { transform: rotate(-90deg); }
+.files-line .icon { transition: transform var(--motion-fast) var(--ease-out); color: var(--secondary); }
+.files-indent { width: 14px; flex: none; }
+.files-more { flex: none; width: 28px; height: 28px; display: grid; place-items: center; background: none; color: var(--dim); opacity: 0; }
+.files-row:hover .files-more, .files-row.on .files-more, .files-more:focus-visible { opacity: 1; }
+@media (pointer: coarse) { .files-more { opacity: 1; } }
+.files-menu { display: flex; top: calc(100% - 4px); }
+.files-menu button { display: flex; align-items: center; gap: var(--space-8); }
+.files-menu-note { margin: 0; padding: var(--space-6) var(--space-10); color: var(--dim); font: var(--regular) 12px var(--meta); }
+.files-new { flex: 1; display: flex; align-items: center; gap: var(--space-6); padding: 0 var(--space-4); height: var(--row); }
+.files-new input { flex: 1; min-width: 0; height: 26px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius); background: var(--surface-high); box-shadow: var(--raised); color: var(--ink); font: var(--regular) 13px var(--text); }
+.files-note { margin: var(--space-8) var(--space-12); color: var(--dim); font: var(--regular) 12px/var(--leading-text) var(--meta); }
+.files-error { margin: var(--space-8) var(--space-12); color: var(--bad-text); font: var(--regular) 12px/var(--leading-text) var(--meta); }
+.files-uploads { list-style: none; margin: 0; padding: var(--space-6) var(--space-12); display: flex; flex-direction: column; gap: var(--space-4); border-bottom: 1px solid var(--line); }
+.files-uploads li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 40%); gap: var(--space-10); align-items: center; font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.files-upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-progress { height: 4px; border-radius: var(--radius-pill); background: var(--surface-alt); overflow: hidden; }
+.files-progress i { display: block; height: 100%; background: var(--accent); transition: width var(--motion) var(--ease-out); }
+.files-drop { position: absolute; inset: var(--space-8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-8); border: 2px dashed var(--accent); border-radius: var(--radius-card); background: var(--accent-tint); color: var(--ink); font: 500 13px var(--text); pointer-events: none; }
+.files-drop svg { width: 18px; height: 18px; color: var(--accent-text); }
+.files-preview { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.files-preview-head { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-6) var(--space-10); border-bottom: 1px solid var(--line); }
+.files-preview-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px var(--text); color: var(--ink); }
+.files-preview-actions { margin-left: auto; display: flex; gap: var(--space-4); }
+.files-editor { flex: 1; min-height: 240px; width: 100%; box-sizing: border-box; resize: none; border: 0; padding: var(--space-12); background: var(--pane); color: var(--ink); font: var(--regular) 13px/var(--leading-long) var(--mono); }
+.files-editor:focus { outline: none; }
+.files-image { flex: 1; display: grid; place-items: center; padding: var(--space-12); overflow: auto; background: var(--pane); }
+.files-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.files-pdf { flex: 1; min-height: 320px; width: 100%; border: 0; background: var(--paper); }
+@container project-home (max-width: 719px) {
+  .files.with-preview .files-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(160px, 40%) minmax(0, 1fr); }
+  .files.with-preview .files-tree { border-right: 0; border-bottom: 1px solid var(--line); }
+
+}
+
+/* The companion's threads as a list on a wide screen (ThreadInbox, redesign v47, the rail's « À traiter » language):
+   grouped by where they stand, a row each on the ground, one glide sliding to the row hovered and resting on the open. */
+.thi-now { display: inline-flex; align-items: center; gap: var(--space-6); flex: none; font-size: 12px; color: var(--dim); }
+.home-bar .thi-now { height: 22px; padding: 0 var(--space-8); border-radius: var(--radius-pill); background: rgba(var(--ink-rgb), .06); color: var(--secondary); font-weight: 500; }
+.thi-tools { display: flex; align-items: center; gap: var(--space-8); margin-left: auto; flex: none; }
+.thi-tools .fresh.ring { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: var(--radius); background: none; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .thi-tools .fresh.ring:hover { background: var(--hover); } }
+.home-chat.listed > #conversation { display: none; }
+/* Its edges the field's (app.css, .composer's 28 px wide), less its own scrollbar on the right (--thi-bar, ThreadInbox). */
+.thi { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-20) calc(28px - var(--thi-bar, 0px)) var(--space-24) 28px; }
+.thi-in { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--space-24); width: 100%; max-width: var(--chat-width); margin: 0 auto; }
+.thi-glide {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: 0; opacity: 0; border-radius: var(--radius-card); pointer-events: none;
+  background: var(--picked); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .35);
+  transition: transform var(--motion-slow) var(--ease-out), height var(--motion-slow) var(--ease-out), background var(--motion-fast), box-shadow var(--motion-fast);
+}
+.thi-glide.hover { background: var(--hover); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.thi-sect { display: flex; flex-direction: column; gap: var(--space-4); }
+.thi-row {
+  position: relative; z-index: 1; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: var(--space-4) var(--space-10); align-items: center;
+  width: 100%; height: auto; padding: var(--space-12) 14px; border-radius: var(--radius-card); background: none !important; box-shadow: none; text-align: left; color: var(--ink);
+}
+.thi-row:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.thi-row .dot { justify-self: start; }
+.thi-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px var(--text); color: var(--secondary); }
+.thi-row.sel .thi-t, .thi-row:hover .thi-t { color: var(--ink); }
+.thi-st { font-size: 12px; white-space: nowrap; }
+.thi-st.quiet { font: 500 11px var(--mono); color: var(--dim); }
+.thi-st.warn { color: var(--warn-text); } .thi-st.accent { color: var(--accent-text); } .thi-st.good { color: var(--good-text); } .thi-st.bad { color: var(--bad-text); }
+.thi-meta { grid-column: 2 / 4; display: flex; align-items: center; gap: var(--space-10); min-width: 0; font-size: 12px; color: var(--dim); }
+.thi-last { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thi-n { flex: none; font: 500 11px var(--mono); }
+/* « Close the thread » (#1977) laid over the end of the row's second line, which keeps its room (thi-end-room). */
+.thi-item { position: relative; }
+.thi-end-room, .thi-item .thi-end { flex: none; padding: 0 var(--space-6); font: 500 12px var(--text); }
+.thi-end-room { height: 0; visibility: hidden; }
+.thi-item .thi-end { position: absolute; right: var(--space-8); bottom: var(--space-8); z-index: 2; height: 24px; }
+.thi-closed { flex: none; }
+/* The threads you closed (#1986), out of the list: one quiet line above it, unfolded on a click. */
+.thi-ended { display: flex; flex-direction: column; gap: var(--space-4); }
+.thi-ended-line { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-6); height: 28px; margin-left: 10px; padding: 0 var(--space-8) 0 var(--space-4); border: 0; background: none; box-shadow: none; font: 500 12px var(--text); color: var(--dim); }
+.thi-ended-line .ico { width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--motion-pop) var(--ease-out); }
+.thi-ended-line[aria-expanded="true"] .ico { transform: none; }
+@media (hover: hover) and (pointer: fine) { .thi-ended-line:hover { background: none; color: var(--ink); } }
+.thi-ended-line:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+[data-leave] { pointer-events: none; }
+.thi-st.rest { color: var(--secondary); }
+/* A thread that starts is no button yet: the box of one, so that its row does not move once it is. */
+.thi-row.pending { border: 1px solid transparent; line-height: normal; }
+/* What you sent holds its place unseen (the chat's own colour) until its thread is read, then fades in. */
+.thi-row.ghost { visibility: hidden; pointer-events: none; }
+.thi-row.enter { animation: thi-in 320ms var(--ease-out) both; }
+@keyframes thi-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .thi-row.enter { animation: none; } .thi-ended-line .ico { transition: none; } }
+/* A phone: the list on the whole page, sized for a thumb — its words a size up (16 px), each row at least 64 px high,
+   every target 44 px at least, a press felt at once; no glide to follow a pointer. A thread opens on the whole page,
+   its state and its actions in the page's head (ThreadBar.css). A row's ground goes past the page's margin, so that its
+   words keep theirs with room around them when it is pressed. */
+:where(.project-home.narrow) .thi { padding: var(--space-12) var(--space-8) var(--space-16); }
+:where(.project-home.narrow) .thi-in { gap: var(--space-20); }
+:where(.project-home.narrow) .thi-sect, :where(.project-home.narrow) .thi-ended { gap: 0; }
+:where(.project-home.narrow) .thi-ended-line { height: 44px; margin-left: var(--space-4); font-size: 14px; touch-action: manipulation; }
+:where(.project-home.narrow) .thi-row { min-height: 64px; gap: var(--space-6) var(--space-8); padding: var(--space-12); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:where(.project-home.narrow) .thi-row:active { background: var(--hover) !important; }
+:where(.project-home.narrow) .thi-row .dot { width: 8px; height: 8px; }
+:where(.project-home.narrow) .thi-t {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere;
+  font-size: 16px; line-height: var(--leading-title); color: var(--ink);
+}
+:where(.project-home.narrow) .thi-row .dot { align-self: start; margin-top: var(--space-6); }
+:where(.project-home.narrow) .thi-row .thi-st { align-self: start; line-height: 22px; }
+:where(.project-home.narrow) .thi-st { font-size: 13px; }
+:where(.project-home.narrow) .thi-st.quiet { font-size: 12px; }
+:where(.project-home.narrow) .thi-meta { font-size: 14px; }
+:where(.project-home.narrow) .thi-n { font-size: 12px; }
+:where(.project-home.narrow) .thi-glide { display: none; }
+/* Its dot says it rests: the thread's last line keeps that room. */
+:where(.project-home.narrow) .thi-closed:has(+ .thi-end-room) { display: none; }
+:where(.project-home.narrow) .thi-end-room, :where(.project-home.narrow) .thi-item .thi-end { font-size: 14px; padding: 0 var(--space-8); }
+:where(.project-home.narrow) .thi-item .thi-end { right: var(--space-4); bottom: 0; height: 44px; }
+/* On a phone: its fresh start a 44 px target. */
+:where(.project-home.narrow) .thi-tools .fresh.ring { width: 44px; height: 44px; }
+/* At work and waiting on you, both: its pulsing dot says the work, its title keeps its room. */
+:where(.project-home.narrow) .thi-first { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:where(.project-home.narrow) .home-thread .thp-in { padding: var(--space-16); }
+
+/* The home's field and a thread's on a wide screen: the text over its row of actions, one line at rest as focused,
+   growing with its text; focused (or holding a draft), the quick replies come in above it. Folding waits a moment, so a quick reply clicked still lands. */
+:where(.project-home:not(.narrow)) :is(.home-compose, .thp) .composer { gap: 0; }
+/* Its gap given up for the quick replies' fold, a file attached keeps its own above the field. */
+:where(.project-home:not(.narrow)) :is(.home-compose, .thp) .composer .attached-files { margin-bottom: var(--space-10); }
+:where(.project-home:not(.narrow)) :is(.home-compose, .thp) .composer .row textarea { min-height: 24px; }
+:where(.project-home:not(.narrow)) :is(.home-compose, .thp) .composer .quick { max-height: 120px; margin-bottom: var(--space-10); opacity: 1; transform: none; overflow: hidden; transition: max-height var(--motion-slow) var(--ease-out), margin var(--motion-slow) var(--ease-out), opacity var(--motion-slow), transform var(--motion-slow) var(--ease-out); }
+:where(.project-home:not(.narrow)) :is(.home-compose, .thp) .composer .quick:empty { display: none; }
+:where(.project-home:not(.narrow)) :is(.home-compose, .thp) .composer:not(:focus-within):has(.row textarea:placeholder-shown) .quick { max-height: 0; margin-bottom: 0; opacity: 0; transform: translateY(6px); pointer-events: none; transition-delay: var(--motion-fast); }
+/* Outside a thread the quick replies are not needed: the home field has none. */
+.home-compose .composer .quick { display: none; }
+@media (prefers-reduced-motion: reduce) { :is(.home-compose, .thp) .composer .quick { transition: none; } }

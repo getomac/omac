@@ -1,0 +1,52 @@
+/* The list of files above the one shown, or a column beside it full width; ▯ hides it, the name then picks among them. */
+.artifact-browser { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-10); }
+.artifact-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-10); }
+.artifact-browser.wide { flex-direction: row; gap: var(--space-12); }
+.artifact-browser.wide .artifact-list { width: 260px; max-height: none; margin: 0 0 0 -10px; padding-right: var(--space-12); border-right: 1px solid var(--line); }
+/* On a phone, a column beside it would leave the one shown a strip: the list stays above. */
+@media (max-width: 640px) {
+  .artifact-browser.wide { flex-direction: column; }
+  .artifact-browser.wide .artifact-list { width: auto; max-height: 30%; padding-right: 0; border-right: 0; }
+}
+/* A narrow panel wraps the tools under the name rather than squeezing the name to nothing. */
+.artifact-main > .ctx-stage-bar { flex-wrap: wrap; height: auto; min-height: 32px; row-gap: var(--space-6); }
+.artifact-main > .ctx-stage-bar > .ctx-stage-name { flex: 1 1 96px; }
+.artifact-picker { flex: 1 1 96px; min-width: 0; display: flex; }
+.artifact-picker .pick-toggle { padding-left: var(--space-4); font: 500 14px var(--text); color: var(--ink); }
+
+.artifact-versions { display: flex; align-items: center; gap: var(--space-2, 2px); flex: none; }
+.artifact-count { min-width: 52px; text-align: center; color: var(--secondary); font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+.ctx-stage.artifact-stage { flex-direction: column; justify-content: flex-start; border-radius: var(--radius-card); background: var(--surface-alt); box-shadow: 0 0 0 1px var(--line-strong); }
+.artifact-page { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--paper); }
+.artifact-doc { padding: var(--space-16) var(--space-20, 20px); font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--ink); background: var(--surface); flex: 1; overflow-wrap: anywhere; }
+.artifact-doc .md-table table { font-size: 13px; }
+.artifact-image { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-16); }
+.artifact-image img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius-card); box-shadow: var(--outline-card); }
+.artifact-file { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-8); padding: var(--space-16); text-align: center; }
+.artifact-file b { font: 600 14px var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.artifact-file span { font: 12px var(--mono); color: var(--secondary); }
+.artifact-file a {
+  margin-top: var(--space-6); padding: var(--space-6) var(--space-14); border-radius: var(--radius); text-decoration: none;
+  font: 600 13px var(--text); color: var(--void); background: var(--accent-fill);
+}
+.artifact-file a:focus-visible { opacity: .88; }
+@media (hover: hover) and (pointer: fine) { .artifact-file a:hover { opacity: .88; } }
+.artifact-stage > .none { padding: var(--space-16); }
+
+/* Where the companion wrote one: a card in the chat that opens it. */
+.artifact-card {
+  display: flex; align-items: center; gap: var(--space-10); width: 100%; max-width: 440px; height: auto; margin: var(--space-4) 0;
+  padding: var(--space-10) var(--space-12); text-align: left; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card);
+}
+.artifact-card:focus-visible { background: var(--surface-alt); box-shadow: inset 0 0 0 1px var(--line-strong); }
+@media (hover: hover) and (pointer: fine) { .artifact-card:not(:disabled):hover { background: var(--surface-alt); box-shadow: inset 0 0 0 1px var(--line-strong); } }
+.artifact-card-icon { display: flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: var(--radius-switch); font-size: 17px; color: var(--accent-text); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.artifact-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.artifact-card-text b { font: 600 13px var(--text); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artifact-card-text span { font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.artifact-card-open { flex: none; font: 600 12px var(--meta); color: var(--accent-text); }
+.artifact-card.failed .artifact-card-text span { color: var(--bad-text); }
+.artifact-demo { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; overflow: auto; padding: var(--space-12); container-type: size; }
+/* A size container would hold the full screen's fixed block in it. */
+.artifact-demo:has(> .demo-block.full) { container-type: normal; }
+.artifact-demo .demo-block { max-width: none; margin: 0; }

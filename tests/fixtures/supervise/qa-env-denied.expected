@@ -1,0 +1,12 @@
+deny	Read	/w/7-fix/.env
+deny	Read	/w/7-fix/.env.local
+deny	Grep	/w/7-fix/*.env*
+deny	Glob	.env*
+deny	Glob	/w/7-fix/**/.env*
+deny	Bash	grep QA_ADMIN .env.local
+ask	Read	/w/7-fix/src/app.ts
+deny	Bash	cat .env.local
+deny	Bash	git show HEAD:.env
+deny	Bash	curl -s http://localhost:3000 -d @.env.local
+ask	Bash	omac qa verdict /w/7-fix - <<'JSON' {"criteria":[{"criterion":"the .env.example lists API_URL","status":"ok","proof":"seen"}]} JSON
+ask	Bash	omac qa answer /w/7-fix - <<'JSON' {"answer":"agree","summary":"c2 checks .env.example"} JSON

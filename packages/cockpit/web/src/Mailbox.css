@@ -1,0 +1,114 @@
+/* To read (Mailbox.tsx, #1760, #2022), as docs/mockups/cockpit-iso-vues.html draws it: the list and the row picked of
+   ListDetail.css, the row open with its actions on top and the reply at its foot. A phone: the list under its folders and
+   its search, a row opened in its place. */
+#list[data-view="messages"][data-pane="fill"] { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.lire-frame { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.lire { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.lire-sum { font-size: 14px; color: var(--dim); white-space: nowrap; }
+.lire-all { margin-left: auto; }
+.lire .ld-label { padding: 0 var(--space-12); }
+.lire .ld-list { min-height: 0; }
+
+/* The row open: what scrolls, then the reply, on one 640 px column. */
+.lire-reader { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.lire-detail { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lire-detail.arrive { animation: lire-arrive 300ms var(--ease-out); }
+@keyframes lire-arrive { from { filter: blur(6px); opacity: .35; transform: translateY(16px); } }
+.lire-scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--space-24) var(--space-14) var(--space-16); scrollbar-gutter: stable both-edges; }
+.lire-scroll > div { max-width: 640px; margin: 0 auto; }
+.lire-acts { display: flex; align-items: center; gap: var(--space-2); min-height: 34px; margin: 0 -10px 22px; }
+.lire-acts button.ghost { height: max(32px, var(--control)); padding: 0 var(--space-10); gap: var(--space-8); font: var(--regular) 14px var(--text); }
+.lire-acts .icon { font-size: 16px; }
+.lire-acts > :is(.lire-more, .lire-out) { margin-left: auto; }
+.lire .lire-head .ld-heading { margin: 0 0 var(--space-10); font: 600 22px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); text-transform: none; text-wrap: balance; color: var(--ink); overflow-wrap: anywhere; }
+.lire-sender { display: flex; align-items: center; gap: var(--space-10); min-width: 0; padding-bottom: var(--space-16); border-bottom: 1px solid var(--line); }
+.lire-sender > .icon { font-size: 18px; color: var(--icon); }
+.lire-sender-text { flex: 1; min-width: 0; }
+.lire-sender-text b { display: block; font-weight: 500; }
+.lire-sender :is(small, time) { font-size: 13px; color: var(--dim); }
+.lire-sender time { align-self: flex-start; }
+.lire-out { display: inline-flex; align-items: center; gap: var(--space-4); padding-right: var(--space-10); font-size: 14px; color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) { .lire-out:hover { color: var(--ink); } }
+.lire-more { position: relative; }
+.lire-more summary { list-style: none; cursor: pointer; }
+.lire-more summary::-webkit-details-marker { display: none; }
+.lire-more[open] .lire-menu { display: flex; top: 34px; right: 0; }
+
+/* The earlier sends of a row, folded. */
+.lire-older { border-bottom: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.lire-older summary { display: flex; align-items: center; gap: var(--space-6); height: 42px; list-style: none; cursor: pointer; }
+.lire-older summary::-webkit-details-marker { display: none; }
+.lire-older summary .icon { font-size: 14px; transform: rotate(-90deg); transition: transform var(--motion-fast); }
+.lire-older[open] summary .icon { transform: none; }
+.lire-old { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) 0; border-top: 1px solid var(--line); }
+
+/* Its Markdown, set as a mail's: headings, lists, code, tables on a card with their figures on the right, links with
+   their app's name. */
+.lire-md { padding: var(--space-16) 0 var(--space-6); }
+.lire-md .message-body { padding: 0; border: 0; }
+.lire-md .md { font: var(--regular) 15px/var(--leading-long) var(--text); color: var(--quoted); }
+.lire-md .md :is(h1, h2, h3, h4, h5, h6) { margin: 20px 0 var(--space-6); font: 600 15px var(--text); letter-spacing: 0; color: var(--ink); }
+.lire-md .md > :first-child { margin-top: 0; }
+.lire-md .md p { margin: 0 0 var(--space-10); }
+.lire-md .md :is(ul, ol) { margin: 0 0 var(--space-12); padding-left: var(--space-16); }
+.lire-md .md li { margin: 3px 0; }
+.lire-md .md li::marker { color: var(--dim); }
+.lire-md .md b, .lire-md .md strong { font-weight: 600; }
+.lire-md .md code { padding: var(--space-2) var(--space-4); border-radius: var(--radius-tag); background: var(--surface-alt); font: 400 12px var(--mono); }
+.lire-md .md .md-link { color: var(--accent-text); text-decoration: none; }
+.lire-md .md a.md-link::after { margin-left: var(--space-2); color: var(--dim); font-size: 11px; }
+.lire-md .md a.md-link[href*="asana.com"]::after { content: " Asana"; }
+.lire-md .md a.md-link[href*="mail.google.com"]::after { content: " Gmail"; }
+.lire-md .md a.md-link[href*="slack.com"]::after { content: " Slack"; }
+.lire-md .md a.md-link[href*="github.com"]::after { content: " GitHub"; }
+.lire-md .md a.md-link[href*="docs.google.com"]::after { content: " Google Docs"; }
+.lire-md .md a.md-link[href*="notion.so"]::after { content: " Notion"; }
+.lire-md .md .md-table { margin: var(--space-4) 0 var(--space-14); border-radius: var(--radius-card); box-shadow: var(--outline-card); overflow: auto; }
+.lire-md .md table { width: 100%; border-collapse: collapse; background: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lire-md .md th { padding: var(--space-8) var(--space-12); border: 0; background: var(--surface); color: var(--secondary); font-weight: 500; text-align: left; }
+.lire-md .md td { padding: var(--space-6) var(--space-12); border: 0; border-top: 1px solid var(--line); }
+.lire-md .md :is(td, th):not(:first-child) { text-align: right; white-space: nowrap; }
+.lire-md .md :is(td, th):first-child { min-width: 88px; overflow-wrap: break-word; }
+.lire-md .message-files { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+.lire-md .message-files a { display: inline-flex; padding: var(--space-4) var(--space-10); border-radius: var(--radius-pill); box-shadow: var(--outline-card); color: var(--ink); text-decoration: none; font-size: 12px; }
+
+/* The cards it made, one line between two hairlines. */
+.lire-md button.message-cards { display: flex; align-items: center; gap: var(--space-10); width: 100%; height: 46px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; color: var(--quoted); font: var(--regular) 14px var(--text); }
+.lire-md .message-cards .icon { font-size: 16px; color: var(--warn-text); }
+.lire-md .message-cards .icon:last-child { margin-left: auto; font-size: 14px; color: var(--dim); transform: rotate(-90deg); }
+.lire-why { padding: var(--space-14) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; line-height: var(--leading-text); color: var(--quoted); }
+.lire-why small { font-size: 13px; color: var(--dim); }
+.lire-why p { margin: var(--space-4) 0 0; }
+
+/* The reply to the project's companion, at the foot, one line high until it is written in. */
+.lire-comp { flex: none; width: calc(100% - 48px); max-width: 640px; margin: 0 auto; padding-bottom: var(--space-20); }
+.lire-comp .composer { border-top: 0; width: 100%; max-width: none; padding: 0; }
+.lire-comp .composer .row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "field send"; align-items: end; padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16); }
+.lire-comp .composer .row textarea { min-height: 32px; padding: var(--space-6) 0; }
+
+@media (prefers-reduced-motion: reduce) { .lire-detail.arrive { animation: none; } .lire-older summary .icon { transition: none; } }
+
+/* A phone: the folders and the search under the title, the row open in the list's place, scrolling whole. */
+@media (max-width: 899px) {
+  .lire-bar { flex: none; flex-wrap: wrap; row-gap: var(--space-12); padding-top: var(--space-16); padding-bottom: var(--space-12); border-bottom: 0; background: none; }
+  .view-bar.lire-bar h1 { font-size: 28px; letter-spacing: var(--tracking-tight); }
+  .lire-sum { align-self: flex-end; padding-bottom: var(--space-4); font-size: 15px; }
+  .lire-seg { display: flex; order: 3; flex: 1 1 100%; gap: var(--space-2); margin: 0 -11px; overflow-x: auto; scrollbar-width: none; }
+  .lire-seg button { height: 36px; padding: 0 var(--space-12); gap: var(--space-6); border: 0; border-radius: var(--radius-switch); background: none; color: var(--dim); font: var(--regular) 14px var(--text); }
+  .lire-seg button small { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .lire-seg button.on { background: var(--surface-alt); color: var(--ink); font-weight: 500; }
+  .lire-bar .find-field { order: 2; flex: 1 1 100%; height: 44px; }
+  .lire .ld-list { flex: 1; padding: 0 calc(var(--gutter) - var(--space-10)) calc(env(safe-area-inset-bottom) + 80px); }
+  .lire-reader { flex: 1; padding: var(--space-4) var(--gutter) calc(env(safe-area-inset-bottom) + 80px); }
+  .lire-detail, .lire-scroll { flex: none; overflow: visible; padding-left: 0; padding-right: 0; }
+  .lire-scroll { padding-top: var(--space-4); }
+  .lire-acts { flex-wrap: wrap; margin-bottom: var(--space-14); }
+  .lire-comp { width: 100%; margin-top: var(--space-12); padding: 0; }
+}
+.lire-back {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-4); height: var(--control-touch); margin-bottom: var(--space-8); padding: 0 var(--space-8);
+  border: 0; background: none; color: var(--accent-text); font: 500 15px var(--text);
+}
+
+/* To read's demo (Messages.demo.tsx): the view in a pane of a screen's height. */
+.ds-read { display: flex; height: 760px; border-radius: var(--radius-card); box-shadow: var(--outline-card); overflow: hidden; background: var(--pane); }

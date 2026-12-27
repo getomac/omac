@@ -1,0 +1,11 @@
+# Claude Code ended its turn on a sub-agent still running (sess_background_pass: working):
+# its PR's CI is finished, but its agent still works, so it needs no one (#1060).
+agent: working
+turn: 1760900600
+since: 1760900900
+report: none
+ahead: 2
+pr: 193
+mine: 1
+mergeable: mergeable
+ci: pass

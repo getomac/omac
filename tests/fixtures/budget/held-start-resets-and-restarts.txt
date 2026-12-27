@@ -1,0 +1,17 @@
+SHOW_OPTIONS=1
+budget wait 1 on
+budget estimate 1 --session 10-20 --weekly 2-4 --uncertainty low
+usage claude 90 30 30 1760003600
+# Held, with its fields kept.
+board_issue start "$ROOT"$'\t'1$'\tlocal\tclaude\t-\tplan-code'
+tick
+tick
+# The window resets: the held start goes once, and a watch that restarts does not start it again.
+NOW=1760003700
+usage claude 3 3 30
+tick
+( tick )
+tick
+# Another start of the same issue is not made: its worktree is there.
+cat "$home/worktrees" | sed "s|$ROOT|<root>|"
+cat "$home/started-options"

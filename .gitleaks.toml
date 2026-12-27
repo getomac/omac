@@ -1,0 +1,17 @@
+# omac — gitleaks for tests/scan.sh: its default rules, and the allowlists below.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The empty ANTHROPIC_API_KEY= that keeps a project's Claude account off the global key (packages/code/lib/project.sh, and the command its fixtures expect)"
+regexTarget = "line"
+regexes = ['''CLAUDE_CODE_OAUTH_TOKEN=" "ANTHROPIC_API_KEY=''', '''CLAUDE_CODE_OAUTH_TOKEN= ANTHROPIC_API_KEY=''']
+
+[[allowlists]]
+description = "The fake secrets of the tests of secret masking (the commands journal, the tool cards, a lesson refused for a secret)"
+paths = ['''(^|/)tests/fixtures/commands/secrets\.env$''', '''(^|/)tests/fixtures/transcript/tool-cards\.claude\.jsonl$''', '''(^|/)core/lessons\.test\.ts$''', '''(^|/)core/mcp\.test\.ts$''']
+
+[[allowlists]]
+description = "The fake tokens of the tests of credentials and triage, and a calendar fixture's sync token (not a secret)"
+paths = ['''(^|/)core/credentials\.test\.ts$''', '''(^|/)core/triage\.test\.ts$''', '''(^|/)core/fixtures/sources/calendar-events\.json$''', '''(^|/)tests/serve_test\.py$''']

@@ -1,0 +1,3 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by omac supervise rule: git push*--force*"}}
+log: 
+request: {"task":"/w/shop#1","epoch":1,"event":"PreToolUse","tool":"Bash","cwd":"WORK/agent-wt","subject":"git push --force","facts":{"guard":"","tracked":false,"testsEdited":false,"packageEdited":false,"nocase":false,"home":"OMAC_HOME","homeReal":"OMAC_HOME","tmp":"TMP","qa":false},"seconds":10}

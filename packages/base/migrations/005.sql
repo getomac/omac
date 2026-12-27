@@ -1,0 +1,1 @@
+ALTER TABLE usage_status ADD COLUMN audit TEXT NOT NULL DEFAULT '[]';

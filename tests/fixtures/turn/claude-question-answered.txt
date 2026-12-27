@@ -1,0 +1,8 @@
+# You answered after the report (prompt is newer): the old question is gone.
+agent: working
+turn: 1760901500
+since: 1760901500
+seen: 1760901100
+prompt: 1760901200
+report: {"at": 1760900990, "status": "blocked", "summary": "Two ways to store the report", "question": "Keep the report in tasks.tsv or read report.json from the page?", "options": ["tasks.tsv", "report.json"]}
+ahead: 1

@@ -1,0 +1,17 @@
+# The project asks for the contract: delivering the work when the agent stops is refused until it is agreed, then goes through; a done report itself is no longer refused.
+# The same gates for a task a worker runs are decided here, on the Core's contract and settings (core, #1187): a project that
+# does not ask for the contract, or OMAC_REPORT_GATE off, lets the work go.
+gate on
+check
+core
+gate off
+core
+gate on
+report-gate off
+core
+report-gate on
+done
+qa {"answer":"agree","missing":[],"wrong":[],"summary":"it matches the issue"}
+report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+check
+core

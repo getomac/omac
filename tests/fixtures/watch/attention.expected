@@ -1,0 +1,22 @@
+== the first pass only learns what is there
+== a merge left to you, a task finished, the loop's merge, a red CI (watch_prs says it), a sign-in (watch_agents)
+  notify shop › 2: shop-2 · ready to merge (agent|shop-2|/w/2)
+  phone ready: shop-2 · ready to merge
+  notify shop › 3: 3-done · finished (agent|3-done|/w/3)
+  phone done: 3-done · finished
+== the same waits again: nothing
+== the plan answered, then a permission asked: told again
+  notify shop › 1: shop-1 · permission asked (agent|shop-1|/w/1)
+  phone point: shop-1 · permission asked
+  notify shop › 7: shop-7 · question for you (agent|shop-7|/w/7)
+  phone point: shop-7 · question for you
+== what it waits on changes while it still waits on you: told again
+  notify shop › 1: shop-1 · question for you (agent|shop-1|/w/1)
+  phone point: shop-1 · question for you
+== named as the cockpit's Chats name them: a task by its issue, a companion by its project (#1367)
+  notify shop › 8: #1355 · plan to approve (agent|shop-8|/w/8)
+  phone point: #1355 · plan to approve
+  notify shop › w: Companion · shop: finished (agent|shop-main|/w)
+  phone done: Companion · shop: finished
+/w/8	plan
+/w	finished

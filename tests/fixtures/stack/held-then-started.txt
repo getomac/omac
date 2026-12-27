@@ -1,0 +1,14 @@
+# The environment does not come up within the wait: the agent stays held with the reason, one more try comes by itself and
+# fails (it waits on you, with a notification), and it starts by itself once the environment answers anyway.
+STACK_WAIT_SECONDS=10 DB_DELAY=1000
+# A Start held before #1320, the agent never held for its environment since: what is left of it still ends.
+stack_hold "$home/wt-1" 1 "issue 1" "1-issue" local claude plan-code "" "" "" held "the environment is coming up" 0
+held
+tick
+held
+tick
+DB_DELAY=0
+tick
+held
+started
+notes

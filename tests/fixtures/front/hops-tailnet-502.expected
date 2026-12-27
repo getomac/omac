@@ -1,0 +1,4 @@
+dev: export TURBO_ENV_MODE=loose; export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<machine>.ts.net; npm start
+KO   tailnet    tailnet: https://<machine>.ts.net:13001 answers 502
+                → tailscale serve status says where http://<machine>.ts.net:13001 leads
+down: tailnet

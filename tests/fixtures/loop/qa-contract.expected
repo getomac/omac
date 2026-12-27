@@ -1,0 +1,20 @@
+> world ORCH=1
+> start 1 --qa on
+Loop started on #1 (up to 2 at once, merge: you, QA before ship)
+> contract 1
+  contract: agreed
+> row 1 step=qa
+> time +100
+> task 1 stage=toi agent_status=done report=needs_review since=1100
+> tick
+  qa run #1
+= Loop proj
+= #1 first: QA
+> time +10
+> qa 1 pass
+  verdict: pass	fixed with high confidence
+  contract passes: [true,true]
+> time +10
+> tick
+= Loop proj
+= #1 first: ship

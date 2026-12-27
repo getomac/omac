@@ -1,0 +1,3 @@
+dev: export TURBO_ENV_MODE=loose; export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<machine>.ts.net; npm start
+OK   tailnet    https://<machine>.ts.net:13001 (served to the relay; this machine cannot ask its own tailnet address)
+down:

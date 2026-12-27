@@ -1,0 +1,50 @@
+--- a task's
+tmpdir: <home>/.omac/tmp/shop/12-fix
+mode: 700
+checkout: <home>/.omac/worktrees/shop/12-fix
+resumed: <home>/.omac/tmp/shop/12-fix
+mktemp -d: in it
+outside the worktree
+TMPDIR=<home>/.omac/tmp/shop/12-fix
+--- the main checkout's
+<home>/.omac/tmp/shop/.root
+--- drop: never outside an agent TMPDIR
+kept: /
+kept: <home>
+kept: <home>/keep
+kept: <home>/.omac/tmp
+kept: <home>/.omac/tmp/shop
+kept: <home>/.omac/tmp/shop/12-fix/sub
+kept: <home>/.omac/tmp/shop/../../worktrees
+kept: <home>/.omac/tmp/shop/link
+kept: <home>/.omac/tmp/shop/..
+kept: <home>/.omac/tmp/x/..
+link's target kept
+--- sweep
+<home>/.omac/tmp/old/15-gone
+<home>/.omac/tmp/shop/13-gone
+left:
+./shop/.root
+./shop/12-fix
+./shop/14-unmarked
+--- worktree removed
+gone
+--- strays: told, never removed
+size	<home>/systmp/old-dir
+fresh.out
+old-dir
+--- browsers an agent left behind (#1511): stopped, never one still held by its command nor one outside their temporary folders
+kill 1001
+1001
+kill 1003
+1003
+kill 1450
+1450
+kill 1460
+1460
+<home>/omac-browser.gone
+folders kept:
+omac-browser.holds
+omac-browser.mine
+omac-browser.nopid
+omac-browser.runs

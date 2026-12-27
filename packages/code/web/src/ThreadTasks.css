@@ -1,0 +1,58 @@
+/* A thread's Tasks view (ThreadTasks.tsx, #2033): over its conversation, which keeps its place and its size under it; its
+   cards on the field's edges (ProjectHome.css and app.css, .composer), no scrollbar to shift them. */
+.thp-views { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.thp-views.aside > .thp-s { visibility: hidden; }
+.tkv { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+.tkv::-webkit-scrollbar { display: none; }
+.tkv-in { display: flex; flex-direction: column; gap: var(--space-12); box-sizing: border-box; width: 100%; padding: var(--space-24) var(--space-16); }
+@media (min-width: 900px) { .tkv-in { max-width: calc(var(--chat-width) + 2 * var(--space-24)); margin-inline: auto; padding-inline: var(--space-24); } }
+.tkv-in > * { flex: none; }
+/* A task that waits on no decision of yours: its state, its title that opens it, what it does. */
+.tkv-card { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; padding: var(--space-16); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); }
+.tkv-kind { display: flex; align-items: center; gap: var(--space-8); min-width: 0; font-size: 13px; line-height: var(--leading-text); color: var(--dim); }
+.tkv-kind > .warn:not(.dot) { color: var(--warn-text); }
+.tkv-kind > .bad:not(.dot) { color: var(--bad-text); }
+.tkv-kind > small { margin-left: auto; flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tkv-card h3 { display: flex; margin: 0; text-transform: none; letter-spacing: 0; }
+.tkv-card h3 > button {
+  display: inline-flex; align-items: baseline; gap: var(--space-8); flex: 0 1 auto; min-width: 0; height: auto; padding: 0; border: 0; border-radius: var(--radius-tag);
+  background: none; box-shadow: none; color: var(--ink); font: 600 16px/var(--leading-title) var(--text); text-align: left; white-space: normal;
+}
+.tkv-card h3 small { flex: none; font: var(--regular) 14px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); }
+.tkv-card h3 span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.tkv-card h3 .icon { flex: none; align-self: center; margin-left: calc(-1 * var(--space-4)); font-size: 15px; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .tkv-card h3 > button:hover { background: none; } .tkv-card h3 > button:hover .icon { color: var(--ink); } }
+.tkv-said { font-size: 14px; line-height: var(--leading-text); color: var(--quoted); white-space: pre-line; }
+.tkv-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); margin-top: var(--space-4); }
+.tkv-acts:empty { display: none; }
+.tkv-acts > :is(button, a) { display: inline-flex; align-items: center; gap: var(--space-4); height: 34px; padding: 0 var(--space-12); border-radius: var(--radius-switch); font: 600 14px var(--text); }
+.tkv-acts > a { color: var(--secondary); text-decoration: none; }
+.tkv-acts > a .icon { font-size: 12px; }
+@media (hover: hover) and (pointer: fine) { .tkv-acts > a:hover { background: var(--hover); color: var(--ink); } }
+@media (max-width: 899px) { .tkv-acts > :is(button, a) { flex: 1 0 auto; justify-content: center; height: 44px; border-radius: var(--radius-touch); } .tkv-card h3 > button { min-height: 32px; align-items: center; } }
+.tkv p { margin: 0; }
+.tkv-none { padding: var(--space-8) var(--space-4); font-size: 14px; color: var(--dim); }
+/* A step a segment: done, under way, to come. */
+.tkv-bar { display: flex; gap: var(--space-2); margin: var(--space-6) 0 var(--space-4); }
+.tkv-bar i { flex: 1; height: 4px; border-radius: var(--radius-mark); background: var(--hover); }
+.tkv-bar i.done { background: var(--quoted); }
+.tkv-bar i.now { background: var(--accent); }
+.tkv-step { display: flex; align-items: baseline; gap: var(--space-10); font-size: 14px; }
+.tkv-step b { min-width: 0; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.tkv-step span { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.tkv-command { display: flex; align-items: baseline; gap: var(--space-12); min-width: 0; font-size: 13px; color: var(--dim); }
+.tkv-command code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); }
+.tkv-command span { flex: none; font-variant-numeric: tabular-nums; }
+/* The tasks over, folded: a line each. */
+.tkv button.tkv-fold { height: 40px; padding: 0 var(--space-4); gap: var(--space-8); font: var(--regular) 13px var(--text); color: var(--dim); }
+.tkv-fold small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.tkv-fold .icon { font-size: 14px; transition: transform var(--motion-fast); }
+.tkv-fold[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.tkv-over { display: flex; align-items: center; gap: var(--space-8); width: 100%; height: auto; min-height: 42px; padding: 0 var(--space-4); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: var(--regular) 14px var(--text); color: var(--quoted); text-align: left; }
+.tkv-over .icon { flex: none; font-size: 15px; color: var(--dim); }
+.tkv-over .icon.good { color: var(--good-text); }
+.tkv-over span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tkv-over small { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.tkv-over .tkv-end { margin-left: auto; }
+@media (max-width: 899px) { .tkv-in { padding-block: var(--space-16); } .tkv button.tkv-fold, .tkv-over { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .tkv-fold .icon { transition: none; } }

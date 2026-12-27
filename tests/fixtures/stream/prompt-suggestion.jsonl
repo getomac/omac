@@ -1,0 +1,6 @@
+{"type": "system", "subtype": "init", "session_id": "id-1", "permissionMode": "default", "model": "claude-model"}
+{"type": "user", "message": {"role": "user", "content": "Say hello."}, "session_id": "id-1"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Hello."}]}, "session_id": "id-1"}
+{"type": "result", "subtype": "success", "is_error": false, "duration_ms": 1200, "num_turns": 1, "result": "Hello.", "session_id": "id-1"}
+{"type": "prompt_suggestion", "suggestion": "Now add a test for it", "uuid": "uuid-1", "session_id": "id-1"}
+{"inbox": {"kind": "prompt", "text": "Something else"}}

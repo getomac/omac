@@ -1,0 +1,25 @@
+== free-start
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/free-rends-le-bouton-XXXX","said":"~/.omac/worktrees/repo/free-rends-le-bouton-XXXX"}}
+launched repo-free-rends-le-bouton: claude prompt flow=free env=local task mcp args=2
+role specialist
+allowed mcp__omac__artifact,mcp__omac__line_report
+head on origin/main
+branch ''
+start-mode free title <Rends le bouton « Envoyer » bleu> stack-wait bg flow free at repo-free-rends-le-bouton-XXXX.md
+prompt <Rends le bouton « Envoyer » bleu
+puis lance les tests.|>
+1
+its own branch and commit, still a free session (sess_free)
+== no environment (the Start's None): started, its stack off
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/free-sans-environnement-XXXX","said":"~/.omac/worktrees/repo/free-sans-environnement-XXXX"}}
+launched repo-free-sans-environnement: claude prompt flow=free env=local task mcp args=2
+role specialist
+allowed mcp__omac__artifact,mcp__omac__line_report
+head on origin/main
+branch ''
+start-mode free title <Sans environnement> stack-wait off flow free at repo-free-sans-environnement-XXXX.md
+prompt <Sans environnement|>
+== refused and failed
+rc 2 {"ok":false,"error":"empty prompt"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"Unknown agent nobody for repo"}

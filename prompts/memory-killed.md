@@ -1,0 +1,1 @@
+The kernel killed one of the commands you ran: this session reached its memory limit ({limit} GiB), and omac kills the commands of a session past it before the session itself, so the other agents of this machine go on. Run lighter work: one test file at a time, one package at a time, never a whole suite or several in parallel.

@@ -1,0 +1,85 @@
+/* À traiter, Agents and À lire (ListDetail.tsx, #2015, #2022), as docs/mockups/cockpit-iso.html draws them: a 380 px list, a hairline, and
+   the one picked in a 640 px column at the centre of the page. */
+.ld-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); }
+@media (max-width: 1100px) { .ld-body { grid-template-columns: 300px minmax(0, 1fr); } }
+.ld-list { min-height: 0; overflow: auto; padding: var(--space-16) var(--space-10) var(--space-24); }
+.ld-body > .ld-list { border-right: 1px solid var(--line); }
+.ld-detail { min-height: 0; overflow: auto; padding: var(--space-32) var(--space-14) 40px; scrollbar-gutter: stable both-edges; }
+.ld-detail > * { width: 100%; max-width: 640px; margin-inline: auto; }
+/* The bar of a page beside its panel: its name as far from the hairline as the panel's own. */
+@media (min-width: 900px) { .view-bar.ld-bar { padding-left: 20px; padding-right: 20px; } }
+.ld-bar > button:is(.primary, .secondary) { height: max(34px, var(--control)); border-radius: var(--radius-switch); }
+
+.ld-row {
+  position: relative; display: flex; align-items: flex-start; gap: var(--space-12); width: 100%; height: auto; min-height: 0; padding: var(--space-12); border: 0;
+  border-radius: var(--radius-row); background: none; box-shadow: none; color: var(--ink); font: var(--regular) 14px/var(--leading-title) var(--text); text-align: left; white-space: normal;
+}
+button.ld-row { transition: background var(--motion-pop); }
+@media (hover: hover) and (pointer: fine) { button.ld-row:hover { background: var(--quiet); } }
+button.ld-row:active { opacity: 1; background: var(--hover); }
+button.ld-row.on { background: var(--hover); }
+.ld-row:focus-visible { outline: var(--focus-outline); outline-offset: -2px; }
+.ld-lead { flex: none; display: grid; place-items: center; width: 30px; height: 30px; color: var(--icon); font-size: 18px; }
+.ld-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ld-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-weight: 500; }
+.ld-meta { overflow: hidden; font-size: 13px; line-height: var(--leading-text); color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
+.ld-meta::first-letter { text-transform: uppercase; }
+.ld-meta.warn { color: var(--warn-text); }
+.ld-end { flex: none; margin-left: auto; font-size: 12px; line-height: var(--leading-text); font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.ld-row.cut .ld-lead { width: 20px; height: 20px; }
+.ld-row.cut .ld-title { display: block; text-overflow: ellipsis; white-space: nowrap; }
+.ld-row.cut .ld-end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-4); }
+.ld-row.quiet .ld-title { font-weight: var(--regular); color: var(--quoted); }
+.ld-excerpt { overflow: hidden; font-size: 13px; line-height: var(--leading-text); color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
+.ld-unread { width: 7px; height: 7px; border-radius: 50%; background: var(--unread); }
+.ld-row.read .ld-title { font-weight: var(--regular); color: var(--secondary); }
+.ld-row.read .ld-lead { opacity: .7; }
+.ld-row .skeleton-bar { display: block; margin: var(--space-4) 0; }
+.ld-lead .skeleton-bar { width: 20px; height: 20px; border-radius: var(--radius); }
+.ld-label { display: flex; align-items: center; height: 28px; padding: 0 var(--space-10); font-size: 13px; color: var(--dim); }
+* + .ld-label, * + .ld-group { margin-top: var(--space-10); }
+.ld-label > span { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.ld-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-width: 0; min-height: 24px; font-size: 13px; color: var(--dim); }
+.ld-project { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ld-pill { display: inline-flex; align-items: center; gap: var(--space-6); height: 22px; padding: 0 var(--space-8); border-radius: var(--radius-pill); background: rgba(var(--ink-rgb), .06); color: var(--secondary); font: 500 12px var(--text); white-space: nowrap; }
+.ld-pill > :last-child { display: block; }
+.ld-pill > :last-child::first-letter { text-transform: uppercase; }
+.ld-pill.warn { color: var(--warn-text); }
+.ld-pill > svg { width: 14px; height: 14px; }
+.ld-detail .ld-heading { margin: var(--space-14) 0 var(--space-10); font: 600 22px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); text-transform: none; text-wrap: balance; overflow-wrap: anywhere; }
+.ld-words { margin: 0; font: var(--regular) 15px/var(--leading-long) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+
+.ld-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: 64px 0; text-align: center; }
+.ld-empty b { font: 600 15px var(--text); color: var(--ink); }
+.ld-empty small { max-width: 320px; font-size: 14px; line-height: var(--leading-text); color: var(--dim); }
+.ld-empty button { margin-top: var(--space-10); }
+.ld-empty-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: var(--space-6); border-radius: 50%; font-size: 18px; }
+.ld-empty-icon.good { background: var(--good-tint); color: var(--good-text); }
+.ld-empty-icon.bad { background: var(--bad-tint); color: var(--bad-text); }
+
+/* A card of facts, a line each. In a card it keeps the card's ground, on the page it has its own. */
+ul.facts { margin: 0; padding: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); list-style: none; }
+ul.facts > li { display: flex; align-items: flex-start; gap: var(--space-12); min-width: 0; padding: var(--space-12) var(--space-16); font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+ul.facts > li + li { border-top: 1px solid var(--line); }
+ul.facts > li > :last-child { flex: 1; min-width: 0; }
+ul.facts > li > .icon { flex: none; margin-top: 2px; font-size: 16px; color: var(--dim); }
+ul.facts > li > .dot { margin: 7px 5px 0; }
+ul.facts > .good > .icon { color: var(--good-text); }
+ul.facts > .warn > .icon { color: var(--warn-text); }
+ul.facts > .bad > .icon { color: var(--bad-text); }
+ul.facts b { font-weight: 600; color: var(--ink); }
+ul.facts code { font: 13px var(--mono); color: var(--dim); }
+
+/* A phone: bigger words and more air, a row at least a finger high; the detail fills the page. */
+@media (max-width: 599px) {
+  #list .ld-row { gap: var(--space-14); padding: var(--space-14) var(--space-10); }
+  #list .ld-title { font-size: 16px; }
+  #list :is(.ld-meta, .ld-excerpt) { font-size: 15px; }
+  #list .ld-row > .ld-end { font-size: 14px; }
+  #list .ld-label { height: 36px; font-size: 15px; }
+}
+/* The way back to the list, over what a phone opened. */
+@media (max-width: 899px) {
+  .mail-back { display: inline-flex; align-items: center; gap: var(--space-4); height: var(--control-touch); padding: 0 var(--space-8); border: 0; background: none; color: var(--accent-text); font: 500 15px var(--text); }
+}

@@ -1,0 +1,7 @@
+/* A review asked of you as a card of To do (Reviews.tsx): the gestures and the details of its own page, laid flat on the
+   card, which scrolls as a whole. */
+.review-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-10); margin: 0; font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.review-card .actions { margin-top: var(--space-20); flex-wrap: wrap; overflow: visible; padding: 0; border: 0; box-shadow: none; }
+.review-card .takeover { margin-top: var(--space-14); padding: 0; }
+.review-card .scroll { margin-top: var(--space-20); padding: 0; overflow: visible; }
+@media (max-width: 599px) { .review-card .actions button { height: 44px; } }

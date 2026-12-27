@@ -1,0 +1,14 @@
+Stopped: no agent acts on this Mac until Resume in the cockpit (Settings › Agents › Computer use).
+apply resume: 0 {"computerUse":{"macos":"27.0","installed":true,"version":"0.76.7","signed":true,"accessibility":true,"screen":false,"daemon":"running"}}
+daemon: running, loaded: yes, stop mark: no
+calls:
+  launchctl bootout gui/UID/com.trycua.cua-driver
+  cua-driver stop
+  launchctl enable gui/UID/com.trycua.cua-driver
+  launchctl bootstrap gui/UID ROOT/mac/Library/LaunchAgents/com.trycua.cua-driver.plist
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status

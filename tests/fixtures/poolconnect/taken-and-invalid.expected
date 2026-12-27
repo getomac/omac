@@ -1,0 +1,7 @@
+taken: The account name pro is already taken (~/.claude-pro)|(status 1)
+upper case: A name is lowercase letters, digits, - and _ (30 at most)|(status 1)
+path: A name is lowercase letters, digits, - and _ (30 at most)|(status 1)
+space: A name is lowercase letters, digits, - and _ (30 at most)|(status 1)
+no name: omac pool connect AGENT NAME|--dir FOLDER: a name is needed|(status 1)
+unknown agent: omac pool connect: expected claude or codex|(status 1)
+sessions opened: no

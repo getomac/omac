@@ -1,0 +1,9 @@
+> set OMAC_MAX_AGENTS 2
+> file tasks.tsv stage\tproject\troot\tpath\tagent\tmain\nparked\tproj\t/r\t/r-a\tclaude-a\t-\nworking\tproj\t/r\t/r-b\tclaude-b\t-\n
+> file backlog.tsv project\troot\tnumber\ttitle\tnext\nproj\t/r\t1\tfirst\t1\n
+> run state_queue
+rc 0
+> show queue.tsv
+project	root	running	limit	number	title	next_project	next_root	blocked
+proj	/r	1	2	1	first	proj	/r	-
+-	-	1	2	1	first	proj	/r	-

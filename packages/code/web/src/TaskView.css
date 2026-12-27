@@ -1,0 +1,104 @@
+/* The open task, wide (#1764, docs/mockups/cockpit-redesign.html, the Task view): its header over the chat and its
+   panel, the four layouts chat / panel (data-lay: 41, 50, 14, 05), the composer's machine and model chips, the model's
+   menu. Narrower than 1100 px the task keeps its bar and its drawer (TaskContext.css): none of this applies. */
+.task-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.task-view > .task-split { flex: 1; min-height: 0; }
+.chip.accent { color: var(--accent-text); background: var(--accent-tint); }
+.chip svg.icon { font-size: 14px; vertical-align: -3px; }
+.dot.pulse { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18); }
+.tk-float-bar .spacer, .tk-bar .spacer { flex: 1; }
+.pico2 { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--secondary); }
+.pico2 svg.icon { font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .pico2:hover { background: var(--hover); color: var(--ink); } }
+
+@media (min-width: 1100px) {
+  /* The header: the project's tile, the number, the title cut by « … », the state, then Diff, Front, the layouts, ⋯. */
+  .tk-bar { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--pane); }
+  .tk-num { flex: none; font: 500 13px var(--mono); color: var(--secondary); }
+  .tk-title { min-width: 0; max-width: 620px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px var(--text); color: var(--ink); }
+  .tk-state { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+  .tk-focus-chips { flex: none; display: inline-flex; gap: 6px; }
+  .tk-focus-chips .chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .tk-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius); background: none; color: var(--secondary); font: 500 12px var(--text); white-space: nowrap; }
+  .tk-btn svg.icon { font-size: 14px; }
+  .tk-btn:disabled { opacity: .5; }
+  @media (hover: hover) and (pointer: fine) { .tk-btn:not(:disabled):hover { background: var(--hover); color: var(--ink); } }
+  .tk-bar .ctx-more { flex: none; margin: 0; }
+  .tk-bar .ctx-more-toggle { width: 28px; height: 28px; border-radius: var(--radius); color: var(--secondary); }
+
+  /* The four layouts' buttons, each drawn by its shares. */
+  .tk-lay { flex: none; display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--surface-alt); }
+  .tk-lay button { position: relative; display: flex; gap: 2px; width: 30px; height: 24px; padding: 4px 6px; align-items: center; justify-content: stretch; border: 0; border-radius: var(--radius); background: none; color: var(--dim); }
+  @media (hover: hover) and (pointer: fine) { .tk-lay button:hover { background: var(--hover); color: var(--secondary); } }
+  .tk-lay button.on { background: var(--hover); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .tk-lay i { display: block; flex: var(--c) 1 0; align-self: center; min-width: 0; height: 14px; border-radius: var(--radius-mark); background: currentColor; opacity: .55; }
+  .tk-lay button.on i { opacity: .9; }
+  .tk-lay em { position: absolute; right: 4px; bottom: 4px; width: 7px; height: 6px; border-radius: var(--radius-mark); background: currentColor; box-shadow: 0 0 0 1.5px var(--surface-alt); }
+
+  /* The chat and its panel share a grid that glides from a layout to the next. */
+  .task-view[data-lay] > .task-split { position: relative; display: grid; grid-template-columns: 1fr var(--ctx-width, 408px); transition: grid-template-columns var(--motion-slow) var(--ease-out); }
+  .task-view[data-lay] .task-main { grid-column: 1; grid-row: 1; min-width: 0; }
+  .task-view[data-lay] .task-context { grid-column: 2; grid-row: 1; flex: none; width: auto; min-width: 0; overflow: hidden; transition: opacity var(--motion); }
+  .task-view[data-lay='50'] > .task-split { grid-template-columns: 1fr 0; }
+  .task-view[data-lay='50'] .task-context { opacity: 0; pointer-events: none; border-left: 0; }
+  .task-view[data-lay='14'] > .task-split { grid-template-columns: 400px 1fr; }
+  .task-view[data-lay='05'] > .task-split { grid-template-columns: 0 1fr; }
+  .task-view[data-lay='05'] .task-context { border-left: 0; }
+  .task-view[data-lay] .task-context .panel-grip { display: none; }
+  .task-view[data-lay='41'] .task-context .panel-grip { display: block; left: -4px; }
+
+  /* The chat reduced (1/4) or floating (0/5): nothing wraps that should not; chips and quick answers keep one line. */
+  .task-view[data-lay='14'] .task-main, .task-view[data-lay='05'] .task-main { --chat-edge: 16px; }
+  .task-view[data-lay='14'] .tk-compose, .task-view[data-lay='05'] .tk-compose { margin-bottom: 16px; }
+  .task-view[data-lay='14'] .tk-chip small, .task-view[data-lay='05'] .tk-chip small { display: none; }
+  .task-view[data-lay='14'] .composer .quick, .task-view[data-lay='05'] .composer .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .task-view[data-lay='14'] .composer .quick > *, .task-view[data-lay='05'] .composer .quick > * { flex: none; white-space: nowrap; }
+  .task-view[data-lay='14'] .choices, .task-view[data-lay='05'] .choices { flex-direction: column; align-items: stretch; }
+  .task-view[data-lay='14'] .composer .row, .task-view[data-lay='05'] .composer .row { flex-wrap: nowrap; }
+
+  /* 0/5: the chat floats over the panel, 400 px, until it is minimized into a pill. */
+  .tk-float-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line); }
+  .tk-float-bar b { font: 500 12px var(--mono); }
+  .task-view[data-lay='05'] .task-main { position: absolute; z-index: 6; right: 20px; bottom: 20px; width: 400px; height: min(600px, calc(100% - 40px)); border-radius: var(--radius-bubble); background: var(--surface); box-shadow: 0 24px 64px rgba(var(--shade-rgb), .55), inset 0 0 0 1px var(--line-strong); overflow: hidden; animation: tk-float-in 240ms cubic-bezier(.23, 1, .32, 1); }
+  .task-view[data-lay='05'].min .task-main { display: none; }
+  .tk-pill { position: absolute; right: 20px; bottom: 20px; z-index: 6; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--surface-alt); box-shadow: 0 12px 32px rgba(var(--shade-rgb), .5), inset 0 0 0 1px var(--line-strong); color: var(--ink); font: 500 13px var(--text); }
+}
+@keyframes tk-float-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+
+/* The composer's chips: the machine (MachineMention.css) and the model, its provider's mark, its name, its effort. */
+.composer .row .tk-chips { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; justify-self: start; align-self: center; }
+@media (max-width: 899px) { .composer .row .tk-chips { grid-row: 2; grid-column: 1 / -1; } }
+.tk-compose { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.tk-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px 0 6px; border: 0; border-radius: var(--radius-pill); background: var(--surface-alt); color: var(--secondary); font: 500 12px var(--text); white-space: nowrap; }
+.tk-chip.open { background: var(--hover); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .tk-chip:hover { background: var(--hover); color: var(--ink); } }
+.tk-chip small { color: var(--dim); font-weight: 400; font-size: 12px; }
+.tk-chip.model svg.icon { font-size: 14px; color: var(--dim); transition: transform var(--motion-fast); }
+.tk-chip.model.open svg.icon { transform: rotate(180deg); }
+.prov {
+  --claude-orange: #d97757;
+  display: grid; place-items: center; flex: none; width: 16px; height: 16px; color: var(--claude-orange);
+}
+.prov.codex { color: inherit; }
+.prov svg { width: 15px; height: 15px; }
+.prov.sm { display: inline-grid; width: 15px; height: 15px; vertical-align: -3px; margin-right: 6px; }
+.prov.sm svg { width: 14px; height: 14px; }
+
+/* The model's menu, against its chip (menuPlace). */
+.tk-menu { max-height: 65dvh; overflow-y: auto; position: absolute; z-index: 9; width: 280px; padding: 6px; border-radius: var(--radius-card); background: var(--surface-high); box-shadow: var(--float), inset 0 0 0 1px var(--line-strong); display: flex; flex-direction: column; gap: 2px; transform-origin: bottom left; animation: tk-in 160ms cubic-bezier(.23, 1, .32, 1); }
+@keyframes tk-in { from { opacity: 0; transform: translateY(4px) scale(.98); } }
+.tk-mh { display: flex; align-items: center; gap: 8px; padding: 6px 8px 8px; font-size: 12px; color: var(--secondary); }
+.tk-mrow { display: grid; grid-template-columns: auto 1fr 16px; align-items: baseline; gap: 8px; padding: 8px; border: 0; border-radius: var(--radius); background: none; color: var(--ink); text-align: left; font: inherit; }
+@media (hover: hover) and (pointer: fine) { .tk-mrow:hover { background: var(--hover); } }
+.tk-mrow b { font-weight: 500; font-size: 13px; }
+.tk-mrow small { color: var(--dim); font-size: 12px; }
+.tk-ok { opacity: 0; color: var(--accent-text); align-self: center; display: grid; }
+.tk-ok svg.icon { font-size: 14px; }
+.tk-mrow.on .tk-ok { opacity: 1; }
+.tk-msep { height: 1px; margin: 4px 2px; background: var(--line); }
+.tk-eff { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; font-size: 12px; color: var(--secondary); }
+.tk-eff .seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-switch); background: var(--surface); }
+.tk-eff .seg button { height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius); background: none; color: var(--secondary); font: 500 12px var(--text); }
+.tk-eff .seg button.on { background: var(--hover); color: var(--ink); box-shadow: var(--raised); }
+.tk-note { margin: 2px 8px 6px; font-size: 11px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .task-view[data-lay] > .task-split, .tk-menu, .task-view[data-lay='05'] .task-main { transition: none; animation: none; } }

@@ -1,0 +1,89 @@
+{
+  "environment": {
+    "version": 1,
+    "compose": {
+      "services": {
+        "postgres": {
+          "mode": "data-copy",
+          "database": {
+            "engine": "postgres",
+            "name": "app"
+          }
+        },
+        "redis": {
+          "mode": "shared"
+        },
+        "mailpit": {
+          "mode": "shared"
+        }
+      }
+    },
+    "processes": {
+      "web": {
+        "command": "pnpm run dev",
+        "port": {
+          "env": "PORT",
+          "main": 4000
+        }
+      }
+    },
+    "copy": [
+      ".env"
+    ],
+    "test": "pnpm run test",
+    "system": {
+      "bins": [
+        "pnpm"
+      ]
+    }
+  },
+  "notes": {
+    "install": {
+      "source": "pnpm-lock.yaml",
+      "confidence": "sure"
+    },
+    "processes.web": {
+      "source": "package.json",
+      "confidence": "sure"
+    },
+    "compose.services.postgres": {
+      "source": "docker compose config",
+      "confidence": "sure"
+    },
+    "compose.services.postgres.database.env": {
+      "source": "docker compose config",
+      "confidence": "unknown"
+    },
+    "compose.services.redis": {
+      "source": "docker compose config",
+      "confidence": "sure"
+    },
+    "compose.services.mailpit": {
+      "source": "docker compose config",
+      "confidence": "sure"
+    },
+    "copy": {
+      "source": "untracked .env files of the main checkout",
+      "confidence": "sure"
+    },
+    "test": {
+      "source": "package.json",
+      "confidence": "inferred"
+    },
+    "system.bins": {
+      "source": "lockfiles and scripts",
+      "confidence": "sure"
+    }
+  },
+  "install": {
+    "manager": "pnpm",
+    "command": "pnpm install"
+  },
+  "unknowns": [
+    "compose.services.postgres.database.env: the variables of the copied .env files that carry the database name"
+  ],
+  "missingVariables": [],
+  "blockers": [],
+  "valid": true,
+  "errors": []
+}

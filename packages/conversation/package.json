@@ -1,0 +1,31 @@
+{
+  "name": "@omac/conversation",
+  "private": true,
+  "type": "module",
+  "description": "OMAC's conversation brick: the transcripts read, the chat, an agent's trail and activity, the companion and its MCP tools, the decisions relayed, the inbox, the artifacts, the routines, the lessons",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./*.ts": "./core/*.ts",
+    "./proofPatterns.json": "./core/proofPatterns.json"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@omac/agents": "*",
+    "@omac/base": "*",
+    "croner": "^11.2.0",
+    "marked": "^18.4.2",
+    "p-queue": "^10.0.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,31 @@
+> start 1 2 --parallel 2 --merge
+Loop started on #1 #2 (up to 2 at once, merge: when green)
+> row 1 step=merged pr=7
+> task 1 stage=cleanup agent_status=done pr=-
+> row 2 step=merged pr=8
+> world CLEAN_RC=1
+> tick
+  pull
+  checks
+  clean 1-issue
+  pull
+  checks
+  clean 2-issue
+  card: proj #2 needs you | clean | proj #2
+  notify: proj | Loop over: 1 merged, 1 waiting on you
+  inbox from omac omac: Loop over: 1 merged, 1 waiting on you
+  #1 first: merged
+  #2 second: waiting on you
+= Loop proj
+= #1 first: done
+= #2 second: needs you (clean)
+> rows
+#1 done stopped=0
+#2 needs stopped=0
+> tick
+= Loop proj
+= #1 first: done
+= #2 second: done
+> rows
+#1 done stopped=0
+#2 done stopped=0

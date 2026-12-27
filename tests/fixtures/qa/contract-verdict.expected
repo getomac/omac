@@ -1,0 +1,24 @@
+> qa {"answer":"agree","missing":[],"wrong":[],"summary":"it matches the issue"}
+> report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+Contract agreed: it matches the issue
+acceptance.json is frozen: start the code. A change is proposed with omac report --status blocked.
+exit 0
+> verdict {"number":7,"verdict":"fixed","confidence":"high","criteria":[{"id":"c1","criterion":"saves","status":"ok","proof":"saved"},{"id":"c2","criterion":"lists","status":"ko","proof":"empty"},{"criterion":"a criterion of the issue the contract lacks","status":"ok","proof":"seen"}],"proofs":[],"question":"","summary":"half"}
+pass	fixed with high confidence
+exit 0
+> show
+[["c1",true],["c2",false]]
+contract agreed, 0 amend
+qa runs: 1
+dossier: 2 title, 1 c1
+> verdict {"number":7,"verdict":"fixed","confidence":"high","criteria":[{"id":"c1","criterion":"saves","status":"ok","proof":"saved"},{"id":"c2","criterion":"lists","status":"ok","proof":"ok"},{"id":"c9","criterion":"?","status":"ok","proof":"?"}],"proofs":[],"question":"","summary":"x"}
+omac qa verdict: criteria.id: not in the contract: c9
+exit 1
+> verdict {"number":7,"verdict":"fixed","confidence":"high","criteria":[{"id":"c1","criterion":"saves","status":"ok","proof":"saved"}],"proofs":[],"question":"","summary":"x"}
+omac qa verdict: criteria: the contract's c2 must be checked first, with their id
+exit 1
+> show
+[["c1",true],["c2",false]]
+contract agreed, 0 amend
+qa runs: 1
+dossier: 2 title, 1 c1

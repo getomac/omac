@@ -1,0 +1,34 @@
+before: A allow, B allow
+session stop A: 0 
+A stopped: A deny session_stopped, B allow, A Bash allow
+list: /w/shop#7 
+Mac stopped: A deny authorization_suspended, B deny authorization_suspended
+Mac resumed: A deny session_stopped, B allow
+session resume A: 0
+A resumed: A allow, B allow
+pause: 2 usage: computer-use-session stop|resume TASK
+calls:
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  cua-driver revoke --all
+  launchctl bootout gui/UID/com.trycua.cua-driver
+  launchctl disable gui/UID/com.trycua.cua-driver
+  launchctl print gui/UID/com.trycua.cua-driver
+  cua-driver stop
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  launchctl bootout gui/UID/com.trycua.cua-driver
+  cua-driver stop
+  launchctl enable gui/UID/com.trycua.cua-driver
+  launchctl bootstrap gui/UID ROOT/mac/Library/LaunchAgents/com.trycua.cua-driver.plist
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status

@@ -1,0 +1,15 @@
+# A message to a sleeping task wakes it: its row is forgotten, its agent starts again on its conversation (project_open
+# resumes it, the front starts) watched as a Start is (agent-starting), the project's stack comes back, and it does not go
+# back to sleep at once. Opening it from the cockpit (board_wake) wakes it too.
+main; maintask
+wt a; wt b
+task a review 100 - a-a
+task b review 100 - a-b
+stack
+stacklog 100
+clock 100000
+tick
+send a "hello"
+clock 100100
+tick
+wake b

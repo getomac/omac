@@ -1,0 +1,41 @@
+== git has no author identity: refused in one line, nothing committed nor shipped
+{"outcome":"refused","kind":"identity","reason":"git has no author identity: run git config --global user.name \"Your Name\" and git config --global user.email you@example.com"}
+card: dismissed by=omac undelivered=identity Not delivered: git has no author identity: run git config --global user.name "Your Name" and git config --global user.email you@example.com
+?? a.txt
+== the identity set: committed and shipped
+{"outcome":"ready","message":"Work on 7-feature"}
+card: needs_review by=omac undelivered=- Work delivered
+Work on 7-feature
+ship 7-feature stay=
+== a pre-commit hook refuses: why, nothing shipped
+{"outcome":"refused","kind":"commit","reason":"the project's pre-commit hook refused the commit: lint: trailing space in c.txt (full output: ~/state/omac/proof/…/commit-refused.log)"}
+card: dismissed by=omac undelivered=commit Not delivered: the project's pre-commit hook refused the commit: lint: trailing space in c.txt (full output: ~/state/omac/proof/…/commit-refused.log) Fix it.
+== the same refusal again (#1182): asks nothing, the card not written again
+{"outcome":"refused","kind":"commit","reason":"the project's pre-commit hook refused the commit: lint: trailing space in c.txt (full output: ~/state/omac/proof/…/commit-refused.log)"}
+card: dismissed by=omac undelivered=commit Not delivered: the project's pre-commit hook refused the commit: lint: trailing space in c.txt (full output: ~/state/omac/proof/…/commit-refused.log) Fix it.
+report: not written again
+question: none
+== the hook fails on a pnpm stack (#954): its error line kept, pnpm install asked, the full output in the proof directory
+{"outcome":"refused","kind":"commit","reason":"the project's pre-commit hook refused the commit: ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with \"frozen-lockfile\" because pnpm-lock.yaml is not up to date with package.json Note that in CI environments this setting is true by default. Hint: run pnpm install (full output: ~/state/omac/proof/…/commit-refused.log)"}
+card: dismissed by=omac undelivered=commit Not delivered: the project's pre-commit hook refused the commit: ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up to date with package.json Note that in CI environments this setting is true by default. Hint: run pnpm install (full output: ~/state/omac/proof/…/commit-refused.log) The dependencies are out of sync with the lockfile: run pnpm install in the worktree, then deliver again.
+1
+== lint-staged fails: its service lines dropped, the error kept
+{"outcome":"refused","kind":"commit","reason":"the project's pre-commit hook refused the commit: 1:1  error  Unexpected var  no-var (full output: ~/state/omac/proof/…/commit-refused.log)"}
+card: dismissed by=omac undelivered=commit Not delivered: the project's pre-commit hook refused the commit: 1:1  error  Unexpected var  no-var (full output: ~/state/omac/proof/…/commit-refused.log) Fix it.
+== the push refused (a pre-push hook): why, on the card
+{"outcome":"ready","message":"Work on 7-feature"}
+card: dismissed by=omac undelivered=push Not delivered: Could not push 7-feature: gitleaks found a secret in c.txt
+ship 7-feature stay=
+== the refusal set aside (#1093): Not delivered stays on the card without its actions; set aside again finds nothing
+dismissed
+card: dismissed by=omac undelivered=push Not delivered: Could not push 7-feature: gitleaks found a secret in c.txt
+reason: dropped
+nothing
+== the delivery retried: a new refusal is on the card with its new reason
+{"outcome":"ready","message":"Work on 7-feature"}
+card: dismissed by=omac undelivered=push Not delivered: Could not push 7-feature: the remote hung up
+ship 7-feature stay=
+== the cause fixed by hand, the delivery retried: shipped
+{"outcome":"ready","message":"Work on 7-feature"}
+card: needs_review by=omac undelivered=- Work delivered
+ship 7-feature stay=

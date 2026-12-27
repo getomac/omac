@@ -1,0 +1,9 @@
+notify: Pushed and updated the PR: Mine
+status 0
+pushed: my fix
+origin feat is HEAD: yes
+origin main: main moved
+gh calls:
+gh pr edit https://github.com/o/proj/pull/7 --title Mine --body Closes #7
+
+Body 

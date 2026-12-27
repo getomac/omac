@@ -1,0 +1,26 @@
+/* The files a turn changed (TurnFiles.tsx): one compact card in the conversation, folded at rest; its head a button,
+   the label in the Work list's face and colour with the count and the lines added and removed, Collapse all and
+   View diff at the right; opened, the tree under it, folders then files, each with its lines in mono at its end. */
+/* Empty, the slot stays in the flow at no height (the observer that reads it needs a box) and takes back the gap. */
+.turn-files-slot:empty { height: 0; margin-top: calc(-1 * var(--space-14)); }
+.turn-files { display: flex; flex-direction: column; gap: var(--space-6); align-self: stretch; min-width: 0; padding: var(--space-8); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); }
+.tf-head { display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
+.tf-toggle { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; display: flex; align-items: center; gap: var(--space-8); min-width: 0; min-height: 26px; font: 600 12px var(--meta); color: var(--ink); }
+.tf-toggle:hover .tf-chevron, .tf-toggle:focus-visible .tf-chevron { color: var(--ink); }
+.tf-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.tf-toggle .tf-lines { margin-left: 0; }
+.tf-btn { flex: none; height: 26px; padding: 0 var(--space-10); border-radius: var(--radius); background: var(--surface-alt); color: var(--secondary); font: 500 12px var(--text); }
+@media (hover: hover) and (pointer: fine) { .tf-btn:hover { background: var(--hover); color: var(--ink); } }
+.tf-tree { display: flex; flex-direction: column; min-width: 0; }
+.tf-group { display: flex; flex-direction: column; min-width: 0; }
+.tf-dir, .tf-file { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-width: 0; min-height: 26px; font: 12px var(--mono); color: var(--secondary); }
+.tf-dir { height: auto; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; }
+@media (hover: hover) and (pointer: fine) { .tf-dir:hover { background: none; color: var(--ink); } }
+.tf-dir:active { opacity: 1; }
+.tf-dir .icon { flex: none; font-size: 14px; color: var(--dim); }
+svg.tf-chevron { color: var(--dim); font-size: 13px; }
+.tf-file.nested { padding-left: 34px; }
+.tf-ext { flex: none; min-width: 22px; font: 600 10px var(--mono); text-transform: uppercase; color: var(--warn-text); }
+.tf-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-lines { flex: none; margin-left: auto; font: 12px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.tf-lines .add { color: var(--good-text); } .tf-lines .del { color: var(--bad-text); }

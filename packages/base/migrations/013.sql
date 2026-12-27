@@ -1,0 +1,1 @@
+ALTER TABLE issues ADD COLUMN revision TEXT NOT NULL DEFAULT '';

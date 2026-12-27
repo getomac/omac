@@ -1,0 +1,9 @@
+status 0
+worktree: dev-feat
+commits: their first,their second
+tracks: dev refs/heads/feat
+Rebase the docs
+Make commits on this branch, without rewriting its history. Do not rewrite the P
+branches: dev/feat main
+launches:
+launch project-pr7 project-pr-7-takeover.md

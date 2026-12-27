@@ -1,0 +1,6 @@
+--- prints
+acme/shop	Boutique\ten ligne\nle site	2026-12-24T10:00:00Z
+initech/docs		
+exit: 0
+--- gh
+gh api --paginate user/repos?sort=pushed&per_page=100 [token none]

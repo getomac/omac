@@ -1,0 +1,142 @@
+/* To do (#1540, #2015, Todo.tsx), as docs/mockups/cockpit-iso.html draws it: the list and the card picked, on the page
+   itself (ListDetail.css). A phone: the list on the page's gutter, a card opened over it. The frame is the container these
+   rules ask: a container query never reads the element it styles. */
+.todo-frame { container-type: inline-size; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.feed.todo { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0; padding: 0; }
+.feed.todo .ld-bar h1 { margin-right: auto; }
+.todo-keys { display: flex; align-items: center; gap: var(--space-4); font-size: 12px; color: var(--dim); white-space: nowrap; }
+.todo-keys kbd { min-width: 18px; height: 18px; padding: 0 var(--space-4); border-radius: var(--radius-tag); background: var(--surface-alt); color: var(--secondary); font: 500 11px/18px var(--mono); text-align: center; }
+@container (max-width: 860px) { .todo-keys { display: none; } }
+.todo-nav { display: flex; align-items: center; gap: var(--space-2); }
+.todo-pos { margin-right: var(--space-4); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.todo-step { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius); background: none; box-shadow: none; color: var(--secondary); font-size: 16px; }
+.todo-step.up .icon { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .todo-step:hover:not(:disabled) { background: var(--hover); color: var(--ink); } }
+
+/* The list: the greeting, the rows; a phone's folds. */
+.todo-hello { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-12) var(--space-14); }
+.todo-hello b { font: 600 20px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); }
+.todo-hello span { font-size: 14px; color: var(--dim); }
+.todo-later { display: flex; align-items: center; gap: var(--space-4); }
+.todo-later > .ld-row { flex: 1; min-width: 0; }
+.todo-later > button.ghost { flex: none; }
+.todo-fold { margin-top: var(--space-16); }
+.todo-fold + .todo-fold { margin-top: var(--space-4); }
+.todo-fold summary { display: flex; align-items: center; border-radius: var(--radius-row); list-style: none; cursor: pointer; }
+.todo-fold summary::-webkit-details-marker { display: none; }
+.todo-fold summary .ld-label { flex: 1; margin: 0; padding-left: var(--space-6); }
+.todo-fold summary > .icon { margin-left: var(--space-10); color: var(--dim); transform: rotate(-90deg); transition: transform var(--motion-fast); }
+.todo-fold[open] summary > .icon { transform: none; }
+
+/* The card open: it arrives from blurred to sharp, and leaves to the side its answer says. */
+.todo-stack { --arrive-y: 40px; }
+.todo-stack[data-arrive="up"] { --arrive-y: -40px; }
+
+/* The card is the page: its project and kind, a 22 px title, the verdict, its facts or its form on a card of their own,
+   then its gestures with the feed's tools at their right. */
+.deck-slot > .todo-card { flex: 1 1 auto; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; }
+.todo-card .decision-card { flex: 1 1 auto; max-width: none; max-height: none; margin: var(--space-14) 0 0; padding: 0; gap: var(--space-20); background: none; box-shadow: none; border-radius: 0; }
+.todo-card .decision-card.pending .decision-head { display: none; }
+.todo-card .decision-top { gap: var(--space-10); }
+.todo-card .decision-title { max-height: none; font-size: 22px; letter-spacing: var(--tracking-tight); text-wrap: balance; }
+.todo-card .decision-said { max-height: none; font-size: 15px; line-height: var(--leading-long); color: var(--secondary); }
+.todo-card .decision-title code { font-size: 18px; }
+.todo-card .decision-opinion { font-size: 15px; line-height: var(--leading-long); }
+.todo-card .decision-top + .decision-scroll > .decision-opinion:first-child { margin-top: calc(-1 * var(--space-10)); }
+.todo-due { flex: none; padding: var(--space-2) var(--space-8); border-radius: var(--radius-pill); background: var(--warn-tint); color: var(--warn-text); font: 500 12px/var(--leading-text) var(--meta); white-space: nowrap; }
+.todo-card .decision-scroll { gap: var(--space-16); margin: 0; padding: 0; overflow: visible; overscroll-behavior: auto; -webkit-mask-image: none; mask-image: none; }
+.todo-card .facts { background: var(--surface); }
+.todo-card .ending-project { display: none; }
+.todo-card :is(.proposal-form, .proposal-steps, .proposal-question, .proposal-thread, .task-prop) { box-sizing: border-box; margin: 0; padding: var(--space-16); border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.todo-card :is(.proposal-field, .proposal-question, .proposal-reply) > span, .todo-card .feed-field > span, .todo-card .feed-change.head > * { font: var(--regular) 13px/var(--leading-text) var(--text); letter-spacing: 0; text-transform: none; color: var(--dim); }
+.todo-card .proposal-question p { font: var(--regular) 14px/var(--leading-text) var(--text); }
+/* The whole pane scrolls, never the card's middle (#1939): a band that does not overflow but contains its scroll kept the
+   wheel and the finger, and a long card hid its buttons. The gestures stay at the screen's bottom while the card runs past
+   it, flush with the pane's edge under its 40 px of padding. */
+.todo-card .decision-bottom {
+  position: sticky; bottom: -40px; z-index: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-8); padding: var(--space-4) 0 var(--space-10); background: var(--pane);
+}
+.todo-card .decision-bottom::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--space-16); pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--pane));
+}
+.todo-card .decision-buttons:empty { display: none; }
+.todo-card .decision-foot { flex: 1 0 auto; justify-content: flex-end; gap: var(--space-2); padding: 0; border: 0; }
+.todo-card .decision-foot > button.ghost:first-child { margin-left: 0; }
+.todo-card .decision-foot > button.ghost { height: 34px; padding: 0 var(--space-12); font-weight: 500; }
+.todo-card .feed-thumbs { display: flex; gap: 0; }
+.todo-card .feed-thumbs button { width: 30px; height: 34px; padding: 0; justify-content: center; color: var(--dim); }
+.todo-card .feed-thumbs button.on { color: var(--accent-text); background: var(--accent-tint); }
+.todo-later-menu button small { flex: none; font-size: 12px; color: var(--dim); }
+.todo-later-menu[role="dialog"] { gap: var(--space-8); padding: var(--space-10); }
+.more-menu.todo-later-menu button.primary { justify-content: center; }
+
+.todo-back {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-4); height: var(--control-touch); padding: 0 var(--space-8);
+  border: 0; background: none; color: var(--accent-text); font: 500 15px var(--text);
+}
+@media (hover: hover) and (pointer: fine) { .todo-back:hover { background: none; color: var(--ink); } }
+.todo-open { gap: var(--space-12); padding: var(--space-4) 0 var(--space-16); }
+
+/* A phone: the filters on one line, the list on the page's gutter, its rows a finger's height; a card opened over it,
+   its buttons in full rows, the one that moves things on alone on the first, the feed's tools on the last. */
+@container (max-width: 720px) {
+  .feed.todo { flex: none; gap: var(--space-12); padding: var(--space-8) 0 var(--space-16); }
+  .feed.todo .todo-list { overflow: visible; margin: 0 calc(-1 * var(--space-10)); padding: 0; }
+  .todo-hello { gap: var(--space-4); padding: var(--space-8) var(--space-10) var(--space-16); }
+  .todo-hello b { font-size: 24px; }
+  .todo-hello span { font-size: 15px; }
+  .todo-open .todo-back { margin-left: calc(-1 * var(--space-8)); }
+  /* The number and the deadline on a line of their own, under the project, the kind and the age. */
+  .todo-card .ld-head > :is(.proposal-number, .todo-due) { order: 2; }
+  .todo-card .ld-head::after { content: ""; flex-basis: 100%; order: 1; }
+  .todo-card .decision-title { font-size: 20px; }
+  .todo-card .decision-bottom { bottom: 0; background: var(--void); }
+  .todo-card .decision-bottom::before { background: linear-gradient(to bottom, transparent, var(--void)); }
+  /* A field brought into view above the keyboard clears the buttons stuck at the bottom (DraftText.tsx). */
+  .todo-card .draft-text textarea { scroll-margin-bottom: 180px; }
+  .todo-card .decision-buttons { flex: 1 0 100%; }
+  .todo-card .decision-buttons>button { flex: 1 1 0; justify-content: center; height: auto; min-height: 44px; white-space: normal; }
+  .todo-card .decision-buttons>button.primary { flex-basis: 100%; }
+  .todo-card .decision-buttons:has(>button:nth-child(4))>button { flex-basis: calc(50% - var(--space-8) / 2); }
+  .todo-card .decision-foot > button.ghost { height: 44px; }
+  .todo-card .feed-thumbs { margin-right: auto; }
+  .todo-card .feed-thumbs button { width: 44px; height: 44px; }
+}
+
+/* The design system's demos (Todo.demo.tsx): the view in a frame of a wide screen, and two phones side by side, each
+   with the page's gutter as #list gives it. */
+.todo-demo {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--outline-card);
+}
+
+.todo-demo.phone {
+  width: 390px;
+  height: 760px;
+  overflow: auto;
+  background: var(--void);
+}
+
+.todo-demo.phone .todo-frame {
+  padding: 0 var(--space-16);
+}
+
+.todo-demo-phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+/* Wide: the view on the pane, its bar across. */
+@media (min-width: 900px) {
+  #list[data-view="todo"] { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; background: var(--pane); }
+}
+/* Narrower: sticky stops above the scrolling list's padding, so an open card leaves none for its gestures to sit on the tabs. */
+@media (max-width: 899px) {
+  #list:has(.todo-open) { padding-bottom: 0; }
+  .todo-card .decision-bottom { bottom: 0; }
+}

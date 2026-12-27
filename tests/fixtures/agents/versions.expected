@@ -1,0 +1,17 @@
+cmp 2.1.289 2.1.302: -1
+cmp 2.1.302 2.1.289: 1
+cmp 2.1.289 2.1.289: 0
+cmp 2.1.99 2.1.100: -1
+cmp 2.10.0 2.9.9: 1
+cmp 0.155.1 1.0.0: -1
+parse 2.1.289 (Claude Code): [2.1.289]
+parse claude 0.155.1 (Claude Code): [0.155.1]
+parse v1.18.31: [1.18.31]
+parse no version here: []
+entry claude 2.1.289 2.1.302 brew-cask: {"behind":true,"below_min":false,"command":"brew upgrade --cask claude-code"}
+entry claude 2.1.302 2.1.302 brew-cask: {"behind":false,"below_min":false,"command":"brew upgrade --cask claude-code"}
+entry claude 2.1.50 2.1.302 native: {"behind":true,"below_min":true,"command":"claude update"}
+entry claude 2.1.289 - native: {"behind":false,"below_min":false,"command":"claude update"}
+entry claude 2.1.99 2.1.120 npm: {"behind":true,"below_min":true,"command":"npm install -g @anthropic-ai/claude-code@latest"}
+entry aider 0.64.0 0.64.0 other: {"behind":false,"below_min":false,"command":""}
+cmp 2.1.0-beta 2.1.0: 0

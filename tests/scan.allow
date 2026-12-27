@@ -1,0 +1,5 @@
+[a-z0-9*<>-]+\.(example|exemple|tail|tail1|tail1234|tailnet|<tailnet>)\.ts\.net
+(vps|mac|machine|m|x|shop|<machine>|<tailnet>|\*|\*\.\*)\.ts\.net
+/users/(me|a|mac|fixture-user|\[\^)/?
+100\.64\.0\.[0-9]
+100\.(1\.2\.3|4\.5\.6)

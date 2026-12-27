@@ -1,0 +1,1 @@
+PR #{number}'s CI failed, but its failed jobs have no log output (the job may have died at once). The failure may be the runner's, not the code's: check the run's log (gh run list, gh run view) before changing any code, and if the code is not at fault say so instead of committing anything. If you commit: {push}

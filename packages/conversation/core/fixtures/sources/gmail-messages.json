@@ -1,0 +1,39 @@
+[
+  {
+    "id": "18c1a0000000a001",
+    "threadId": "18c1a0000000a000",
+    "labelIds": ["INBOX", "UNREAD", "IMPORTANT"],
+    "snippet": "Bonjour, pouvez-vous valider le devis d&#39;ici vendredi ? Merci &amp; bonne journée",
+    "internalDate": "1764689400000",
+    "payload": { "headers": [
+      { "name": "From", "value": "Claire Martin <claire@client.example>" },
+      { "name": "To", "value": "Moi <me@agency.example>" },
+      { "name": "Subject", "value": "Devis refonte" }
+    ] }
+  },
+  {
+    "id": "18c1a0000000a002",
+    "threadId": "18c1a0000000a000",
+    "labelIds": ["SENT"],
+    "snippet": "Je regarde et je reviens vers vous.",
+    "internalDate": "1764693000000",
+    "payload": { "headers": [
+      { "name": "From", "value": "Moi <me@agency.example>" },
+      { "name": "To", "value": "claire@client.example" },
+      { "name": "Subject", "value": "Re: Devis refonte" }
+    ] }
+  },
+  {
+    "id": "18c1a0000000b001",
+    "threadId": "18c1a0000000b000",
+    "labelIds": ["INBOX"],
+    "snippet": "Le point hebdo est déplacé à 15h.",
+    "internalDate": "1764691200000",
+    "payload": { "headers": [
+      { "name": "From", "value": "pm@agency.example" },
+      { "name": "To", "value": "team@agency.example" },
+      { "name": "Cc", "value": "ME@agency.example" },
+      { "name": "Subject", "value": "Point hebdo" }
+    ] }
+  }
+]

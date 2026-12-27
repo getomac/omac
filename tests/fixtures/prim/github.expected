@@ -1,0 +1,108 @@
+== pr-merge
+rc 0 {"ok":true,"result":{"number":12,"method":"merge","merged":true}}
+rc 0 {"ok":true,"result":{"number":12,"method":"squash","merged":true}}
+rc 2 {"ok":false,"error":"Pull request #12 is not mergeable: the base branch policy prohibits the merge."}
+rc 0 {"ok":true,"result":{"number":12,"already":true}}
+rc 1 {"ok":false,"error":"error connecting to api.github.com"}
+rc 0 {"ok":true,"result":{"number":12,"method":"merge","merged":false,"requested":true}}
+rc 2 {"ok":false,"error":"head moved: PR #12 is at abc123, not def456 that was validated"}
+rc 2 {"ok":false,"error":"not mergeable: draft"}
+rc 0 {"ok":true,"result":{"number":12,"method":"merge","merged":true}}
+rc 2 {"ok":false,"error":"not mergeable: ci_unknown"}
+rc 2 {"ok":false,"error":"not mergeable: ci_not_observed"}
+rc 2 {"ok":false,"error":"not mergeable: ci_fail"}
+rc 0 {"ok":true,"result":{"number":12,"method":"merge","merged":true}}
+rc 2 {"ok":false,"error":"not a PR number: twelve"}
+rc 2 {"ok":false,"error":"method: merge, squash or rebase"}
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --merge --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --squash --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --merge --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --merge --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --merge --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --merge --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --merge --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+== pr-merge while GitHub computes mergeable: read again until it answers, refused when it never does
+rc 0 {"ok":true,"result":{"number":12,"method":"merge","merged":true}}
+rc 2 {"ok":false,"error":"not mergeable: mergeable_unknown"}
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+sleep 2
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+sleep 2
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+gh pr merge 12 --merge --match-head-commit abc123
+gh pr view 12 --json state --jq .state
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+sleep 2
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+sleep 2
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+sleep 2
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+sleep 2
+gh pr view 12 --json state,headRefOid,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup
+== issue-close
+rc 0 {"ok":true,"result":{"number":7}}
+rc 0 {"ok":true,"result":{"number":7,"already":true}}
+rc 1 {"ok":false,"error":"GraphQL: Could not resolve to an issue"}
+rc 2 {"ok":false,"error":"reason: completed or not-planned"}
+gh issue view 7 --json state --jq .state
+gh issue close 7 --reason completed --comment Closed by OMAC
+gh issue view 7 --json state --jq .state
+gh issue view 7 --json state --jq .state
+gh issue close 7 --reason not planned
+== pr-for-branch
+rc 0 {"ok":true,"result":{"open":null,"merged":null,"remote":false}}
+rc 0 {"ok":true,"result":{"open":14,"merged":null,"remote":false}}
+rc 0 {"ok":true,"result":{"open":null,"merged":12,"remote":true}}
+rc 2 {"ok":false,"error":"no branch"}
+gh pr list --head 7-feature --state all --json number,state
+gh pr list --head 7-feature --state all --json number,state
+gh pr list --head main --state all --json number,state
+== pr-ready
+rc 0 {"ok":true,"result":{"number":14}}
+rc 0 {"ok":true,"result":{"number":14,"already":true}}
+rc 0 {"ok":true,"result":{"number":14}}
+rc 0 {"ok":true,"result":{"number":14,"already":true}}
+rc 1 {"ok":false,"error":"GraphQL: Draft pull requests are not supported in this repository"}
+rc 2 {"ok":false,"error":"mode: on or off"}
+gh pr view 14 --json state,isDraft --jq "\(.state) \(.isDraft)"
+gh pr ready 14 --undo
+gh pr view 14 --json state,isDraft --jq "\(.state) \(.isDraft)"
+gh pr view 14 --json state,isDraft --jq "\(.state) \(.isDraft)"
+gh pr ready 14
+gh pr view 14 --json state,isDraft --jq "\(.state) \(.isDraft)"
+gh pr view 14 --json state,isDraft --jq "\(.state) \(.isDraft)"
+gh pr ready 14 --undo
+== workflow-run
+rc 0 {"ok":true,"result":{}}
+rc 0 {"ok":true,"result":{"run":4521,"url":"https://github.com/acme/site/actions/runs/4521"}}
+rc 1 {"ok":false,"error":"could not find any workflow named nope.yml"}
+rc 1 {"ok":false,"error":"HTTP 422: No ref found for: ghost"}
+rc 2 {"ok":false,"error":"workflow: a file name in .github/workflows"}
+rc 2 {"ok":false,"error":"ref: a branch or a tag"}
+rc 2 {"ok":false,"error":"input: KEY=VALUE, got nokey"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+gh workflow run deploy.yml --ref preprod
+gh workflow run deploy.yml --ref main -f target=prod -f note=a b
+gh workflow run nope.yml --ref main
+gh workflow run deploy.yml --ref ghost

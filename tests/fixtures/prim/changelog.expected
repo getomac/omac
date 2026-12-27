@@ -1,0 +1,13 @@
+== straight on main
+rc 0 {"ok":true,"result":{"commits":[{"hash":"H","time":T,"subject":"Fix the header (#40)","pr":40},{"hash":"H","time":T,"subject":"Edit a project's .env files in the Projects view","pr":null},{"hash":"H","time":T,"subject":"first","pr":null}],"more":false}}
+== a PR merged with a merge commit
+rc 0 {"ok":true,"result":{"commits":[{"hash":"H","time":T,"subject":"Straight after the merge","pr":null},{"hash":"H","time":T,"subject":"Second step of the feature","pr":12},{"hash":"H","time":T,"subject":"First step of the feature","pr":12},{"hash":"H","time":T,"subject":"Fix the header (#40)","pr":40},{"hash":"H","time":T,"subject":"Edit a project's .env files in the Projects view","pr":null},{"hash":"H","time":T,"subject":"first","pr":null}],"more":false}}
+== a page, and more behind it
+rc 0 {"ok":true,"result":{"commits":[{"hash":"H","time":T,"subject":"Straight after the merge","pr":null},{"hash":"H","time":T,"subject":"Second step of the feature","pr":12}],"more":true}}
+rc 0 {"ok":true,"result":{"commits":[{"hash":"H","time":T,"subject":"First step of the feature","pr":12},{"hash":"H","time":T,"subject":"Fix the header (#40)","pr":40}],"more":true}}
+== refused
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 2 {"ok":false,"error":"offset and limit are numbers"}
+rc 2 {"ok":false,"error":"limit is at least 1"}
+== not a repository
+rc 1 {"ok":false,"error":"could not read the history of ~/plain"}

@@ -1,0 +1,14 @@
+{
+  "C0CHAN001:1764600000.000100": [
+    { "type": "message", "user": "U0AAA0002", "text": "<@U0ME00001> on cale la recette ?", "ts": "1764600000.000100", "thread_ts": "1764600000.000100" },
+    { "type": "message", "user": "U0AAA0003", "text": "jeudi 10 h ça vous va ?", "ts": "1764692000.000200", "thread_ts": "1764600000.000100" }
+  ],
+  "C0CHAN002:1764500000.000100": [
+    { "type": "message", "user": "U0AAA0002", "text": "la prod est lente", "ts": "1764500000.000100", "thread_ts": "1764500000.000100" },
+    { "type": "message", "user": "U0ME00001", "text": "je regarde la prod", "ts": "1764500100.000200", "thread_ts": "1764500000.000100" },
+    { "type": "message", "user": "U0AAA0002", "text": "c'est revenu, merci", "ts": "1764693000.000300", "thread_ts": "1764500000.000100" }
+  ],
+  "G0PRIV001:1764691000.000100": [
+    { "type": "message", "user": "U0AAA0001", "text": "<@U0ME00001> il me faudrait 4 accès : repo GitHub, jeton Packages, WordPress, Ahrefs", "ts": "1764691000.000100" }
+  ]
+}

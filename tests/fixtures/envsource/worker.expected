@@ -1,0 +1,7 @@
+sent: {"PROJECT_ENV_SHA":64,"PROJECT_ENV_KEPT":"version: 1\nprocesses:\n  web:\n    command: pnpm start\n    url_path: /admin\n  api:\n    command: pnpm api\n"}
+valid: yes
+worker dev: pnpm start
+worker url: /admin
+worker processes: web api 
+worker source: omac
+clone has no .omac.yml

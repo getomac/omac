@@ -1,0 +1,75 @@
+== a pass
+-- pr-needs
+<home>/projs/p1#1	ready
+<home>/projs/p2#1	ready
+-- backlog
+project	root	number	title	assignees	labels	mine	started	next	updated	role
+p1	<home>/projs/p1	1	Fix one	tester	-	1	1	-	5	p1
+p1	<home>/projs/p1	3	Later	-	bug	0	0	-	2	p1
+p2	<home>/projs/p2	1	Fix one	tester	-	1	1	-	5	p2
+p2	<home>/projs/p2	3	Later	-	bug	0	0	-	2	p2
+-- reviews
+project	root	number	title	author	branch	draft	ci	review	mergeable	url	requested	worktree	checks	reviewed
+p1	<home>/projs/p1	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p1/pull/2	1	-	0/2	0
+p2	<home>/projs/p2	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p2/pull/2	1	-	0/2	0
+== again, nothing changed
+-- pr-needs
+<home>/projs/p1#1	ready
+<home>/projs/p2#1	ready
+-- backlog
+project	root	number	title	assignees	labels	mine	started	next	updated	role
+p1	<home>/projs/p1	1	Fix one	tester	-	1	1	-	5	p1
+p1	<home>/projs/p1	3	Later	-	bug	0	0	-	2	p1
+p2	<home>/projs/p2	1	Fix one	tester	-	1	1	-	5	p2
+p2	<home>/projs/p2	3	Later	-	bug	0	0	-	2	p2
+-- reviews
+project	root	number	title	author	branch	draft	ci	review	mergeable	url	requested	worktree	checks	reviewed
+p1	<home>/projs/p1	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p1/pull/2	1	-	0/2	0
+p2	<home>/projs/p2	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p2/pull/2	1	-	0/2	0
+== the PR of p2 turns red
+sent to its agent: <home>/projs/p2#1
+notify: PR #1 · CI ✗ | Fix one: sent to its agent to fix
+-- pr-needs
+<home>/projs/p1#1	ready
+<home>/projs/p2#1	ci
+-- backlog
+project	root	number	title	assignees	labels	mine	started	next	updated	role
+p1	<home>/projs/p1	1	Fix one	tester	-	1	1	-	5	p1
+p1	<home>/projs/p1	3	Later	-	bug	0	0	-	2	p1
+p2	<home>/projs/p2	1	Fix one	tester	-	1	1	-	5	p2
+p2	<home>/projs/p2	3	Later	-	bug	0	0	-	2	p2
+-- reviews
+project	root	number	title	author	branch	draft	ci	review	mergeable	url	requested	worktree	checks	reviewed
+p1	<home>/projs/p1	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p1/pull/2	1	-	0/2	0
+p2	<home>/projs/p2	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p2/pull/2	1	-	0/2	0
+== again, still red
+== issue #3 of p1 pinned in Next, their PR checked out in p1
+-- pr-needs
+<home>/projs/p1#1	ready
+<home>/projs/p2#1	ci
+-- backlog
+project	root	number	title	assignees	labels	mine	started	next	updated	role
+p1	<home>/projs/p1	1	Fix one	tester	-	1	1	-	5	p1
+p1	<home>/projs/p1	3	Later	-	bug	0	0	1	2	p1
+p2	<home>/projs/p2	1	Fix one	tester	-	1	1	-	5	p2
+p2	<home>/projs/p2	3	Later	-	bug	0	0	-	2	p2
+-- reviews
+project	root	number	title	author	branch	draft	ci	review	mergeable	url	requested	worktree	checks	reviewed
+p1	<home>/projs/p1	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p1/pull/2	1	<home>/.omac/worktrees/p1/theirs	0/2	0
+p2	<home>/projs/p2	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p2/pull/2	1	-	0/2	0
+== issue #3 of p1 closed
+-- pr-needs
+<home>/projs/p1#1	ready
+<home>/projs/p2#1	ci
+-- backlog
+project	root	number	title	assignees	labels	mine	started	next	updated	role
+p1	<home>/projs/p1	1	Fix one	tester	-	1	1	-	5	p1
+p2	<home>/projs/p2	1	Fix one	tester	-	1	1	-	5	p2
+p2	<home>/projs/p2	3	Later	-	bug	0	0	-	2	p2
+-- reviews
+project	root	number	title	author	branch	draft	ci	review	mergeable	url	requested	worktree	checks	reviewed
+p1	<home>/projs/p1	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p1/pull/2	1	<home>/.omac/worktrees/p1/theirs	0/2	0
+p2	<home>/projs/p2	2	Theirs	someone	theirs	false	pending	review_required	mergeable	https://github.com/o/p2/pull/2	1	-	0/2	0
+next-p1: 
+== the commands of a pass where nothing changed, 2 projects then 6
+grows with the projects: no

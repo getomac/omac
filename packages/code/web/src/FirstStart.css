@@ -1,0 +1,235 @@
+/* The guided first start (#1887, #2100), as docs/mockups/premier-demarrage-usage.html draws it: the logo at the size of the
+   page, then a double page, what is said and the steps as the logo's bands on the left, what is done on the right, on lines.
+   Its large titles are its own (docs/DESIGN.md). The rows of its services first: the settings draw the phone's with them. */
+
+/* A service to connect */
+.fs-box { border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); overflow: hidden; }
+.fs-svc { padding: var(--space-14) var(--space-16); } .fs-svc + .fs-svc { border-top: 1px solid var(--line); }
+.fs-svc-top { display: flex; align-items: center; gap: var(--space-12); } .fs-svc-top > div { flex: 1; min-width: 0; }
+.fs-svc-top b { font-weight: 600; }
+.fs-svc-top small { display: block; font-size: 12px; color: var(--secondary); line-height: var(--leading-text); margin-top: var(--space-2); overflow-wrap: anywhere; }
+.fs-logos { display: inline-flex; gap: var(--space-6); flex: none; }
+.fs-state { display: inline-flex; align-items: center; gap: var(--space-6); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.fs-state svg { width: 14px; height: 14px; }
+.fs-state.good { color: var(--good-text); } .fs-state.bad { color: var(--bad-text); } .fs-state.run { color: var(--accent-text); }
+.fs-opt { font-size: 11px; font-weight: 400; color: var(--dim); margin-left: var(--space-6); }
+.fs-more { margin: var(--space-12) 0 0; padding: var(--space-12) var(--space-14); border-radius: var(--radius); background: var(--surface-alt); font-size: 13px; line-height: var(--leading-long); color: var(--secondary); }
+.fs-more ol { margin: 0; padding-left: var(--space-20); } .fs-more li + li { margin-top: var(--space-4); }
+.fs-more a { color: var(--accent-text); font-weight: 500; }
+.fs-more.bad { background: var(--bad-tint); color: var(--ink); }
+.fs-more form, .fs-acts { display: flex; gap: var(--space-8); margin-top: var(--space-10); flex-wrap: wrap; }
+.fs-more form input { flex: 1; min-width: 160px; }
+.fs-more .fs-page { display: inline-flex; align-items: center; gap: var(--space-6); margin-top: var(--space-10); }
+.fs-more .fs-page svg { width: 12px; height: 12px; }
+.fs-more .fs-help { margin: var(--space-8) 0 0; font-size: 12px; color: var(--dim); }
+.fs-more .fs-error { margin: var(--space-8) 0 0; color: var(--bad-text); }
+.fs-more .fs-wait { margin-top: var(--space-8); }
+.fs-box-f { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-top: 1px solid var(--line); flex-wrap: wrap; }
+.fs-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: fs-spin .8s linear infinite; flex: none; box-sizing: border-box; }
+@keyframes fs-spin { to { transform: rotate(1turn); } }
+.fs-in { animation: fs-in var(--motion-slow) var(--ease-out); }
+@keyframes fs-in { from { opacity: 0; transform: translateY(6px); } }
+.fs-more p { margin: 0 0 var(--space-8); } .fs-more p b { color: var(--ink); font-weight: 600; }
+.fs-more .fs-open { display: inline-flex; align-items: center; gap: var(--space-6); height: var(--control); box-sizing: border-box; padding: 0 var(--space-14); border-radius: var(--radius); background: var(--accent-fill); color: var(--void); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-button); }
+.fs-open svg { width: 12px; height: 12px; }
+
+.fs-wait { display: flex; align-items: center; gap: var(--space-8); margin: 0; font-size: 13px; color: var(--secondary); }
+
+/* GitHub: its one-time code, her repositories (#2096) */
+.fs-code { display: flex; align-items: center; gap: var(--space-10); margin-top: var(--space-12); flex-wrap: wrap; }
+.fs-code :is(output, code) { padding: var(--space-8) var(--space-14); border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); font: 500 22px var(--mono); letter-spacing: var(--label-tracking); color: var(--ink); user-select: all; }
+.fs-code code { font-size: 13px; letter-spacing: normal; overflow-wrap: anywhere; min-width: 0; }
+.fs-more .fs-search { width: 100%; box-sizing: border-box; height: 36px; margin-bottom: var(--space-8); }
+.fs-repos { border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden auto; max-height: 420px; }
+.fs-repos label { display: flex; align-items: center; gap: var(--space-12); min-height: 48px; box-sizing: border-box; padding: var(--space-8) var(--space-12); cursor: pointer; }
+.fs-repos label + label { border-top: 1px solid var(--line); } .fs-repos label:hover { background: var(--hover); } .fs-repos label:focus-within { box-shadow: var(--ring-picked); }
+.fs-repos input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; }
+.fs-repos span { flex: 1; min-width: 0; } .fs-repos b { display: block; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.fs-repos small { display: block; font-size: 12px; color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-repos em { font-style: normal; font-size: 12px; color: var(--dim); white-space: nowrap; } .fs-repos p { margin: 0; padding: var(--space-12); }
+.fs-clones { list-style: none; margin: 0; padding: 0; } .fs-clones li { display: flex; align-items: center; gap: var(--space-12); min-height: 32px; } .fs-clones li > div { flex: 1; min-width: 0; }
+.fs-clones b { font-weight: 500; color: var(--ink); } .fs-clones small { display: block; font-size: 12px; color: var(--bad-text); overflow-wrap: anywhere; }
+
+/* A phone linked (#2096): the rows that wait and the code to scan */
+.fs-svc.wait, .fs-svc.wait small { color: var(--dim); } .fs-svc.wait b { font-weight: 500; }
+.fs-pair { display: flex; gap: var(--space-20); align-items: center; } .fs-pair > div:first-child { flex: 1; min-width: 0; } .fs-pair li b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.fs-qr { width: 176px; height: 176px; box-sizing: border-box; flex: none; display: grid; place-items: center; padding: var(--space-6); border-radius: var(--radius-row); background: var(--paper); } .fs-qr .qr { display: block; width: 100%; height: 100%; }
+.fs-more .fs-inline { height: auto; padding: 0; font-size: inherit; color: var(--accent-text); }
+.fs-settings { max-width: 640px; margin-top: var(--space-14); }
+
+/* The logo: the rail's (Rail.css, .rail1 .logo), its 26 px tile at any size */
+.fs-logo, .fs-hill i { --cut: 43.85%; --band: 60.77%; }
+.fs-logo { display: inline-block; width: 26px; height: 26px; flex: none; border-radius: var(--radius-switch); background: var(--logo-fill);
+  -webkit-mask-image: radial-gradient(farthest-side circle at 100% 100%, #000 calc(var(--cut) - .15px), transparent calc(var(--cut) + .15px), transparent calc(var(--band) - .15px), #000 calc(var(--band) + .15px));
+  mask-image: radial-gradient(farthest-side circle at 100% 100%, #000 calc(var(--cut) - .15px), transparent calc(var(--cut) + .15px), transparent calc(var(--band) - .15px), #000 calc(var(--band) + .15px)); }
+.fs-brand { display: inline-flex; align-items: center; gap: var(--space-10); font: 600 16px/1 var(--text); }
+.fs-hill { position: absolute; right: 0; bottom: 0; width: 50%; aspect-ratio: 1; max-height: 100%; display: flex; justify-content: flex-end; pointer-events: none; }
+.fs-hill span { position: relative; height: 100%; aspect-ratio: 1; }
+.fs-hill i { position: absolute; inset: 0; border-top-left-radius: 30.77%; background: var(--logo-fill); transform-origin: 100% 100%; animation: fs-rise var(--fs-rise) var(--ease-out) both; }
+.fs-hill i:first-child { animation-delay: 160ms;
+  -webkit-mask-image: radial-gradient(farthest-side circle at 100% 100%, transparent calc(var(--band) - .3px), #000 calc(var(--band) + .3px));
+  mask-image: radial-gradient(farthest-side circle at 100% 100%, transparent calc(var(--band) - .3px), #000 calc(var(--band) + .3px)); }
+.fs-hill i:last-child { -webkit-mask-image: radial-gradient(farthest-side circle at 100% 100%, #000 calc(var(--cut) - .3px), transparent calc(var(--cut) + .3px));
+  mask-image: radial-gradient(farthest-side circle at 100% 100%, #000 calc(var(--cut) - .3px), transparent calc(var(--cut) + .3px)); }
+@keyframes fs-rise { from { transform: scale(0); } }
+
+/* The page, its own sizes and its buttons */
+.fs-app {
+  --fs-hero: clamp(48px, 5.2vw, 76px); --fs-title: 40px; --fs-use: 28px; --fs-count: 68px; --fs-first: 112px; --fs-code: 34px; --fs-linked: 36px;
+  --fs-tight: -.035em; --fs-tighter: -.045em; --fs-leading: 1.06; --fs-top: clamp(28px, 8vh, 84px); --fs-rise: 900ms; --fs-draw: 800ms;
+  position: fixed; inset: 0; z-index: 5; background: var(--pane); color: var(--ink); font: var(--regular) 15px/var(--leading-long) var(--text); -webkit-font-smoothing: antialiased;
+}
+.fs-app :is(h1, p, ol) { margin: 0; } .fs-app b { font-weight: 600; }
+.fs-app h1 { font-weight: 600; font-size: var(--fs-title); line-height: var(--fs-leading); letter-spacing: var(--fs-tight); text-wrap: balance; color: var(--ink); } .fs-app h1:focus { outline: none; }
+.fs-app button { height: 36px; padding: 0 var(--space-16); font-size: 14px; border-radius: var(--radius-switch); justify-content: center; }
+.fs-app button.ghost { padding: 0 var(--space-10); }
+.fs-app .fs-acts > button.ghost:first-child { margin-left: calc(-1 * var(--space-10)); }
+.fs-app :is(input:not([type="checkbox"]), textarea, select) { font-size: 15px; border-radius: var(--radius-switch); }
+.fs-app :is(input:not([type="checkbox"]), select) { height: 44px; padding-inline: var(--space-14); box-sizing: border-box; }
+.fs-app .dot { display: inline-block; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--dim); flex: none; } .fs-app .dot.bad { background: var(--bad); }
+.fs-quiet { font-size: 13px; color: var(--dim); } .fs-quiet a { color: var(--accent-text); }
+
+/* The welcome */
+.fs-welcome { position: relative; height: 100%; overflow: auto; }
+.fs-words { position: relative; z-index: 1; box-sizing: border-box; width: min(520px, 40%); min-height: 100%; margin-left: clamp(32px, 6.5%, 96px); padding: 36px 0 40px; display: flex; flex-direction: column; gap: 22px; }
+.fs-words .fs-brand { margin-bottom: auto; }
+.fs-app .fs-words h1 { font-size: var(--fs-hero); line-height: 1; letter-spacing: var(--fs-tighter); margin-left: -.05em; }
+.fs-lead { font-size: 16px; color: var(--secondary); text-wrap: pretty; }
+.fs-field label { display: block; font-weight: 500; font-size: 14px; margin-bottom: var(--space-6); }
+.fs-app .fs-meet { align-self: flex-start; height: 46px; padding: 0 var(--space-24); font-size: 16px; border-radius: var(--radius-row); }
+
+/* The double page */
+.fs-spread { height: 100%; display: grid; grid-template-columns: clamp(400px, 33.4vw, 480px) minmax(0, 1fr); }
+.fs-says { background: var(--ground); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.fs-says header { display: flex; align-items: center; justify-content: space-between; padding: 30px 28px 0 40px; }
+.fs-mini { display: none; }
+.fs-speech { padding: var(--fs-top) 40px var(--space-24); flex: 1 0 auto; }
+.fs-speech p { margin-top: var(--space-16); font-size: 16px; color: var(--secondary); text-wrap: pretty; } .fs-speech h1 + p { margin-top: var(--space-20); }
+.fs-does { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--pane); }
+.fs-work { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: var(--space-32) 48px; }
+.fs-work::before { content: ""; flex: 0 1 calc(var(--fs-top) + 34px); } .fs-work > div { width: 100%; max-width: 640px; flex: none; }
+
+/* The steps: the logo's bands, each leaving its name to turn round the same corner */
+.fs-bands { display: block; width: 100%; flex: 0 1 auto; min-height: 0; }
+.fs-bands path, .fs-small path { fill: none; stroke: color-mix(in srgb, var(--ink) 16%, var(--ground)); } .fs-bands path { stroke-width: 10; }
+.fs-bands text { font: 500 14px var(--text); fill: var(--dim); } .fs-bands rect { fill: transparent; }
+.fs-bands .done path, .fs-small .done { stroke: color-mix(in srgb, var(--accent) 42%, var(--ground)); } .fs-bands .done text { fill: var(--secondary); }
+.fs-bands .now text { fill: var(--ink); font-weight: 600; } .fs-bands .now .ink, .fs-small .now { stroke: var(--accent); }
+.fs-bands .ink { stroke-dasharray: 1; animation: fs-draw var(--fs-draw) var(--ease-travel) both; } .fs-bands .joined path { stroke-dasharray: 1; animation: fs-draw var(--fs-draw) var(--ease-travel) both; } .fs-bands .joined text { animation: fs-show var(--motion-travel) both; }
+@keyframes fs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fs-show { from { opacity: 0; } }
+.fs-bands .done { cursor: pointer; outline: none; } .fs-bands .done:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
+@media (hover: hover) and (pointer: fine) { .fs-bands .done:hover text { fill: var(--ink); } .fs-bands .done:hover rect { fill: var(--hover); } }
+.fs-small { width: 32px; height: 32px; flex: none; } .fs-small path { stroke-width: 3.4; } .fs-small .next { stroke: color-mix(in srgb, var(--ink) 24%, var(--ground)); }
+
+/* Lines, not cards */
+.fs-app .fs-box { border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.fs-app :is(.fs-svc, .fs-svc + .fs-svc) { padding: var(--space-20) 0; border-top: 1px solid var(--line-strong); } .fs-app .fs-svc:last-of-type, .fs-app .fs-box > .fs-svc:last-child { border-bottom: 1px solid var(--line-strong); }
+.fs-app .fs-svc-top { gap: var(--space-16); } .fs-app .fs-svc-top b { font-size: 16px; } .fs-app .fs-svc-top small { font-size: 14px; }
+.fs-app .fs-logos { min-width: 26px; } .fs-app .fs-logos svg { width: 26px; height: 26px; } .fs-app .fs-logos:has(svg + svg) svg { width: 22px; height: 22px; }
+.fs-app .fs-opt { font-size: 13px; margin-left: var(--space-8); }
+.fs-app .fs-state { font-size: 14px; } .fs-app .fs-state svg { width: 16px; height: 16px; }
+.fs-app .fs-more { margin: var(--space-16) 0 2px 42px; padding: 0; border-radius: 0; background: none; font-size: 15px; } .fs-app .fs-more.bad { padding: var(--space-16); border-radius: var(--radius-card); background: var(--bad-tint); }
+.fs-app .fs-svc:has(.fs-logos svg + svg) > .fs-more { margin-left: 66px; }
+.fs-app .fs-work > div > .fs-more { margin-left: 0; margin-top: var(--space-24); } .fs-app .fs-more .fs-open.plain { background: var(--surface-high); color: var(--ink); box-shadow: var(--raised); }
+.fs-app .fs-more li + li { margin-top: var(--space-6); } .fs-app .fs-more p { margin: 0 0 var(--space-12); } .fs-app .fs-more p:last-child { margin-bottom: 0; }
+.fs-app .fs-more form, .fs-app .fs-acts { margin-top: var(--space-16); align-items: center; } .fs-app .fs-more form button { height: 44px; } .fs-app .fs-acts small { font-size: 13px; color: var(--dim); }
+.fs-app .fs-foot { margin-top: var(--space-24); }
+.fs-app .fs-box-f { border-top: 1px solid var(--line-strong); padding: var(--space-24) 0 0; } .fs-app .fs-box-f > button.ghost:first-child { margin-left: calc(-1 * var(--space-10)); }
+.fs-app .fs-more .fs-open { height: 36px; border-radius: var(--radius-switch); padding: 0 var(--space-16); } .fs-app .fs-open svg { width: 14px; height: 14px; }
+.fs-app .fs-more :is(.fs-help, .fs-error, .fs-wait) { margin: var(--space-12) 0 0; } .fs-app .fs-more .fs-wait:first-child { margin-top: 0; } .fs-app .fs-more .fs-help { font-size: 13px; } .fs-app .fs-more .fs-inline { height: auto; padding: 0; font-size: inherit; margin: 0; color: var(--accent-text); }
+.fs-app .fs-wait { font-size: 14px; margin-top: var(--space-16); } .fs-app .fs-wait:first-child { margin-top: 0; }
+.fs-app .fs-code { gap: var(--space-14); } .fs-app .fs-code output { padding: 0; background: none; box-shadow: none; font-size: var(--fs-code); line-height: 1; }
+.fs-app .fs-repos { margin-top: var(--space-14); border-radius: 0; background: none; box-shadow: none; } .fs-app .fs-repos label { min-height: 54px; padding: var(--space-8) 2px; border-top: 1px solid var(--line); }
+.fs-app .fs-repos small { font-size: 13px; } .fs-app .fs-repos em { font-size: 13px; } .fs-app .fs-clones li { min-height: 44px; }
+.fs-app .fs-pair { gap: 28px; } .fs-app .fs-qr { width: 184px; height: 184px; padding: var(--space-10); border-radius: var(--radius-card); box-shadow: 0 0 0 1px var(--line); }
+
+/* What she hands to omac */
+.fs-uses { border-bottom: 1px solid var(--line-strong); }
+.fs-app .fs-use { display: flex; width: 100%; height: auto; min-height: 104px; justify-content: flex-start; gap: var(--space-20); padding: var(--space-16) 0; text-align: left; white-space: normal; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; background: none; font-weight: 400; }
+.fs-app .fs-use:active { opacity: 1; }
+.fs-use b { display: block; font-size: var(--fs-use); line-height: var(--leading-title); letter-spacing: var(--tracking-tight); } .fs-use small { display: block; font-size: 15px; line-height: var(--leading-text); color: var(--secondary); margin-top: 2px; }
+.fs-tick { width: 28px; height: 28px; border-radius: var(--radius-switch); flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--line-strong); transition: background var(--fade); } .fs-tick svg { width: 18px; height: 18px; stroke-width: 2.4; opacity: 0; }
+.fs-use[aria-pressed="true"] .fs-tick { background: var(--accent); color: var(--on-accent); box-shadow: none; } .fs-use[aria-pressed="true"] .fs-tick svg { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .fs-use:hover .fs-tick { box-shadow: inset 0 0 0 2px var(--accent); } }
+
+/* What she follows (#1896) */
+.fs-ask label { display: block; color: var(--secondary); margin-bottom: var(--space-12); }
+.fs-app .fs-ask textarea { font-size: 20px; line-height: var(--leading-long); padding: var(--space-16) var(--space-20); border-radius: var(--radius-card); resize: vertical; }
+.fs-heads, .fs-match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-24); } .fs-heads { font-size: 13px; color: var(--dim); padding-bottom: var(--space-10); }
+.fs-rows { border-bottom: 1px solid var(--line-strong); } .fs-rows:empty { border: 0; }
+.fs-match { border-top: 1px solid var(--line-strong); padding: var(--space-14) 0; align-items: start; } .fs-match.plain { grid-template-columns: minmax(0, 1fr); }
+.fs-client { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.fs-client i, .fs-feed i { width: 12px; height: 12px; border-radius: var(--radius-tag); background: var(--c); flex: none; }
+.fs-app .fs-client input { flex: 1; min-width: 0; height: 40px; padding: 0; font-weight: 600; font-size: 16px; background: none; border: 0; border-radius: 0; box-shadow: none; } .fs-app .fs-client input:focus { box-shadow: 0 2px 0 var(--accent); }
+.fs-app .fs-client .fs-drop { width: 32px; height: 32px; padding: 0; color: var(--dim); } .fs-drop svg { width: 14px; height: 14px; }
+.fs-app .fs-match select { height: 40px; padding-block: 0; font-size: 14px; } .fs-match small { display: block; min-height: 18px; font-size: 13px; color: var(--dim); margin-top: var(--space-4); }
+.fs-twice { margin-top: var(--space-12); font-size: 14px; color: var(--bad-text); }
+
+/* Her first task (#2102) */
+.fs-issues { border-bottom: 1px solid var(--line-strong); }
+.fs-issues label { display: flex; align-items: flex-start; gap: var(--space-16); padding: var(--space-16) 0; border-top: 1px solid var(--line-strong); cursor: pointer; }
+.fs-app .fs-issues input { width: 20px; height: 20px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); flex: none; }
+.fs-issues span { min-width: 0; overflow-wrap: anywhere; } .fs-issues b, .fs-handed b { display: block; font-size: 16px; line-height: var(--leading-title); } .fs-issues small, .fs-handed small { display: block; margin-top: var(--space-4); font-size: 14px; line-height: var(--leading-text); color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) { .fs-issues label:hover b { color: var(--accent-text); } }
+.fs-handed { padding-bottom: var(--space-16); overflow-wrap: anywhere; }
+.fs-app .fs-run { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-strong); color: var(--dim); }
+.fs-run li { display: flex; align-items: center; gap: var(--space-14); min-height: 52px; padding: var(--space-8) 0; box-sizing: border-box; border-top: 1px solid var(--line-strong); font-size: 16px; overflow-wrap: anywhere; }
+.fs-run li > span { width: 20px; flex: none; display: grid; place-items: center; } .fs-run svg { width: 18px; height: 18px; color: var(--good-text); } .fs-run .done { color: var(--secondary); } .fs-run .now { color: var(--ink); font-weight: 600; }
+.fs-in-repo { display: flex; align-items: center; gap: var(--space-12); } .fs-app .fs-in-repo { margin-top: var(--space-12); } .fs-ask .fs-in-repo label { margin: 0; white-space: nowrap; } .fs-app .fs-in-repo select { flex: 0 1 280px; min-width: 0; font-size: 14px; }
+.fs-issue > label + * { margin-bottom: var(--space-16); } .fs-app .fs-issue input { width: 100%; font-weight: 600; } .fs-app .fs-issue textarea { font-size: 15px; padding: var(--space-14); border-radius: var(--radius-switch); }
+
+/* Her first triage (#1896) */
+.fs-tally { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: end; margin-bottom: 28px; }
+.fs-app .fs-tally b { display: block; font-size: var(--fs-count); line-height: 1; letter-spacing: var(--fs-tighter); font-variant-numeric: tabular-nums; } .fs-app .fs-tally .w b { color: var(--warn-text); } .fs-app .fs-tally .calm b { color: var(--good-text); } .fs-app .fs-tally :is(.w, .calm) b { font-size: var(--fs-first); }
+.fs-tally span { display: block; margin-top: var(--space-8); color: var(--secondary); }
+.fs-prog > div { height: 10px; background: var(--hover); overflow: hidden; } .fs-prog > div i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform var(--motion-slow) var(--ease-out); }
+.fs-prog p { display: flex; justify-content: space-between; gap: var(--space-16); margin-top: var(--space-10); font-size: 14px; color: var(--secondary); font-variant-numeric: tabular-nums; } .fs-prog span { display: inline-flex; align-items: center; gap: var(--space-8); } .fs-prog svg { width: 16px; height: 16px; color: var(--good-text); }
+.fs-feed { margin-top: 18px; } .fs-feed div { display: flex; align-items: center; gap: var(--space-12); height: 42px; border-top: 1px solid var(--line); }
+.fs-feed em { flex: 1; min-width: 0; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fs-feed small { font-size: 13px; color: var(--dim); white-space: nowrap; } .fs-feed .decide small { color: var(--warn-text); } .fs-feed .ignore em { color: var(--dim); }
+
+/* Her assistant, at the foot */
+.fs-talk { flex: none; margin: 0; padding: 0 48px var(--space-24); } .fs-talk > div { max-width: 640px; margin: 0 auto; box-sizing: border-box; }
+.fs-composer { display: flex; align-items: center; gap: var(--space-10); height: 48px; padding: 0 var(--space-6) 0 var(--space-12); border-radius: var(--radius-bubble); background: var(--surface); box-shadow: var(--raised); }
+.fs-app .fs-composer input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; outline: none; }
+.fs-app .fs-composer button { width: 36px; padding: 0; border-radius: 50%; background: var(--surface-high); } .fs-composer button svg { width: 18px; height: 18px; }
+.fs-face { width: 24px; height: 24px; border-radius: var(--radius); background: var(--project-7); color: var(--on-project); display: grid; place-items: center; flex: none; font: 600 12px var(--text); }
+.fs-talk > .fs-answer { position: relative; max-height: min(38vh, 340px); overflow: auto; margin-bottom: var(--space-10); padding: var(--space-12) 44px var(--space-12) var(--space-16); border-radius: var(--radius-bubble); background: var(--surface-high); box-shadow: var(--raised); font-size: 14px; }
+.fs-talk > .fs-answer.bad { display: flex; align-items: center; gap: var(--space-14); padding-right: var(--space-16); background: var(--bad-tint); box-shadow: none; } .fs-answer.bad p { flex: 1; }
+.fs-asked { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; } .fs-app .fs-asked + * { margin-top: var(--space-6); }
+.fs-app .fs-close { position: absolute; top: var(--space-6); right: var(--space-6); width: 32px; height: 32px; padding: 0; } .fs-close svg { width: 16px; height: 16px; }
+
+/* What the phone itself shows, after the scan (#2096) */
+.fs-phone { z-index: 6; overflow-y: auto; background: var(--pane); } .fs-phone .fs-hill { bottom: auto; top: 0; width: 230px; }
+.fs-phone > div:last-child { box-sizing: border-box; max-width: 460px; min-height: 100%; margin: 0 auto; padding: calc(256px + env(safe-area-inset-top)) var(--space-24) calc(var(--space-20) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--space-12); }
+.fs-app.fs-phone h1 { font-size: var(--fs-linked); } .fs-phone p { color: var(--secondary); } .fs-phone .fs-error { color: var(--bad-text); }
+.fs-how { list-style: none; margin: var(--space-8) 0 auto; padding: 0; border-bottom: 1px solid var(--line-strong); } .fs-app .fs-how { margin: var(--space-8) 0 auto; }
+.fs-how li { display: flex; align-items: center; gap: var(--space-14); min-height: 52px; border-top: 1px solid var(--line-strong); }
+.fs-how li > i { width: 26px; flex: none; display: grid; place-items: center; color: var(--accent-text); } .fs-how li > i svg { width: 22px; height: 22px; }
+.fs-app.fs-phone button { min-height: 44px; } .fs-go { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-8); }
+
+/* Her home: the logo comes to its place in the rail, drawn 24 times its 26 px so that its edges stay sharp on the way */
+@keyframes fs-land { from { transform: translate(48vw, 12vh); } to { transform: scale(calc(1 / 24)); } }
+.fs-logo.fs-landing { position: fixed; z-index: 50; width: 624px; height: 624px; border-radius: 30.77%; transform-origin: 0 0; pointer-events: none; animation: fs-land 900ms var(--ease-travel) both; } :root[data-landing] .rail1 .logo { visibility: hidden; }
+
+:root:is([data-theme="latte"], [data-theme="indigo-light"]) :is(.fs-app button.primary:not(:disabled), .fs-app .fs-open, .fs-settings .fs-open) { color: var(--on-accent); }
+
+@media (max-width: 899px) {
+  .fs-app { --fs-hero: 50px; --fs-title: 32px; --fs-use: 22px; --fs-count: 46px; --fs-first: 80px; --fs-code: 30px; }
+  .fs-words { width: auto; margin: 0; padding: 22px var(--space-20) 28px; gap: 18px; min-height: 0; } .fs-words .fs-brand { margin-bottom: 132px; }
+  .fs-welcome .fs-hill { top: 0; bottom: auto; width: 176px; height: 176px; }
+  .fs-spread { display: flex; flex-direction: column; overflow: auto; } .fs-says { overflow: visible; flex: none; background: none; } .fs-says header, .fs-bands { display: none; }
+  .fs-mini { display: flex; align-items: center; gap: var(--space-10); padding: calc(var(--space-8) + env(safe-area-inset-top)) var(--space-8) var(--space-8); position: sticky; top: 0; background: var(--ground); border-bottom: 1px solid var(--line); z-index: 3; font-size: 14px; }
+  .fs-mini span { color: var(--dim); margin-right: auto; white-space: nowrap; } .fs-mini b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fs-app .fs-mini button:first-child { width: 44px; padding: 0; margin-right: calc(-1 * var(--space-8)); } .fs-mini button svg { width: 18px; height: 18px; }
+  .fs-speech { padding: 26px var(--space-20) 22px; flex: none; } .fs-speech p, .fs-speech h1 + p { margin-top: var(--space-12); font-size: 15px; }
+  .fs-does { flex: 1 0 auto; } .fs-work { overflow: visible; padding: 0 var(--space-20) var(--space-24); flex: 1 0 auto; } .fs-work::before { display: none; }
+  .fs-talk { position: sticky; bottom: 0; padding: var(--space-8) var(--space-12) calc(var(--space-12) + env(safe-area-inset-bottom)); background: var(--pane); }
+  .fs-app button, .fs-app .fs-more .fs-open, .fs-app .fs-match select { min-height: 44px; } .fs-app .fs-composer { height: 52px; padding-right: var(--space-4); } .fs-app .fs-composer button { width: 44px; } .fs-app .fs-more .fs-page { min-height: 44px; margin-top: 0; } .fs-app .fs-more .fs-inline { min-height: 0; }
+  .fs-app :is(input, textarea, select) { font-size: 16px; } .fs-app .fs-ask textarea { font-size: 18px; } .fs-app .fs-use { min-height: 92px; gap: var(--space-14); } .fs-use small { font-size: 14px; }
+  .fs-app .fs-svc > .fs-more, .fs-app .fs-svc:has(.fs-logos svg + svg) > .fs-more { margin-left: 0; } .fs-app .fs-svc-top { gap: var(--space-12); } .fs-repos em { display: none; } .fs-heads { display: none; }
+  .fs-match { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } .fs-app .fs-client .fs-drop, .fs-app .fs-close { width: 44px; height: 44px; } .fs-app .fs-client input { height: 44px; }
+  .fs-settings :is(.fs-svc-top button, .fs-acts button, .fs-box-f button, .fs-code button) { min-height: 44px; } .fs-settings .fs-more .fs-open { height: 44px; }
+}
+@media (max-width: 560px) { .fs-pair { flex-direction: column; align-items: stretch; } .fs-qr { align-self: center; } .fs-talk > .fs-answer.bad { flex-wrap: wrap; } .fs-answer.bad p { flex: 1 0 60%; } }
+@media (min-width: 900px) and (max-height: 700px) { .fs-app { --fs-top: 24px; --fs-title: 32px; --fs-hero: 48px; } .fs-words { gap: var(--space-16); } .fs-app .fs-use { min-height: 88px; padding: var(--space-12) 0; } }
+@media (prefers-reduced-motion: reduce) { .fs-in, .fs-spin, .fs-hill i, .fs-bands :is(path, text), .fs-app *, .fs-app *::before { animation: none !important; transition: none !important; } }

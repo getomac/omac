@@ -1,0 +1,10 @@
+== a free session, dirty, its agent stops: no delivery asked, nothing prepared
+0
+{"outcome":"nothing"}
+card: no report
+== the same worktree started as a task (code): its delivery asked
+1
+== asked again, the request is replaced whole: a reader of the one before never sees it emptied (#1958)
+0
+42
+0

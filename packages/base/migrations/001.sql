@@ -1,0 +1,25 @@
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY,
+  position INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  key TEXT NOT NULL,
+  title TEXT NOT NULL,
+  short TEXT NOT NULL,
+  said TEXT NOT NULL,
+  state TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  output TEXT NOT NULL DEFAULT '',
+  started REAL NOT NULL,
+  finished REAL,
+  url TEXT,
+  root TEXT,
+  setup TEXT,
+  verb TEXT,
+  args TEXT,
+  value TEXT,
+  idea TEXT,
+  argv TEXT,
+  timeout REAL,
+  canceled INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX jobs_by_position ON jobs (position);

@@ -1,0 +1,38 @@
+> world OMAC_MAX_AGENTS=1
+> start 1 2 3 --parallel 3
+Loop started on #1 #2 #3 (up to 3 at once, merge: you)
+> tick
+  start #1
+= Loop proj
+= #1 first: working
+= #2 second: queued
+= #3 third: queued
+> tick
+= Loop proj
+= #1 first: working
+= #2 second: queued
+= #3 third: queued
+> task 1 stage=working agent_status=working
+> tick
+= Loop proj
+= #1 first: working
+= #2 second: queued
+= #3 third: queued
+> rows
+#1 working stopped=0
+#2 queued stopped=0
+#3 queued stopped=0
+> world LOOP_TEST_FULL=1 OMAC_MAX_AGENTS=3
+> tick
+= Loop proj
+= #1 first: working
+= #2 second: queued
+= #3 third: queued
+> world LOOP_TEST_FULL=
+> tick
+  start #2
+  start #3
+= Loop proj
+= #1 first: working
+= #2 second: working
+= #3 third: working

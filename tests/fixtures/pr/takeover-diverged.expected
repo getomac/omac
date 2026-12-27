@@ -1,0 +1,6 @@
+The local branch feat has diverged from PR #7: rename it (git branch -m feat feat-old) and take the PR over again
+notify: The local branch feat has diverged from PR #7: rename it (git branch -m feat feat-old) and take the PR over again
+status 1
+no worktree
+branches: feat main
+launches:

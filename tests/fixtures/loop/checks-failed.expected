@@ -1,0 +1,22 @@
+> start 1 2 --parallel 1 --merge
+Loop started on #1 #2 (up to 1 at once, merge: when green)
+> row 1 step=merged pr=7
+> task 1 stage=cleanup agent_status=done pr=-
+> world CHECKS_RC=1
+> tick
+  pull
+  checks
+  card: proj #1 needs you | the project's checks failed | proj #1
+= Loop proj
+= #1 first: needs you (the project's checks failed)
+= #2 second: queued
+> world CHECKS_RC=0
+> retry 1
+> tick
+  pull
+  checks
+  clean 1-issue
+  start #2
+= Loop proj
+= #1 first: done
+= #2 second: working

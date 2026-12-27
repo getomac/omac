@@ -1,0 +1,1 @@
+Tests: only your change's test (seen failing, then passing), alone; never the suite, a folder or a full build: it runs at night. Exception: the project's own `verify` skill. Don't rerun a green test on unchanged code; no performance or before/after measurements unless the issue asks. Hard-to-reproduce bug or risky change (migration, data deletion): verify as needed.

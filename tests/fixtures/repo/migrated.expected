@@ -1,0 +1,34 @@
+migrate: omac: 1 project file(s) taken into the projects' settings; the files are kept in TMP/home/projects.migrated-DATE
+migrate: omac: lines of projects/project.sh are not project settings and were not taken: see TMP/home/projects.migrated-DATE
+--- keys
+dev	pnpm dev
+docker	0
+--- project
+dev: pnpm dev
+url: /admin
+docker: 0
+label: Shop
+checks: $'npm test\n\tnpm run lint'
+concise: on
+Shop	TMP/project
+  OMAC_CONCISE_CHAT=on
+  PROJECT_CHECKS=$'npm test\n\tnpm run lint'
+  PROJECT_CLAUDE_CONFIG_DIR=HOME/.claude-perso
+  PROJECT_PR_QA_TEXT=Open\ \{urls\}:\ it\'s\ a\ \"test\"\ \\n
+  PROJECT_URL_PATH=/admin
+found: docs	TMP/projets/docs
+found:   not declared, no settings: omac project add TMP/projets/docs declares it, then omac project set docs KEY VALUE
+found exit: 0
+unknown: No project nope, declared or found in TMP/projets or TMP/dev: omac project show lists the declared ones, omac project add PATH declares a folder
+unknown exit: 1
+base: origin/develop
+executed: no
+--- arrival
+OMAC_CONCISE_CHAT	on
+PROJECT_CHECKS	npm test\n\tnpm run lint
+PROJECT_CLAUDE_CONFIG_DIR	HOME/.claude-perso
+PROJECT_PR_QA_TEXT	Open {urls}: it's a "test" \\n
+PROJECT_TEST	npm test
+PROJECT_URL_PATH	/admin
+repo: ?? .omac
+caller path: caller

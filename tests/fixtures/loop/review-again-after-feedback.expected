@@ -1,0 +1,23 @@
+> world ORCH=1
+> start 1
+Loop started on #1 (up to 2 at once, merge: you)
+> row 1 step=review
+> time +100
+> task 1 stage=toi agent_status=done report=needs_review since=1100
+> tick
+  review dossier: review ~/w/1-issue
+= Loop proj
+= #1 first: review
+> task 1 stage=working agent_status=working
+> tick
+= Loop proj
+= #1 first: fixing
+> time +100
+> task 1 stage=toi agent_status=done report=needs_review since=1200
+> tick
+= Loop proj
+= #1 first: review
+> tick
+  review dossier: review ~/w/1-issue
+= Loop proj
+= #1 first: review

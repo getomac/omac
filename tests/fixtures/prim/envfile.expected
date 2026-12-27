@@ -1,0 +1,21 @@
+== no file: the detection's draft
+{"file":null,"sha":"","errors":[],"conflicts":[],"draft":{"version":1,"processes":{"web":{"command":"npm run dev","port":{"arg":"--port {port} --strictPort","main":5173},"url_path":"/"}}}}
+== proposed: a branch and its pull request, the main checkout untouched
+rc 0 {"ok":true,"result":{"number":5,"url":"https://example.invalid/pull/5","opened":true}}
+version: 1
+processes:
+  web:
+    command: npm run dev
+main checkout untouched
+gh pr create --base main --head omac-env --title Describe the environment in .omac.yml 
+== the file in the repository: its fingerprint, its errors, a setting outside it that contradicts it
+{"file":true,"sha":64,"errors":[],"conflicts":[{"setting":"PROJECT_DEV","value":"npm start","key":"dev","file":"npm run dev"}],"draft":null}
+["(file): Unrecognized key: \"front\""]
+== already proposed
+rc 0 {"ok":true,"result":{"already":true}}
+== refused, failed
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 2 {"ok":false,"error":"no file at ~/missing.yml"}
+rc 2 {"ok":false,"error":"the proposed .omac.yml is invalid"}
+rc 1 {"ok":false,"error":"not a git repository: ~/plain"}
+rc 1 {"ok":false,"error":"could not push branch omac-env of ~/repo"}

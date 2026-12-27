@@ -1,0 +1,67 @@
+/* Listen to the companion (#1889): the button under a reply, the player above the field, "Read aloud" in a header. */
+
+/* The button, beside Copy: an icon at rest, a word with it while it prepares, reads or pauses. */
+.j-act.listen-act { display: inline-flex; gap: var(--space-6); width: auto; min-width: 24px; padding: 0 var(--space-4); position: relative; }
+.j-act.listen-act span { font: 500 12px var(--text); }
+.j-act.listen-act.live { color: var(--accent-text); }
+.listen-act::after, .listen-auto::after { content: ""; position: absolute; inset: -8px -2px; }
+.listen-spin { animation: listen-spin 0.8s linear infinite; }
+@keyframes listen-spin { to { transform: rotate(360deg); } }
+
+/* The sentence heard, in the reply (CSS Custom Highlight API, player.ts). */
+::highlight(listen-now) { background-color: var(--accent-tint); color: inherit; }
+
+/* The player, above the field: what is read, then speed, pause, next and stop; a thin progress line under it. */
+.listen-bar { display: flex; align-items: center; gap: var(--space-4); min-height: 48px; margin-bottom: var(--space-8); padding: var(--space-4) var(--space-6) var(--space-4) var(--space-14); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); position: relative; overflow: hidden; }
+.listen-bar > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.listen-bar b { font: 500 13px var(--text); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.listen-bar small { font: 400 12px var(--meta); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.listen-bar button { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--secondary); font-size: 16px; }
+.listen-bar button:disabled { opacity: 0.35; }
+.listen-bar .listen-rate { width: 48px; font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
+.listen-bar .listen-main { color: var(--ink); background: var(--surface-alt); }
+@media (hover: hover) and (pointer: fine) { .listen-bar button:not(:disabled):hover { background: var(--hover); color: var(--ink); } }
+.listen-progress { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); }
+.listen-bar .listen-txt { width: auto; padding: 0 var(--space-12); font: 500 12px var(--text); color: var(--accent-text); }
+.listen-bar.wait .listen-on { flex: none; font-size: 16px; color: var(--accent-text); margin-right: var(--space-8); }
+
+/* A voice that cannot speak: what happened and what to do, on the warning's tint. */
+.listen-bar.note { align-items: flex-start; padding: var(--space-12) var(--space-8) var(--space-12) var(--space-14); background: var(--warn-tint); }
+.listen-bar.note b { white-space: normal; }
+.listen-bar.note small { white-space: normal; line-height: var(--leading-text); color: var(--secondary); }
+.listen-warn { flex: none; font-size: 18px; color: var(--warn-text); margin: var(--space-2) var(--space-8) 0 0; }
+.listen-note-acts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-4) 0 0 calc(-1 * var(--space-12)); }
+.listen-note-acts:empty { display: none; }
+.listen-bar.note .listen-note-acts .listen-txt { height: 32px; }
+
+/* "Read aloud", in a conversation's header: quiet off, on the accent's tint once on. */
+.listen-auto { display: inline-flex; align-items: center; gap: var(--space-6); height: 28px; padding: 0 var(--space-10); border: 0; border-radius: var(--radius-pill); background: none; color: var(--secondary); font: 500 12px var(--text); white-space: nowrap; position: relative; flex: none; }
+.listen-auto .icon { font-size: 16px; }
+.listen-auto.on { background: var(--accent-tint); color: var(--accent-text); }
+@media (hover: hover) and (pointer: fine) { .listen-auto:not(.on):hover { background: var(--hover); color: var(--ink); } }
+/* Beside the field's quick replies (the companion's), drawn as one of them. */
+.composer .quick button.listen-auto { display: inline-flex; gap: var(--space-6); }
+.composer .quick button.listen-auto.on { background: var(--accent-tint); color: var(--accent-text); }
+
+@media (pointer: coarse) {
+  .listen-bar button { width: 40px; height: 40px; }
+  .listen-auto { height: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) { .listen-progress { transition: width var(--motion); } }
+@media (prefers-reduced-motion: reduce) { .listen-spin { animation-duration: 2.4s; } }
+
+/* Settings › Listen. */
+.listen-licence { margin: 0; padding: 0 var(--space-16) var(--space-12); font: 400 12px var(--meta); color: var(--dim); line-height: var(--leading-text); }
+.listen-licence a { color: var(--secondary); }
+.listen-stats { font: 400 11px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.listen-meter { width: 160px; height: 4px; border-radius: var(--radius-pill); background: var(--surface-alt); overflow: hidden; }
+.listen-meter > i { display: block; height: 100%; background: var(--accent); }
+
+/* The demos (Listen.demo.tsx). */
+.listen-demo { display: flex; flex-direction: column; gap: var(--space-8); max-width: 640px; }
+.listen-demo-row { flex-direction: row; flex-wrap: wrap; }
+.listen-demo-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); max-width: 1040px; }
+.listen-demo-two textarea { min-height: 360px; font: 400 12px var(--mono); line-height: var(--leading-long); }
+.listen-said { margin: 0; padding: var(--space-6) var(--space-6) var(--space-6) 28px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); line-height: var(--leading-text); }
+.listen-said li { padding: var(--space-4) var(--space-6); }
+@media (max-width: 699px) { .listen-demo-two { grid-template-columns: minmax(0, 1fr); } }

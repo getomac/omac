@@ -1,0 +1,13 @@
+/* « Send to a companion » (#1882), Siri and Shortcuts, in French; the keys are its English. */
+"Project" = "Projet";
+"Message" = "Message";
+"Which project?" = "À quel projet ?";
+"What message?" = "Quel message ?";
+"Send to a companion" = "Envoyer à un compagnon";
+"Sends a message to a project's companion in omac, without opening the app." = "Envoie un message au compagnon d’un projet dans omac, sans ouvrir l’app.";
+"Send ${message} to ${project}" = "Envoyer ${message} à ${project}";
+"Sent to %@" = "Envoyé à %@";
+"Not sent: open the omac app once, connected to your Core." = "Pas envoyé : ouvre l’app omac une fois, connectée à ton Core.";
+"Not sent: the Core is unreachable. Is Tailscale connected?" = "Pas envoyé : le Core est injoignable. Tailscale est-il connecté ?";
+"Not sent: too large for the Core." = "Pas envoyé : trop lourd pour le Core.";
+"Not sent: %@" = "Pas envoyé : %@";

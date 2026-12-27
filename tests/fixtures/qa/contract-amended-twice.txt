@@ -1,0 +1,6 @@
+# A second amendment is not sent back: the report is blocked, with the QA's words as the question, for the user to decide.
+qa {"answer":"amend","missing":[{"criterion":"an empty form is refused","how":"submit it empty in the browser"}],"wrong":[{"id":"c2","problem":"the page is not named"}],"summary":"incomplete"}
+report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+qa {"answer":"amend","missing":[],"wrong":[{"id":"c1","problem":"reload is not how a save is seen"}],"summary":"still wrong"}
+report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row on /en/list","how":"curl -s http://localhost:3000/en/list"},{"id":"q3","criterion":"an empty form is refused","how":"submit it empty in the browser"}]
+show

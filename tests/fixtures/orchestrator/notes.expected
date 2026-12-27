@@ -1,0 +1,55 @@
+== notes
+Unknown section gossip: progress decisions promises next
+unknown section: 1
+Promises noted (your sections: 74 of 5000 bytes)
+In progress noted (your sections: 159 of 5000 bytes)
+Promises noted (your sections: 181 of 5000 bytes)
+Next noted (your sections: 181 of 5000 bytes)
+Your own sections would be 6197 bytes, over 5000 (the threads' notes are not counted): shorten the longest, Decisions (6016 bytes), drop what is done
+too long: 1
+# project's orchestrator notebook
+
+## In progress
+
+- #12: waits for its CI
+### Not a section
+- #14: waits for a review
+
+## Promises
+
+- deploy after #12 merges
+- start #15 after #14
+== after clearing progress
+# project's orchestrator notebook
+
+## Promises
+
+- deploy after #12 merges
+- start #15 after #14
+== hook
+orchestrator startup: 
+orchestrator resume: 
+orchestrator clear: SessionStart	[omac] Your conversation was cleared: you are still project's companion. Take over from your notebook and omac's state below: say in a few lines what you take over (what is in progress, what you are waiting for, what you promised), omac still keeps the watches the notebook lists (nothing to start again: a promise that waits on an event and has none, set it with `watch`), and start nothing else without the user. A `## Thread` section of the notebook is kept by that thread of your chat, which gets the results it waits for and does what follows itself: know it, do not do it in its place.	true	true
+
+orchestrator compact: SessionStart	[omac] Your conversation was compacted: you are still project's companion. Take over from your notebook and omac's state below: say in a few lines what you take over (what is in progress, what you are waiting for, what you promised), omac still keeps the watches the notebook lists (nothing to start again: a promise that waits on an event and has none, set it with `watch`), and start nothing else without the user. A `## Thread` section of the notebook is kept by that thread of your chat, which gets the results it waits for and does what follows itself: know it, do not do it in its place.	true	true
+
+task clear: 
+== fresh start
+started, handoff: 1 promise, 1 state
+Fresh orchestrator for project, on its notebook and omac's state (~/state/omac/orchestrator-handoff-ROOT.md)
+== new conversations (#1245)
+briefed [claude:2]
+claude briefed []: prompt, system file ## Role: project's companion, first message ## Role: project's companion (3 lines), handoff 0
+briefed [claude:2]
+claude briefed [claude]: prompt, system file ## Role: project's companion, first message ## Role: project's companion (27 lines), handoff 1
+claude briefed [claude:2]: resume, system file ## Role: project's companion
+== empty notebook
+# project's orchestrator notebook
+
+Empty.
+
+# omac's state
+== where the notebook lives (#1524)
+project folder: HOME/project/notes.md
+repo: HOME/state/omac/orchestrator-notes-SLUG.md
+moved to HOME/folder/notes.md: kept in the state, left in the state: 0

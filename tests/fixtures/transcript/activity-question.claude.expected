@@ -1,0 +1,54 @@
+lines read: 4 of 4
+{
+  "source": "claude",
+  "messages": [
+    {
+      "detail": "",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000014",
+      "role": "user",
+      "text": "Add storage",
+      "time": 1794304800
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000015.0",
+      "role": "tool",
+      "text": "AskUserQuestion",
+      "time": 1794304805,
+      "args": "{\"questions\":[{\"question\":\"Which database?\",\"header\":\"DB\",\"multiSelect\":false,\"options\":[{\"label\":\"SQLite\",\"description\":\"file\"},{\"label\":\"Postgres\",\"description\":\"server\"}]}]}",
+      "question": "Which database?",
+      "options": [
+        "SQLite",
+        "Postgres"
+      ],
+      "answered": true,
+      "status": "ok",
+      "ended": 1794304830,
+      "result": "User answered"
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000016.0.answer0",
+      "role": "user",
+      "text": "SQLite",
+      "time": 1794304830
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000017.0",
+      "role": "tool",
+      "text": "AskUserQuestion",
+      "time": 1794304860,
+      "args": "{\"questions\":[{\"question\":\"Add an index?\",\"header\":\"Index\",\"multiSelect\":false,\"options\":[{\"label\":\"Yes\",\"description\":\"fast\"},{\"label\":\"No\",\"description\":\"small\"}]}]}",
+      "question": "Add an index?",
+      "options": [
+        "Yes",
+        "No"
+      ]
+    }
+  ]
+}

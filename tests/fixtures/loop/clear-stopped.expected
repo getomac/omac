@@ -1,0 +1,12 @@
+> start 1 2 --parallel 1
+Loop started on #1 #2 (up to 1 at once, merge: you)
+> tick
+  start #1
+= Loop proj
+= #1 first: working
+= #2 second: queued
+> stop
+Loop stopped: nothing new starts, agents in flight keep running
+> clear
+Loop cleared
+> tick

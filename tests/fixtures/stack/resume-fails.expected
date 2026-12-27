@@ -1,0 +1,28 @@
+> STACK_WAIT_SECONDS=10 DB_DELAY=1000
+> stack_hold "$home/wt-1" 1 "issue 1" "1-issue" local claude plan-code "" "" "" held "the environment is coming up" 0
+> tick
+> tick
+> held
+  held: <home>/wt-1 stack-failed:the database of <home>/proj does not answer yet: see <home>/state/dev-logs/stack-proj.log;
+> issue_start_agent() { echo "gh: issue unreachable" >&2; return 1; }
+> decide 1 start
+gh: issue unreachable
+  decide rc 1
+> held
+  held: <home>/wt-1 stack-failed:the agent did not start: gh: issue unreachable;
+> notes
+  card: proj #1: the environment did not come up | Try again, start the agent anyway or cancel | proj #1 | the database of <home>/proj does not answer yet: see <home>/state/dev-logs/stack-proj.log
+  card: proj #1: the environment did not come up | Try again, start the agent anyway or cancel | proj #1 | the agent did not start: gh: issue unreachable
+> tick
+> held
+  held: <home>/wt-1 stack-failed:the agent did not start: gh: issue unreachable;
+> issue_start_agent() { echo "  agent started: skip=${OMAC_STACK_SKIP:-} line=$(stack_held_field "$home/wt-1" 13)" >> "$home/started"; }
+> DB_DELAY=0
+> decide 1 retry
+Trying again: the environment is coming up
+  decide rc 0
+> wait
+> held
+  held:
+> started
+  agent started: skip=1 line=resuming

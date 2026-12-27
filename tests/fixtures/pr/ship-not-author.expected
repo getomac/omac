@@ -1,0 +1,5 @@
+notify: Pushed and commented on the PR of 7-feat
+status 0
+pushed: their second
+gh calls:
+gh pr comment https://github.com/o/proj/pull/7 --body I fixed it 

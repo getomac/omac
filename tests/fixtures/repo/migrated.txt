@@ -1,0 +1,14 @@
+setup=2026-10-19 ready
+dev=pnpm dev
+docker=0
+--- machine
+omac.base=develop
+# shop — written by OMAC (Projects, ⌘,). See projects.example/ for every setting.
+PROJECT_LABEL=Shop
+PROJECT_URL_PATH='/admin'
+PROJECT_CHECKS=$'npm test\n\tnpm run lint'
+PROJECT_AUTOPILOT=1
+PROJECT_CLAUDE_CONFIG_DIR=~/.claude-perso
+PROJECT_PR_QA_TEXT="Open {urls}: it's a \"test\" \\n"
+OMAC_CONCISE_CHAT=on
+export SOMETHING_ELSE=1

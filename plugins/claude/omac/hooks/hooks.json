@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook session" }] }],
+    "PermissionRequest": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" supervise permission", "timeout": 40 }] }],
+    "PreToolUse": [{ "matcher": "Bash|Edit|MultiEdit|Write|NotebookEdit|mcp__.*", "hooks": [
+      { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" supervise permission" }
+    ] }, { "matcher": "*", "hooks": [
+      { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook tool" }
+    ] },{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook command-start" }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook prompt" }] }],
+    "PostToolUse": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook working" }] },
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook command" }] }],
+    "PostToolUseFailure": [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook command-failed" }] }],
+    "Notification": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook notification" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/omac-hook\" agent-hook stop" }] }]
+  }
+}

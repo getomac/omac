@@ -1,0 +1,19 @@
+> start-options\t/\t
+env	local	docker	1
+env	local	dev:local	1
+agent	claude		1
+mode:claude	code	hint	1
+auto	on	hint	
+auto	off	hint	1
+stack	bg	hint	
+stack	off	hint	
+effort	default	hint	
+effort	low	hint	
+effort	medium	hint	
+effort	high	hint	1
+effort	xhigh	hint	
+effort	max	hint	
+model	default	mode.model_default	1
+model	claude-opus-5-5	Opus	
+metier	chef-de-projet	d		omac	
+rc=0

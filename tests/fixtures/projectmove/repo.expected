@@ -1,0 +1,55 @@
+before:
+project_settings:
+  shop|~/Projets/agence
+project_resources:
+  ~/Projets/agence|repo|~/Projets/agence/dev/site
+repos, issues, task_leases:
+  repo|~/Projets/agence/dev/site
+  issue|~/Projets/agence/dev/site#12
+  lease|~/Projets/agence/dev/site#12
+state rows:
+  tasks|~/wt/shop-12|{"path":"~/wt/shop-12","root":"~/Projets/agence/dev/site","number":"12"}
+journal:
+  ~/Projets/agence/dev/site
+  ~/Projets/agence/dev/site
+projection:
+  ~/Projets/agence	shop
+  @repo	~/Projets/agence	~/Projets/agence/dev/site	site	
+worktree: ## 12-task, gitdir: ~/Projets/agence/dev/site/.git/worktrees/shop-12
+Moved ~/Projets/agence/dev/site to ~/Projets/agence/dev/www (5 rows; copy of omac.db: ~/state/omac/backups/omac-move-STAMP.db)
+~/Projets/agence/dev/site is a link to it until you remove it
+after the move:
+project_settings:
+  shop|~/Projets/agence
+project_resources:
+  ~/Projets/agence|repo|~/Projets/agence/dev/www
+repos, issues, task_leases:
+  repo|~/Projets/agence/dev/www
+  issue|~/Projets/agence/dev/www#12
+  lease|~/Projets/agence/dev/www#12
+state rows:
+  tasks|~/wt/shop-12|{"path":"~/wt/shop-12","root":"~/Projets/agence/dev/www","number":"12"}
+journal:
+  ~/Projets/agence/dev/site
+  ~/Projets/agence/dev/site
+projection:
+  ~/Projets/agence	shop
+  @repo	~/Projets/agence	~/Projets/agence/dev/www	www	
+files:
+  .claude/projects/~-Projets-agence-dev-site/session.jsonl
+  .claude/projects/~-Projets-agence-dev-www/session.jsonl
+  Projets/agence/dev/site -> ~/Projets/agence/dev/www
+  state/omac/memory/~-Projets-agence-dev-www.merged
+  state/omac/memory/~-Projets-agence-dev-www/MEMORY.md
+.env: COMPOSE_PROJECT_NAME=site
+worktree: ## 12-task, gitdir: ~/Projets/agence/dev/www/.git/worktrees/shop-12
+backups: 1
+Moved ~/Projets/agence/dev/www to ~/Projets/agence/dev/site (5 rows; copy of omac.db: ~/state/omac/backups/omac-move-STAMP.db)
+moved back, rows as before: yes
+files:
+  .claude/projects/~-Projets-agence-dev-site/session.jsonl
+  .claude/projects/~-Projets-agence-dev-www/session.jsonl
+  state/omac/memory/~-Projets-agence-dev-site.merged
+  state/omac/memory/~-Projets-agence-dev-site/MEMORY.md
+.env: none
+worktree: ## 12-task, gitdir: ~/Projets/agence/dev/site/.git/worktrees/shop-12

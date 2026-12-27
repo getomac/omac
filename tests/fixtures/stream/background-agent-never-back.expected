@@ -1,0 +1,14 @@
+journal session id-1
+status working
+journal › Write the docs too.
+journal The doc agent runs in the background: I wait for it.
+activity {"kind":"text","text":"The doc agent runs in the background: I wait for it."}
+activity null
+activity {"kind":"waiting"}
+status working
+journal ✓ 2 turns 2s
+journal … work in the background still runs: not finished
+activity null
+status done
+journal ✓ work in the background over
+finished

@@ -1,0 +1,44 @@
+/* What each workspace costs (Resources.tsx, #1689): the server's memory as one bar cut by workspace in its colour, then
+   what is used outside them in grey, the free part left as the track; under it, a hairline row per workspace, its
+   swatch and name, its sessions and memory in mono, then its tasks by machine, its account and its companions asleep. */
+/* The card itself (the Machines view's former card, kept for a workspace's page): a surface under the card outline, its
+   icon, title and subtitle at its head. */
+.mc-card {
+  display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card);
+}
+.mc-head { display: flex; align-items: center; gap: var(--space-10); min-width: 0; }
+.mc-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--control); height: var(--control);
+  border-radius: var(--radius); background: var(--surface-alt); color: var(--secondary);
+}
+.mc-icon svg { width: 18px; height: 18px; }
+.mc-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.mc-title b { font: 600 15px/var(--leading-title) var(--text); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-title span { font: var(--regular) 12px/var(--leading-text) var(--text); color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-quiet { color: var(--dim); font-weight: 400; }
+.rs-card { gap: var(--space-14); }
+.rs-bar { display: flex; gap: var(--space-2); height: 10px; border-radius: var(--radius-bar); overflow: hidden; background: var(--hover); }
+.rs-seg { flex: none; height: 100%; background: var(--workspace, var(--secondary)); transition: width var(--motion) var(--ease-out); }
+.rs-seg.rs-other, .rs-swatch.rs-other { background: var(--dim); opacity: .55; }
+.rs-seg.rs-faded { opacity: .3; }
+.rs-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.rs-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-4) var(--space-12);
+  padding: var(--space-10) var(--space-2); border-bottom: 1px solid var(--line);
+}
+.rs-row:last-child { border-bottom: 0; }
+.rs-name { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; font: 600 13px/var(--leading-text) var(--text); color: var(--ink); }
+.rs-swatch { flex: none; width: 10px; height: 10px; border-radius: var(--radius-mark); background: var(--workspace, var(--secondary)); }
+.rs-num { font: 12px var(--mono); color: var(--quoted, var(--ink)); white-space: nowrap; }
+.rs-facts {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12);
+  padding-left: calc(10px + var(--space-8)); font: var(--regular) 12px/var(--leading-text) var(--text); color: var(--dim);
+}
+.rs-account { display: inline-flex; align-items: baseline; gap: var(--space-6); }
+.rs-left { font: 12px var(--mono); color: var(--good-text); }
+.rs-left.low { color: var(--warn-text); } .rs-left.critical { color: var(--bad-text); } .rs-left.unknown { color: var(--dim); }
+.rs-asleep { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--secondary); }
+.rs-asleep svg { width: 13px; height: 13px; }
+.rs-rest .rs-name { font-weight: 500; color: var(--secondary); }
+@media (prefers-reduced-motion: reduce) { .rs-seg { transition: none; } }

@@ -1,0 +1,11 @@
+== an item of a batch (#1251): its commit ends in (#N), the acceptance contract is not asked
+{"outcome":"ready","message":"Add the cart (#8)"}
+card: done by=agent undelivered=- Add the cart
+Add the cart (#8)
+== a message that ends in (#N) already keeps it once
+{"outcome":"ready","message":"Add the basket (#8)"}
+card: done by=agent undelivered=- Add the basket (#8)
+Add the basket (#8)
+== outside a batch: the contract guard refuses as before
+{"outcome":"refused","kind":"contract","reason":"omac: no acceptance contract agreed"}
+card: dismissed by=omac undelivered=contract Not delivered: omac: no acceptance contract agreed

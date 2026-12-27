@@ -1,0 +1,3 @@
+project	root	number	title	author	branch	draft	ci	review	mergeable	url	requested	worktree	checks
+cockpit	@WORK@/project	47	Review another author's pull request with a long title on the phone	another-author	47-review-mobile-navigation	false	pass	-	MERGEABLE	https://github.com/example/cockpit/pull/47	1	-	-
+cockpit	@WORK@/project	48	Show how far a pull request's checks are	another-author	48-checks-progress	false	fail	-	MERGEABLE	https://github.com/example/cockpit/pull/48	0	-	3/5

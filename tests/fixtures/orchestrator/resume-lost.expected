@@ -1,0 +1,19 @@
+== remembered session
+pinned fork: kept original
+pinned later: kept later
+== refused resume
+notify: project: Claude Code moved its conversation to a background session (2f050990): Resume takes back its original conversation; to open the background one instead, run claude attach 2f050990 in its terminal
+refused: paused [1], session original, card: Claude Code moved its conversation to a background session (2f050990): Resume takes back its original conversation; to open the background one instead, run claude attach 2f050990 in its terminal
+notify: project: Claude found no conversation original on the account it runs on: Resume tries again, Fresh start begins a new conversation
+refused: paused [1], session original, card: Claude found no conversation original on the account it runs on: Resume tries again, Fresh start begins a new conversation
+not refused: paused []
+not refused: paused []
+just typed: not read yet
+== carried to the account it runs on
+.claude-perso/projects/PROJECT/original.jsonl
+.claude-perso/projects/PROJECT/original/subagents/agent-1.jsonl
+same conversation, still in .claude: yes
+nowhere: original original.jsonl 
+== trusted folder
+{"hasCompletedOnboarding":true,"projects":{"/elsewhere":{"allowedTools":["x"],"hasTrustDialogAccepted":true},"ROOT":{"hasTrustDialogAccepted":true}},"theme":"dark"}
+no .claude.json: untouched

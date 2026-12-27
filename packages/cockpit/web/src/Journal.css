@@ -1,0 +1,60 @@
+/* The Journal (Journal.tsx): each day a table of hairline rows, time, project, event and source; the sources as quiet
+   filters above. Wide it takes the whole width beside the navigation; on a phone a row folds onto two lines. */
+.jt-view { display: flex; flex-direction: column; padding: 0 0 var(--space-16); }
+.jt-day + .jt-day { margin-top: var(--space-24); }
+/* The sources as the cockpit's switch (.seg): one grey tray, what is on raised in it. */
+/* Without me: a toggle at the bar's end, lit while on. */
+.jt-alone { flex: none; }
+.jt-alone.on { color: var(--accent-text); }
+/* Where an entry comes from, in quiet words at the row's end; an anomaly alone in red. */
+.jt-view .jt-source { gap: var(--space-4); }
+.jt-view .jt-source .chip { margin: 0; }
+.jt-source .chip { padding: 0; background: none; font: var(--regular) 13px var(--meta); color: var(--dim); }
+.jt-source .chip + .chip::before { content: "·"; margin-right: var(--space-4); color: var(--dim); }
+.jt-source .chip.bad { color: var(--bad-text); }
+
+.jt-day { display: flex; flex-direction: column; }
+.jt-head, .jt-row { display: grid; grid-template-columns: 64px minmax(96px, 160px) minmax(0, 1fr) auto; align-items: center; gap: var(--space-12); }
+.jt-head { min-height: 44px; border-bottom: 1px solid var(--line-strong); font: var(--label); color: var(--dim); }
+.jt-head > :first-child { display: block; font-weight: 500; color: var(--ink); }
+.jt-head > :first-child::first-letter { text-transform: uppercase; }
+.jt-head > :first-child { grid-column: 1 / 3; }
+.jt-head > :nth-child(2) { display: none; }
+.jt-head > :last-child { text-align: right; }
+.jt-entry { border-bottom: 1px solid var(--line); }
+.jt-row {
+  width: 100%; height: auto; min-height: 48px; padding: var(--space-8) 0; border: 0; border-radius: 0;
+  background: none; color: var(--ink); text-align: left; font: inherit; white-space: normal;
+}
+.jt-entry { position: relative; }
+@media (hover: hover) and (pointer: fine) { .jt-row:hover { background: var(--surface); box-shadow: -10px 0 0 var(--surface), 10px 0 0 var(--surface); } }
+.jt-row:active { opacity: 1; }
+.jt-time { font: 13px var(--meta); color: var(--dim); font-variant-numeric: tabular-nums; }
+.jt-project { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; font: 500 14px var(--text); }
+.jt-name, .jt-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jt-what { display: flex; align-items: baseline; gap: var(--space-10); min-width: 0; }
+.jt-summary { font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--quoted, var(--ink)); }
+.jt-kind { flex: none; font: 13px var(--text); color: var(--dim); }
+.jt-source { display: inline-flex; justify-content: flex-end; gap: var(--space-6); }
+.jt-entry.open .jt-summary { white-space: normal; overflow-wrap: anywhere; }
+.jt-detail {
+  margin: 0 0 var(--space-12) calc(64px + var(--space-12)); padding: var(--space-8) var(--space-10); border-radius: var(--radius);
+  font: 12px/var(--leading-text) var(--mono); color: var(--secondary); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.jt-actions { display: flex; gap: var(--space-6); margin: 0 0 var(--space-12) calc(64px + var(--space-12)); }
+
+/* Wide: the Journal takes the width beside the navigation; there is no card to open beside it. */
+@media (min-width: 900px) {
+  #list[data-view="journal"] { padding: 0 0 var(--space-24); }
+  .jt-view > :not(.view-bar) { margin-left: 20px; margin-right: 20px; }
+}
+
+/* A phone: the time and the project over the event, the source at the end of the first line. */
+@media (max-width: 599px) {
+  .jt-head { display: block; min-height: 0; padding: var(--space-16) 0 var(--space-8); }
+  .jt-head > :not(:first-child) { display: none; }
+  .jt-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "time project source" "what what what"; row-gap: var(--space-4); padding: var(--space-10) 0; }
+  .jt-time { grid-area: time; } .jt-project { grid-area: project; } .jt-source { grid-area: source; } .jt-what { grid-area: what; }
+  .jt-summary { white-space: normal; overflow-wrap: anywhere; }
+  .jt-detail, .jt-actions { margin-left: 0; margin-right: 0; }
+}

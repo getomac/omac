@@ -1,0 +1,13 @@
+# A review sent back reaches the orchestrator again once the agent is done with it.
+world ORCH=1
+start 1
+row 1 step=review
+time +100
+task 1 stage=toi agent_status=done report=needs_review since=1100
+tick
+task 1 stage=working agent_status=working
+tick
+time +100
+task 1 stage=toi agent_status=done report=needs_review since=1200
+tick
+tick

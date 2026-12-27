@@ -1,0 +1,20 @@
+start plan-code: [--permission-mode] [plan] [--model] [opusplan] [PROMPT] env: ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6 ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6
+start plan: [--permission-mode] [plan] [--model] [claude-opus-5-6] [PROMPT] env: 
+start code: [--model] [claude-opus-5-6] [PROMPT] env: 
+start prompt: [--model] [claude-opus-5-6] [PROMPT] env: 
+start (none): [--permission-mode] [plan] [--model] [claude-opus-5-6] [PROMPT] env: 
+resume (none): [--continue] [--model] [claude-opus-5-6] env: 
+hint plan-code: plan on Opus 5.6, then code on Sonnet 5.6 once you approve
+hint plan: plan mode on Opus 5.6, a plan only
+hint code: straight to the code on Opus 5.6, then checks
+hint prompt: the issue's prompt alone
+orchestrator: --model claude-opus-5-6
+language start prompt: yes
+language start code: yes
+language resume code: yes
+language orchestrator (its brief has it): no
+language in English: no
+contract claude plan-code: ## Mode: plan, then code | asks-plan-approval:yes
+contract claude plan: ## Mode: plan | asks-plan-approval:yes
+contract claude code: ## Mode: code | asks-plan-approval:no
+contract claude prompt: - | asks-plan-approval:no

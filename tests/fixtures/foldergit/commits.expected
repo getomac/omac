@@ -1,0 +1,17 @@
+write: 1 commit
+has a repo: no
+nothing changed: []
+log:
+  omac: Edited by hand: files/small.txt, notes.md, project.yml
+  omac: Update the accepted lessons
+  omac: Set PROJECT_TEST
+history: omac:Edited by hand: files/small.txt, notes.md, project.yml omac:Update the accepted lessons 
+tracked:
+  .gitignore
+  files/small.txt
+  lessons.md
+  notes.md
+  project.yml
+status: []
+remotes: []
+a pass with nothing changed leaves .git as it was: yes

@@ -1,0 +1,8 @@
+# Claude Code stopped on a question it asked through omac report: the card
+# shows its question, from the report.
+agent: done
+turn: 1760900600
+since: 1760901000
+seen: 1760900500
+report: {"at": 1760900990, "status": "blocked", "summary": "Two ways to store the report", "question": "Keep the report in tasks.tsv or\tread report.json from the page?", "options": ["tasks.tsv", "report.json"]}
+ahead: 1

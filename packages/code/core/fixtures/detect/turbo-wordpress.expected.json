@@ -1,0 +1,135 @@
+{
+  "environment": {
+    "version": 1,
+    "setup": "pnpm exec turbo run build",
+    "compose": {
+      "files": [
+        "docker-compose.dev.yml"
+      ],
+      "services": {
+        "db": {
+          "mode": "data-copy",
+          "database": {
+            "engine": "mariadb",
+            "name": "{env:WORDPRESS_DB_NAME}",
+            "env": [
+              "WORDPRESS_DB_NAME"
+            ]
+          }
+        },
+        "redis": {
+          "mode": "shared"
+        },
+        "wordpress": {
+          "mode": "per-worktree",
+          "volumes": {
+            "wp_data": "shared"
+          },
+          "env": {
+            "WORDPRESS_DB_NAME": "{db:db}",
+            "WP_HOME": "{url:wordpress}",
+            "WP_SITEURL": "{url:wordpress}",
+            "WORDPRESS_CONFIG_EXTRA": "defined('WP_REDIS_PREFIX') || define('WP_REDIS_PREFIX', '{slug}:');"
+          }
+        }
+      }
+    },
+    "processes": {
+      "webapp": {
+        "command": "pnpm --filter @acme/webapp run dev",
+        "port": {
+          "arg": "--port {port} --strictPort",
+          "main": 3000
+        },
+        "url_path": "/",
+        "env": {
+          "WP_INTERNAL_URL": "{url:wordpress}",
+          "WORDPRESS_INTERNAL_URL": "{url:wordpress}"
+        }
+      },
+      "webapp-astro": {
+        "command": "pnpm --filter @acme/webapp-astro run dev",
+        "port": {
+          "arg": "--port {port}",
+          "main": 3001
+        },
+        "url_path": "/",
+        "env": {
+          "WP_INTERNAL_URL": "{url:wordpress}",
+          "WORDPRESS_INTERNAL_URL": "{url:wordpress}"
+        }
+      }
+    },
+    "copy": [
+      ".env",
+      "apps/webapp/.env"
+    ],
+    "test": "pnpm run test",
+    "system": {
+      "bins": [
+        "pnpm"
+      ]
+    }
+  },
+  "notes": {
+    "install": {
+      "source": "pnpm-lock.yaml",
+      "confidence": "sure"
+    },
+    "processes.webapp": {
+      "source": "apps/webapp/package.json",
+      "confidence": "sure"
+    },
+    "processes.webapp-astro": {
+      "source": "apps/webapp-astro/package.json",
+      "confidence": "sure"
+    },
+    "processes": {
+      "source": "pnpm-workspace.yaml",
+      "confidence": "sure"
+    },
+    "setup": {
+      "source": "turbo.json",
+      "confidence": "inferred"
+    },
+    "compose.services.db": {
+      "source": "docker compose config",
+      "confidence": "sure"
+    },
+    "compose.services.redis": {
+      "source": "docker compose config",
+      "confidence": "sure"
+    },
+    "compose.services.wordpress": {
+      "source": "the WordPress rule",
+      "confidence": "sure"
+    },
+    "compose.files": {
+      "source": "compose files",
+      "confidence": "sure"
+    },
+    "copy": {
+      "source": "untracked .env files of the main checkout",
+      "confidence": "sure"
+    },
+    "test": {
+      "source": "package.json",
+      "confidence": "inferred"
+    },
+    "system.bins": {
+      "source": "lockfiles and scripts",
+      "confidence": "sure"
+    }
+  },
+  "install": {
+    "manager": "pnpm",
+    "command": "pnpm install"
+  },
+  "unknowns": [],
+  "missingVariables": [
+    "MYSQL_ROOT_PASSWORD"
+  ],
+  "blockers": [],
+  "valid": true,
+  "errors": []
+}

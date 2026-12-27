@@ -1,0 +1,13 @@
+worktree removed: wt/7-pushed (closed)
+session stopped: shop-8
+inbox: Issue #8 closed: its worktree has work left
+Its session was stopped to free the server's memory; its worktree <home>/wt/8-unpushed is kept:
+- 1 commit(s) on 8-unpushed not pushed
+
+Push or discard them, then remove it (omac running --remove).
+session stopped: shop-11
+inbox: Issue #11 closed: its worktree has work left
+Its session was stopped to free the server's memory; its worktree <home>/wt/11-dirty is kept:
+- local changes: notes.txt
+
+Push or discard them, then remove it (omac running --remove).

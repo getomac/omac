@@ -1,0 +1,78 @@
+/* A live demo in a message (#1642): a card of the chat, its tools quiet at the top right, each variant titled over its
+   frame. Narrow, the variants become tabs and one shows at a time. Full screen, it fills the screen. */
+.demo-block {
+  display: flex; flex-direction: column; gap: var(--space-10); width: 100%; max-width: 760px; margin: var(--space-6) 0;
+  padding: var(--space-12); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card);
+}
+.demo-head { display: flex; align-items: center; gap: var(--space-8); min-height: 28px; }
+.demo-icon {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: var(--radius-switch);
+  font-size: 14px; color: var(--accent-text); background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.demo-name { flex: 0 1 auto; min-width: 0; font: 600 13px var(--text); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-versions { display: inline-flex; gap: var(--space-2); }
+.demo-versions button {
+  height: 22px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius); background: none;
+  font: 12px var(--mono); font-variant-numeric: tabular-nums; color: var(--dim);
+}
+.demo-versions button.on { color: var(--ink); background: var(--surface-alt); }
+.demo-tools { display: inline-flex; gap: var(--space-2); margin-left: auto; opacity: .7; transition: opacity var(--fade); }
+.demo-block:focus-within .demo-tools { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .demo-block:hover .demo-tools { opacity: 1; }
+  .demo-versions button:not(.on):hover { color: var(--secondary); background: var(--hover); }
+}
+.demo-tools button { height: 28px; width: 28px; padding: 0; justify-content: center; }
+
+.demo-axes { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); }
+.demo-axis { display: flex; align-items: center; gap: var(--space-8); }
+.demo-axis > span { font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.demo-axis .seg { margin-left: 0; }
+
+.demo-tabs { display: none; }
+.demo-variant { display: flex; flex-direction: column; gap: var(--space-8); }
+.demo-variant + .demo-variant { padding-top: var(--space-12); border-top: 1px solid var(--line); }
+.demo-variant-head { display: flex; flex-direction: column; gap: 2px; }
+.demo-variant-head b { font: 600 13px var(--text); color: var(--ink); }
+.demo-variant-head p {
+  margin: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.demo-stage { position: relative; height: 320px; border-radius: var(--radius); overflow: hidden; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); }
+.demo-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+.demo-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-10); min-height: 120px;
+  margin: 0; padding: var(--space-16); text-align: center; font: var(--regular) 13px var(--text); color: var(--secondary);
+}
+.demo-empty.bad { color: var(--bad-text); }
+.demo-keep { display: flex; justify-content: flex-end; }
+.demo-kept { display: inline-flex; align-items: center; gap: var(--space-6); height: var(--control); font: 600 12px var(--meta); color: var(--good-text); }
+
+.demo-replaced { display: flex; align-items: center; gap: var(--space-8); margin: var(--space-4) 0; font: var(--regular) 12px var(--meta); color: var(--dim); }
+
+.demo-block.full, .demo-block:fullscreen {
+  position: fixed; inset: 0; z-index: 1000; max-width: none; margin: 0; border-radius: 0; overflow: auto; background: var(--pane, var(--surface));
+}
+.demo-block.full .demo-stage, .demo-block:fullscreen .demo-stage { height: max(320px, calc(100vh - 180px)); height: max(320px, calc(100dvh - 180px)); }
+.demo-block.full.many .demo-stage { height: max(320px, calc(100dvh - 220px)); }
+
+/* In the Artifacts tab (.artifact-demo, the size container): one variant fills what its header leaves; of several, each is
+   about as tall as what shows, the tab scrolling from one to the next. On a phone one shows at a time: it fills too. */
+.demo-block.alone:not(.many, .full) { flex: 1 0 auto; }
+.demo-block.alone:not(.many, .full) .demo-variant { flex: 1; }
+.demo-block.alone:not(.many, .full) .demo-stage { flex: 1 0 240px; height: auto; }
+.demo-block.alone:not(.full) .demo-stage iframe { position: absolute; inset: 0; }
+.demo-block.alone.many:not(.full) .demo-stage { height: max(240px, calc(100cqh - 96px)); }
+
+@media (max-width: 640px) {
+  .demo-block.alone.many:not(.full) { flex: 1 0 auto; }
+  .demo-block.alone.many:not(.full) .demo-variant { flex: 1; }
+  .demo-block.alone.many:not(.full) .demo-stage { flex: 1 0 240px; height: auto; }
+  .demo-block { padding: var(--space-10); }
+  .demo-block.many .demo-tabs { display: block; }
+  .demo-block.many .demo-variant:not(.on) { display: none; }
+  .demo-block.many .demo-variant + .demo-variant { padding-top: 0; border-top: 0; }
+  .demo-stage { height: 280px; }
+  .demo-tools { opacity: 1; }
+  .demo-keep .secondary { width: 100%; justify-content: center; }
+}

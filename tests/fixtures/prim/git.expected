@@ -1,0 +1,96 @@
+== list
+folder-commit	idempotent
+folder-log	idempotent
+session-memory	idempotent
+computer-use-install	idempotent
+computer-use-apply	idempotent
+computer-use-stop	idempotent
+computer-use-grant	idempotent
+computer-use-apps	idempotent
+computer-use-session	idempotent
+computer-use-facts	idempotent
+pool-align	idempotent
+env-prove	once
+env-prove-brief	idempotent
+changelog	idempotent
+issue-edit	idempotent
+git-read	idempotent
+loop-control	once
+env-probe	idempotent
+env-status	idempotent
+env-propose	once
+checkpoint-restore	once
+worker-account	idempotent
+handoff-text	idempotent
+agent-switch	once
+shell-run	once
+push	idempotent
+pr-merge	idempotent
+pull	idempotent
+worktree-remove	idempotent
+issue-close	idempotent
+agent-send	once
+agent-stop	idempotent
+pr-for-branch	idempotent
+pr-close	idempotent
+pr-ready	idempotent
+branch-delete	idempotent
+issue-assign	idempotent
+backlog-sync	idempotent
+next	once
+feedback-text	idempotent
+agent-prompt	once
+review-open	once
+takeover	once
+ship	once
+issue-start	once
+free-start	once
+free-brief	once
+front-restart	once
+orchestrator	once
+stack-decide	once
+agent-update	once
+loop-requeue	idempotent
+workflow-run	once
+commit	once
+test-run	once
+deliver-prepare	once
+deliver-gate	idempotent
+deliver-record	once
+report-dismiss	idempotent
+issue-branch	once
+task-start	once
+pr-open	once
+resume-brief	once
+agent-answer	once
+update	once
+front-logs	idempotent
+supervise-decide	once
+agent-fresh	once
+batch-brief	once
+batch-wip	once
+batch-enroll	idempotent
+loop-do	once
+night-tests	once
+env-set	once
+companion-fork	once
+project-arrive	once
+rc 2 {"ok":false,"error":"no primitive nothing-such: omac prim --list"}
+== push
+rc 0 {"ok":true,"result":{"branch":"7-feature"}}
+rc 0 {"ok":true,"result":{"branch":"7-feature"}}
+  7-feature
+rc 2 {"ok":false,"error":"~/repo is not on a branch"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== pull
+rc 0 {"ok":true,"result":{"pulled":true}}
+from elsewhere
+rc 0 {"ok":true,"result":{"pulled":true}}
+rc 0 {"ok":true,"result":{"pulled":false,"why":"uncommitted changes"}}
+rc 0 {"ok":true,"result":{"pulled":false,"why":"not on its base branch"}}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== branch-delete
+rc 0 {"ok":true,"result":{"branch":"7-feature"}}
+rc 0 {"ok":true,"result":{"branch":"7-feature"}}
+rc 2 {"ok":false,"error":"main is the project's base"}
+rc 2 {"ok":false,"error":"third argument: empty or remote"}

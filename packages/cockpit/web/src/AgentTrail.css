@@ -1,0 +1,37 @@
+/* The agent's trail (AgentTrail.tsx, #1056, #2027): the step it is on large under its place among them, a bar of one segment a
+   step, then a line a step, its mark (a check, the accent's dot, a grey one to come), its title, its time; what happened
+   under the open one, indented to the titles. */
+.trail-head p { display: flex; justify-content: space-between; gap: var(--space-8); margin: 0 0 var(--space-4); font-size: 13px; line-height: var(--leading-text); color: var(--dim); }
+.trail-head p > span { font-weight: 500; }
+.trail .accent { color: var(--accent-text); } .trail .good { color: var(--good-text); } .trail .warn { color: var(--warn-text); } .trail .bad { color: var(--bad-text); }
+.trail-head h3 { margin: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: -.015em; color: var(--ink); text-transform: none; overflow-wrap: anywhere; }
+.trail-head:not(:has(.trail-bar)) { margin-bottom: var(--space-10); }
+.trail-bar { display: flex; gap: 3px; margin: var(--space-16) 0 var(--space-14); }
+.trail-bar i { flex: 1; height: 4px; border-radius: var(--radius-mark); background: var(--line-strong); }
+.trail-bar i.done { background: var(--secondary); } .trail-bar i.now { background: var(--accent); } .trail-bar i.wait { background: var(--warn-text); }
+.trail-note { margin: var(--space-8) 0; font-size: 13px; line-height: var(--leading-text); color: var(--secondary); }
+.trail-steps { margin: 0; padding: 0; list-style: none; }
+.trail-row { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-12); width: 100%; height: auto; min-height: 34px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--dim); font: var(--regular) 14px var(--text); text-align: left; }
+button.trail-row:active { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { button.trail-row:hover { background: none; color: var(--ink); } }
+.trail-mark { flex: none; display: grid; place-items: center; width: 16px; height: 16px; }
+.trail-mark .icon { font-size: 16px; color: var(--good-text); }
+.trail-mark i { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); opacity: .6; }
+.trail-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trail-meta { flex: none; display: flex; gap: var(--space-8); font-weight: var(--regular); font-size: 12px; font-variant-numeric: tabular-nums; }
+.trail-step.done > .trail-row { color: var(--quoted); }
+.trail-step:is(.now, .wait, .failed) > .trail-row { color: var(--ink); font-weight: 600; }
+.trail-step:is(.now, .wait, .failed) .trail-mark i { width: 8px; height: 8px; background: var(--accent); opacity: 1; }
+.trail-step.wait .trail-mark i { background: var(--warn-text); } .trail-step.failed .trail-mark i { background: var(--bad); }
+.trail-meta, .trail-step .trail-meta time { color: var(--dim); }
+.trail-facts { margin: 0; padding: 0 0 var(--space-8) 28px; list-style: none; }
+.trail-facts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-10); padding: var(--space-2) 0; font-size: 13px; line-height: var(--leading-text); color: var(--secondary); }
+.trail-fact { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trail-fact.mono, .trail-value { font: 12px/var(--leading-text) var(--mono); }
+.trail-value .add { color: var(--good-text); } .trail-value .del { color: var(--bad-text); }
+.trail-facts .trail-long { display: block; color: var(--dim); overflow-wrap: anywhere; }
+.trail-reason { flex-basis: 100%; margin: var(--space-8) 0; font-size: 13px; line-height: var(--leading-text); color: var(--bad-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* At the foot of the conversation (Chat.tsx), where the task's panel is not beside it: a card like the plan's. */
+.chat-trail { min-width: 0; padding: var(--space-14); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--outline-card); }
+@media (min-width: 1100px) { .chat-trail { display: none; } }
+@media (max-width: 899px) { .trail-row { min-height: 38px; } }

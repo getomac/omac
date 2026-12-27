@@ -1,0 +1,19 @@
+# The agent of a held start does not start (issue_prompt fails): its held line stays, failed with the cause, and a retry starts it without bringing the environment up again
+STACK_WAIT_SECONDS=10 DB_DELAY=1000
+# A Start held before #1320, the agent never held for its environment since: what is left of it still ends.
+stack_hold "$home/wt-1" 1 "issue 1" "1-issue" local claude plan-code "" "" "" held "the environment is coming up" 0
+tick
+tick
+held
+issue_start_agent() { echo "gh: issue unreachable" >&2; return 1; }
+decide 1 start
+held
+notes
+tick
+held
+issue_start_agent() { echo "  agent started: skip=${OMAC_STACK_SKIP:-} line=$(stack_held_field "$home/wt-1" 13)" >> "$home/started"; }
+DB_DELAY=0
+decide 1 retry
+wait
+held
+started

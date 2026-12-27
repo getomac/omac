@@ -1,0 +1,5 @@
+--- prints
+GitHub refused the assignment of #7: started anyway
+exit: 0
+--- gh
+gh issue edit 7 --add-assignee @me

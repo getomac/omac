@@ -1,0 +1,16 @@
+--- status
+account	camille@example.com
+machine	mac-de-camille
+state	address
+--- address
+account	camille@example.com
+machine	mac-de-camille
+state	ready
+url	https://mac-de-camille.example.ts.net:8443/
+secure	1
+--- status after
+state	ready
+--- calls
+tailscale serve --bg --https=8443 http://127.0.0.1:7685
+--- serve.url: https://mac-de-camille.example.ts.net:8443/
+--- a paired phone gets: https://mac-de-camille.example.ts.net:8443/#token

@@ -1,0 +1,4 @@
+kind	root	project
+declared	@WORK@/home/acme-shop	Acme Shop
+declared	@WORK@/home/acme-mobile	Acme Mobile
+declared	@WORK@/home/acme-docs	Acme Docs

@@ -1,0 +1,115 @@
+/* The fields of an agent's proposal on its decision card (#1469, #1513, DecisionCard.css): read in the folded detail,
+   written when Edit opens them. */
+.proposal-fields { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; margin-top: var(--space-6); }
+.proposal-field { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.proposal-field > span { font: 600 12px var(--meta); color: var(--secondary); }
+.proposal-field.inline { flex-direction: row; align-items: baseline; gap: var(--space-8); }
+.proposal-field.inline > span { flex: none; }
+.proposal-field.inline code { min-width: 0; font: 12px var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.proposal-field pre {
+  margin: 0; max-height: 220px; overflow: auto; padding: var(--space-8) var(--space-10); border-radius: var(--radius);
+  font: 12px/var(--leading-text) var(--mono); color: var(--ink); background: var(--surface-alt); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.proposal-field.editing input, .proposal-field.editing textarea { width: 100%; box-sizing: border-box; font: 12px/var(--leading-text) var(--mono); }
+.proposal-fields + .proposal-field { margin-top: var(--space-6); }
+.proposal-question { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; margin-top: var(--space-6); }
+.proposal-question > span, .proposal-reply > span { font: 600 12px var(--meta); color: var(--secondary); }
+.proposal-question p { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.proposal-question textarea { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }
+.proposal-steps, .proposal-thread { margin-top: var(--space-6); }
+/* The steps of an action by hand, numbered by the agent: a list in words, each number in a small round as the launch
+   box's steps; steps not numbered read as written. A field's text that is not JSON (a mail, a thread) reads in words. */
+.proposal-step-list { counter-reset: step; display: flex; flex-direction: column; gap: var(--space-10); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.proposal-step-list li {
+  counter-increment: step; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-10); align-items: start;
+  font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere;
+}
+.proposal-step-list li::before {
+  content: counter(step); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%;
+  background: var(--surface-alt); box-shadow: var(--outline-card); font: 600 11px/1 var(--mono); color: var(--secondary);
+}
+.proposal-prose { margin: 0; font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.proposal-field pre.prose { font: var(--regular) 13px/var(--leading-long) var(--text); }
+/* The ready form of a mail, an Asana change or a Slack message (#1567, ProposalForm.tsx, classes of ProactiveFeed.css), in
+   the card's words: labels small and uppercase, values and fields at the text's 14 px, links named by their app; on a
+   phone the fields at 16 px (no zoom on focus) and the channel and thread one under the other. */
+.proposal-form { gap: var(--space-12); }
+.proposal-form .feed-text { font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--ink); }
+.proposal-form .feed-field input, .proposal-form .feed-field textarea { width: 100%; box-sizing: border-box; font: var(--regular) 14px/var(--leading-text) var(--text); }
+.proposal-form .feed-field textarea { resize: vertical; }
+.proposal-form-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.proposal-form-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.proposal-form .feed-change.head { padding: 0; border: 0; background: none; }
+.proposal-form .feed-change { padding: var(--space-6) 0; border-top: 1px solid var(--line); }
+.proposal-form .feed-change.head { border-top: 0; }
+.proposal-form .feed-change-field, .proposal-form .feed-change-before { font-size: 14px; }
+.feed-change-after { font: 600 14px var(--text); color: var(--ink); overflow-wrap: anywhere; }
+/* A long value (#1939): written as it comes, line by line, folded to its first four lines under a fade, « Show all »
+   opening it; the struck one stays readable (its strike in the hairline's colour). The cells align at their top. */
+.proposal-form .feed-change:not(.head) { align-items: start; }
+.feed-change-value { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); min-width: 0; }
+.feed-change-value > span { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: var(--leading-text); text-decoration: none; }
+.feed-change-value s { color: var(--secondary); text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; }
+.feed-change-value b { font-weight: 600; }
+.feed-change-value .feed-change-same { font-weight: var(--regular); color: var(--dim); }
+.feed-change-value.folded > span {
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.feed-change-more {
+  height: auto; padding: var(--space-2) 0; border: 0; background: none; color: var(--accent-text);
+  font: 600 12px var(--meta); cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .feed-change-more:hover { background: none; text-decoration: underline; text-underline-offset: 3px; } }
+.feed-change-more:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-tag); }
+@container (max-width: 720px) {
+  .proposal-form .feed-field input, .proposal-form .feed-field textarea { font-size: 16px; }
+  .proposal-form-pair { grid-template-columns: minmax(0, 1fr); }
+  .proposal-form .feed-change { grid-template-columns: 84px minmax(0, 1fr) 12px minmax(0, 1fr); gap: var(--space-6); }
+}
+/* A calendar event (#1678, EventForm.tsx): the Google Calendar logo beside the day and the hours, large, read at a glance;
+   the duration in a tag; the place, the guests and the description a line each; a conflict in the warn tint; that Google
+   tells the guests, in the card's small words. Invitation answers are a segmented choice. */
+.event-head { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-12); align-items: flex-start; }
+.event-logo { margin-top: var(--space-2); }
+.event-when { flex: 1 1 220px; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.event-action { font: var(--label); color: var(--dim); }
+.event-title { font: 600 15px/var(--leading-title) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.event-day { font: 600 20px/var(--leading-title) var(--display); letter-spacing: var(--tracking-tight); color: var(--ink); }
+.event-day::first-letter { text-transform: uppercase; }
+.event-hours { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); font: 600 18px/var(--leading-title) var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.event-duration { padding: var(--space-2) var(--space-6); border-radius: var(--radius-tag); background: var(--surface-alt); font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); }
+.proposal-event .event-head.action-delete .event-day, .proposal-event .event-head.action-delete .event-title { text-decoration: line-through; color: var(--secondary); }
+.event-open { margin-left: auto; white-space: nowrap; }
+.proposal-event .proposal-form-pair { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.event-conflict {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-6); padding: var(--space-8) var(--space-10); border-radius: var(--radius);
+  background: var(--warn-tint); color: var(--warn-text); font: var(--regular) 13px/var(--leading-text) var(--text);
+}
+.event-conflict strong { font-weight: 600; }
+.event-conflict .icon { align-self: center; }
+.event-line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-10); align-items: start; }
+.event-line-icon { display: grid; place-items: center; height: 22px; color: var(--dim); }
+.event-line-text { font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+.event-people { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.event-people li { padding: var(--space-2) var(--space-8); border-radius: var(--radius-pill); background: var(--surface-alt); box-shadow: var(--outline-card); font: var(--regular) 13px/var(--leading-text) var(--text); }
+.event-notice { margin: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); }
+.event-responses { display: inline-flex; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-switch); background: var(--surface-alt); box-shadow: var(--outline-card); align-self: start; }
+.event-response { min-height: var(--control); padding: 0 var(--space-12); border: 0; border-radius: var(--radius); background: none; font: 600 13px var(--text); color: var(--secondary); cursor: pointer; }
+.event-response.chosen { background: var(--surface); color: var(--ink); box-shadow: var(--outline-card); }
+.event-response:disabled { cursor: default; }
+.event-response:disabled:not(.chosen) { opacity: 0.55; }
+@container (max-width: 720px) {
+  .event-response { min-height: var(--control-touch); }
+}
+/* What omac did on a card's button (#1572): its words and the link of the draft, task or message, in the good tint. */
+.proposal-outcome {
+  margin: var(--space-10) 0 0; padding: var(--space-8) var(--space-10); border-radius: var(--radius);
+  background: var(--good-tint); font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere;
+}
+/* An action for the user the agent handed back (#1857): its reason, on the warning tint, above the buttons. */
+.proposal-outcome.returned { background: var(--warn-tint); }
+.proposal-outcome.returned > span { font: 600 12px var(--meta); color: var(--warn-text); }
+
+/* The card's number as agents quote it (#1858): quiet meta beside the label, never squeezing the title. */
+.proposal-number { flex: none; font: 500 12px var(--meta); font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }

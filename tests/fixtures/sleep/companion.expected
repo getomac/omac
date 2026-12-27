@@ -1,0 +1,39 @@
+> main; maintask
+> orchagent
+> transcript acme 100
+> clock 100000
+> live acme working
+> orchestrator
+  asleep: 
+  paused: none asleep: none
+> live acme blocked
+> orchestrator
+  asleep: 
+  paused: none asleep: none
+> live acme idle
+> kept watch
+> orchestrator
+  asleep: 
+  paused: none asleep: none
+> kept ""
+> OMAC_COMPANION_SLEEP_HOURS=0 orchestrator
+  asleep: 
+  paused: none asleep: none
+> OMAC_COMPANION_SLEEP_HOURS=48 orchestrator
+  asleep: 
+  paused: none asleep: none
+> thread t1 working
+> orchestrator
+  asleep: 
+  paused: none asleep: none
+> threadgone t1
+> orchestrator
+  orchestrator paused
+  asleep: 
+  paused: 1 asleep: 100000
+> send acme "hello"
+  orchestrator resumed (same conversation)
+  project_open acme (the conversation resumes, the front starts)
+  delivered: hello
+  asleep: 
+  starting: 

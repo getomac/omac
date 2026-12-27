@@ -1,0 +1,8 @@
+== a call for the user's hand in the browser (#2071): only with a question that stops the agent
+omac report: --browser goes with --status blocked and --question
+rc 2
+omac report: --browser goes with --status blocked and --question
+rc 2
+Reported (blocked).
+rc 0
+{"status":"blocked","browser":true,"question":"Type the code?"}

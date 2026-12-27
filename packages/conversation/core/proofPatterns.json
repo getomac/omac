@@ -1,0 +1,12 @@
+{
+  "tests": "(^|[\\s;&|(])((npm|pnpm|yarn|bun)\\s+(run\\s+)?test\\S*|npx\\s+(jest|vitest|playwright\\s+test|cypress\\s+run)|(jest|vitest|pytest|phpunit|pest)\\b|vendor/bin/(phpunit|pest)|go\\s+test|cargo\\s+test|composer\\s+test|make\\s+test)",
+  "lint": "(^|[\\s;&|(])((npm|pnpm|yarn|bun)\\s+(run\\s+)?(lint|typecheck|type-check|check-types)\\S*|npx\\s+(eslint|tsc|biome|prettier\\s+--check)|(eslint|tsc)\\b|vendor/bin/(phpstan|phpcs)|composer\\s+(lint|phpstan))",
+  "edits": [
+    "edit",
+    "write",
+    "multiedit",
+    "apply_patch",
+    "str_replace_editor",
+    "notebookedit"
+  ]
+}

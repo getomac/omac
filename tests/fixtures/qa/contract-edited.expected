@@ -1,0 +1,47 @@
+> qa {"answer":"agree","missing":[],"wrong":[],"summary":"it matches the issue"}
+> report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+Contract agreed: it matches the issue
+acceptance.json is frozen: start the code. A change is proposed with omac report --status blocked.
+exit 0
+> edit
+> show
+[["c1",true],["c2",true]]
+contract agreed, 0 amend
+qa runs: 1
+dossier: 2 title, 1 c1
+> done
+omac contract: acceptance.json was edited after the agreement: restored. A change is proposed with omac report --status blocked.
+Run omac report again.
+exit 1
+> show
+[["c1",false],["c2",false]]
+contract agreed, 0 amend
+qa runs: 1
+dossier: 2 title, 1 c1
+> edit
+> blocked
+omac contract: acceptance.json was edited after the agreement: restored. A change is proposed with omac report --status blocked.
+Reported (blocked).
+exit 0
+> show
+[["c1",false],["c2",false]]
+contract agreed, 0 amend
+report blocked: drop c2?
+qa runs: 1
+dossier: 2 title, 1 c1
+> report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+omac report: the contract is agreed and frozen: propose a change with omac report --status blocked
+exit 1
+> reopen
+The contract of ~/7-fix is open: its agent can write it again.
+exit 0
+> show
+[["c1",false],["c2",false]]
+contract blocked, 0 amend
+report blocked: drop c2?
+dossier: 2 title, 1 c1
+> qa {"answer":"agree","missing":[],"wrong":[],"summary":"the change fits the issue"}
+> report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"}]
+Contract agreed: the change fits the issue
+acceptance.json is frozen: start the code. A change is proposed with omac report --status blocked.
+exit 0

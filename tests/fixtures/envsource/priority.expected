@@ -1,0 +1,28 @@
+== settings alone
+dev: npm run dev
+url: /settings
+test: npm test
+processes: 
+# Source: the project's settings (no .omac.yml in ~/shop): what they run today.
+source	settings
+== a .omac.yml not validated: ignored
+dev: npm run dev
+url: /settings
+test: npm test
+processes: 
+# Source: the project's settings (the .omac.yml of ~/shop is not validated: omac env show says why below).
+source	settings
+== the validated .omac.yml wins over the settings
+dev: pnpm dev
+url: /dashboard
+test: npm test
+processes: web 
+# Source: the .omac.yml of ~/shop, validated.
+source	repo
+== kept in omac: wins over the file
+dev: pnpm start
+url: /admin
+test: npm test
+processes: web api 
+# Source: omac (kept in omac, no file in ~/shop).
+source	omac

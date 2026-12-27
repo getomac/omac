@@ -1,0 +1,12 @@
+--- deps
+no setup setting: none
+new: missing
+installed (0): ok
+lockfile changed: stale
+reinstalled (0): ok
+node_modules deleted: missing
+--- port
+main front: 5173
+kept: <port1>
+dev: export TURBO_ENV_MODE=loose; export PORT=<port1>; omac deps; npm run dev -- --port <port1> --strictPort
+other worktree: <port2>

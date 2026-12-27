@@ -1,0 +1,8 @@
+# An agent stopped without a report with changes left: omac delivers them (asked once, then waited for); its delivery reports the work to review and the loop goes on.
+start 1
+row 1 step=working
+time +100
+task 1 stage=toi agent_status=done report=none since=1100 dirty=1
+tick
+task 1 report=needs_review dirty=0
+tick

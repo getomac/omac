@@ -1,0 +1,14 @@
+# Two repos of one project (#1526): each runs its own loop, its own Next list and its own agents' names; the backlog
+# gathers their issues under the project's label, each marked with its repo's role.
+repos landing
+ids
+start 1 --parallel 1
+in landing
+start 1 --parallel 1
+pin 2
+next
+in main
+next
+backlog
+issues
+tick

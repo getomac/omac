@@ -1,0 +1,62 @@
+== no account
+no --secrets, no copy
+told: nothing
+value in the arguments: 0
+== an account, given at the resume
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_TEST_EMAIL, QA_TEST_PASSWORD
+value in the arguments: 0
+== a free session
+--secrets …_free_look, mode 600, 1 with the value
+told: under these names: QA_TEST_EMAIL, QA_TEST_PASSWORD
+value in the arguments: 0
+== another repo of the project
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_TEST_EMAIL, QA_TEST_PASSWORD
+value in the arguments: 0
+== changed, given at the resume
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_LOGIN, QA_PASSWORD
+value in the arguments: 0
+== none: the QA_TEST_* of the worktree
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_TEST_PASSWORD
+value in the arguments: 0
+== none any more
+no --secrets, no copy
+told: nothing
+value in the arguments: 0
+== on a worker
+== the account of the VPS
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_TEST_PASSWORD
+value in the arguments: 0
+== the VPS out of reach, or too old: the copy kept
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_TEST_PASSWORD
+value in the arguments: 0
+== no account on the VPS: the QA_TEST_* of the worktree here
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_TEST_CODE
+value in the arguments: 0
+== no account at all
+no --secrets, no copy
+told: nothing
+value in the arguments: 0
+== out of reach with no copy: the QA_TEST_* of the worktree here
+--secrets …_12_fix, mode 600, 1 with the value
+told: under these names: QA_TEST_CODE
+value in the arguments: 0
+5 asked for hub#12 at epoch 3
+== swept once the worktree is gone
+left: 12_fix
+left: 14_gone
+left: free_look
+left: unmarked
+-- by a worker's daemon
+left: 12_fix
+left: free_look
+left: unmarked
+== removed with its worktree
+left: free_look
+left: unmarked

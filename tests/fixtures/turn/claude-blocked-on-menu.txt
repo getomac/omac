@@ -1,0 +1,7 @@
+# Claude Code blocked on a permission menu: its question can only be read on
+# its screen (board_menu), the fallback.
+agent: blocked
+turn: 1760900600
+since: 1760900700
+seen: -
+report: {"at": 1760900000, "status": "done"}

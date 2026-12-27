@@ -1,0 +1,9 @@
+setup=2026-10-19 ready
+setup=2026-11-01 ready
+port=3000
+dev=$(touch pwned)
+url_path=`touch pwned`
+docker=2
+base=develop;touch pwned
+dev=pnpm dev && touch pwned
+$(touch pwned)

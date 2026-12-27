@@ -1,0 +1,3 @@
+deny	Bash	curl -s http://localhost:80@example.com/
+ask	Bash	curl -s http://localhost:5173/api/x
+ask	Bash	curl -s http://localhost:5173

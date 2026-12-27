@@ -1,0 +1,5 @@
+orchestrator prompt: companion-reader=haiku [Read,Grep,Glob,Bash] prompt:true description:true companion-triage=sonnet [Read,Grep,Glob,Bash] prompt:true description:true
+orchestrator resume: companion-reader=haiku [Read,Grep,Glob,Bash] prompt:true description:true companion-triage=sonnet [Read,Grep,Glob,Bash] prompt:true description:true
+task prompt: none
+task resume: none
+set: companion-reader=claude-haiku-4-5 companion-triage=inherit

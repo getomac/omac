@@ -1,0 +1,9 @@
+# You opened its card after the report (seen is newer): looking is not answering (#1012),
+# the question stays open and the task stays in Needs you until you write to the agent.
+agent: done
+turn: 1760900600
+since: 1760901000
+seen: 1760901100
+report: {"at": 1760900990, "status": "blocked", "summary": "Two ways to store the report", "question": "Keep the report in tasks.tsv or read report.json from the page?", "options": ["tasks.tsv", "report.json"]}
+ahead: 1
+upstream: 0

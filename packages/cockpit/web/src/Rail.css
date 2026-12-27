@@ -1,0 +1,126 @@
+/* The rail (Rail.tsx, #1755, #1762), wide only: one bar of 62 px, the views, the projects and the foot, as the mockup
+   draws it (docs/mockups/cockpit-iso.html). */
+.rail1 { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--space-12); width: 100%; height: 100%; padding: 18px 0 var(--space-12); overflow: hidden; }
+/* The logo and the views, a short rule, the projects; the foot and the workspace at the bottom. */
+.rail1 .rail-sec:last-of-type { margin-top: auto; }
+.rail1 .rail-sec { display: flex; flex: none; flex-direction: column; align-items: center; gap: var(--space-14); }
+.rail1 .rail-grp { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.rail1 .rail-i, #side-col .rail-foot .ghost {
+  position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-card);
+  background: none; color: var(--icon); transition: background var(--motion-pop), color var(--motion-pop);
+}
+.rail1 .rail-i .icon, #side-col .rail-foot .ghost .icon { font-size: 17px; }
+@media (hover: hover) and (pointer: fine) { .rail1 .rail-i:hover, #side-col .rail-foot .ghost:hover { background: none; color: var(--ink); } }
+.rail1 .rail-i.on, #side-col .rail-foot .ghost.on { background: rgba(var(--ink-rgb), .08); color: var(--ink); }
+.rail1 .rail-i:active { opacity: 1; }
+/* A view's number on its icon's corner: citron when it waits on you, plain otherwise. */
+.rail1 .rail-b, #side-col .rail-foot .count {
+  position: absolute; top: 2px; right: 0; left: auto; min-width: 16px; height: 16px; padding: 0 var(--space-4); border-radius: 8px;
+  font: 600 10px/16px var(--text); font-style: normal; font-variant-numeric: tabular-nums; text-align: center;
+  background: var(--hover); color: var(--ink); box-shadow: 0 0 0 2px var(--ground);
+}
+.rail1 .rail-b.warn { background: var(--warn); color: var(--on-warn); }
+#side-col .rail-foot .count { background: var(--accent); color: var(--on-accent); }
+#side-col .rail-foot .count.bad { background: var(--bad); }
+/* A dot on the ⋯ when something is wrong or to update. */
+.rail1 .rail-d { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--ground); }
+.rail1 .rail-d.bad { background: var(--bad); }
+.rail1 .rail-d.warn { background: var(--warn-text); }
+/* A project: its tile (ProjectIcon.css) across the bar's width, the one open full, a mark of ink at its left. */
+.rail1 .rail-projs { gap: 0; flex: 0 1 auto; width: 100%; min-height: 0; padding-top: var(--space-12); }
+.rail1 .rail-projs::before { content: ""; flex: none; width: 23px; height: 1px; margin-bottom: var(--space-12); background: var(--line-strong); }
+.rail1 .rail-projs > .rail-i { flex: none; }
+/* On a short screen, only the tiles scroll: the views, the grid and the foot stay in sight. */
+.rail1 .rail-tiles { display: flex; flex-direction: column; flex: 0 1 auto; width: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.rail1 .rail-tiles::-webkit-scrollbar { display: none; }
+.rail1 .rail-pj { position: relative; display: grid; place-items: center; flex: none; width: 100%; height: 46px; padding: 0; border: 0; border-radius: 0; background: none; }
+.rail1 .rail-pj:active { opacity: 1; }
+.rail1 .rail-pj:focus-visible { outline-offset: -3px; border-radius: var(--radius-card); }
+.rail1 .rail-pj.cur::after { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 3px; border-radius: 0 var(--radius-bar) var(--radius-bar) 0; background: var(--ink); }
+/* The usage's ring, the pool's quota (QuotaCard.tsx), flat: no disc nor shadow behind, a 3 px stroke on the hover's
+   track, the number at its centre; its card on a click beside it. */
+#side-col .rail-foot .quota-dock { width: 34px; height: 34px; margin-bottom: var(--space-4); }
+#side-col .rail-foot .quota-face { background: none; box-shadow: none; }
+#side-col .rail-foot .quota-face svg { inset: 0; width: 100%; height: 100%; }
+#side-col .rail-foot .quota-face circle { stroke-width: 3.33; }
+#side-col .rail-foot .quota-face b { font: 600 11px var(--mono); }
+#side-col .rail-foot .quota-dock .quota-face { opacity: 1; transform: none; }
+#side-col .rail-foot .rail-quota.off { visibility: hidden; }
+/* Its card beside the rail, like the other projects' menu (QuotaCard.tsx places it). */
+.quota-pop { position: fixed; z-index: 60; width: 260px; animation: rail-pop-in var(--motion-pop) ease; }
+.quota-pop .quota-card { position: static; margin: 0; background: var(--surface-high); border: 0; box-shadow: var(--float); }
+/* omac's logo at its head (app.css, .brand .logo), the workspace's avatar under the settings. */
+.rail1 .logo { --logo: 26px; margin: 0 0 21px; border-radius: var(--radius-switch); }
+#side-col .rail1 .workspace-picker { padding: 0; }
+#side-col .rail1 .workspace-toggle { width: 32px; height: 32px; }
+#side-col .rail1 .workspace-toggle .workspace-avatar { width: 32px; height: 32px; border-radius: 9px; font: 600 13px var(--text); box-shadow: 0 0 0 2px var(--ground), 0 0 0 3.5px var(--accent); }
+/* A name and its detail beside the rail on hover, at the rail's edge + 8 px, a caret toward the rail: there at once,
+   without animation. */
+.rail-tip {
+  position: fixed; z-index: 60; transform: translateY(-50%); padding: var(--space-4) var(--space-8); border-radius: var(--radius);
+  background: var(--surface-high); box-shadow: var(--float); color: var(--ink); font: 400 12px/var(--leading-text) var(--text);
+  white-space: nowrap; pointer-events: none;
+}
+.rail-tip small { margin-left: var(--space-6); color: var(--dim); font-size: inherit; }
+.rail-tip::before {
+  content: ""; position: absolute; top: 50%; left: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: 1px;
+  background: var(--surface-alt); box-shadow: inset 1px -1px 0 var(--line-strong); transform: rotate(45deg);
+}
+/* A tile's own menu, on a right click. */
+.rail-pop {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; width: 240px; max-height: calc(100vh - 16px); padding: var(--space-6); overflow-y: auto;
+  border-radius: var(--radius-card); background: var(--surface-high); box-shadow: var(--float); animation: rail-pop-in var(--motion-pop) ease;
+}
+@keyframes rail-pop-in { from { opacity: 0; transform: translateX(-4px); } }
+.rail-pop-row {
+  display: flex; align-items: center; gap: var(--space-10); width: 100%; height: 36px; padding: 0 var(--space-8); border: 0; border-radius: var(--radius);
+  background: none; color: var(--ink); font: 400 13px var(--text); text-align: left; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .rail-pop-row:hover { background: var(--hover); } }
+.rail-pop-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-pin-btn {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius);
+  background: none; color: var(--dim); font-size: 15px; cursor: pointer; transition: color var(--motion-pop), opacity var(--motion-pop);
+}
+@media (hover: hover) and (pointer: fine) { .rail-pin-btn:hover { background: var(--hover); color: var(--ink); } }
+.rail-pin-btn.on { color: var(--ink); }
+.rail-pin-btn:focus-visible { outline: var(--focus-outline); }
+.rail-card-head .rail-pin-btn { margin-left: auto; align-self: flex-start; }
+.rail-tile-menu { width: auto; min-width: 200px; }
+.rail-tile-menu .rail-pop-row .icon { font-size: 15px; color: var(--secondary); }
+/* A project's card, on hover of its tile (#1771, Rail.tsx): 320 px beside the rail, level with the tile, its companion's
+   state, its tasks under way and its home at the foot, as the mockup's .pjpop; there at once, without animation. */
+.rail-card {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; width: 320px; overflow: hidden;
+  border-radius: var(--radius-card); background: var(--surface-high); box-shadow: var(--float);
+  font-family: var(--text);
+}
+.rail-card-head { display: flex; align-items: center; gap: var(--space-10); padding: var(--space-12) var(--space-12) var(--space-10); }
+.rail-card-head b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+.rail-card-head small { display: flex; align-items: center; gap: var(--space-6); margin-top: var(--space-2); font-size: 12px; color: var(--dim); }
+.rail-card-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.rail-card-dot.warn { background: var(--warn-text); }
+.rail-card-dot.good { background: var(--good); }
+.rail-card-label { display: block; padding: var(--space-8) var(--space-12) var(--space-4); border-top: 1px solid var(--line); font: 500 11px/var(--leading-title) var(--mono); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--dim); }
+.rail-card-list { display: flex; flex-direction: column; padding: 0 var(--space-6) var(--space-6); }
+.rail-card-task {
+  display: flex; align-items: center; gap: var(--space-8); width: 100%; height: 32px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius);
+  background: none; color: var(--secondary); font: 400 13px var(--text); text-align: left; cursor: pointer;
+}
+.rail-card-n { flex: none; font: 500 11px var(--mono); color: var(--dim); }
+.rail-card-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-card-st { flex: none; font: 400 11px var(--mono); color: var(--dim); }
+.rail-card-st.warn { color: var(--warn-text); }
+.rail-card-st.good { color: var(--good-text); }
+.rail-card-more { padding: var(--space-4) var(--space-6) var(--space-2) 20px; font-size: 12px; color: var(--dim); }
+.rail-card-empty { padding: var(--space-10) var(--space-12) var(--space-12); border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+.rail-card-foot {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; height: 36px; padding: 0 var(--space-12); border: 0; border-top: 1px solid var(--line);
+  border-radius: 0; background: none; color: var(--secondary); font: 400 12px var(--text); text-align: left; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .rail-card-task:hover, .rail-card-foot:hover { background: var(--hover); color: var(--ink); } }
+.rail-card-task:active, .rail-card-foot:active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rail-pop, .quota-pop, .rail1 .rail-i { animation: none; transition: none; } }
+
+/* Its demo (Rail.demo.tsx). */
+.ds-rail { display: flex; width: 62px; height: 860px; background: var(--ground); border-radius: var(--radius-card); }

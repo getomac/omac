@@ -1,0 +1,9 @@
+> stack_hold "$home/wt-1" 1 "issue 1" "1-issue" local claude plan-code "" "" "" starting "the environment is coming up" 0
+> echo 999999 > "$(stack_file "$home/wt-1" bringup.pid)"
+> held
+  held: <home>/wt-1 stack:the environment is coming up;
+> tick
+> held
+  held:
+> started
+  agent started in wt-1 (#1)

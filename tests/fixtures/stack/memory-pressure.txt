@@ -1,0 +1,11 @@
+# The machine is full: the agent starts at once all the same and nothing comes up (stack-wait off), the card starts the front later (#1320).
+DOCKER_STATE=up
+PRESSURE=4
+project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+held
+tick
+held
+PRESSURE=1
+tick
+held
+started

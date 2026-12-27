@@ -1,0 +1,215 @@
+/* The pages of a project past its chat (ProjectTabs.tsx, #1757; docs/mockups/cockpit-iso-vues.html, #2022): no card, one
+   line of tools across the page that stays on top as it scrolls, then lines on hairlines. A routine opens under its line:
+   the line keeps its place, the detail grows below it and pushes the next ones down. */
+.pt-page { --edge: 20px; flex: 1; min-height: 0; overflow: auto; padding: 0 var(--edge) 48px; background: var(--pane); }
+
+.pt-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-12); min-height: 60px; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); background: var(--pane); border-bottom: 1px solid var(--line); }
+.pt-fill { flex: 1; }
+.pt-note { color: var(--dim); font: var(--regular) 14px/var(--leading-text) var(--text); min-width: 0; }
+.pt-dim { color: var(--dim); }
+.pt-bar > .find-field { flex: 0 1 240px; margin-left: auto; }
+.pt-bar > .files-crumbs ~ .find-field { margin-left: auto; }
+.seg.pt-seg { flex: 0 1 auto; min-width: 0; margin-left: -10px; overflow-x: auto; scrollbar-width: none; }
+.pt-seg button { flex: none; }
+.home-bar-acts { display: flex; align-items: center; gap: var(--space-8); }
+.home-bar-acts:empty { display: none; }
+.home-bar-acts button { height: max(34px, var(--control)); border-radius: var(--radius-switch); }
+.pt-crumb { display: flex; align-items: center; gap: var(--space-6); min-width: 0; font: var(--regular) 13px var(--text); }
+.pt-crumb button { height: auto; padding: 0; background: none; color: var(--secondary); font: inherit; }
+@media (hover: hover) and (pointer: fine) { .pt-crumb button:hover { background: none; color: var(--ink); } }
+.pt-crumb span { color: var(--dim); }
+.pt-crumb b { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.pt-sm { height: 28px; padding: 0 var(--space-10); font-size: 12px; }
+button.ghost.pt-sm { padding: 0 var(--space-10); }
+.pt-sm svg, .pt-acts svg { width: 14px; height: 14px; }
+
+/* Artifacts: thumbnails in a grid, a click opens the viewer in place. */
+.pt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 26px 22px; padding-top: 20px; }
+.pt-grid .home-art-th { height: 138px; border-radius: var(--radius-row); }
+.pt-grid .home-art b { margin-top: var(--space-10); font-size: 14px; }
+.pt-grid .home-art small { margin-top: var(--space-2); font-size: 13px; }
+.pt-skel-art { height: 184px; border-radius: var(--radius-row); background: var(--surface); animation: pt-pulse 1.2s ease-in-out infinite; }
+.pt-viewer { display: flex; flex-direction: column; min-height: 520px; height: calc(100% - 60px); padding-top: var(--space-12); }
+.pt-viewer > * { flex: 1; min-height: 0; }
+
+/* Rows: a hairline under each, the pointer's light 10 px past their words on each side. */
+.pt-rows { display: flex; flex-direction: column; }
+.pt-row { position: relative; display: grid; grid-template-columns: 16px 20px minmax(0, 1fr) 180px 120px 28px; align-items: center; gap: var(--space-10); min-height: 52px; margin: 0 -10px; padding: 0 var(--space-10); border-radius: var(--radius-switch); font-variant-numeric: tabular-nums; transition: background var(--motion-pop); }
+.pt-row::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 1px; background: var(--line); }
+@media (hover: hover) and (pointer: fine) { .pt-row:not(.rt):hover { background: var(--surface); } }
+.pt-chev, .pt-ic { display: grid; place-items: center; color: var(--dim); }
+.pt-chev svg { width: 14px; height: 14px; }
+.pt-ic svg { width: 16px; height: 16px; }
+.pt-ic.big { width: 28px; height: 28px; border-radius: var(--radius-card); background: var(--surface-alt); color: var(--ink); }
+.pt-name { display: flex; align-items: center; gap: var(--space-8); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 14px var(--text); color: var(--ink); }
+button.pt-name { height: auto; padding: 0; background: none; justify-content: flex-start; text-align: left; display: block; }
+@media (hover: hover) and (pointer: fine) { button.pt-name:hover { background: none; } }
+.pt-meta { display: flex; align-items: center; gap: var(--space-6); min-width: 0; font: var(--regular) 13px var(--text); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-meta svg { width: 13px; height: 13px; flex: none; }
+.pt-num { font: var(--regular) 13px var(--text); color: var(--dim); text-align: right; white-space: nowrap; }
+.pt-more-wrap { position: relative; display: grid; }
+.pt-more { width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: var(--radius); background: none; color: var(--dim); transition: background var(--fade); }
+.pt-more svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .pt-more:hover { background: var(--surface-alt); color: var(--ink); } }
+.pt-menu { display: flex; top: calc(100% + 4px); right: 0; }
+.pt-menu svg { width: 14px; height: 14px; }
+.pt-two { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pt-two small { font: var(--regular) 13px var(--text); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-chip { font: 500 12px var(--text); padding: 2px var(--space-8); border-radius: var(--radius-pill); background: var(--hover); color: var(--secondary); white-space: nowrap; }
+.pt-chip.accent { background: var(--accent-tint); color: var(--accent-text); }
+.pt-acts { display: flex; gap: var(--space-4); }
+.pt-acts button { height: 30px; padding: 0 var(--space-10); font-weight: var(--regular); }
+.pt-panel { padding: var(--space-12) 0 var(--space-16) 38px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--space-8); }
+.pt-form { padding: var(--space-12) 0 var(--space-16); border-bottom: 1px solid var(--line); }
+
+/* Repos: a taller row, the repo's mark, its name over its folder. */
+.pt-row.tall { grid-template-columns: 28px minmax(0, 1fr) 100px 120px auto 28px; min-height: 64px; }
+.pt-row.tall.missing .pt-two small { color: var(--warn-text); }
+
+/* Routines: the switch, the name, the cadence, the next run, the last one's dot, ▶ and ⋯, under their names; the detail
+   opens below its line. */
+.pt-row.rt { --cols: 34px minmax(150px, 1.5fr) minmax(120px, 1fr) 112px minmax(130px, .8fr) 72px; grid-template-columns: var(--cols); grid-template-rows: 56px 0fr; gap: 0 14px; cursor: pointer; transition: grid-template-rows var(--motion) var(--ease-out); }
+.pt-row.rt.pt-heads { grid-template-rows: 40px; min-height: 40px; font-size: 13px; color: var(--dim); cursor: default; }
+.pt-row.rt > *:not(.pt-desc) { grid-row: 1; }
+.pt-row.rt :is(.pt-meta, .pt-num) { display: block; overflow: hidden; text-align: left; text-overflow: ellipsis; }
+.pt-row.rt.off .pt-name { color: var(--dim); }
+.pt-row.rt.open { grid-template-rows: 56px 1fr; }
+.pt-end { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); }
+@keyframes pt-pulse { 50% { opacity: .5; } }
+.pt-run { width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: var(--radius); background: none; color: var(--dim); transition: background var(--fade), color var(--fade); }
+.pt-run svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .pt-run:hover:not(:disabled) { background: var(--surface-alt); color: var(--ink); } }
+.pt-desc { grid-row: 2; grid-column: 2 / -1; min-height: 0; overflow: hidden; cursor: default; font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--quoted); }
+.pt-row.rt:not(.open) .pt-desc { visibility: hidden; }
+.pt-desc > div { padding: 0 0 var(--space-16); opacity: 0; transition: opacity var(--motion-fast); }
+.pt-row.rt.open .pt-desc > div { opacity: 1; }
+.pt-desc p { margin: 0 0 var(--space-14); max-width: 700px; }
+.pt-desc-acts { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.pt-desc-acts svg { width: 16px; height: 16px; }
+.pt-desc .routine-form { padding-top: var(--space-4); }
+
+.pt-skel-row { height: 56px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, transparent, var(--surface-alt) 30%, transparent 60%); animation: pt-pulse 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-row, .pt-row.rt, .pt-desc > div { transition: none; }
+  .pt-skel-art, .pt-skel-row { animation: none; }
+}
+
+/* A phone: the tools wrap, a row keeps its name and its state, the rest goes. */
+@container project-home (max-width: 899px) {
+  .pt-page { --edge: var(--gutter); }
+  .pt-bar { flex-wrap: wrap; padding: var(--space-10) var(--edge); }
+  .pt-bar > .find-field { order: -1; flex: 1 1 100%; }
+  .seg.pt-seg { max-width: calc(100% + 20px); margin: 0 -10px; }
+  .pt-seg button { height: 36px; }
+  .pt-note { flex-basis: 100%; }
+  .pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .pt-grid .home-art-th { height: 108px; }
+  .pt-row { grid-template-columns: 16px 20px minmax(0, 1fr) auto 28px; }
+  .pt-row > .pt-meta { display: none; }
+  .pt-row.tall { grid-template-columns: 28px minmax(0, 1fr) auto 28px; }
+  .pt-row.tall > .pt-meta, .pt-row.tall > .pt-acts { display: none; }
+  .pt-row.rt { grid-template-columns: 34px minmax(0, 1fr) auto auto; grid-template-rows: 24px 20px 0fr; gap: 2px 12px; padding: var(--space-12) var(--space-10); }
+  .pt-row.rt.open { grid-template-rows: 24px 20px 1fr; }
+  .pt-row.rt.pt-heads, .pt-row.rt > .pt-num { display: none; }
+  .pt-row.rt > .tgl { grid-row: 1 / 3; }
+  .pt-row.rt > .pt-name { grid-column: 2; }
+  .pt-row.rt > .pt-meta { grid-row: 2; grid-column: 2; }
+  .pt-row.rt > .routine-state { grid-column: 3; }
+  .pt-row.rt > .pt-end { grid-row: 1 / 3; grid-column: 4; }
+  .pt-row.rt .pt-run { display: none; }
+  .pt-row.rt .pt-desc { grid-row: 3; grid-column: 1 / -1; }
+  .pt-row.rt.open .pt-desc > div { padding-top: var(--space-12); }
+  .pt-desc-acts > button { flex: 1 0 auto; height: 42px; justify-content: center; }
+  .pt-desc-acts > button:first-child { flex-basis: 100%; }
+}
+
+/* Files (ProjectFiles.tsx): the crumbs and the filter in the tab's tools, one row per entry (a folder unfolds in place,
+   its rows indented), the open file beside them. */
+.pt-page .files { flex: none; min-height: 0; }
+.pt-page .files-crumbs { flex: none; display: flex; align-items: center; gap: var(--space-6); max-width: 40%; }
+.pt-page .files-crumbs ol { gap: 0; }
+.pt-page .files-crumbs li + li::before { content: '/'; padding: 0 var(--space-6); color: var(--dim); }
+.pt-page .files-crumbs button { height: auto; max-width: 180px; padding: 0; background: none; color: var(--secondary); font: var(--regular) 13px var(--text); }
+.pt-page .files-crumbs button[aria-current] { color: var(--ink); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .pt-page .files-crumbs button:hover { background: none; color: var(--ink); } }
+.files-crumb-end { color: var(--dim); font: var(--regular) 13px var(--text); }
+.pt-page .files-tree { overflow: visible; padding: 0; }
+.pt-page .files-body { align-items: start; }
+.pt-page .files.with-preview .files-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); }
+.pt-page .files.with-preview .files-tree { border-right: 0; }
+.pt-page .files-preview { position: sticky; top: 64px; max-height: calc(100vh - 160px); min-height: 320px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); overflow: hidden; }
+.pt-row.files-row { display: grid; cursor: pointer; }
+.pt-row.files-row .pt-chev svg { transition: transform var(--motion-fast) var(--ease-out); }
+.pt-row.files-row .pt-chev svg.unfolded { transform: rotate(90deg); }
+.pt-row.files-row.current { background: none; }
+.pt-row.files-row.on { background: var(--picked); border-radius: var(--radius); border-bottom-color: transparent; }
+.pt-row.files-row.read-only .pt-name { color: var(--secondary); }
+.pt-row.files-row .files-line { height: auto; padding: 0; gap: 0; }
+.pt-row.files-row .files-new { padding: 0; height: auto; }
+.pt-row .files-in { margin-left: var(--space-8); }
+.pt-page .files-tree > .files-new { display: grid; grid-template-columns: 16px 20px minmax(0, 1fr); gap: var(--space-10); min-height: var(--row-comfy); padding: 0 var(--space-8); border-bottom: 1px solid var(--line); }
+.pt-page .files-tree > .files-new svg { grid-column: 2; width: 16px; height: 16px; color: var(--dim); }
+.pt-page .files-sub { min-height: var(--row-comfy); border-bottom: 1px solid var(--line); }
+.pt-page .files-note { margin: 0 0 var(--space-8); }
+@container project-home (max-width: 899px) {
+  .pt-page .files-crumbs { max-width: 100%; }
+  .pt-page .files.with-preview .files-body { grid-template-columns: minmax(0, 1fr); }
+  .pt-page .files-preview { position: static; max-height: none; }
+}
+
+/* Settings (Projects.tsx in the home page, #1757; the mockup's .set, .set-h, .srow): the sections in the tools, then
+   one column of rows, a label 180 px wide, its value, its action on the right; a choice is its value and a chevron. */
+.pt-page .project-settings.project-body { display: block; max-width: 700px; margin: 0 auto; padding: 0; gap: 0; }
+.pt-page .project-settings > .pt-bar { margin-inline: calc(50% - 50cqw); }
+.pt-page .project-section { display: block; }
+.pt-page .setting-group { margin: 0; }
+.pt-page .setting-group > h3, .pt-page details.setting-group > summary { display: flex; align-items: baseline; gap: var(--space-8); margin: 36px 0 0; padding-bottom: var(--space-10); border-bottom: 1px solid var(--line-strong); font: 600 15px var(--text); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.pt-page .project-section > .setting-group:first-child > h3 { margin-top: var(--space-32); }
+.pt-page .setting-group > h3 small, .pt-page .project-section-note { font: var(--regular) 13px var(--text); color: var(--dim); }
+.pt-page .setting-group > .hint { margin: 0; padding: var(--space-8) 0; font-size: 13px; color: var(--dim); }
+.srow { display: flex; align-items: center; gap: var(--space-12); min-height: 52px; border-bottom: 1px solid var(--line); font: var(--regular) 14px var(--text); color: var(--ink); flex-wrap: wrap; }
+.s-k { width: 180px; flex: none; font-weight: 500; }
+.srow.with-logo .s-k { width: 148px; }
+.s-v { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-v code { font: var(--regular) 14px var(--text); font-variant-numeric: tabular-nums; background: none; padding: 0; color: var(--ink); }
+.srow.empty .s-v { color: var(--dim); }
+.s-logo { width: 24px; height: 24px; flex: none; display: grid; place-items: center; margin-right: -4px; border-radius: var(--radius); background: var(--surface-alt); color: var(--secondary); }
+.s-logo svg { width: 14px; height: 14px; }
+.s-input { flex: 1; height: 28px; margin-left: calc(-1 * var(--space-8)); padding: 0 var(--space-8); border-radius: var(--radius); background: var(--surface-alt); color: var(--ink); font: var(--regular) 13px var(--text); }
+.s-icon { display: inline-flex; align-items: center; gap: var(--space-10); }
+.srow > .project-icons { flex: 0 0 100%; max-width: none; margin: var(--space-4) 0 var(--space-14); }
+.srow .pt-sm svg { width: 14px; height: 14px; }
+.s-items { display: flex; align-items: center; gap: var(--space-6); min-width: 0; overflow: hidden; }
+.s-item { display: inline-flex; align-items: center; gap: var(--space-6); flex: none; white-space: nowrap; }
+.s-item + .s-item::before { content: '·'; color: var(--dim); margin-right: var(--space-2); }
+.s-item.missing { opacity: .7; }
+.s-item .project-card-remove { width: 20px; height: 20px; padding: 0; justify-content: center; opacity: 0; background: none; color: var(--dim); }
+.srow:hover .s-item .project-card-remove, .s-item .project-card-remove:focus-visible { opacity: 1; }
+.pt-page .project-cards.s-resources { display: block; margin: 0; }
+.s-picker { padding: var(--space-8) 0 var(--space-12); border-bottom: 1px solid var(--line); }
+.s-picker .project-picker { max-width: 520px; }
+
+/* A field of the settings (SettingsParts.tsx Field) as a row: its label, its control drawn as its value (a choice with
+   a chevron, a text that shows its field on hover and focus), its save mark. */
+.pt-page .setting-group > .form { display: block; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.pt-page .setting-group > .form > label:not(.check-row) { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-12); min-height: 52px; padding: var(--space-6) 0; border-top: 0; border-bottom: 1px solid var(--line); font: var(--regular) 14px var(--text); color: var(--ink); }
+.pt-page .setting-group > .form > label:not(.check-row) > .field-label { color: var(--ink); font: 500 14px var(--text); }
+.pt-page .setting-group > .form > label:not(.check-row) > :is(input, select) { justify-self: start; max-width: 100%; height: var(--control); margin-left: calc(-1 * var(--space-10)); padding: 0 var(--space-10); border: 0; border-radius: var(--radius); background-color: transparent; box-shadow: none; color: var(--quoted); font: var(--regular) 14px var(--text); }
+.pt-page .setting-group > .form > label:not(.check-row) > select { width: auto; min-width: 0; padding-right: 28px; background-position: right 8px center; }
+.pt-page .setting-group > .form > label:not(.check-row) > input { width: 100%; }
+@media (hover: hover) and (pointer: fine) { .pt-page .setting-group > .form > label:not(.check-row) > :is(input, select):hover { background-color: var(--hover); } }
+.pt-page .setting-group > .form > label:not(.check-row) > :is(input, select):focus { background-color: var(--surface-alt); box-shadow: var(--ring-focus); }
+.pt-page .setting-group > .form > label:not(.check-row) > textarea { grid-column: 2 / -1; }
+.pt-page .setting-group > .form > label:not(.check-row) > .field-mark { grid-column: 3; }
+.pt-page .setting-group > .form > label:not(.check-row) > :not(.field-label, input, select, textarea, .field-mark) { grid-column: 2 / -1; }
+.pt-page .setting-group > .form > label.check-row { padding: var(--space-10) 0; border-bottom: 1px solid var(--line); }
+.pt-page details.setting-group > summary { cursor: pointer; list-style: none; color: var(--secondary); }
+.pt-page details.setting-group[open] > summary { color: var(--ink); }
+.pt-page .danger-group .danger-zone { display: flex; align-items: center; gap: var(--space-12); min-height: var(--row-comfy); border-bottom: 1px solid var(--line); }
+.pt-page .danger-group .danger-zone p { flex: 1; margin: 0; color: var(--secondary); font: var(--regular) 13px var(--text); }
+@container project-home (max-width: 899px) {
+  .s-k, .srow.with-logo .s-k { width: 120px; }
+  .pt-page .setting-group > .form > label:not(.check-row) { grid-template-columns: minmax(0, 1fr); }
+  .pt-page .setting-group > .form > label:not(.check-row) > :is(input, select) { margin-left: 0; padding-left: 0; }
+}

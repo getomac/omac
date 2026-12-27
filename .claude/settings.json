@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tests/run.sh:*)",
+      "Bash(python3 tests/serve_test.py:*)",
+      "Bash(tests/scan.sh:*)",
+      "Bash(tests/serve/trial.sh:*)",
+      "Bash(bash -n:*)",
+      "Bash(shellcheck:*)",
+      "Bash(node --check:*)",
+      "Bash(python3 -m py_compile:*)",
+      "Bash(npm run check:*)",
+      "Bash(npm run build:*)",
+      "Bash(node --test:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(cut:*)",
+      "Bash(jq:*)"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+== first transcript
+kind	key	project	first	last	count	evidence	status
+agent-error	omac report: --status done|blocked|needs_review	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies
+agent-error	omac report: --status done|blocked|needs_review	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies --all
+agent-error	omac report: --status done|blocked|needs_review	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- status 0
+== first transcript again
+kind	key	project	first	last	count	evidence	status
+agent-error	omac report: --status done|blocked|needs_review	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies
+agent-error	omac report: --status done|blocked|needs_review	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies --all
+agent-error	omac report: --status done|blocked|needs_review	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	100	1	<home>/first.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- status 0
+== every transcript
+kind	key	project	first	last	count	evidence	status
+agent-error	omac report: --status done|blocked|needs_review	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies
+agent-error	omac report: --status done|blocked|needs_review	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies --all
+agent-error	omac report: --status done|blocked|needs_review	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- status 0
+== a transcript that grew
+kind	key	project	first	last	count	evidence	status
+agent-error	omac report: --status done|blocked|needs_review	shop	100	400	3	<home>/second.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies
+agent-error	omac report: --status done|blocked|needs_review	shop	100	400	3	<home>/second.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- omac anomalies --all
+agent-error	omac report: --status done|blocked|needs_review	shop	100	400	3	<home>/second.jsonl at 2026-10-22T12:28:52.500Z: omac report: --status done|blocked|needs_review	open
+agent-error	omac report: not delivered: Could not push …-push-refuse:  ! [remote rejected] HEAD -> …-push-refuse (failed)	shop	100	300	2	<home>/second.jsonl at 2026-10-22T12:35:10.100Z: Reported (done). | omac report: not delivered: Could not push 1033-push-refuse:  ! [remote rejected] HEAD -> 1033-push-refuse (failed)	open
+-- status 0

@@ -1,0 +1,26 @@
+/* A project's connectors by metier (ProjectConnectors.tsx, #1517): one line per metier, its switches opening under it. */
+.project-connectors { container-type: inline-size; list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--outline-card); }
+.project-connectors > li + li { border-top: 1px solid var(--line); }
+.project-connectors-row {
+  width: 100%; height: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-12);
+  padding: var(--space-10) var(--space-14); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .project-connectors-row:hover { background: var(--hover); } }
+.project-connectors-name { min-width: 0; }
+.project-connectors-name b { display: block; font-weight: 500; }
+.project-connectors-name small { display: block; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-connectors-diff { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent-text); font-size: 12px; }
+.project-connectors-count { color: var(--dim); font-size: 12px; text-align: right; white-space: nowrap; }
+.project-connectors-lines { display: flex; flex-direction: column; padding: var(--space-4) var(--space-14) var(--space-10); border-top: 1px dashed var(--line); }
+.project-connectors-lines .check-row + .check-row { border-top: 1px solid var(--line); }
+.project-connectors-lines .check-row { min-width: 0; overflow-wrap: anywhere; }
+.metier-mark.accent { color: var(--accent-text); }
+@container (max-width: 520px) {
+  .project-connectors-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .project-connectors-diff { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+}
+
+/* A workspace's connectors by metier (WorkspaceConnectors.tsx, #1684), under its projects in Settings › Workspaces. */
+.workspace-panel .workspace-connectors { margin-top: var(--space-16); }
+.workspace-panel .workspace-connectors h4 { margin: 0 0 var(--space-4); font: var(--label); color: var(--dim); }
+.workspace-panel .workspace-connectors .hint { margin: 0 0 var(--space-8); }

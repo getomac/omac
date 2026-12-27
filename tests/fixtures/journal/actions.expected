@@ -1,0 +1,24 @@
+== --source action
+1290	action	blog	failed	clean 7-x: took 90 s	/home/tester/.omac/worktrees/blog/7-x · action cccc3333, exit 1	cockpit
+1100	action	shop	done	push 12-fix: took 0.4 s	/home/tester/.omac/worktrees/shop/12-fix · action bbbb2222, exit 0	cockpit
+1004	action	shop	done	merge #12: took 4.2 s, follow-ups 41 s	/work/shop#12 · action aaaa1111, exit 0	cockpit
+-- status 0
+== --source action --project blog --json
+[
+  {
+    "ts": 1290,
+    "source": "action",
+    "project": "blog",
+    "kind": "failed",
+    "summary": "clean 7-x: took 90 s",
+    "detail": "/home/tester/.omac/worktrees/blog/7-x · action cccc3333, exit 1",
+    "origin": "cockpit"
+  }
+]
+-- status 0
+aaaa1111	1030
+aaaa1111	1041
+cccc3333	1500
+== --source sent
+1500	sent	shop	send_from_a_board	typed in the composer	typed in the composer · session: shop-12 · action: dddd4444	cockpit
+-- status 0

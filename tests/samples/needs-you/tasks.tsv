@@ -1,0 +1,14 @@
+stage	project	root	path	branch	issue	title	agent	agent_status	since	pr	ci	asks	orchestrator	held	source	attention	attention_actor	attention_ack
+toi	shop	/w/shop	/w/shop	main	-	-	shop-main	done	100	-	-	-	1	-	-	finished	you	look
+toi	blog	/w/blog	/w/blog	main	-	-	blog-main	done	100	-	-	Which logo?	1	-	-	question	you	answer
+main	shop	/w/shop	/w/shop-b	main	-	-	shop-b	done	100	-	-	-	1	-	-	-	-	-
+toi	shop	/w/shop	/w/shop/1	1-plan	1	Plan	shop-1	blocked	100	-	-	-	-	-	screen	plan	you	answer
+merge	shop	/w/shop	/w/shop/2	2-auto	2	Auto	shop-2	done	100	12	pass	-	-	-	-	merge	loop	look
+merge	shop	/w/shop	/w/shop/3	3-merge	3	Merge	shop-3	done	100	13	pass	-	-	-	-	merge	you	look
+toi	shop	/w/shop	/w/shop/4	4-seen	4	Seen	shop-4	done	100	-	-	-	-	-	-	-	-	-
+toi	shop	/w/shop	/w/shop/5	5-busy	5	Busy	shop-5	done	100	-	-	-	-	-	-	finished	you	look
+working	shop	/w/shop	/w/shop/6	6-report	6	Report	shop-6	working	100	-	-	Ship it?	-	-	report	report	you	answer
+review	shop	/w/shop	/w/shop/7	7-review	7	Review	shop-7	done	100	17	pass	-	-	-	-	review	you	look
+review	shop	/w/shop	/w/shop/8	8-ci	8	CI	shop-8	done	100	18	pending	-	-	-	-	-	-	-
+cleanup	shop	/w/shop	/w/shop/9	9-gone	9	Gone	shop-9	done	100	-	-	-	-	-	-	-	-	-
+parked	shop	/w/shop	/w/shop/10	10-parked	10	Parked	shop-10	done	100	-	-	-	-	parked	-	-	-	-

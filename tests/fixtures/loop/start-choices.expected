@@ -1,0 +1,22 @@
+> start 1 --parallel 1 --agent claude --mode code --env local
+Loop started on #1 (up to 1 at once, merge: you, agent: claude, mode: code, env: local)
+> tick
+  start #1 env=local agent=claude mode=code
+= Loop proj
+= #1 first: working
+> stop
+Loop stopped: nothing new starts, agents in flight keep running
+> clear
+Loop cleared
+> start 2 --parallel 1
+Loop started on #2 (up to 1 at once, merge: you)
+> tick
+  start #2
+= Loop proj
+= #2 second: working
+> start 3 --agent nobody
+Unknown agent nobody for proj
+> start 3 --env staging
+Unknown environment staging for proj
+> start 3 --agent "two words"
+agent, mode, env: a word each

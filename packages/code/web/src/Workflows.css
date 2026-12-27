@@ -1,0 +1,6 @@
+.workflows-fields { max-height: min(60vh, 520px); overflow-y: auto; padding-bottom: var(--space-4); }
+.workflows-fields select, .workflows-fields input[type="text"], .workflows-fields input:not([type]) { width: 100%; }
+.workflows-summary { margin: 0; padding: var(--space-12) var(--space-16) 0; display: grid; grid-template-columns: max-content 1fr; gap: var(--space-4) var(--space-12); font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); }
+.workflows-summary dt { color: var(--dim); font: var(--regular) 12px/var(--leading-long) var(--meta); }
+.workflows-summary dd { margin: 0; overflow-wrap: anywhere; }
+.workflows-prod { color: var(--warn-text); }

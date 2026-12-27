@@ -1,0 +1,9 @@
+# A project with CI: its own PR red, its agent stopped, no loop: yours (toi), for its CI.
+agent: -
+pr: 7
+mine: 1
+mergeable: mergeable
+ci: fail
+mergeok: ci_fail
+ahead: 3
+upstream: 0

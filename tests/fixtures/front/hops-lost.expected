@@ -1,0 +1,4 @@
+dev: export TURBO_ENV_MODE=loose; export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<machine>.ts.net; npm start
+KO   tailnet    tailscale: port 13001 is not served (tailscale serve --http=13001: Access denied: serve config denied)
+                → omac serves it again within a minute; else as the admin: sudo ./install.sh --shared-vps (installs /usr/local/sbin/omac-tailscale-serve and its sudoers rule, docs/ARCHITECTURE.md « VPS partagé »)
+down: tailnet

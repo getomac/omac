@@ -1,0 +1,14 @@
+/* A proposal opened in the Inbox (Proposals.tsx), under the reader's head: why it is proposed, then its buttons. */
+.proposal { display: flex; flex-direction: column; gap: var(--space-16); }
+.proposal-reason { margin: 0; font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--ink); }
+.proposal-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.proposal-actions button { min-height: var(--control); justify-content: center; }
+/* Later has no fill of its own: a hairline keeps it a button beside the others. */
+.proposal-actions button.ghost { border: 1px solid var(--line); }
+@media (max-width: 899px) {
+  /* One row of equal columns, one height: the buttons line up whatever their words. */
+  .proposal-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  /* Four buttons (an action, Put in Next, Close, Later) would not fit one row: two rows of two, still equal. */
+  .proposal-actions:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proposal-actions button { min-height: 44px; padding-inline: var(--space-6); white-space: nowrap; }
+}

@@ -1,0 +1,9 @@
+worktree 1-issue
+worktree 2-issue
+proof 1-issue
+proof 2-issue
+run project_worktree_drop WORK/1-issue
+ls proof
+ls agents
+ls transcripts
+ls activity

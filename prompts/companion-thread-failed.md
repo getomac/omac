@@ -1,0 +1,1 @@
+The fork of the thread « {thread} » could not start, three times: the thread is closed and the message above comes back to your main conversation. Answer it here; the user's next message in that thread tries a fork again.

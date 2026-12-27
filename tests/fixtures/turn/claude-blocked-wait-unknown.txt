@@ -1,0 +1,5 @@
+# A blocked agent whose kind no hook wrote: blocked, as before #1357.
+agent: blocked
+turn: 1760900600
+since: 1760900600
+ahead: 1

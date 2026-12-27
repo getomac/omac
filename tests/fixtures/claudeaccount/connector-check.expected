@@ -1,0 +1,20 @@
+claude.ai Slack: https://slack.example - ✓ Connected\nclaude.ai Gmail: https://gmail.example - ✓ Connected
+  connected, kept: claude.ai Slack,claude.ai Gmail
+claude.ai Gmail: https://gmail.example - ! Needs authentication
+  absent, kept: claude.ai Gmail
+claude.ai Slack: https://slack.example - ✓ Connected
+  absent, kept: claude.ai Slack
+No MCP servers configured. Use `claude mcp add` to add a server.
+  absent, kept: claude.ai Docs
+claude.ai Gmail: https://gmail.example - ✗ Failed to connect
+  unknown, kept: claude.ai Gmail
+(no answer)
+  unknown, kept: claude.ai Docs
+several at once, asked once
+  Linear	connected	Linear
+  Atlassian	connected	Atlassian Rovo
+  Jira	absent	
+  Notion	unknown	Notion
+  Linear	absent	Linear
+  Atlassian	connected	Atlassian Rovo
+  no answer: none is said connected

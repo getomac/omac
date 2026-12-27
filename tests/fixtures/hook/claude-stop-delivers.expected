@@ -1,0 +1,35 @@
+== a clean worktree: nothing to deliver, no request
+stop -> (nothing)
+status: done
+(no request)
+== work left in the worktree: a request with the epoch of your last message
+stop -> (nothing)
+status: done
+~/wt	1000
+== committed work the base lacks: asked too
+stop -> (nothing)
+~/wt	1000
+== a stream bridge's Stop asks nothing itself (its finished comes after its done)
+stop stream -> (nothing)
+(no request)
+== the main checkout is not delivered
+stop -> (nothing)
+(no request)
+== REPORT_DELIVER=off: no request
+stop -> (nothing)
+(no request)
+== a turn that ends with done and no payload: the worktree is the one of the agent's session
+done -> (nothing)
+status: done
+~/wt	1000
+== a stream bridge's turn that ended (finished, once it wrote done): the request, as the terminal's Stop
+finished -> (nothing)
+status: done
+~/wt	1000
+== the bridge's finished on an agent at work again, or on background work still running: no request
+finished -> (nothing)
+status: working
+(no request)
+finished -> (nothing)
+status: done
+(no request)

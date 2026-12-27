@@ -1,0 +1,46 @@
+/* A task dragged onto a thread in the project's panel (TaskDrag.tsx, #2040, docs/mockups/fil-pilote.html), or a thread to
+   another place of the list (#2073). */
+.tt-drag { display: contents; }
+.tt-drag.on [data-drop] { border-radius: var(--radius-row); transition: background var(--motion-fast), box-shadow var(--motion-fast); }
+.tt-drag.on :is(.tt > li, .tt-apart)[data-drop] { margin: 0 calc(-1 * var(--space-4)); padding: 0 var(--space-4); }
+.tt-hint { display: none; flex: none; margin-left: auto; font: 500 12px var(--text); color: var(--accent-text); }
+.tt-apart.empty { display: none; }
+:is(.tt-apart, .tt-dim-group) > .sp-group > .sp-lab.sp-lab { margin-top: var(--space-10); }
+.tt-apart-none { display: flex; align-items: center; min-height: 35px; margin: 0; padding: 0 var(--space-8); border-radius: var(--radius-switch); box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 13px; color: var(--dim); }
+
+.tt-drag[data-dragging="held"] .tt-apart.empty { display: block; }
+.tt-drag[data-dragging] :is(.tt-dim, .tt > li:not([data-drop])) { opacity: .38; }
+.tt-dim, .tt-drag .tt > li { transition: opacity var(--motion-fast); }
+.tt-dim-group { display: contents; }
+.tt-drag[data-dragging] .tt-dim-group > * { opacity: .38; }
+.tt-drag [data-lifted] { opacity: .32; }
+/* Nothing answers the hover while a task is held, but its targets. */
+.tt-drag[data-dragging] :is(.tt-end, .give-more) { display: none; }
+.tt-drag[data-dragging] .tt-item.closable:hover .sp-n { visibility: visible; }
+@media (hover: hover) and (pointer: fine) { .tt-drag[data-dragging] .sp-row:not(.on):hover { background: none; } }
+.tt-drag [data-drop][data-over] { background: var(--accent-tint); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); }
+.tt-drag [data-over] .tt-hint { display: block; }
+.tt-drag [data-over] :is(kbd, .tt-item > .sp-row > .sp-n) { display: none; }
+.tt-drag [data-over] > .icon, .tt-drag [data-over] > .tt-item > .sp-row > .icon { color: var(--accent-text); }
+.tt-drag [data-over] > .tt-item > .sp-row { color: var(--ink); }
+.tt-drag [data-over] .tt-apart-none { box-shadow: none; color: var(--accent-text); }
+
+/* A thread held: a line where it would go, between two others that stay as they are. */
+.tt-drag .tt > li[data-move] { position: relative; }
+.tt-drag[data-sorting] :is(.tt-dim, .sp-new, .tt-apart, .tt-dim-group > *, .tt > li:not([data-move])) { opacity: .38; }
+.tt-drag[data-sorting] :is(.tt-end, .give-more) { display: none; }
+.tt-drag[data-sorting] .tt-item.closable:hover .sp-n { visibility: visible; }
+@media (hover: hover) and (pointer: fine) { .tt-drag[data-sorting] .sp-row:not(.on):hover { background: none; } }
+.tt > li[data-insert]::before { content: ""; position: absolute; z-index: 1; top: -1px; left: var(--space-4); right: var(--space-4); height: 2px; background: var(--accent); pointer-events: none; }
+.tt > li[data-insert="after"]::before { top: auto; bottom: -1px; }
+
+body.tt-grabbing, body.tt-grabbing * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.tt-ghost {
+  position: fixed; z-index: 70; top: 0; left: 0; display: flex; align-items: center; gap: var(--space-8); max-width: 270px; height: 36px; padding: 0 var(--space-12); border-radius: var(--radius-row);
+  background: var(--hover); box-shadow: var(--float); color: var(--ink); font: var(--regular) 13px var(--text); pointer-events: none; will-change: transform;
+}
+.tt-ghost .dot { flex: none; width: 6px; height: 6px; margin: 0; }
+.tt-ghost .sp-state { flex: none; }
+:is(.tt-task, .tt > li)[data-posed] { border-radius: var(--radius-switch); animation: tt-posed 1.1s var(--ease-out); }
+@keyframes tt-posed { from { background: rgba(var(--accent-rgb), .22); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .tt-drag.on [data-drop], .tt-dim, .tt-drag .tt > li { transition: none; } :is(.tt-task, .tt > li)[data-posed] { animation-duration: 1ms; } }

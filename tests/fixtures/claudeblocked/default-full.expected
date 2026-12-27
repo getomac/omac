@@ -1,0 +1,14 @@
+claude
+claude-perso	~/.claude-perso
+claude shop: name=Claude Code label=Session (5-hour) percent=96
+start shop: claude
+claude perso:
+start perso: claude
+claude blog: name=Claude Code label=Session (5-hour) percent=96
+start blog: claude
+queue pool calls: 0
+queue shop: name=Claude Code label=Session (5-hour) percent=96
+queue perso: -
+queue blog: name=Claude Code label=Session (5-hour) percent=96
+queue -: name=Claude Code label=Session (5-hour) percent=96
+any: name=Claude Code label=Session (5-hour) percent=96

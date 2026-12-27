@@ -1,0 +1,5 @@
+--- prints
+Could not clone account/test-to-drop: ERROR: Repository not found.
+exit: 1
+--- gh
+gh repo clone https://github.com/account/test-to-drop ~/Dev/test-to-drop -- -q

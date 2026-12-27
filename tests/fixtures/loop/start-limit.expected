@@ -1,0 +1,15 @@
+> start 1 2 3 --parallel 2
+Loop started on #1 #2 #3 (up to 2 at once, merge: you)
+> tick
+  start #1
+  start #2
+= Loop proj
+= #1 first: working
+= #2 second: working
+= #3 third: queued
+> task 1 stage=working agent_status=working
+> tick
+= Loop proj
+= #1 first: working
+= #2 second: working
+= #3 third: queued

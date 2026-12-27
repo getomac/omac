@@ -1,0 +1,18 @@
+# tests/run.sh reports a folder over OMAC_TEST_FOLDER_BUDGET seconds (20) and a fixture over
+# OMAC_TEST_FIXTURE_BUDGET seconds (2) unless it is listed here. One line each:
+#   NAME SECONDS reason (issue)
+# NAME is a folder (loop/), a fixture (loop/start-background.txt) or a whole-repo check (check:i18n);
+# SECONDS is the longest time tolerated; the report warns again above it.
+
+# loop/ measured on the VPS with OMAC_TEST_JOBS=4 on 2026-12-01: 56 s, 9 s for the slowest fixture (357 s and 170 s
+# before #1493). One node serves a fixture's Core and the pass's actions run in the fixture's shell (tests/loop-core.ts);
+# the decisions are tested on decide (packages/code/core/loop.test.ts), the fixtures keep the wiring, one scenario each.
+# Since #1498 a fixture's omac.db is a copy of the run's first one, migrated once, and held open (no WAL checkpoint, so
+# no wait for the disk, at each write); its pass's modules load while the fixture starts; the tick forks less. Wall
+# times on a worker with CPU steal vary threefold from one hour to the next: compare against main on the same machine.
+loop/ 60 a node per fixture, about 75 forks of the fixture's shell per tick (#1493)
+loop/* 10 same, per scenario (#1493)
+qa/ 120 the run and verdict fixtures start node several times (#949)
+qa/* 10 same, per fixture (#949)
+anomaly/ 80 every raise and every status writes through node (#949)
+anomaly/* 20 same, per fixture (#949)

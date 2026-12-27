@@ -1,0 +1,6 @@
+report: blocked
+source: report
+asks: Keep the report in tasks.tsv or read report.json from the page?
+stage: toi
+needs: you (report)
+state: asks: Keep the report in tasks.tsv or read report.json from the page?

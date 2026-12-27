@@ -1,0 +1,8 @@
+== a new thread, then the same thread back on its own conversation
+rc 0 {"ok":true,"result":{"tmux":"repo-t3fa9c"}}
+rc 0 {"ok":true,"result":{"tmux":"repo-t3fa9c"}}
+== refused or failed
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 2 {"ok":false,"error":"invalid thread: ../x"}
+rc 2 {"ok":false,"error":"invalid session: a;b"}
+rc 1 {"ok":false,"error":"repo's companion has no conversation to fork yet"}

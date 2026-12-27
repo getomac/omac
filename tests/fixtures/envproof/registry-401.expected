@@ -1,0 +1,11 @@
+exit 0 
+{
+  "ok": false,
+  "package": "@acme/ui",
+  "reason": "registry_refused",
+  "registry": "npm.pkg.github.com",
+  "status": 401
+}
+timed: true
+left: 0 checkout, 0 file, 0 process, 0 port
+repo: 0 change

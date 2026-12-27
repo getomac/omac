@@ -1,0 +1,33 @@
+/* The thread open in the page's bar (ThreadBar.tsx, #2033): its switch, its state's pill, its tools, its menu. */
+/* On its own tray, unlike the other switches (the mockup's .swf): it changes the whole centre of the page. */
+:is(.home-bar, .home-views) .seg-switch { flex: none; padding: var(--space-2); border-radius: var(--radius-row); background: rgba(var(--ink-rgb), .05); }
+:is(.home-bar, .home-views) .seg-switch button { height: 28px; }
+:is(.home-bar, .home-views) .seg-switch button.on { background: var(--hover); }
+.thb-pill { flex: 0 1 auto; min-width: 0; }
+.thb-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thb-pill .dot.rest { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dim); }
+.thb-tools { display: flex; align-items: center; gap: var(--space-8); flex: none; min-width: 0; max-width: 60%; }
+.thb-tool, .thb-tools .listen-auto {
+  position: relative; display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius); background: none; box-shadow: none; color: var(--icon);
+}
+.thb-tools .listen-auto .icon, .thb-tool .icon { font-size: 18px; }
+.thb-tools .listen-auto.on { background: var(--accent-tint); color: var(--accent-text); }
+.thb-tool.on { background: var(--hover); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .thb-tool:hover, .thb-tools .listen-auto:not(.on):hover { background: var(--hover); color: var(--ink); } }
+.more-menu.thb-menu { width: 260px; max-width: calc(100vw - 16px); }
+.thb-menu > p { margin: 0 0 var(--space-4); padding: var(--space-8) var(--space-10); border-bottom: 1px solid var(--line); font: var(--regular) 12px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); }
+.more-menu.thb-menu button { min-height: 36px; font: var(--regular) 14px var(--text); color: var(--quoted); }
+.thb-menu button .icon { flex: none; font-size: 16px; }
+.thb-menu button small { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.more-menu.thb-menu button:focus-visible { outline-offset: -2px; }
+/* A phone: the switch on the whole width under the bar, the tools a thumb's size. */
+.home-views { flex: none; display: flex; padding: var(--space-8) var(--space-16); border-bottom: 1px solid var(--line); }
+.home-views .seg-switch { flex: 1; }
+.home-views .seg-switch button { flex: 1; justify-content: center; height: 36px; }
+.home-bar.narrow > h1 { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.home-bar.narrow .thb-tools { gap: 0; }
+.home-bar.narrow :is(.thb-tool, .listen-auto) { width: 36px; height: 44px; }
+.home-bar.narrow .home-burger { width: 40px; }
+@media (max-width: 899px) { .more-menu.thb-menu button { min-height: 44px; } }
+/* Little room beside the panel: the project's name leaves the bar, the panel says it. */
+@container project-home (max-width: 719px) { .home-bar.threaded:not(.narrow) :is(.home-crumb, .home-crumb-sep) { display: none; } }

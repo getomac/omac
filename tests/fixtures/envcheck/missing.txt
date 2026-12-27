@@ -1,0 +1,21 @@
+# ax-perso (#1208): a variable compose needs is missing from the .env, a library is not on the worker, a registry has no
+# login, a service of the worktree's stack is down or unhealthy; then all of it in place.
+yml 'version: 1
+compose:
+  services:
+    db: { mode: shared }
+    app: { mode: per-worktree }
+    worker: { mode: per-worktree }
+system: { bins: [php, composer], libs: [libatomic.so.1], images_login: [ghcr.io] }
+'
+WARNINGS='time="2026-11-21T10:00:00Z" level=warning msg="The \"MYSQL_ROOT_PASSWORD\" variable is not set. Defaulting to a blank string."'
+BINS="php"
+LIBS="	libc.so.6 (libc6,x86-64) => /lib/x86_64-linux-gnu/libc.so.6"
+SERVICES="worker running unhealthy"
+echo "== on a fresh worker"
+check
+echo "== everything in place"
+WARNINGS=""; BINS="php composer"; LIBS="	libatomic.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libatomic.so.1"
+AUTHS='{"auths":{"ghcr.io":{}}}'
+SERVICES=$'app running none\nworker running healthy'
+check

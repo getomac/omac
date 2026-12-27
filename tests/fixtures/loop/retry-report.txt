@@ -1,0 +1,12 @@
+# omac loop retry on a task that needs its report sends its agent a turn to finish or report (#1278), instead of waiting for a turn that never comes and ending stalled.
+start 1
+row 1 step=working
+time +100
+task 1 stage=toi agent_status=done report=none since=1100 ahead=0 dirty=0
+time +60
+tick
+retry 1
+tick
+time +400
+task 1 agent_status=done report=needs_review since=1500 ahead=1
+tick

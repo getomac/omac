@@ -1,0 +1,9 @@
+# The project's checks run by the Core after the pull: failing, the issue needs checks; retry pulls and checks again.
+start 1 2 --parallel 1 --merge
+row 1 step=merged pr=7
+task 1 stage=cleanup agent_status=done pr=-
+world CHECKS_RC=1
+tick
+world CHECKS_RC=0
+retry 1
+tick

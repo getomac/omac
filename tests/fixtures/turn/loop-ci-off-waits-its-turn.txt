@@ -1,0 +1,13 @@
+# A dependent loop's task waiting for the one before it to merge, in a project without CI, its checks
+# red (#1241): ready to merge, and the loop merges it, never yours.
+agent: -
+pr: 7
+mine: 1
+mergeable: mergeable
+ci: fail
+mergeok: ci_fail
+ahead: 3
+upstream: 0
+cioff: 1
+loop: ready
+loopmerge: auto

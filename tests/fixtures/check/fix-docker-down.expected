@@ -1,0 +1,13 @@
+fix: back: Docker, then docker compose up -d in <repo>, then its database, log <state>/dev-logs/stack-shop.log
+fix: back: Docker is not running: open Docker Desktop
+fix: back failed, trying once more
+fix: back: Docker, then docker compose up -d in <repo>, then its database, log <state>/dev-logs/stack-shop.log
+fix: back: Docker is not running: open Docker Desktop
+omac check — shop, env local
+KO   docker     down
+Down: docker
+Not fixed:
+  back: Docker is not running: open Docker Desktop
+
+docker log: <state>/dev-logs/stack-shop.log (empty or missing)
+exit 1

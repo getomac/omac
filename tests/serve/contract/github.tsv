@@ -1,0 +1,3 @@
+project	root	repo	user	updated	error
+cockpit	@WORK@/project	acme/cockpit	-	@AGO30@	-
+blog	@WORK@/blog	acme/blog	alice	@AGO900@	Could not resolve to a Repository with the name 'acme/blog'.

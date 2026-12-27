@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "query": "from:<@U0ME00001>",
+  "messages": {
+    "total": 1,
+    "matches": [
+      { "type": "message", "channel": { "id": "C0CHAN002", "name": "dev", "is_private": false }, "user": "U0ME00001", "username": "me", "ts": "1764500100.000200", "text": "je regarde la prod", "permalink": "https://agency.slack.com/archives/C0CHAN002/p1764500100000200?thread_ts=1764500000.000100&cid=C0CHAN002" }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+ "targets": [
+  {
+   "root": "@ROOT",
+   "label": "proj",
+   "repo": "acme/proj"
+  }
+ ],
+ "response": {
+  "data": {
+   "r0": {
+    "open": {
+     "nodes": [
+      {
+       "number": 91,
+       "title": "PR for 15-red",
+       "headRefName": "15-red",
+       "reviewDecision": "APPROVED",
+       "mergeable": "MERGEABLE",
+       "isDraft": false,
+       "url": "https://example.invalid/pull/91",
+       "isCrossRepository": false,
+       "headRefOid": "@HEAD",
+       "author": {
+        "login": "alice"
+       },
+       "reviewRequests": {
+        "nodes": []
+       },
+       "commits": {
+        "nodes": [
+         {
+          "commit": {
+           "statusCheckRollup": {
+            "contexts": {
+             "checkRunCountsByState": [
+              {
+               "state": "FAILURE",
+               "count": 1
+              },
+              {
+               "state": "SUCCESS",
+               "count": 4
+              }
+             ],
+             "statusContextCountsByState": []
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "recent": {
+     "nodes": []
+    },
+    "issues": {
+     "nodes": [],
+     "pageInfo": {
+      "hasNextPage": false,
+      "endCursor": null
+     }
+    }
+   }
+  }
+ }
+}

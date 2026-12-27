@@ -1,0 +1,25 @@
+> main; maintask
+> wt a; wt b
+> task a review 100 - a-a
+> task b review 100 - a-b
+> stack
+> stacklog 100
+> clock 100000
+> tick
+  agent stopped: a-a
+  front stopped: s-a
+  agent stopped: a-b
+  front stopped: s-b
+  docker: stop acme
+  asleep: task(<home>/a) task(<home>/b) stack(<home>/acme) 
+> send a "hello"
+  stack up
+  project_open a (the conversation resumes, the front starts)
+  asleep: task(<home>/b) 
+  starting: <home>/a 
+> clock 100100
+> tick
+  asleep: task(<home>/b) 
+> wake b
+  project_open b (the conversation resumes, the front starts)
+  asleep: 

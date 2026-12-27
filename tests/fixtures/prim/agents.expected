@@ -1,0 +1,86 @@
+== worktree-remove
+rc 2 {"ok":false,"error":"it has uncommitted changes"}
+rc 0 {"ok":true,"result":{}}
+rc 0 {"ok":true,"result":{"already":true}}
+rc 2 {"ok":false,"error":"force: empty or force"}
+rc 0 {"ok":true,"result":{"already":true}}
+== agent-send
+rc 0 {"ok":true,"result":{}}
+rc 2 {"ok":false,"error":"gone is gone"}
+rc 2 {"ok":false,"error":"nothing to send"}
+sent to alive: Run the tests
+== agent-answer
+rc 0 {"ok":true,"result":{}}
+rc 0 {"ok":true,"result":{}}
+rc 2 {"ok":false,"error":"gone is gone"}
+rc 2 {"ok":false,"error":"key or plan: press"}
+rc 2 {"ok":false,"error":"no key"}
+rc 2 {"ok":false,"error":"not a key: 1;reboot"}
+keys to alive: 2 Enter
+plan to alive: 1 / The plan, edited
+== agent-stop
+rc 0 {"ok":true,"result":{"already":true,"why":"gone"}}
+== agent-stop: the session of a companion's thread is closed with its fork, by its name or its path; a task's stays (#1862)
+rc 0 {"ok":true,"result":{"already":true,"why":"gone"}}
+rc 0 {"ok":true,"result":{"already":true,"why":"gone"}}
+rc 0 {"ok":true,"result":{"already":true,"why":"gone"}}
+rc 0 {"ok":true,"result":{"already":true,"why":"gone"}}
+closed repo-t3fa9
+closed repo-t3fa9
+== pr-close
+rc 0 {"ok":true,"result":{"number":14}}
+rc 0 {"ok":true,"result":{"number":14,"already":true}}
+rc 1 {"ok":false,"error":"GraphQL: not allowed"}
+rc 2 {"ok":false,"error":"not a PR number: fourteen"}
+gh pr view 14 --json state --jq .state
+gh pr close 14 --comment Discarded from the cockpit
+gh pr view 14 --json state --jq .state
+gh pr view 14 --json state --jq .state
+gh pr close 14
+== feedback-text
+rc 0 {"ok":true,"result":{"text":"Please fix the tests"}}
+rc 0 {"ok":true,"result":{"text":"/compact"}}
+rc 2 {"ok":false,"error":"nothing to send: a note is required"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== agent-prompt
+rc 0 {"ok":true,"result":{}}
+rc 2 {"ok":false,"error":"nothing to send"}
+agent of ~/repo asked: Fix the CI (prompt stay)
+== review-open, takeover
+rc 0 {"ok":true,"result":{"number":12}}
+rc 1 {"ok":false,"error":"PR #13 comes from a fork: not supported yet"}
+rc 0 {"ok":true,"result":{"said":""}}
+rc 2 {"ok":false,"error":"not a PR number: twelve"}
+review_act ~/repo review|12
+review_act ~/repo review|13
+takeover_act ~/repo 12 Finish the tests
+== the actions run whole
+rc 0 {"ok":true,"result":{"said":"Did project_act"}}
+rc 0 {"ok":true,"result":{"said":"Did project_act"}}
+rc 2 {"ok":false,"error":"second argument: empty or draft"}
+rc 0 {"ok":true,"result":{"said":"Did board_issue"}}
+rc 2 {"ok":false,"error":"not an issue number: twelve"}
+rc 0 {"ok":true,"result":{"said":"Did front_restart"}}
+rc 0 {"ok":true,"result":{"said":"Did orchestrator_pause"}}
+rc 2 {"ok":false,"error":"fresh, pause or resume"}
+rc 0 {"ok":true,"result":{"said":"Did stack_decide"}}
+rc 2 {"ok":false,"error":"no decision"}
+rc 1 {"ok":false,"error":"No agent installed"}
+rc 2 {"ok":false,"error":"no agent"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+project_act ship|~/repo
+project_act alt|ship|~/repo
+board_issue start|~/repo|12|local|claude||plan-code|off|on|-|-|-|-|-|vps
+front_restart ~/repo|local
+orchestrator_pause ~/repo
+stack_decide ~/repo|retry
+agents_update fail
+== worktree-remove while a command of it writes on stderr
+Cannot connect to the Docker daemon
+rc 0 {"ok":true,"result":{}}
+== agent-send to an agent gone, its checkout given: started again on the text (#1964)
+rc 0 {"ok":true,"result":{}}
+rc 0 {"ok":true,"result":{}}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+agent of ~/repo asked: Go on (prompt stay)
+sent to alive: Go on

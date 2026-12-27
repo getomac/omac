@@ -1,0 +1,31 @@
+/* GithubLogin (GithubLogin.tsx): the card of a GitHub sign-in, its one-time code large in mono, the GitHub page to open. */
+.github-login { width: 100%; box-sizing: border-box; padding: var(--space-14) var(--space-16); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); }
+.github-login.failed { border-color: var(--bad-tint); }
+.github-login-head { display: flex; align-items: center; gap: var(--space-10); margin-bottom: var(--space-10); color: var(--ink); }
+.github-login-head h4 { margin: 0; font-family: var(--display); letter-spacing: var(--tracking-tight); }
+.github-login-steps { margin: 0; padding: 0; list-style: none; counter-reset: github-step; display: grid; gap: var(--space-14); }
+.github-login-steps > li { counter-increment: github-step; display: grid; gap: var(--space-8); padding-left: 28px; position: relative; }
+.github-login-steps > li::before {
+  content: counter(github-step); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: var(--radius-pill);
+  display: grid; place-items: center; font: 600 11px/1 var(--mono); color: var(--accent-text); background: var(--accent-tint);
+}
+.github-login-step { color: var(--secondary); line-height: var(--leading-text); }
+.github-login-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-10); }
+.github-login-code output {
+  font: 600 24px/var(--leading-title) var(--mono); letter-spacing: var(--label-tracking); font-variant-ligatures: none; font-variant-numeric: tabular-nums;
+  color: var(--ink); padding: var(--space-8) var(--space-14); border-radius: var(--radius); background: var(--surface-alt);
+  border: 1px solid var(--line); user-select: all; -webkit-user-select: all;
+}
+.github-login-open { display: inline-flex; align-items: center; gap: var(--space-8); justify-self: start; }
+.github-login-open .service-logo { color: currentColor; }
+.github-login-wait { margin: var(--space-14) 0 0; color: var(--secondary); }
+.github-login-why { margin: 0; color: var(--bad-text); line-height: var(--leading-text); overflow-wrap: anywhere; }
+.github-login-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-12); }
+.rows > li.github-login-row { display: block; padding: var(--space-8) 0; }
+
+@media (max-width: 640px) {
+  .github-login { padding: var(--space-12); border-radius: var(--radius-touch); }
+  .github-login-code output { flex: 1 1 auto; text-align: center; }
+  .github-login-code button, .github-login-open, .github-login-actions button { min-height: var(--control-touch); }
+  .github-login-open { justify-self: stretch; justify-content: center; }
+}

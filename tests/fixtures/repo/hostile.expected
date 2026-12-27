@@ -1,0 +1,21 @@
+--- keys
+--- project
+dev: pnpm run dev
+url: -
+docker: -
+label: project
+checks: ''
+concise: -
+found: docs	TMP/projets/docs
+found:   not declared, no settings: omac project add TMP/projets/docs declares it, then omac project set docs KEY VALUE
+found exit: 0
+unknown: No project nope, declared or found in TMP/projets or TMP/dev: omac project show lists the declared ones, omac project add PATH declares a folder
+unknown exit: 1
+base: main
+executed: no
+--- arrival
+PROJECT_DEV	npm run dev
+PROJECT_TEST	npm test
+PROJECT_URL_PATH	/app
+repo: ?? .omac
+caller path: caller

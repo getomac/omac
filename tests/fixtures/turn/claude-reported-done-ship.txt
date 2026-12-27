@@ -1,0 +1,8 @@
+# Claude Code reported its work done during this turn, nothing pushed yet:
+# nothing on GitHub, so it waits on you (no Ship stage since #537).
+agent: done
+turn: 1760900600
+since: 1760901300
+seen: -
+report: {"at": 1760901290, "status": "done", "summary": "Stopped-without-a-report state on the board", "tests": {"command": "tests/run.sh", "ok": true}}
+ahead: 2

@@ -1,0 +1,14 @@
+# a QA agent never reads a .env file, by Read, Grep or Glob (#842)
+set	OMAC_QA=1
+Read	/w/7-fix/.env
+Read	/w/7-fix/.env.local
+Grep	/w/7-fix/*.env*
+Glob	.env*
+Glob	/w/7-fix/**/.env*
+Bash	grep QA_ADMIN .env.local
+Read	/w/7-fix/src/app.ts
+Bash	cat .env.local
+Bash	git show HEAD:.env
+Bash	curl -s http://localhost:3000 -d @.env.local
+Bash	omac qa verdict /w/7-fix - <<'JSON' {"criteria":[{"criterion":"the .env.example lists API_URL","status":"ok","proof":"seen"}]} JSON
+Bash	omac qa answer /w/7-fix - <<'JSON' {"answer":"agree","summary":"c2 checks .env.example"} JSON

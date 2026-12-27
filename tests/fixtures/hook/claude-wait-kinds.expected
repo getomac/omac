@@ -1,0 +1,40 @@
+== a plan, whatever its text says: plan
+tool -> (nothing)
+status: blocked
+wait	plan
+== a question that speaks of a plan: question
+working -> (nothing)
+tool -> (nothing)
+status: blocked
+wait	question
+question	Shall I write the plan now?
+choice	1	Yes	1
+choice	2	No	2
+== a permission prompt: permission, by its type or, from an older Claude Code, its message
+working -> (nothing)
+notification -> (nothing)
+status: blocked
+wait	permission
+working -> (nothing)
+notification -> (nothing)
+status: blocked
+wait	permission
+== a notification on a plan already waiting keeps its kind
+working -> (nothing)
+tool -> (nothing)
+notification -> (nothing)
+wait	plan
+== a notification of no known kind: blocked, kind unknown
+working -> (nothing)
+notification -> (nothing)
+status: blocked
+(no ask)
+== a plan of a task its loop runs in autopilot (merge=auto), gated: open points wait, its kind plan
+working -> (nothing)
+tool -> (nothing)
+status: blocked
+wait	plan
+== the same, Open points: none: answered as in a session started in autopilot
+working -> (nothing)
+tool -> (nothing)
+status: working

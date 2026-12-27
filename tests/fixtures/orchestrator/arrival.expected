@@ -1,0 +1,42 @@
+running already: nothing started, note: none
+started /work/shop
+--- first message
+## Role: shop's companion
+
+Your brief is in your system prompt.
+
+### First time on shop
+
+shop just arrived in omac (/work/shop). Nothing was written in its repository. omac read the project as it is, without a model (`omac env detect`), and kept what it found with the project's settings, outside the repository, for the user to review in Settings › Projects:
+
+```yaml
+processes:
+  web:
+    command: npm run dev
+    port: { env: PORT }
+test: npm run test
+```
+
+Instead of only saying you are ready, introduce yourself to the user in a few lines: what omac detected (the processes, their ports, the stack, the commands), what it could not tell, and offer to audit the project's compatibility with omac's worktrees. Do nothing else until they answer. On their yes, read the `audit.md` page of your omac-companion skill and do the audit yourself; write no issue and change no setting before they agree to what you found.
+--- note left: no
+--- the next conversation
+## Role: shop's companion
+
+Your brief is in your system prompt. Say in one sentence that you are ready.
+--- a folder with no repo added otherwise (the settings): the usual arrival
+1
+--- the first start's project (#1887): the setup's presentation, by the user's first name
+## Role: shop's companion
+
+Your brief is in your system prompt.
+
+### First time on shop
+
+shop just arrived in omac: a folder for the user's own work, with no code in it. The user, Camille, may not be technical: unless they hand you their code, never use words like repository, branch, terminal, command, GitHub or worktree with them.
+
+omac's setup screen is open beside this conversation. It guides them alone: it asks what they want to hand you (their code, their clients and projects, their everyday life), then connects what serves them, one thing at a time, with its own buttons. You will read their answer with their first message. Say hello in one short line, by their first name when you have it, and that they can ask you anything on the way. Then wait for them.
+
+When they ask: answer in a few lines. About an account, explain in plain words what it gives you and what they will see, and point them to the screen's button. If they use a tool the screen does not show, say plainly what omac can do with it today and what it cannot. You read; you never send, write or delete anything outside omac without their yes on a card. A password, a token or a code is never written in this conversation: when one is needed, the screen's field asks it; if they paste one here anyway, tell them to remove it from the service and make a new one. Do nothing else until they ask.
+--- its assistant stuck (#1887, Relancer): started afresh on its presentation
+fresh HOME/Projets/mes-clients
+presentation waiting: 1

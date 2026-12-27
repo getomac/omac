@@ -1,0 +1,31 @@
+== systemd 255: a new agent starts in its scope of the slice, with the default limits
+systemd-run --user --scope --quiet --collect --slice=omac-agents.slice --description=omac\ agent\ shop-12 -p MemoryMax=25% -p OOMPolicy=continue -- node stream.ts run shop-12 -- claude
+[Unit]
+Description=OMAC agents: every agent session and its children, bounded together
+
+[Slice]
+MemoryMax=50%
+MemorySwapMax=1G
+CPUWeight=20
+reloads: 1
+== a resume: both sides of its fallback in the slice, the unit unchanged, not loaded again
+systemd-run --user --scope --quiet --collect --slice=omac-agents.slice --description=omac\ agent\ shop-12 -p MemoryMax=25% -p OOMPolicy=continue -- node stream.ts run shop-12 -- claude --continue || systemd-run --user --scope --quiet --collect --slice=omac-agents.slice --description=omac\ agent\ shop-12 -p MemoryMax=25% -p OOMPolicy=continue -- node stream.ts run shop-12 -- claude
+reloads: 1
+== settings changed: an empty one is off, MemoryHigh never (#1870), the unit written and loaded again
+MemoryMax=8G
+CPUWeight=20
+reloads: 2
+== a session ceiling of its own, or none
+systemd-run --user --scope --quiet --collect --slice=omac-agents.slice --description=omac\ agent\ shop-12 -p MemoryMax=3G -p OOMPolicy=continue -- node stream.ts run shop-12 -- claude
+systemd-run --user --scope --quiet --collect --slice=omac-agents.slice --description=omac\ agent\ shop-12 -p OOMPolicy=continue -- node stream.ts run shop-12 -- claude
+== systemd 250: no OOMPolicy (scopes have it from 253)
+systemd-run --user --scope --quiet --collect --slice=omac-agents.slice --description=omac\ agent\ shop-12 -p MemoryMax=25% -- node stream.ts run shop-12 -- claude
+== the slice read for the Machines view
+ActiveState=active
+MemoryCurrent=3221225472
+== no systemd-run: the command of before, the reason said
+node stream.ts run shop-12 -- claude
+off	systemd-run is not installed
+== macOS
+node stream.ts run shop-12 -- claude
+off	no systemd on this system

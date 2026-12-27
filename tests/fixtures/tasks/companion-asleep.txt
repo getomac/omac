@@ -1,0 +1,5 @@
+# A companion put to sleep for being idle (#1689): paused on its conversation, its row says since when it sleeps
+# (held asleep:SINCE) so that the cockpit shows a moon instead of a pause by hand.
+project PROJECT_ORCHESTRATOR=1
+paused main
+companionasleep main 1700000000

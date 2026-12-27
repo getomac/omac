@@ -1,0 +1,8 @@
+# Only the verdict marks criteria passed, from each criterion's status; an id outside the contract is refused, as a contract criterion left out.
+qa {"answer":"agree","missing":[],"wrong":[],"summary":"it matches the issue"}
+report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+verdict {"number":7,"verdict":"fixed","confidence":"high","criteria":[{"id":"c1","criterion":"saves","status":"ok","proof":"saved"},{"id":"c2","criterion":"lists","status":"ko","proof":"empty"},{"criterion":"a criterion of the issue the contract lacks","status":"ok","proof":"seen"}],"proofs":[],"question":"","summary":"half"}
+show
+verdict {"number":7,"verdict":"fixed","confidence":"high","criteria":[{"id":"c1","criterion":"saves","status":"ok","proof":"saved"},{"id":"c2","criterion":"lists","status":"ok","proof":"ok"},{"id":"c9","criterion":"?","status":"ok","proof":"?"}],"proofs":[],"question":"","summary":"x"}
+verdict {"number":7,"verdict":"fixed","confidence":"high","criteria":[{"id":"c1","criterion":"saves","status":"ok","proof":"saved"}],"proofs":[],"question":"","summary":"x"}
+show

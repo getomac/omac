@@ -1,0 +1,3 @@
+{"path":true,"command":"npm test","exitCode":0,"failed":false,"timed":true,"ended":true,"output":"ok 3 tests with <token>"}
+{"path":true,"command":"node build.js","exitCode":2,"failed":true,"timed":false,"ended":true,"output":"Exit code 2\nboom"}
+no omac.db

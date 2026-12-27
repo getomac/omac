@@ -1,0 +1,11 @@
+== a project arrives, then the first start's
+projects read again
+arrived repo plain
+rc 0 {"ok":true,"result":{"root":"~/repo"}}
+projects read again
+arrived repo first-start
+rc 0 {"ok":true,"result":{"root":"~/repo"}}
+== refused
+rc 2 {"ok":false,"error":"not an absolute path: repo"}
+rc 2 {"ok":false,"error":"unknown arrival: twice"}
+rc 2 {"ok":false,"error":"no folder at ~/nowhere"}

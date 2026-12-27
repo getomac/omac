@@ -1,0 +1,4 @@
+# Functions that set a variable of their caller on purpose: "FUNCTION VARIABLE", then why.
+ship_pr_text title  # output parameter read by ship
+ship_pr_text body  # output parameter read by ship
+sess_background_pass statuses  # rewrites the statuses array of tmux_agents' pass, its caller

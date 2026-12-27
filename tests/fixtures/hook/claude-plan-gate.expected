@@ -1,0 +1,18 @@
+== autopilote, Open points: none: answered, the agent works on
+tool -> (nothing)
+status: working
+== autopilote, points listed: waits for Approve
+tool -> (nothing)
+status: blocked
+== autopilote, no section: waits for Approve
+tool -> (nothing)
+status: blocked
+== approved as it arrives without autopilote: no reading of the plan
+tool -> (nothing)
+status: working
+== approved as it arrives, an empty input and no plan written: waits for Approve (#1722)
+tool -> (nothing)
+status: blocked
+== autopilote, an empty input: the plan its transcript wrote is read (#1722)
+tool -> (nothing)
+status: working

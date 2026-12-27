@@ -1,0 +1,13 @@
+== no conversation: the Start is played again
+brief replayed shop-12 #12 "Fix the cart" shop-12 env=docker agent=claude mode=plan-code limits=[] chrome=[] auto=on
+== a Start held for its stack: left alone
+reopened shop-12
+== the agent worked (its conversation exists): the session is reopened
+reopened shop-12
+== the agent began (a status was written): the session is reopened
+reopened shop-12
+== an old two-column mark: nothing to replay, the session is reopened
+reopened shop-12
+== a live agent in its session is stopped before
+stopped shop-12
+brief replayed shop-12 #12 "Fix the cart" shop-12 env=docker agent=claude mode=plan-code limits=[] chrome=[] auto=on

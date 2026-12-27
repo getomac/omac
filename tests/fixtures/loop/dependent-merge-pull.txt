@@ -1,0 +1,11 @@
+# Dependent: the PR merged (GitHub says so in omac.db), its pull refused needs you; retried, the next task starts after the pull, the checks and the clean, with a handoff.
+start 1 2 --profile dependent --review off
+row 1 step=ready pr=7
+world PULL_RC=1 PULL_WHY=git+pull:+local+changes+would+be+overwritten
+task 1 stage=cleanup agent_status=done pr=-
+pr 7 merged
+tick
+tick
+world PULL_RC=0
+retry 1
+tick

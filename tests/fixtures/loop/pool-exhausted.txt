@@ -1,0 +1,7 @@
+start 1
+pool claude:;claude:~/.claude-perso
+window claude 100
+window claude-perso 100
+tick
+window claude-perso 10
+tick

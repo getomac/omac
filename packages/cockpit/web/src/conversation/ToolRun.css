@@ -1,0 +1,44 @@
+/* ToolRun (ToolRun.tsx): one live card per tool call inside the tools card: status mark and timer while it runs, its
+   duration when it ended, "Failed" in red with an icon (never the colour alone), orange past the test limit; opened,
+   its arguments and result capped in height, with Copy. */
+.tool { display: flex; flex-direction: column; min-width: 0; max-width: 100%; border-radius: var(--radius-tag); }
+.tool.open { background: var(--hover); }
+.tool-head { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: var(--space-10); min-width: 0; max-width: 100%; min-height: 28px; padding: 0 var(--space-4); font: var(--regular) 12px var(--text); color: var(--secondary); white-space: nowrap; overflow: hidden; border-radius: inherit; }
+.tool-head:hover { background: var(--hover); }
+.tool-head:focus-visible { outline: var(--focus-outline); outline-offset: -2px; }
+@keyframes tool-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+.tool-dot { flex: none; position: relative; display: grid; place-items: center; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; background: var(--ground); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 20%, transparent); }
+.tool-dot.ok { background: color-mix(in srgb, var(--accent) 18%, var(--ground)); box-shadow: none; color: var(--accent-text); }
+.tool-dot.ok::after { content: '✓'; font: 600 10px/1 var(--text); }
+.tool-dot.running { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.tool-dot.running::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: tool-pulse 1.4s ease-in-out infinite; }
+.tool-dot.running.late { box-shadow: inset 0 0 0 1.5px var(--warn-text); }
+.tool-dot.running.late::after { background: var(--warn-text); }
+.tool-dot.failed { background: color-mix(in srgb, var(--bad) 16%, var(--ground)); box-shadow: inset 0 0 0 1.5px var(--bad); color: var(--bad-text); }
+.tool-dot.failed::after { content: '✕'; font: 600 10px/1 var(--text); }
+@media (prefers-reduced-motion: reduce) { .tool-dot.running::after { animation: none; } }
+.tool .mark { flex: none; color: var(--dim); }
+.tool.failed .mark { color: var(--bad-text); }
+.tool .name { flex: none; color: var(--secondary); }
+.tool .name::after { content: " –"; color: var(--dim); }
+.tool .name:has(+ .detail:empty)::after { content: none; }
+.tool .detail { flex: 1 1 auto; min-width: 0; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); }
+.t-state { flex: none; display: inline-flex; align-items: center; gap: var(--space-6); margin-left: auto; padding-left: var(--space-8); font: 12px var(--mono); }
+.t-state.dim { color: var(--dim); }
+.t-state.bad { color: var(--bad-text); font-family: var(--meta); font-weight: 600; }
+.t-state.running { color: var(--accent-text); }
+.t-state.late { color: var(--warn-text); font-weight: 600; }
+.tool.failed .name { color: var(--bad-text); }
+.tool-detail { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; padding: var(--space-4) var(--space-8) var(--space-10); }
+.tool-block { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.tool-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); font: 600 12px var(--meta); color: var(--secondary); }
+.tool-copy, .tool-more { all: unset; box-sizing: border-box; cursor: pointer; font: 500 12px var(--meta); color: var(--dim); padding: var(--space-2) var(--space-6); border-radius: var(--radius-tag); }
+.tool-copy:hover, .tool-more:hover { color: var(--ink); background: var(--hover); }
+.tool-block pre { margin: 0; max-height: 14em; overflow: auto; padding: var(--space-8) var(--space-10); border-radius: var(--radius-tag); background: var(--surface-alt); color: var(--ink); font: 12px/var(--leading-text) var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool-block pre.all { max-height: 32em; }
+.tool-none { margin: 0; font: var(--regular) 12px var(--meta); color: var(--dim); }
+.tool-more { align-self: flex-start; }
+@media (max-width: 640px) {
+  .tool-head { min-height: 36px; }
+  .tool .detail { flex-basis: 0; }
+}

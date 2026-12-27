@@ -1,0 +1,11 @@
+connect: id/claude-pro
+folder: yes
+starting: state/running
+link: state/running|url/https://claude.com/cai/oauth/authorize?code=true&client_id=00000000-0000-0000-0000-000000000000&response_type=code&redirect_uri=https%3A%2F%2Fplatform.claude.com%2Foauth%2Fcode%2Fcallback&scope=org%3Acreate_api_key+user%3Aprofile+user%3Ainference&code_challenge=CHALLENGE&code_challenge_method=S256&state=STATE|prompt/1
+pasted: yes, sent keys: pasted send-keys -t =omac-connect-claude-pro: Enter 
+taken while connecting: The account name pro is already taken (~/.claude-pro)|(status 1)
+done: state/done
+pool: claude:~/.claude-pro
+reconnect: id/claude-pro
+pool after reconnect: claude:~/.claude-pro
+code in the state or the config: 0

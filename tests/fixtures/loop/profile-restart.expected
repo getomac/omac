@@ -1,0 +1,21 @@
+> start 1 2 --parallel 1
+Loop started on #1 #2 (up to 1 at once, merge: you)
+> tick
+  start #1
+= Loop proj
+= #1 first: working
+= #2 second: queued
+> legacy
+> tick
+= Loop proj
+= #1 first: working
+= #2 second: queued
+> time +100
+> task 1 stage=ship agent_status=done report=done since=1100 pr=7
+> tick
+= Loop proj
+= #1 first: review
+= #2 second: queued
+> rows
+#1 review stopped=0
+#2 queued stopped=0

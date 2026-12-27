@@ -1,0 +1,103 @@
+/* Computer use on a Mac (#1890, ComputerUse.tsx): one card per Mac in Settings (its state, the switch, the driver and the
+   two permissions), its allowed applications with their icons, the live bar above a task's field with Stop, and the
+   journal of the Mac tab. On a phone the bar's Stop takes the whole width, under the thumb. */
+.cu-stack { display: flex; flex-direction: column; gap: var(--space-16); }
+.cu-stack .rg-sh { margin-top: 0; }
+.cu-head { display: flex; align-items: center; gap: var(--space-12); min-height: 62px; padding: var(--space-10) 0; border-bottom: 1px solid var(--line); }
+.cu-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cu-name b { font-size: 14px; font-weight: 500; color: var(--ink); }
+.cu-name span { font-size: 13px; color: var(--dim); }
+.cu-stack button.sm, .cu-card button.sm { height: 30px; padding: 0 var(--space-10); border-radius: var(--radius-switch); }
+
+.cu-note { display: flex; align-items: center; gap: var(--space-10); margin: var(--space-12) 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius); font-size: 12px; line-height: var(--leading-text); color: var(--secondary); }
+.cu-note > span { flex: 1; min-width: 0; }
+.cu-note > .icon { width: 16px; height: 16px; flex: none; }
+.cu-note.run { background: var(--accent-tint); }
+.cu-note.run > .icon { color: var(--accent-text); }
+.cu-note.bad { background: var(--bad-tint); }
+.cu-note.bad > .icon { color: var(--bad-text); }
+.cu-note.info { background: var(--surface-alt); color: var(--dim); }
+
+/* The steps left on this Mac: the next one alone lit, with its button. */
+.cu-guide { padding: var(--space-12) 0; border-bottom: 1px solid var(--line); }
+.cu-guide-head { margin: 0 0 var(--space-8); font-size: 13px; color: var(--secondary); }
+.cu-guide-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cu-guide-list > li { display: flex; align-items: center; gap: var(--space-12); min-height: 40px; padding: var(--space-6) var(--space-10); border-radius: var(--radius); }
+.cu-guide-list > li.next { align-items: flex-start; padding: var(--space-12) var(--space-10); background: var(--surface-alt); }
+.cu-guide-list > li > .cu-ok, .cu-guide-n { flex: none; }
+.cu-guide-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.next > .cu-guide-n { background: var(--accent-tint); color: var(--accent-text); box-shadow: none; }
+.cu-guide-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cu-guide-text b { font-size: 14px; font-weight: 500; line-height: 22px; color: var(--dim); }
+.next .cu-guide-text b { color: var(--ink); }
+.cu-guide-text > span { font-size: 13px; line-height: var(--leading-text); color: var(--dim); }
+.cu-guide-permissions { list-style: none; margin: var(--space-8) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); }
+.cu-guide-permissions li { display: flex; align-items: center; gap: var(--space-8); font-size: 13px; color: var(--secondary); }
+.cu-detail { display: block; margin-top: var(--space-2); color: var(--dim); overflow-wrap: anywhere; }
+
+.cu-ok, .cu-ko { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; }
+.cu-ok { color: var(--good-text); background: var(--good-tint); }
+.cu-ko { color: var(--bad-text); background: var(--bad-tint); }
+.cu-ok .icon, .cu-ko .icon { width: 14px; height: 14px; }
+.cu-dash { color: var(--dim); }
+
+.cu-apps { list-style: none; margin: 0; padding: 0; }
+.cu-apps li { display: flex; align-items: center; gap: var(--space-12); min-height: 52px; padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
+.cu-app-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cu-app-name b { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-app-name span { font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.cu-app-name .mono { font-size: 11px; }
+.cu-tag { flex: none; padding: var(--space-2) var(--space-6); border-radius: var(--radius-tag); background: var(--warn-tint); color: var(--warn-text); font-size: 11px; font-weight: 500; }
+.cu-picker { padding: var(--space-12) 0 0; }
+.cu-search { display: block; width: 100%; height: 34px; margin: 0 0 var(--space-4); padding: 0 var(--space-10); border: 0; border-radius: var(--radius-switch); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: 400 14px var(--text); outline: 0; }
+.cu-search:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+@media (pointer: coarse) { .cu-search { font-size: 16px; } }
+.cu-picker .cu-apps { max-height: 320px; overflow-y: auto; }
+.cu-wait { margin: 0; padding: var(--space-12) 0; font-size: 12px; color: var(--dim); }
+
+.cu-icon { display: block; flex: none; border-radius: var(--radius-switch); object-fit: contain; }
+.cu-initial { display: grid; place-items: center; background: var(--surface-high); box-shadow: var(--raised); color: var(--secondary); font-size: 12px; font-weight: 600; }
+.cu-initial .icon { width: 14px; height: 14px; }
+
+.cu-live {
+  display: flex; align-items: center; gap: var(--space-12); margin: 0 0 var(--space-8); padding: var(--space-10) var(--space-12);
+  border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card), inset 0 0 0 1px rgba(var(--accent-rgb), .35);
+  animation: enter-up var(--motion) var(--ease-out);
+}
+.cu-live-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--radius-switch); }
+.cu-live-icon.bad { background: var(--bad-tint); color: var(--bad-text); }
+.cu-live-icon .icon { width: 18px; height: 18px; }
+.cu-thumb { flex: none; width: 72px; height: 48px; border-radius: var(--radius); object-fit: cover; object-position: top left; background: var(--surface-alt); box-shadow: inset 0 0 0 1px var(--line); }
+.cu-live-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cu-live-text b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.cu-live-text > span { font-size: 12px; color: var(--secondary); line-height: var(--leading-text); }
+.cu-now { display: flex; align-items: center; gap: var(--space-6); }
+.cu-now i { width: var(--dot); height: var(--dot); flex: none; border-radius: 50%; background: var(--accent); animation: breathe 1.2s var(--ease-out) infinite alternate; }
+.cu-live-text .cu-meta { font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.cu-live > button { flex: none; }
+@media (min-width: 900px) { .tk-compose > .cu-live { width: calc(100% - 2 * var(--chat-edge)); max-width: var(--chat-width); margin-left: auto; margin-right: auto; } }
+
+.cu-journal ul { list-style: none; margin: 0; padding: 0; }
+.cu-journal li { display: flex; align-items: center; gap: var(--space-10); min-height: var(--row-comfy); padding: var(--space-6) 0; }
+.cu-journal li { border-bottom: 1px solid var(--line); }
+.cu-time { flex: none; width: 60px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.cu-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cu-what b { font-size: 14px; font-weight: 500; color: var(--ink); }
+.cu-what span { font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.cu-initial.bad { background: var(--bad-tint); color: var(--bad-text); box-shadow: none; }
+.cu-event .cu-what b { font-weight: 600; }
+.cu-foot { display: flex; align-items: center; gap: var(--space-6); margin: var(--space-12) 0 0; font-size: 12px; color: var(--dim); }
+.cu-foot .icon { width: 14px; height: 14px; flex: none; }
+
+@media (prefers-reduced-motion: reduce) { .cu-now i, .cu-live { animation: none; } }
+@media (max-width: 599px) {
+  .cu-live { flex-wrap: wrap; }
+  .cu-live > button { width: 100%; height: var(--control-touch); }
+  .cu-note { flex-wrap: wrap; }
+  .cu-note > button { margin-left: 26px; }
+  .cu-guide-list > li.next { flex-wrap: wrap; }
+  .cu-guide-list > li.next > .cu-guide-text { flex-basis: calc(100% - 22px - var(--space-12)); }
+  .cu-stack .cu-guide-list > li.next > button { width: 100%; height: var(--control-touch); justify-content: center; }
+  .cu-guide-list > li.next > .pill { margin-left: 34px; }
+  .cu-time { width: 52px; }
+}

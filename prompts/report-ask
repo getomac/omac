@@ -1,0 +1,8 @@
+I ask you for your report. Unless you only wait for your sub-agents or background tasks (then do nothing), run `omac report` now from this directory (omac report --help), then do nothing else:
+
+- `--summary`: one sentence on where the work stands, what is left and anything you know is broken. omac delivers your work when you stop (commit, tests, push, PR): you do not report it done for that. If you cannot finish, `--status blocked` with what you need, never `needs_review`;
+- if you wait for an answer from me, `--question` and one `--option` per possible answer;
+- `--view page.html` when an answer reads better as a page than as text (a chart, a table, a diagram, a mockup): a self-contained HTML file, inline styles and scripts and `data:` images only, nothing from the network; I see it in the chat above the report; in this chat view only, `var(--ink)`, `var(--surface)`, `var(--accent)`, `var(--good)`, `var(--bad)`, `var(--text)` give it my theme's colours (an interface or page of the project keeps the project's own design);
+- `--file export.csv` (repeat it) for a file I should download (a CSV export, a PDF, a ZIP, an image): I see it under the report with its name, its size and a Download button; an HTML file is downloaded, not shown (that is `--view`); refused for a type outside omac's list or beyond 25 MB.
+
+Be exact: omac compares it with what happened. You can also drop your own PNG captures in {proof_dir}.

@@ -1,0 +1,25 @@
+== a metier: the common one the user changed (STATE/metiers), its prompt before the request, its model, its connectors
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/free-audite-le-tracking-XXXX","said":"~/.omac/worktrees/repo/free-audite-le-tracking-XXXX"}}
+launched repo-free-audite-le-tracking: claude prompt flow=free env=local task mcp args=2
+role specialist on ~/.omac/worktrees/repo/free-audite-le-tracking-XXXX
+allowed mcp__omac__artifact,mcp__omac__line_report
+head on origin/main
+branch ''
+start-mode free title <Audite le tracking> stack-wait bg flow free at repo-free-audite-le-tracking-XXXX.md
+prompt <Tu es notre spécialiste tracking.
+
+## For this session
+
+- Claude Code skills to use for this work (Skill tool): audit-tracking.
+- claude.ai connectors you are given: Gtm, MCP_Google_agence. If the work needs another, say so in your report, never work around it.
+- When you are done, or blocked, give your report with `omac report --summary "…"` (`omac report --help` lists the rest).
+
+## The request
+
+Audite le tracking|>
+metier tracking model opus connectors <Gtm MCP_Google_agence> settings {"deniedMcpServers":[{"serverName":"claude.ai Slack"}]}
+a metier without connectors: settings {"disableClaudeAiConnectors":true}
+rc 1 {"ok":false,"error":"Unknown metier nope (known: chef-de-projet, code, designer, growth, seo, tracking)"}
+== a model asked: kept without a metier, the metier's own model winning over it
+no metier: model sonnet
+metier tracking (opus): model opus

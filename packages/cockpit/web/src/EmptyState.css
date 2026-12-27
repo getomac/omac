@@ -1,0 +1,4 @@
+/* A view with nothing to show (EmptyState.tsx): an icon on a quiet tile, one sentence, its action under it, centred. */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-10); padding: var(--space-32) var(--space-16); text-align: center; }
+.empty-state-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); color: var(--dim); font-size: 18px; }
+.empty-state p { max-width: 320px; margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); }

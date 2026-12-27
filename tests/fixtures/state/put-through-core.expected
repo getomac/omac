@@ -1,0 +1,21 @@
+> put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t1\t2\t-\t\t-\t-\t-\n
+rc 0
+> show queue.tsv
+project	root	running	limit	number	title	next_project	next_root	blocked
+shop	/w/shop	1	2	-		-	-	-
+> db
+omac.db kept
+> put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t1\t2\t-\t\t-\t-\t-\n
+rc 1
+> put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t2\t2\t-\t\t-\t-\t-\n
+rc 0
+> show queue.tsv
+project	root	running	limit	number	title	next_project	next_root	blocked
+shop	/w/shop	2	2	-		-	-	-
+> set PUT_HOME /nowhere
+> put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t0\t2\t-\t\t-\t-\t-\n
+omac: omac.db did not take queue: Error: Cannot find module '/nowhere/packages/*/core/put.ts'
+rc 1
+> show queue.tsv
+project	root	running	limit	number	title	next_project	next_root	blocked
+shop	/w/shop	2	2	-		-	-	-

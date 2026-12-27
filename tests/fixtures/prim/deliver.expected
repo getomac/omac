@@ -1,0 +1,19 @@
+== deliver-prepare: the main checkout is not delivered; no checkout, refused
+rc 0 {"ok":true,"result":{"outcome":"nothing","why":"off"}}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== deliver-gate: the gates of a task a worker runs, decided here with this omac's settings (#1187); a wrong issue or no checkout, refused
+rc 0 {"ok":true,"result":{"gate":"on","refusal":""}}
+rc 0 {"ok":true,"result":{"gate":"off","refusal":""}}
+rc 2 {"ok":false,"error":"not an issue number: x"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== deliver-record: what the delivery came to is written down; a refusal to resend says so
+rc 0 {"ok":true,"result":{"resend":false,"text":"","refusals":0}}
+rc 0 {"ok":true,"result":{"resend":true,"text":"Not delivered: the tests failed","refusals":0}}
+rc 1 {"ok":false,"error":"could not write the report"}
+rc 2 {"ok":false,"error":"no JSON to record"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== report-dismiss: a question set aside without a word to the agent; nothing waiting is already done
+rc 0 {"ok":true,"result":{"dismissed":true}}
+rc 0 {"ok":true,"result":{"already":true}}
+rc 1 {"ok":false,"error":"could not write the report"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}

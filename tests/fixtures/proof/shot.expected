@@ -1,0 +1,31 @@
+--- both sizes
+shots/shot-N-wide.png
+shots/shot-N-phone.png
+shot-N-phone.png
+shot-N-wide.png
+chrome 1440,900 <short>/profile
+chrome 390,844 <short>/profile
+helpers alive: 0
+profiles left: 0
+--- phone only
+<home>/shots/shot-N-phone.png
+chrome 390,844 <short>/profile
+helpers alive: 0
+--- a page that never loads: killed at its time, nothing written
+capture: http://localhost:3000/slow did not load within 1 s
+status 1
+helpers alive: 0
+fake chromes left: 0
+--- an agent whose TMPDIR is long (#2055)
+<home>/shots/shot-N-wide.png
+chrome 1440,900 <short>/profile
+helpers alive: 0
+profiles left: 0
+--- a Chrome that does not start: said, with its reason
+capture: chromium wrote no image of http://localhost:3000/ (exit 134): [1:1:FATAL:zygote] No usable sandbox
+status 1
+helpers alive: 0
+profiles left: 0
+--- usage
+usage: omac shot URL [--wide] [--phone] [--out DIR] [--seconds N]   (both sizes without --wide nor --phone)
+status 2

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+  <!-- omac's logo, the one at the top of the cockpit's rail (packages/cockpit/web/src/Rail.css, .rail1 .logo; its indigo is
+       app.css's logo-fill), on the icons' dark ground. The rail's 26 px tile is 307 here: corners of 8 px, and the o cut
+       out around the bottom-right corner, from 11.4 to 15.8 px. Every fixed image is drawn from this file: render.mjs,
+       packages/cockpit/serve/web/launch/make.cjs and, by the same numbers, apps/mac (render-icon.mjs, installer.html). -->
+  <defs>
+    <linearGradient id="fill" x1="103" y1="103" x2="410" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d3dafa"/>
+      <stop offset="1" stop-color="#a4b2f8"/>
+    </linearGradient>
+    <mask id="o" x="103" y="103" width="307" height="307" maskUnits="userSpaceOnUse">
+      <rect x="103" y="103" width="307" height="307" fill="#fff"/>
+      <circle cx="410" cy="410" r="160.6" fill="none" stroke="#000" stroke-width="52"/>
+    </mask>
+  </defs>
+  <rect id="ground" width="512" height="512" fill="#0b0c0e"/>
+  <rect x="103" y="103" width="307" height="307" rx="94.5" fill="url(#fill)" mask="url(#o)"/>
+</svg>

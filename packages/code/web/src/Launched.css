@@ -1,0 +1,25 @@
+/* Launched (Launched.tsx, #1745): under a message of yours in the companion's chat, what its turn launched and the exchange's line. */
+.launched { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-6); margin: calc(-1 * var(--space-8)) 0 0 160px; min-width: 0; }
+.launched-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-6); margin: 0; padding: 0; list-style: none; max-width: 100%; }
+.launched-chips > li { display: flex; min-width: 0; max-width: 100%; }
+.launched-chip {
+  display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; max-width: 100%; height: auto;
+  padding: var(--space-4) var(--space-8) var(--space-4) var(--space-6); border: 0; border-radius: var(--radius-card);
+  background: var(--surface); box-shadow: var(--outline-card); color: var(--ink); font: var(--regular) 13px/18px var(--text);
+  cursor: pointer; transition: background var(--fade);
+}
+@media (hover: hover) and (pointer: fine) { .launched-chip:hover { background: var(--hover); } }
+.launched-chip:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.launched-chip .service-logo, .launched-chip .launched-glyph { flex: none; }
+.launched-glyph { font-size: 14px; color: var(--secondary); }
+.launched-label { min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launched-chip .pill { flex: none; padding: 0 var(--space-6); font-size: 11px; line-height: 16px; }
+.launched-when { flex: none; font: var(--regular) 11px var(--meta); color: var(--dim); white-space: nowrap; }
+.launched-line { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-4) var(--space-8); font: var(--regular) 12px/16px var(--meta); color: var(--dim); }
+.launched-line > span + span::before { content: '·'; margin-right: var(--space-8); }
+.launched-waits { color: var(--warn-text); }
+@media (max-width: 599px) {
+  .launched { margin-left: 48px; }
+  .launched-label { max-width: none; }
+  .launched-when { display: none; }
+}

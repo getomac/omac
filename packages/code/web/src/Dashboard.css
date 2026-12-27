@@ -1,0 +1,98 @@
+/* Dashboard (Dashboard.tsx): its home, what to work on, over a constellation at the top of the page (DashboardPage.tsx), and the
+   rows of its tasks in the page's sections (FleetDashboard.tsx). A row opens its task. */
+.dash-top { position: relative; }
+.dash-top > .dash-home { position: relative; z-index: 1; }
+
+/* A group: its rows, each on a hairline. */
+.dash-section { display: flex; flex-direction: column; }
+.dash-row {
+  display: grid; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) auto; align-items: center; gap: var(--space-16);
+  width: 100%; height: auto; min-height: 56px; padding: var(--space-10) var(--space-12); border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: none; color: var(--ink); text-align: left; font: inherit; white-space: normal;
+}
+@media (hover: hover) and (pointer: fine) { .dash-row:hover { background: var(--hover); } }
+.dash-row.picked { background: var(--picked); }
+@media (hover: hover) and (pointer: fine) { .dash-row.picked:hover { background: var(--picked); } }
+.dash-row:active { opacity: 1; }
+.dash-who { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; font: 500 13px var(--text); }
+.dash-project, .dash-name, .dash-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-what { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.dash-name { font: 500 13px/var(--leading-title) var(--text); }
+.dash-sub { font: var(--regular) 12px/var(--leading-title) var(--meta); color: var(--dim); }
+.dash-when { display: inline-flex; align-items: center; gap: var(--space-8); font: var(--regular) 12px var(--meta); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dash-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-6); border-radius: var(--radius-tag); font: 500 12px var(--text); }
+.dash-tag.warn { color: var(--warn-text); background: var(--warn-tint); }
+.dash-tag.good { color: var(--good-text); background: var(--good-tint); }
+.dash-tag.bad { color: var(--bad-text); background: var(--bad-tint); }
+
+/* A phone: the face, the project and how long on one line, the title and what it is at under them. */
+@media (max-width: 599px) {
+  .dash-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who when" "what what"; row-gap: var(--space-6); padding: var(--space-10) var(--space-2); }
+  .dash-who { grid-area: who; } .dash-when { grid-area: when; } .dash-what { grid-area: what; }
+  .dash-name { white-space: normal; }
+}
+
+/* What to work on: a title, one rounded box (the text, then what runs it and Start at its foot), and under it, outside the
+   box, where it runs. The box is a surface, never a coloured rule: focus shows in the caret. */
+.dash-home { display: flex; flex-direction: column; gap: var(--space-10); width: 100%; max-width: 720px; margin: 0 auto; padding: 0; }
+.dash-title { margin: 0 0 var(--space-10); text-align: center; font: 600 24px/var(--leading-title) var(--display); letter-spacing: var(--tracking-tight); color: var(--ink); }
+.dash-ask {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-14) var(--space-10) var(--space-10) var(--space-16);
+  background: var(--surface); border-radius: var(--radius-dialog); box-shadow: var(--raised);
+}
+.dash-ask textarea, .dash-ask textarea:focus { min-height: 76px; max-height: min(40vh, 280px); overflow-y: auto; padding: var(--space-4) 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; }
+/* The choices keep their words and wrap to a second line when the box is narrow, Start at the end of the last one. */
+.dash-ask-foot { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); min-width: 0; margin-left: calc(-1 * var(--space-6)); }
+.dash-ask-foot .pick { flex: 0 1 auto; min-width: 0; }
+.dash-where .pick { flex: none; max-width: 100%; }
+.dash-send { flex: none; margin-left: auto; width: var(--control); height: var(--control); padding: 0; justify-content: center; border-radius: 50%; }
+.dash-send .icon { font-size: 18px; }
+/* Attach: the same round as Send, just left of it, grey with a dark plus. */
+/* The paperclip, quiet beside Start: no fill until hovered. */
+.dash-attach { flex: none; margin-left: auto; width: var(--control); height: var(--control); padding: 0; justify-content: center; border-radius: 50%; background: none; color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) { .dash-attach:hover { background: var(--hover); color: var(--ink); } }
+.dash-attach .icon { font-size: 18px; }
+.dash-ask-foot .autopilot-switch { flex: none; height: var(--control); margin-left: var(--space-10); }
+.dash-ask-foot .autopilot-switch + .autopilot-switch { margin-left: var(--space-6); }
+.dash-attach .work-dots i { background: currentColor; }
+.dash-attach ~ .dash-send { margin-left: 0; }
+/* Where it runs: a tray the box rests on, its top tucked under the box, darker than the page, closed by the box's own
+   hairline; its top corners square, so its sides run straight on from the box's under its rounded corners. On it the
+   project, the environment and the base as quiet buttons with their icons. */
+.dash-where {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0;
+  margin-top: calc(-1 * (var(--space-10) + var(--radius-dialog))); padding: calc(var(--radius-dialog) + var(--space-6)) var(--space-8) var(--space-6);
+  background: var(--ground); border-radius: 0 0 var(--radius-dialog) var(--radius-dialog); box-shadow: var(--outline-card);
+}
+.dash-where .pick-toggle { color: var(--secondary); }
+.dash-where:empty { display: none; }
+.dash-hint { margin: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--dim); }
+
+/* On a phone the home opens the page, left-aligned, above the tables. */
+.dash-home.compact { max-width: none; margin: 0; padding: var(--space-16) 0 var(--space-4); gap: var(--space-10); }
+.dash-home.compact .dash-title { margin: 0; text-align: left; font-size: 20px; letter-spacing: var(--tracking-tight); }
+
+.next-blocked { margin: 0; padding: var(--space-6) var(--space-12); font: var(--regular) 12px var(--meta); color: var(--dim); }
+/* The home holding Next's issue: a badge in place of the text, its number and its title (clicked, the issue opens to be
+   edited), × to take it out and write a task again. */
+.dash-ask textarea[hidden] { display: none; }
+.dash-issue { display: flex; align-items: flex-start; gap: var(--space-6); min-height: 76px; }
+.dash-issue-badge {
+  display: inline-flex; align-items: center; gap: var(--space-8); max-width: calc(100% - 32px); height: 34px; padding: 0 var(--space-12);
+  border-radius: var(--radius-pill); background: var(--hover); color: var(--ink); font: 500 13px var(--text);
+}
+@media (hover: hover) and (pointer: fine) { .dash-issue-badge:hover { background: var(--surface-alt); } }
+.dash-issue-badge .num { flex: none; font: 500 12px var(--mono); color: var(--accent-text); }
+.dash-issue-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-unlink { flex: none; width: 26px; height: 26px; margin-top: 4px; padding: 0; justify-content: center; border-radius: 50%; background: none; color: var(--dim); font-size: 15px; line-height: 1; }
+@media (hover: hover) and (pointer: fine) { .dash-unlink:hover { background: var(--hover); color: var(--ink); } }
+
+/* "/" in the home's text: the project's backlog under it, the issue the arrows are on lit; a pick becomes the badge. */
+.dash-slash { display: flex; flex-direction: column; gap: 1px; max-height: 280px; overflow-y: auto; margin: 0 var(--space-4) 0 calc(-1 * var(--space-6)); padding-top: var(--space-6); border-top: 1px solid var(--line); }
+.dash-slash-row { display: flex; align-items: center; gap: var(--space-8); min-height: 32px; height: auto; padding: var(--space-4) var(--space-8); border: 0; border-radius: var(--radius); background: none; color: var(--ink); font: var(--regular) 13px/var(--leading-title) var(--text); text-align: left; }
+.dash-slash-row[aria-selected="true"] { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { .dash-slash-row:hover { background: var(--hover); } }
+.dash-slash-row .num { flex: none; min-width: 44px; font: var(--regular) 12px var(--meta); color: var(--dim); }
+.dash-slash-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-slash-tag { flex: none; padding: 1px var(--space-6); border-radius: var(--radius-pill); background: var(--quiet); font: var(--label); color: var(--secondary); }
+.dash-slash-none { margin: 0; padding: var(--space-4) var(--space-8); font: var(--regular) 12px var(--meta); color: var(--dim); }

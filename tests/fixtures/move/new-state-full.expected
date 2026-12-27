@@ -1,0 +1,19 @@
+OMAC_HOME: ~/.config/omac
+~/.config/
+~/.config/omac -> ~/clone
+~/.config/omarchy-mac -> ~/.config/omac
+~/.local/
+~/.local/state/
+~/.local/state/omac/
+~/.local/state/omac/serve.token:
+  new-token
+~/.local/state/omarchy-mac/
+~/.local/state/omarchy-mac/claude-hooks.json:
+  "~/.config/omarchy-mac/bin/omac" agent-hook done
+~/.local/state/omarchy-mac/serve.token:
+  old-token
+~/.local/state/omarchy-mac/webpush.tsv:
+  subscription
+~/clone/
+~/clone/packages/
+unmoved: ~/.local/state/omarchy-mac	~/.local/state/omac

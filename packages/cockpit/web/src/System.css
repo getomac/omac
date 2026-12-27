@@ -1,0 +1,29 @@
+/* The pages of the System panel that hold figures (System.tsx, #2022), the health and the usage: one column, each part a title
+   on a hairline, each figure a line with its bar under it. The same figures in a phone's sheet keep its own rules (app.css). */
+.system-page { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.system-page .view-bar > button:last-child { margin-left: auto; }
+.system-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.system-col { box-sizing: border-box; max-width: 764px; margin: 0 auto; padding: var(--space-24) var(--space-32) 64px; }
+.system-col .usage-hero { padding: 0; }
+.system-col .usage-hero b { font: 600 24px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); }
+.system-col .usage-hero span { font-size: 14px; color: var(--dim); }
+.system-col .usage-section { gap: 0; padding: var(--space-32) 0 0; border-top: 0; }
+.system-col .usage-label { padding-bottom: var(--space-10); border-bottom: 1px solid var(--line-strong); font: 600 15px var(--text); color: var(--ink); }
+.system-col .usage-limit { display: block; padding: var(--space-12) 0; border-bottom: 1px solid var(--line); }
+.system-col .usage-row { font-size: 14px; }
+.system-col .usage-row b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.system-col .usage-section > .usage-row { padding: var(--space-12) 0; border-bottom: 1px solid var(--line); }
+.system-col .usage-reset { min-height: 0; font-size: 13px; }
+.system-col .meter { height: 4px; margin: var(--space-8) 0 var(--space-6); background: var(--line-strong); }
+.system-col .meter-fill { background: var(--quoted); }
+.system-col .meter-fill.good { background: var(--good); } .system-col .meter-fill.warn { background: var(--warn-text); } .system-col .meter-fill.bad { background: var(--bad); }
+.system-col .usage-bar { min-height: 40px; border-bottom: 1px solid var(--line); font: var(--regular) 13px var(--text); font-variant-numeric: tabular-nums; }
+.system-col .usage-bar .meter { margin: 0; }
+.system-col .usage-bar.today { font-weight: 500; }
+.system-col .usage-bar.today .meter-fill { background: var(--accent); }
+.system-col .usage-switch { margin: 0 -10px var(--space-16); padding: 0; background: none; }
+.system-col .usage-switch button { height: 30px; padding: 0 var(--space-10); border-radius: var(--radius-switch); font: var(--regular) 14px var(--text); color: var(--dim); }
+.system-col .usage-switch button.on { background: var(--surface-alt); color: var(--ink); font-weight: 500; }
+.system-col .none { padding: var(--space-14) 0; font-size: 13px; color: var(--dim); }
+@media (max-width: 899px) { .system-col { padding: var(--space-16) 0 var(--space-32); } .system-scroll { overflow: visible; } }
+@media (min-width: 900px) { #list:is([data-view="quota"], [data-view="machines"]) { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; } }

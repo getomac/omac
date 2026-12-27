@@ -1,0 +1,26 @@
+> start 1 2 --profile dependent --review off
+Loop started on #1 #2 (up to 1 at once, merge: you, profile: dependent, no AI review)
+> row 1 step=ready pr=7
+> world PULL_RC=1 PULL_WHY=git+pull:+local+changes+would+be+overwritten
+> task 1 stage=cleanup agent_status=done pr=-
+> pr 7 merged
+> tick
+= Loop proj
+= #1 first: merged
+= #2 second: queued (waits for #1 to be merged)
+> tick
+  pull
+  card: proj #1 needs you | the main checkout could not pull: git pull: local changes would be overwritten | proj #1
+= Loop proj
+= #1 first: needs you (the main checkout could not pull: git pull: local changes would be overwritten)
+= #2 second: queued (waits for #1 to be merged)
+> world PULL_RC=0
+> retry 1
+> tick
+  pull
+  checks
+  clean 1-issue
+  start #2 with handoff
+= Loop proj
+= #1 first: done
+= #2 second: working

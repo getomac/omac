@@ -1,0 +1,17 @@
+config.sh
+.DS_Store
+projects/
+/agents.env
+.prebuilt
+__pycache__/
+node_modules/
+web/dist/
+web/dist.next/
+web/dist.old/
+/.deps.next/
+/.deps.old/
+prompts.local/
+supervise.local
+
+.env
+projects.migrated-*/

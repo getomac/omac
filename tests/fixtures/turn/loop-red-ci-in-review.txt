@@ -1,0 +1,12 @@
+# A project with CI: its own PR red, its loop row shipped. The loop sends the CI back to its agent:
+# in review, the loop acts, never yours (toi).
+agent: -
+pr: 7
+mine: 1
+mergeable: mergeable
+ci: fail
+mergeok: ci_fail
+ahead: 3
+upstream: 0
+loop: shipped
+loopmerge: auto

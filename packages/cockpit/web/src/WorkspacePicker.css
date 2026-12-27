@@ -1,0 +1,35 @@
+/* The workspace picker (WorkspacePicker.tsx), at the head of the side navigation: the avatar of the workspace shown, its
+   colour always in sight. On a phone, a row of the drawer with its name; wide, the avatar alone in the rail, its name in
+   the bubble (data-tip). */
+.workspace-avatar {
+  flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-switch);
+  background: var(--workspace); color: var(--on-project); font: 600 12px/1 var(--display);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.workspace-avatar.sm { width: 20px; height: 20px; border-radius: var(--radius); font-size: 11px; }
+.workspace-picker { position: relative; flex: none; padding: var(--space-8) var(--space-10) 0 var(--space-12); }
+.workspace-toggle {
+  position: relative; display: flex; align-items: center; gap: var(--space-10); width: 100%; height: var(--control-touch); padding: 0 var(--space-8) 0 var(--space-6);
+  border: 0; border-radius: var(--radius-switch); background: var(--surface); color: var(--ink); font: 600 14px var(--text); text-align: left;
+  box-shadow: var(--raised);
+}
+@media (hover: hover) and (pointer: fine) { .workspace-toggle:hover { background: var(--hover); } }
+.workspace-picker.open .workspace-toggle { background: var(--hover); }
+.workspace-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-chevron { flex: none; font-size: 13px; opacity: .6; transition: transform var(--fade); }
+.workspace-picker.open .workspace-chevron { transform: rotate(180deg); }
+.workspace-dot { flex: none; }
+/* Its menu: each workspace with its avatar and what waits on you in it, then the way to add one and their settings. */
+.more-menu.workspace-menu { min-width: 220px; }
+.more-menu.workspace-menu .side-count { margin-left: auto; }
+.workspace-rule { height: 1px; margin: var(--space-4) var(--space-6); background: var(--line); }
+@media (min-width: 900px) {
+  #side-col .workspace-picker { display: flex; justify-content: center; padding: var(--space-8) 0 0; }
+  #side-col .workspace-toggle { justify-content: center; width: 40px; height: 40px; padding: 0; background: none; box-shadow: none; }
+  #side-col .workspace-toggle .workspace-avatar { width: 30px; height: 30px; border-radius: var(--radius-switch); font-size: 14px; box-shadow: 0 0 0 2px var(--ground), 0 0 0 3px var(--workspace); }
+  #side-col .workspace-name, #side-col .workspace-chevron { display: none; }
+  #side-col .workspace-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--ground); }
+}
+
+/* Its demo (WorkspacePicker.demo.tsx). */
+.ds-workspace { width: var(--side-width); padding-block: var(--space-8); border-radius: var(--radius-card); background: var(--ground); box-shadow: var(--outline-card); }

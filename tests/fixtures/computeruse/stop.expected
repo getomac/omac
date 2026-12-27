@@ -1,0 +1,23 @@
+stop: 0 {"computerUse":{"macos":"27.0","installed":true,"version":"0.76.7","signed":true,"accessibility":true,"screen":false,"daemon":"suspended"}}
+daemon: suspended, loaded: no, stop mark: yes
+apply renew: 0 {"computerUse":{"macos":"27.0","installed":true,"version":"0.76.7","signed":true,"accessibility":true,"screen":false,"daemon":"suspended"}}
+daemon: suspended, loaded: no, stop mark: yes
+mcp under a Stop: 1
+calls:
+  cua-driver revoke --all
+  launchctl bootout gui/UID/com.trycua.cua-driver
+  launchctl disable gui/UID/com.trycua.cua-driver
+  launchctl print gui/UID/com.trycua.cua-driver
+  cua-driver stop
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status

@@ -1,0 +1,30 @@
+> commands /work/task
+deslop	Remove AI slop from a text
+deck	Build a pitch deck
+review	Review the branch
+clear	Start a new conversation
+compact	Summarize the conversation to free context
+context	What fills the context
+model	Switch the model
+usage	Plan usage and limits
+memory	Edit the memory files
+mcp	MCP servers
+exit 0
+> commands /work/other
+clear	Start a new conversation
+compact	Summarize the conversation to free context
+context	What fills the context
+model	Switch the model
+usage	Plan usage and limits
+memory	Edit the memory files
+mcp	MCP servers
+exit 0
+> commands /work/nobody
+clear	Start a new conversation
+compact	Summarize the conversation to free context
+context	What fills the context
+model	Switch the model
+usage	Plan usage and limits
+memory	Edit the memory files
+mcp	MCP servers
+exit 0

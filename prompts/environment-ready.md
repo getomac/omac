@@ -1,0 +1,1 @@
+The site runs for an agent on this machine: on {date} omac started this project's base branch here from nothing and its page {page} answered. For your worktree, `omac check --wait 180` waits for it and gives the address to test on; `omac check --fix --wait 180` starts what is missing. If it does not come up in your worktree, look at your changes first.

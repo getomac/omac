@@ -1,0 +1,48 @@
+/* The dock of a chat (ChatDock.tsx, #2054): the conversation goes on behind it (--dock, its height, dock.ts) and dissolves
+   there: one blurred band, of a fixed height, then the page's own ground from the field down. */
+.chat-dock { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; max-height: 100%; box-sizing: border-box; padding-bottom: var(--keyboard, 0px); }
+.chat-dock > * { flex: none; }
+.chat-dock > .question { flex: 0 1 auto; min-height: 0; }
+[data-docked] > :is(.scroll, .thi, .thp-views) { margin-bottom: calc(-1 * var(--dock)); }
+/* --spare: the room the steps left as they closed, until what comes next fills it (stick.ts, glider). */
+:is(.scroll, .thp-s)::after { content: ""; display: block; flex: none; height: var(--spare, 0px); }
+[data-docked] > :is(.scroll, .thi)::after, [data-docked] > .thp-views > :is(.thp-s, .tkv)::after { content: ""; display: block; flex: none; height: calc(var(--dock) + var(--spare, 0px)); }
+[data-docked] > .scroll > .scroll-latest { bottom: calc(var(--dock) + var(--space-8)); }
+
+/* --fade-solid: how far under the dock's top the ground is whole, where the field begins. */
+.chat-dock { --fade-over: var(--space-12); --fade-solid: var(--space-32); }
+.chat-dock:has(.quick > *) { --fade-solid: 64px; }
+.chat-fade, .chat-ground { position: absolute; left: 0; right: var(--dock-bar, 0px); pointer-events: none; }
+.chat-fade {
+  bottom: calc(var(--dock, 0px) - var(--fade-solid)); height: calc(var(--fade-solid) + var(--fade-over));
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--chat-back) 55%, transparent) 40%, color-mix(in srgb, var(--chat-back) 88%, transparent) 75%, var(--chat-back));
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .chat-fade {
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%); mask-image: linear-gradient(to bottom, transparent, #000 60%);
+  }
+}
+.chat-ground { bottom: 0; height: max(0px, calc(var(--dock, 0px) - var(--fade-solid) + 1px)); background: var(--chat-back); }
+/* On its way (viewport.ts) it may stand over its place: nothing shows under the field. */
+.chat-dock[data-moving] > .chat-ground { bottom: -100vh; height: calc(100vh + max(0px, var(--dock, 0px) - var(--fade-solid) + 1px)); }
+:not([data-docked]) > .chat-dock > :is(.chat-fade, .chat-ground) { display: none; }
+.chat-dock > :not(.chat-fade, .chat-ground) { position: relative; z-index: 1; }
+
+.chat-dock .composer { border-top: 0; }
+.chat-dock .composer .quick button:not(.next, .danger) { background: linear-gradient(var(--quiet), var(--quiet)), var(--chat-back); }
+.chat-dock .composer .quick button.next { background: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--chat-back); }
+.chat-dock .composer .quick button.danger { background: linear-gradient(rgba(var(--bad-rgb), .12), rgba(var(--bad-rgb), .12)), var(--chat-back); }
+
+/* The ground each chat stands on. */
+.thp, .task-main { --chat-back: var(--console); }
+.home-chat, .project-home:not(.narrow) .thp { --chat-back: var(--pane); }
+:where(.project-home.narrow) .home-chat { --chat-back: var(--console); }
+@media (max-width: 899px) { .thp, .task-main { --chat-back: var(--void); } }
+@media (max-width: 599px) {
+  .home-chat { --chat-back: var(--void); }
+  .chat-dock[data-typing] .composer .row { margin-inline: calc(-1 * var(--space-8)); }
+}
+@media (min-width: 900px) {
+  .task-view[data-lay='05'] .task-main { --chat-back: var(--surface); }
+}

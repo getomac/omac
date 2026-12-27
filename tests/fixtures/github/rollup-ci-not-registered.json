@@ -1,0 +1,12 @@
+{
+  "workflow": "name: Tests\n# Runs on a ready PR only, none on a push to main.\non:\n  pull_request:\n    types: [opened, synchronize, ready_for_review]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n",
+  "prs": [
+    {"number": 1123, "headRefName": "1121-fix", "isDraft": false, "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN", "reviewDecision": "", "statusCheckRollup": []},
+    {"number": 1122, "headRefName": "1119-draft", "isDraft": true, "mergeable": "MERGEABLE", "mergeStateStatus": "DRAFT", "reviewDecision": "", "statusCheckRollup": []},
+    {"number": 1120, "headRefName": "1118-live", "isDraft": false, "mergeable": "MERGEABLE", "mergeStateStatus": "UNSTABLE", "reviewDecision": "", "statusCheckRollup": [
+      {"__typename": "CheckRun", "name": "Tests", "status": "IN_PROGRESS", "conclusion": "", "workflowName": "Tests"},
+      {"__typename": "CheckRun", "name": "Shell", "status": "COMPLETED", "conclusion": "SUCCESS", "workflowName": "Tests"}]},
+    {"number": 1117, "headRefName": "1115-done", "isDraft": false, "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN", "reviewDecision": "", "statusCheckRollup": [
+      {"__typename": "CheckRun", "name": "Tests", "status": "COMPLETED", "conclusion": "SUCCESS", "workflowName": "Tests"}]}
+  ]
+}

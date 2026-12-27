@@ -1,0 +1,25 @@
+{
+  "name": "@omac/agents",
+  "private": true,
+  "type": "module",
+  "description": "OMAC's agents brick: the sessions and their stream-json bridge, the Supervisor, the memory, the Claude accounts and their pool, the usage and the budget, the commands run, the messages held, the hand-off to another agent",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./stream.ts": "./lib/stream.ts",
+    "./*.ts": "./core/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@omac/base": "*",
+    "unbash": "^6.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,18 @@
+== its conversation known
+started in omac: mode=resume orchestrator=1 session=92f544b0 system=brief
+== a task on the checkout, not its orchestrator
+started in omac: mode=resume orchestrator= session= system=none
+== its conversation briefed before #1245
+started in omac: mode=prompt orchestrator=1 session= system=brief
+first message: ## Role: omac's companion, takeover: 1
+== its orchestrator paused, turned off: no session; with a front, the front alone
+no session
+no session
+tmux set-option -t =omac: @omac_front_only 1
+== a worktree restored for its front alone
+tmux set-option -t =omac: @omac_front_only 1
+== the first message of its conversation
+## Role: omac's orchestrator: orchestrator
+## Role: acme's orchestrator: orchestrator
+## Role: acme's companion: orchestrator
+## Issue #12: other

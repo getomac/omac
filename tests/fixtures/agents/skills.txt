@@ -1,0 +1,9 @@
+state
+skill --install
+state
+skill --uninstall
+update claude
+skill --uninstall
+foreign claude
+skill --install
+state

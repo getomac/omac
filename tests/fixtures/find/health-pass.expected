@@ -1,0 +1,5 @@
+pin omac-a: ~/.claude/projects/-work-project/a.jsonl
+pin omac-b: ~/.claude/projects/-work-project/b.jsonl
+project	~/.claude/projects/-work-project/a.jsonl
+project	~/.claude/projects/-work-project/b.jsonl
+tmux sessions read: 1

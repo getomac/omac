@@ -1,0 +1,4 @@
+> place 5 next
+{"ok":false,"error":"#5 is closed on GitHub: not pinned"}
+rc 2
+> next

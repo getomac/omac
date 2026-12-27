@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- omac — a page of the fictional Acme Shop, the source of shots/ (docs/TESTING.md): ?page=product, ?page=coupon or
+     ?page=expired. The captures show the images, never this page. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acme Shop</title>
+<style>
+@font-face { font-family: Shop; src: url(../../../packages/cockpit/serve/web/fonts/SchibstedGrotesk-latin.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+:root { --ink: #1f2a24; --soft: #66736b; --line: #dfe5dd; --paper: #fbfaf5; --leaf: #2f6b4a; --sun: #f0b94a; }
+body { font: 16px/1.5 Shop, system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+header { display: flex; align-items: center; gap: 32px; padding: 20px 56px; border-bottom: 1px solid var(--line); }
+header b { font-size: 21px; letter-spacing: -.02em; margin-right: auto; display: flex; align-items: center; gap: 10px; }
+header b i { width: 22px; height: 22px; border-radius: 50% 50% 50% 4px; background: var(--leaf); }
+header span { color: var(--soft); }
+body:not([data-page=product]) [data-only=product], body[data-page=product] [data-only=checkout] { display: none; }
+body:not([data-page=coupon]) .ok, body:not([data-page=expired]) .bad { display: none; }
+.product { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; padding: 44px 56px; max-width: 1280px; margin: auto; }
+.picture { background: #e6ece0; border-radius: 28px; height: 440px; display: grid; place-items: center; }
+.picture svg { height: 350px; }
+h1 { font-size: 44px; line-height: 1.08; letter-spacing: -.03em; font-weight: 650; }
+.path { color: var(--soft); font-size: 14px; margin-bottom: 14px; }
+.price { font-size: 26px; margin: 14px 0 4px; }
+.date { display: flex; gap: 10px; align-items: center; color: var(--leaf); font-weight: 600; margin-bottom: 26px; }
+.date i { width: 9px; height: 9px; border-radius: 50%; background: var(--sun); }
+.about { color: var(--soft); margin-bottom: 24px; max-width: 44ch; }
+.colours { display: flex; gap: 12px; margin: 8px 0 28px; }
+.colours i { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--paper); }
+.colours i:first-child { box-shadow: 0 0 0 2px var(--leaf); }
+.button { display: inline-block; background: var(--leaf); color: #fff; font-weight: 600; padding: 15px 34px; border-radius: 999px; }
+.more { padding: 0 56px 56px; max-width: 1280px; margin: auto; }
+.more h2 { font-size: 22px; letter-spacing: -.02em; padding: 30px 0 18px; border-top: 1px solid var(--line); }
+.more div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.more p { font-weight: 600; } .more p span { float: right; font-weight: 400; color: var(--soft); }
+.more i { display: grid; place-items: center; height: 230px; border-radius: 20px; margin-bottom: 12px; }
+.more svg { height: 165px; }
+.checkout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; padding: 44px 56px; max-width: 1180px; margin: auto; }
+.checkout h1 { font-size: 34px; margin-bottom: 26px; }
+.line { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.line div { width: 68px; height: 68px; border-radius: 16px; background: #e6ece0; display: grid; place-items: center; }
+.line svg { height: 54px; } .line span { margin-left: auto; }
+.sum { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px; }
+label { font-weight: 600; font-size: 14px; }
+.field { display: flex; gap: 10px; margin: 8px 0; }
+.field p { flex: 1; border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 14px; }
+.field a { border: 1.5px solid var(--leaf); color: var(--leaf); border-radius: 12px; padding: 11px 20px; font-weight: 600; }
+.ok { color: var(--leaf); } .bad { color: #a8432f; }
+[data-page=expired] .field p { border-color: #a8432f; }
+dl { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; margin: 22px 0; }
+dd { text-align: right; } .total { font-size: 21px; font-weight: 650; }
+.sum .button { display: block; text-align: center; }
+</style>
+<svg width="0" height="0" style="position:absolute"><symbol id="bag" viewBox="0 0 200 260">
+  <path d="M70 46c0-40 60-40 60 0" fill="none" stroke="#1f4a34" stroke-width="9"/>
+  <path d="M38 104c0-46 24-66 62-66s62 20 62 66v112c0 18-10 28-28 28H66c-18 0-28-10-28-28z" fill="#2f6b4a"/>
+  <path d="M38 104c0-46 24-66 62-66s62 20 62 66c-34 18-90 18-124 0z" fill="#3d8059"/>
+  <rect x="24" y="130" width="20" height="80" rx="10" fill="#1f4a34"/><rect x="156" y="130" width="20" height="80" rx="10" fill="#1f4a34"/>
+  <rect x="58" y="146" width="84" height="74" rx="16" fill="#3d8059"/><path d="M58 172h84" stroke="#1f4a34" stroke-width="5"/>
+  <rect x="93" y="96" width="14" height="38" rx="5" fill="#f0b94a"/><circle cx="122" cy="172" r="6" fill="#f0b94a"/>
+</symbol></svg>
+<body><header><b><i></i>Acme Shop</b><span>Bags</span><span>Outdoor</span><span>Repairs</span><span data-only="product">Cart · 1</span><span data-only="checkout">Cart · 2</span></header>
+<main class="product" data-only="product">
+  <div class="picture"><svg viewBox="0 0 200 260"><use href="#bag"/></svg></div>
+  <div><p class="path">Bags / Backpacks</p><h1>Trail backpack</h1><p class="price">€64.00</p>
+  <p class="date"><i></i>Order before 2 pm, get it on Friday, October 16</p>
+  <p class="about">24 litres, recycled canvas, and a pocket that stays dry. Repaired for free, for life.</p>
+  <label>Forest green</label><div class="colours"><i style="background:#2f6b4a"></i><i style="background:#c98a3a"></i><i style="background:#39424e"></i></div>
+  <span class="button">Add to cart</span></div>
+</main>
+<section class="more" data-only="product"><h2>Goes well with</h2><div>
+  <p><i style="background:#f5e9cf"><svg viewBox="0 0 120 165"><rect x="38" y="6" width="44" height="26" rx="8" fill="#39424e"/><rect x="24" y="30" width="72" height="128" rx="22" fill="#c98a3a"/><rect x="24" y="76" width="72" height="34" fill="#f0b94a"/></svg></i>Steel bottle <span>€22.00</span></p>
+  <p><i style="background:#e3e8ee"><svg viewBox="0 0 150 165"><path d="M12 118c0-92 126-92 126 0z" fill="#4d6a8c"/><rect x="4" y="112" width="142" height="22" rx="11" fill="#39424e"/><circle cx="75" cy="44" r="7" fill="#f0b94a"/></svg></i>Wool beanie <span>€28.00</span></p>
+  <p><i style="background:#f0e2dc"><svg viewBox="0 0 150 165"><rect x="14" y="26" width="122" height="114" rx="16" fill="#a8583f"/><path d="M14 66h122M54 26v114M96 26v114" stroke="#f5e9cf" stroke-width="6"/></svg></i>Picnic blanket <span>€34.00</span></p>
+</div></section>
+<main class="checkout" data-only="checkout">
+  <div><h1>Your order</h1>
+  <div class="line"><div><svg viewBox="0 0 200 260"><use href="#bag"/></svg></div><p><b>Trail backpack</b><br>Forest green</p><span>€64.00</span></div>
+  <div class="line"><div><svg viewBox="0 0 200 260"><use href="#bag"/></svg></div><p><b>Trail pouch</b><br>Forest green</p><span>€16.00</span></div></div>
+  <div class="sum"><label>Coupon code</label>
+  <div class="field"><p class="ok" style="color:inherit">WELCOME10</p><p class="bad" style="color:inherit">SUMMER25</p><a>Apply</a></div>
+  <p class="ok">10% off your order</p><p class="bad">This code has expired</p>
+  <dl><dt>Subtotal</dt><dd>€80.00</dd><dt class="ok">Discount</dt><dd class="ok">−€8.00</dd><dt>Shipping</dt><dd>Free</dd><dt class="total">Total</dt><dd class="total ok" style="color:inherit">€72.00</dd><dd class="total bad" style="color:inherit">€80.00</dd></dl>
+  <span class="button">Pay</span></div>
+</main>
+<script>document.body.dataset.page = new URLSearchParams(location.search).get('page') ?? 'product';</script></body></html>

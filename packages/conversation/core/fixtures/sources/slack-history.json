@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "messages": [
+    { "type": "message", "user": "U0AAA0001", "text": "<@U0ME00001> tu peux relire la PR du formulaire ?\nmerci", "ts": "1764689400.000100" },
+    { "type": "message", "user": "U0ME00001", "text": "oui je regarde", "ts": "1764689500.000200", "thread_ts": "1764689400.000100" },
+    { "type": "message", "subtype": "channel_join", "user": "U0AAA0002", "text": "<@U0AAA0002> has joined the channel", "ts": "1764689600.000300" },
+    { "type": "message", "user": "U0AAA0002", "text": "déploiement ok en préprod", "ts": "1764689700.000400" }
+  ],
+  "has_more": false,
+  "response_metadata": { "next_cursor": "" }
+}

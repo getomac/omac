@@ -1,0 +1,76 @@
+/* The Agents view, the control tower of the agents alive (#1759, #2015, AgentsTower.tsx), as docs/mockups/cockpit-iso.html
+   draws it: its list and the agent picked are ListDetail.css's; here its bar, a phone's filters, and what an agent does. */
+#list[data-view="agents"] { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; background: var(--pane); }
+/* The Projects on a phone draw their list as this view (Projects.tsx, ProjectsTower), « + » at the title's end. */
+.tower-bar .projects-add { margin-left: auto; margin-right: -12px; align-self: center; width: 40px; height: 40px; padding: 0; justify-content: center; }
+#list[data-view="project"]:has(.tower-frame) { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+.tower-frame { container-type: inline-size; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.tower { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+/* The bar; a phone's filters. */
+.tower-sum { font-size: 14px; color: var(--dim); white-space: nowrap; }
+.tower-sum b { font-weight: 600; color: var(--ink); }
+.tower-sum b.w { color: var(--warn-text); }
+.tower-spacer { flex: 1; }
+.tower-proj .pick-toggle { height: 32px; padding: 0 var(--space-10); gap: var(--space-6); border-radius: var(--radius); background: none; box-shadow: none; color: var(--ink); font: var(--regular) 13px var(--text); }
+.tower-proj .pick-toggle .icon { color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .tower-proj .pick-toggle:hover { background: var(--hover); } }
+.tower-seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-switch); background: var(--surface-alt); }
+.tower-seg button { display: flex; align-items: center; height: 28px; min-height: 0; padding: 0 var(--space-10); border: 0; border-radius: var(--radius); background: none; box-shadow: none; color: var(--secondary); font: 500 12px var(--text); cursor: pointer; }
+.tower-seg button.on { background: var(--hover); color: var(--ink); }
+.tower-seg button:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+/* A state in the panel: its dot where the other lines have their icon. */
+.tower-dot { flex: none; display: grid; place-items: center; width: 17px; }
+.tower-dot .dot { width: 7px; height: 7px; }
+
+.tower-none { margin: var(--space-8) var(--space-12); font-size: 14px; color: var(--dim); }
+.tower-idle summary { display: flex; align-items: center; border-radius: var(--radius-row); list-style: none; cursor: pointer; }
+.tower-idle summary::-webkit-details-marker { display: none; }
+.tower-idle summary .ld-label { flex: 1; margin: 0; padding-left: var(--space-6); }
+.tower-idle summary > .icon { margin-left: var(--space-10); color: var(--dim); transform: rotate(-90deg); transition: transform var(--motion-fast); }
+.tower-idle[open] summary > .icon { transform: none; }
+.dot.pulse { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18); }
+
+/* The agent picked, arriving from blurred to sharp. */
+.tower-detail { animation: tower-arrive 300ms var(--ease-out); }
+@keyframes tower-arrive { from { filter: blur(6px); opacity: .35; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .tower-detail { animation: none; } }
+.tower-detail .ld-heading button { all: unset; cursor: pointer; overflow-wrap: anywhere; }
+.tower-detail .ld-heading button:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-tag); }
+.tower-dec, .tower-detail .facts, .tower-acts { margin-top: var(--space-20); }
+.tower-say { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink); }
+.tower-step { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tower-step code { margin-left: var(--space-8); }
+.tower-acts .tower-stop { margin-left: auto; }
+
+/* A phone: the list on the page's gutter, the bar wrapping, an agent opened over the list. */
+@media (max-width: 899px) {
+  .tower-bar { flex-wrap: wrap; row-gap: var(--space-6); }
+  .tower-bar .tower-spacer { flex-basis: 100%; height: 0; }
+  .tower-bar .tower-proj .pick-toggle { margin-left: calc(-1 * var(--space-10)); }
+  .tower-bar .tower-seg { margin-left: auto; }
+  /* The rows' own 10 px make up the gutter: their icons on the bar's edge. */
+  .tower-list { flex: 1; padding: var(--space-12) calc(var(--gutter) - var(--space-10)) var(--space-24); }
+  .tower.open { padding: var(--space-8) 0 0; overflow: auto; }
+  .tower-back { margin: 0 var(--gutter); }
+  .tower.open .ld-detail { padding: var(--space-12) var(--gutter) var(--space-24); overflow: visible; scrollbar-gutter: auto; }
+}
+/* A phone: the page's own black, as the other views, so the status bar above runs into it with no seam. */
+@media (max-width: 599px) {
+  #list:is([data-view="agents"], [data-view="project"]) { background: var(--void); }
+  /* Sized for a phone, as Claude's app: a large title of its own, bigger words. */
+  #list:is([data-view="agents"], [data-view="project"]) .tower-bar { row-gap: var(--space-12); padding-top: var(--space-16); padding-bottom: var(--space-12); border-bottom: 0; background: none; }
+  #list:is([data-view="agents"], [data-view="project"]) .tower-bar h1 { font-size: 24px; font-weight: 600; letter-spacing: var(--tracking-tight); }
+  #list:is([data-view="agents"], [data-view="project"]) .tower-sum { align-self: flex-end; padding-bottom: 4px; font-size: 15px; }
+  #list:is([data-view="agents"], [data-view="project"]) .tower-proj .pick-toggle { height: 40px; font-size: 15px; }
+  #list:is([data-view="agents"], [data-view="project"]) .tower-seg button { height: 36px; padding: 0 var(--space-12); font-size: 14px; }
+  .tower-acts > button { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  #list:is([data-view="agents"], [data-view="project"]) .tower-list { padding-top: var(--space-8); }
+}
+
+/* A page of the panel (TowerPage.tsx): the History, the loops. Its tabs run down to the bar's hairline. */
+.tower-page-bar .tabs { margin-left: var(--space-14); }
+@media (max-width: 899px) {
+  .tower-page > .tower-back { margin: var(--space-8) var(--gutter) 0; }
+  .tower-page .tabs { flex-basis: 100%; }
+}

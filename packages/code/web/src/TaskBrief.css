@@ -1,0 +1,9 @@
+/* The brief of a task or a companion (TaskBrief): one folded line at the head of its conversation, Markdown unfolded. */
+.task-brief { flex: none; min-width: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.task-brief summary { list-style: none; display: flex; align-items: center; gap: var(--space-10); min-width: 0; padding: var(--space-10) var(--space-14, 14px); font-size: 13px; color: var(--secondary); cursor: pointer; white-space: nowrap; }
+.task-brief summary::-webkit-details-marker { display: none; }
+.task-brief-lbl { flex: none; color: var(--dim); font: var(--label); }
+.task-brief-sub { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.task-brief-more { flex: none; font: 500 12px var(--meta); color: var(--accent-text); }
+.task-brief[open] .task-brief-more { display: none; }
+.task-brief-body { padding: 0 var(--space-14, 14px) var(--space-12); color: var(--secondary); font-size: 13px; line-height: var(--leading-long); }

@@ -1,0 +1,39 @@
+notify: proj #7 | ready for your review
+-- one review, one entry
+proj	7	loop-review	reviewer	5000	150
+-- review ended without a decision: told once
+review-done
+-- an unreadable result still counts the intervention
+notify: proj #7 | ready for your review
+proj	7	loop-review	reviewer	0	0
+-- the reviewer runs on the coder model, Claude's default when it is empty
+notify: proj #7 | ready for your review
+notify: proj #7 | ready for your review
+notify: proj #7 | ready for your review
+--model claude-sonnet-5-6
+--model claude-haiku-5-5
+none
+-- a task a worker runs is reviewed here, in a temporary worktree of its pushed branch, removed after
+rc 0
+Branch: 8-remote
+reviewed in a temporary worktree
+the worker's work
+temporary worktree removed
+1
+-- the primitive the Core's pass calls answers while the review still runs, which then ends and removes its worktree
+{"rc":0}
+review ended after
+temporary worktree removed
+review.pid removed
+-- texts typed into an orchestrator
+proj	-	loop-over	orchestrator	90510	0
+proj	-	user	orchestrator	90510	0
+proj	-	other	orchestrator	90510	0
+-- summary
+reason       interventions  input tokens  output tokens
+loop-over    1              90510         0
+loop-review  7              5000          150
+other        1              90510         0
+user         1              90510         0
+total        10             276530        150
+No intervention

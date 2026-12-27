@@ -1,0 +1,281 @@
+/* A group of settings out of the five groups' pages (a new project's, a phone's topics): its title on a hairline, then each
+   setting a row, its name on the left and its control on the right (stacked on a phone). */
+.setting-group > h3, .setting-group .phone > h3 { margin: var(--space-32) 0 0; padding-bottom: var(--space-10); border-bottom: 1px solid var(--line-strong); font: 600 15px var(--text); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.setting-group:first-of-type > h3 { margin-top: var(--space-4); }
+.setting-group > .form, .setting-group .phone ul.rows { gap: 0; margin: 0 0 var(--space-8); padding: 0; }
+.setting-group > .form > label:not(.check-row) {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: var(--space-4) var(--space-16);
+  min-height: 52px; padding: var(--space-10) 0; border-bottom: 1px solid var(--line); font: 500 14px var(--text); color: var(--ink);
+}
+.setting-group > .form > label > textarea { grid-column: 1 / -1; }
+.setting-group .phone > .none { margin: 0 0 var(--space-8); }
+.setting-group .phone ul.rows > li { padding: 0; border-bottom: 1px solid var(--line); }
+.setting-group .phone ul.rows label.check-row { padding: var(--space-12) 0; }
+@media (max-width: 599px) {
+  .setting-group > .form > label:not(.check-row) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A tab drawn as a list of sections (Agents, Accounts, Maintenance): one rhythm, the cards' (a section 32px under the
+   last, its hint 12px above its rows). A row is 48px, 52px under a finger. On a phone, a row with buttons puts its name
+   and state on one line and its buttons under them, right-aligned, so the state no longer shrinks to a few letters. */
+.settings-content .panel:not(.setting-group) > h3 { margin: var(--space-32) 0 var(--space-8); }
+.settings-content .panel:not(.setting-group) > h3:first-child { margin-top: 0; }
+.settings-content .panel > h3 + .none { margin: 0 0 var(--space-12); padding: 0; }
+.settings-content .panel ul.rows > li { min-height: 48px; padding: var(--space-8) 0; }
+@media (pointer: coarse) {
+  .settings-content .panel ul.rows > li { min-height: 52px; }
+}
+@media (max-width: 599px) {
+  .settings-content .panel ul.rows > li:has(> button) { flex-wrap: wrap; row-gap: var(--space-10); padding: var(--space-12) 0; }
+  .settings-content .panel ul.rows > li:has(> button) > .grow { flex: 1 1 calc(100% - 96px - var(--space-8)); white-space: normal; }
+  .settings-content .panel ul.rows > li:has(> button) > .grow + * { margin-left: auto; }
+}
+
+.settings-page { padding: 0; }
+.settings-content { max-width: 824px; margin: 0; padding: var(--space-24) var(--gutter) 72px; }
+.settings-content.wide { max-width: 1120px; }
+.settings-content > .hint:first-of-type { margin-top: 0; }
+
+/* ── Settings in five groups (#1765, #2022), as docs/mockups/cockpit-iso-vues.html draws them ─────────────────────────────
+   The bar (« Settings », « Saved automatically »), then the navigation in the panel beside the rail (the search, the groups,
+   the open group's sections, the cockpit's pages) and the group's page at the centre: a column of 700 px, each section a
+   title on a hairline, then its rows parted by hairlines, no card. */
+.rg-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.rg-bar { position: static; }
+.rg-bar .spacer { flex: 1; }
+.rg-crumb { font-size: 14px; }
+.rg-saved { display: flex; align-items: center; gap: var(--space-6); font-size: 13px; transition: color var(--motion); }
+.rg-saved .icon { font-size: 14px; color: var(--good-text); }
+.rg-saved.flash { color: var(--ink); }
+.rg { flex: 1; min-height: 0; display: flex; }
+.rg-nav { display: flex; flex-direction: column; min-height: 100%; }
+.rg-res { padding: 0 var(--space-8) var(--space-8); font-size: 13px; color: var(--dim); }
+.rg-g { display: flex; align-items: center; gap: var(--space-10); width: 100%; height: auto; min-height: 35px; padding: 0 var(--space-8); border: 0; border-radius: var(--radius-switch); background: none; color: var(--quoted); font: var(--regular) 14px var(--text); text-align: left; transition: background var(--motion-pop), color var(--motion-pop); }
+.rg-g .icon { flex: none; font-size: 16px; color: var(--icon); }
+.rg-g.on, .rg-g.on .icon { color: var(--ink); }
+.rg-g.on { background: rgba(var(--ink-rgb), .08); }
+@media (hover: hover) and (pointer: fine) { .rg-g:hover { background: var(--quiet); color: var(--ink); } .rg-g.on:hover { background: rgba(var(--ink-rgb), .08); } }
+.rg-gn { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.rg-nav.searching .rg-g.on { background: none; color: var(--quoted); }
+.rg-nav.searching .rg-g.none { opacity: .4; }
+.rg-subs { display: flex; flex-direction: column; }
+.rg-subs a { display: flex; align-items: center; min-height: 32px; padding: 0 var(--space-8) 0 34px; border-radius: var(--radius-switch); color: var(--dim); font-size: 14px; cursor: pointer; transition: color var(--motion-pop); }
+.rg-subs a.on { color: var(--ink); }
+.rg-navfoot { margin-top: auto; padding-top: var(--space-16); display: flex; flex-direction: column; }
+.rg-navfoot .lbl { padding: 0 var(--space-8) var(--space-6); font-size: 13px; color: var(--dim); }
+.rg-navfoot a { display: flex; align-items: center; gap: var(--space-10); min-height: 32px; padding: 0 var(--space-8); border-radius: var(--radius-switch); color: var(--quoted); font-size: 14px; cursor: pointer; }
+.rg-navfoot a.on { background: rgba(var(--ink-rgb), .08); color: var(--ink); }
+.rg-navfoot .icon { font-size: 16px; color: var(--icon); }
+@media (hover: hover) and (pointer: fine) { .rg-subs a:hover { color: var(--ink); } .rg-navfoot a:not(.on):hover { background: var(--quiet); color: var(--ink); } }
+.rg-main { flex: 1; min-width: 0; overflow-y: auto; scroll-behavior: smooth; scroll-padding-top: 20px; }
+.rg-col { max-width: 764px; margin: 0 auto; padding: 32px 32px 80px; }
+.rg-col.wide { max-width: 1120px; }
+.rg-ph h1 { margin: 0; font: 600 24px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); }
+.rg-ph p { margin: var(--space-4) 0 0; font-size: 14px; color: var(--dim); }
+.rg-sec { margin-top: 36px; }
+.rg-page > .rg-outside { margin-top: var(--space-32); }
+.rg.searching .rg-page:first-child > .rg-sec:first-of-type { margin-top: var(--space-20); }
+.rg.searching .rg-page + .rg-page { margin-top: 48px; }
+.rg.searching .rg-page::before { content: attr(data-name); font: 600 20px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); }
+/* A section's head: its title and its button over a hairline, its sentence under it. */
+.rg-sh { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: var(--space-16); }
+.rg-sh > div { display: contents; }
+.rg-sh h2 { margin: 0; padding-bottom: var(--space-10); font: 600 15px/var(--leading-title) var(--text); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.rg-sh > :last-child:not(div) { grid-row: 1; grid-column: 2; margin-bottom: var(--space-8); }
+.rg-sh::after { content: ""; grid-row: 2; grid-column: 1 / -1; height: 1px; background: var(--line-strong); }
+.rg-sh p { grid-row: 3; grid-column: 1 / -1; margin: 0; padding-top: var(--space-8); color: var(--dim); font-size: 13px; }
+.rg-sh .icon { font-size: 14px; }
+/* What is filled in (a code to copy, a form) keeps a surface of its own; a list has none. */
+.rg-card.rg-pad { margin-top: var(--space-14); padding: var(--space-16); border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.rg-note { display: flex; gap: var(--space-8); align-items: flex-start; margin: var(--space-10) 0 0; font-size: 13px; color: var(--dim); }
+.rg-note .icon { font-size: 14px; flex: none; margin-top: 2px; }
+/* A sentence over a list a section keeps from before (projects, metiers, routines). */
+.rg .hint { font-size: 13px; color: var(--dim); }
+mark { background: rgba(var(--accent-rgb), .28); color: inherit; border-radius: var(--radius-mark); padding: 0 1px; }
+
+/* The row: its label and help on the left, its control on the right; a blue dot before a changed value's label, Restore
+   on hover; a long list under its label (.stack). */
+.rg-row { position: relative; display: flex; align-items: center; gap: var(--space-24); min-width: 0; min-height: 62px; padding: var(--space-10) 0; border-bottom: 1px solid var(--line); transition: background-color var(--motion-slow) var(--ease-out); }
+/* The row a link names (#1898), lit a moment after the scroll then faded back. */
+.rg-row.lit { border-radius: var(--radius-switch); background: var(--accent-tint); }
+.rg-l { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rg-l b { font-weight: 500; color: var(--ink); }
+.rg-l span { font-size: 13px; color: var(--dim); line-height: var(--leading-text); overflow-wrap: anywhere; }
+.rg-l .bad, .rg-l .bad * { color: var(--bad-text); }
+.rg-l .warn { color: var(--warn-text); }
+.rg-c { display: flex; align-items: center; gap: var(--space-8); flex: none; }
+.rg-row.mod .rg-l b::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin: 0 4px 1px -10px; vertical-align: middle; }
+.rg-reset { height: auto; padding: 0; border: 0; background: none; font-size: 13px; font-weight: var(--regular); color: var(--dim); opacity: 0; transition: opacity var(--motion-pop), color var(--motion-pop); }
+.rg-row:hover .rg-reset, .rg-reset:focus-visible { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .rg-reset:hover { background: none; color: var(--ink); } }
+.rg-row.stack { flex-direction: column; align-items: stretch; gap: var(--space-12); padding-bottom: var(--space-12); }
+.rg-row.stack .rg-c { flex: 1; }
+.rg-row.stack .rg-reset { position: absolute; top: var(--space-10); right: 0; }
+.rg-row.stack .rg-rules, .rg-row.stack .rg-chips { justify-content: flex-start; max-width: none; }
+.rg-row.rg-unfold { display: block; padding-top: var(--space-12); padding-bottom: var(--space-16); }
+.rg-row.rg-unfold .rg-area { width: 100%; margin-bottom: var(--space-8); font: 12px var(--mono); }
+.rg button.sm { height: 30px; padding: 0 var(--space-10); border-radius: var(--radius-switch); }
+.rg button.ghost.sm { padding: 0 var(--space-10); }
+.rg button.rg-danger, .rg-menu-list .danger-text { color: var(--bad-text); }
+
+/* Controls: a list (its value, or « Default · X » dimmed, the native list over it), a switch, a segmented control, a
+   number with its unit, a field, a model with Claude's mark. */
+.rg-sel { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-8); box-sizing: border-box; min-width: 120px; height: 34px; padding: 0 var(--space-10); border-radius: var(--radius-switch); box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 14px; color: var(--quoted); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .rg-sel:hover { background: var(--surface-alt); } }
+.rg-sel > .icon { margin-left: auto; font-size: 14px; color: var(--dim); }
+.rg-sel select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+.rg-def { color: var(--dim); }
+.rg .prov { display: inline-grid; place-items: center; }
+.seg.rg-seg { flex: none; margin: 0; }
+.rg-num, .rg .rg-txt { box-sizing: border-box; height: 34px; padding: 0 var(--space-10); border: 0; border-radius: var(--radius-switch); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: var(--regular) 14px var(--text); }
+.rg-num { display: inline-flex; align-items: center; gap: var(--space-6); cursor: text; }
+.rg-num input { height: auto; padding: 0; background: none; border: 0; outline: 0; box-shadow: none; color: var(--ink); font: var(--regular) 14px var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+.rg-num input::placeholder, .rg .rg-txt::placeholder { color: var(--dim); }
+.rg-num:focus-within, .rg-sel:focus-within, .rg .rg-txt:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.rg-unit { font-size: 13px; color: var(--dim); }
+.rg .rg-txt.mono { font: 13px var(--mono); }
+.rg-more { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--radius); background: none; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .rg-more:hover { background: var(--hover); color: var(--ink); } }
+.rg-more .icon { width: 16px; height: 16px; }
+.rg-menu { position: relative; display: inline-flex; }
+.rg-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; min-width: 200px; padding: var(--space-4); border-radius: var(--radius-switch); background: var(--surface-high); box-shadow: var(--float); }
+.rg-menu-list button { justify-content: flex-start; width: 100%; height: 30px; padding: 0 var(--space-10); border: 0; background: none; font-size: 13px; font-weight: 400; }
+@media (hover: hover) and (pointer: fine) { .rg-menu-list button:hover { background: var(--hover); } }
+
+/* Chips: rules, quick replies, projects, agents offered; + adds one in place. */
+.rg-chips, .rg-rules { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); justify-content: flex-end; max-width: 400px; font-size: 13px; }
+.rg .chip.rg-add { height: auto; border: 0; background: none; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--dim); font: 500 12px var(--meta); padding: var(--space-2) var(--space-8); border-radius: var(--radius-pill); }
+@media (hover: hover) and (pointer: fine) { .rg .chip.rg-add:hover { background: none; color: var(--ink); } }
+.rg .chip.rg-pick { height: auto; border: 0; padding: var(--space-2) var(--space-8); border-radius: var(--radius-pill); background: none; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--dim); font: 500 12px var(--meta); }
+.rg .chip.rg-pick.on { background: var(--hover); box-shadow: none; color: var(--secondary); }
+.rg .chip.rg-pick .prov { vertical-align: -2px; margin-right: 3px; }
+.rg-rule { display: inline-flex; align-items: center; gap: var(--space-6); height: 26px; padding: 0 var(--space-4) 0 var(--space-8); border-radius: var(--radius); background: var(--surface-alt); font-size: 13px; color: var(--quoted); max-width: 100%; }
+.rg-rule.mono { font: 12px var(--mono); }
+.rg-rule button { width: 16px; height: 16px; padding: 0; justify-content: center; border: 0; border-radius: var(--radius-tag); background: none; color: var(--dim); line-height: 1; }
+@media (hover: hover) and (pointer: fine) { .rg-rule button:hover { background: var(--hover); color: var(--ink); } }
+.rg .rg-chip-input { width: 220px; height: 24px; }
+
+/* Themes: a tile each, its ground and its accent, the one picked under a ring. */
+.rg-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--space-8); width: 100%; }
+.rg-theme { display: flex; align-items: center; gap: var(--space-10); height: 42px; padding: 0 var(--space-10); border: 0; border-radius: var(--radius-row); background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--quoted); font: var(--regular) 14px var(--text); }
+.rg-sw { position: relative; flex: none; width: 24px; height: 24px; border-radius: var(--radius); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.rg-sw::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--ac); }
+.rg-theme.on { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .rg-theme:hover { background: none; } .rg-theme:not(.on):hover { box-shadow: inset 0 0 0 1px var(--line-strong); } }
+
+/* Lists of items: an account, a service, a device. */
+.rg-item { gap: var(--space-12); }
+.rg-lead { width: 30px; height: 30px; flex: none; border-radius: var(--radius-switch); display: grid; place-items: center; background: var(--surface-alt); color: var(--secondary); }
+.rg-lead .icon { width: 16px; height: 16px; }
+.rg-state { display: inline-flex; align-items: center; gap: var(--space-8); font-size: 13px; color: var(--dim); white-space: nowrap; }
+/* A device with the iOS app (#1830): its kind beside its name. */
+.rg-kind { margin-left: var(--space-8); vertical-align: 1px; }
+.rg-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+.rg-state.good i { background: var(--good); }
+.rg-state.bad i { background: var(--bad); }
+.rg-meta { font-size: 13px; color: var(--dim); white-space: nowrap; }
+
+/* The Claude accounts: one grid line each, in the pool's order (drag it by its grip). */
+.rg-acct { display: grid; grid-template-columns: 8px 14px 30px minmax(110px, 1fr) 100px 60px 128px auto; gap: var(--space-12); align-items: center; cursor: grab; }
+.rg-acct:active { cursor: grabbing; }
+.rg-acct.drop { box-shadow: inset 0 2px 0 var(--accent); }
+.rg-acct.off > :not(.rg-c) { opacity: .5; }
+.rg-grip { width: 8px; height: 14px; flex: none; opacity: .5; background: radial-gradient(circle, var(--secondary) 1.1px, transparent 1.4px) 0 0 / 4px 4.6px; }
+.rg-acct:hover .rg-grip { opacity: 1; }
+.rg-ord { width: 14px; color: var(--dim); font-size: 12px; }
+.rg-acct > .prov {
+  --claude-tint: rgba(217, 119, 87, .12);
+  display: grid; width: 30px; height: 30px; place-items: center; border-radius: var(--radius-switch); background: var(--claude-tint); flex: none;
+}
+.rg-acct .rg-l b, .rg-acct .rg-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rg-quota { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--dim); }
+.rg-quota span { white-space: nowrap; }
+.rg-quota b { color: var(--ink); font-weight: 500; }
+.rg-quota i { display: block; height: 4px; border-radius: var(--radius-mark); background: var(--hover); overflow: hidden; }
+.rg-quota em { display: block; height: 100%; background: var(--good); }
+.rg-quota em.warn { background: var(--warn-text); }
+.rg-quota em.bad { background: var(--bad); }
+.rg-ws { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+.rg-acct .rg-c { justify-self: end; gap: var(--space-10); }
+
+/* Workspaces: a line each that unfolds its rows under it. */
+.rg-wsc { border-bottom: 1px solid var(--line); }
+.rg-wsc.rg-wsnew { border-bottom: 0; }
+.rg-wsh { display: flex; align-items: center; gap: var(--space-12); width: 100%; height: auto; min-height: 62px; padding: var(--space-10) 0; border: 0; border-radius: 0; background: none; text-align: left; font: var(--regular) 14px/var(--leading-text) var(--text); white-space: normal; }
+.rg-wsh > .icon { font-size: 14px; color: var(--dim); transform: rotate(-90deg); transition: transform var(--motion); }
+.rg-wsc.open .rg-wsh > .icon { transform: none; }
+@media (hover: hover) and (pointer: fine) { .rg-wsh:hover { background: none; } .rg-wsh:hover > .icon { color: var(--ink); } }
+.rg-wsa { width: 30px; height: 30px; border-radius: var(--radius-switch); background: var(--workspace); color: var(--on-project); display: grid; place-items: center; font: 600 13px var(--text); flex: none; }
+.rg-wsc > .rg-card { padding-left: 42px; }
+.rg-wsc > .rg-card > .rg-row:last-child { border-bottom: 0; }
+.rg-wsc.rg-wsnew > .rg-card { padding-left: 0; }
+.rg-sws { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-6); max-width: 300px; }
+.rg-sws button { width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--radius); background: var(--workspace); }
+.rg-sws button.on { box-shadow: 0 0 0 2px var(--pane), 0 0 0 3.5px var(--workspace); }
+@media (hover: hover) and (pointer: fine) { .rg-sws button:hover { background: var(--workspace); filter: brightness(1.1); } }
+.rg-pair { display: flex; gap: var(--space-8); }
+.rg-pair .rg-txt { flex: 1; }
+
+/* Sizing: the period, then four figures parted by hairlines. */
+.rg-size { display: flex; flex-direction: column; gap: var(--space-16); align-items: flex-start; padding: var(--space-14) 0; border-bottom: 1px solid var(--line); }
+.rg-size .seg { margin: 0 -10px; }
+.rg-kpis { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+.rg-kpis div { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-16); border-left: 1px solid var(--line-strong); }
+.rg-kpis div:first-child { padding-left: 0; border-left: 0; }
+.rg-kpis b { font-size: 18px; font-weight: 600; letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums; }
+.rg-kpis :is(.lbl, small) { font-size: 13px; color: var(--dim); }
+
+/* Advanced, folded. */
+.rg-adv summary { display: inline-flex; align-items: center; gap: var(--space-4); height: 44px; list-style: none; font-size: 13px; color: var(--dim); cursor: pointer; user-select: none; }
+.rg-adv summary::-webkit-details-marker { display: none; }
+.rg-adv summary:hover { color: var(--ink); }
+.rg-adv summary .icon { font-size: 14px; transform: rotate(-90deg); transition: transform var(--motion); }
+.rg-adv[open] summary .icon { transform: none; }
+.rg-adv[open] > .rg-card { border-top: 1px solid var(--line); animation: rg-in var(--motion) ease; }
+@keyframes rg-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Nothing found. */
+.rg-none { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: 80px 0; color: var(--dim); text-align: center; }
+.rg-none .icon { width: 22px; height: 22px; margin-bottom: var(--space-6); }
+.rg-none b { color: var(--ink); font-weight: 500; }
+
+/* The lists a section keeps from before (services, sources, a placed section, a page out of the groups) on the page's rhythm. */
+.rg-sec .credentials { display: flex; flex-direction: column; gap: var(--space-8); }
+.rg-placed > :first-child, .rg-outside > :first-child { margin-top: 0; }
+
+/* A phone: the navigation on top (the search, the groups in a row), a control under its label when it does not fit beside it. */
+@media (max-width: 899px) {
+  .view-bar.rg-bar { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .rg { flex-direction: column; }
+  .rg-nav { flex: none; flex-direction: row; flex-wrap: wrap; gap: var(--space-6); min-height: 0; padding: var(--space-10) var(--gutter); border-bottom: 1px solid var(--line); overflow: visible; }
+  .rg-nav > .find-field { flex: 1 1 100%; }
+  .rg-res { flex: 1 1 100%; padding: 0; }
+  .rg-gwrap { display: contents; }
+  .rg-g { width: auto; min-height: 34px; }
+  .rg-g .icon { display: none; }
+  .rg-g span { white-space: nowrap; }
+  .rg-subs, .rg-navfoot { display: none; }
+  .rg-col { padding: var(--space-20) var(--gutter) 96px; }
+  .rg-row { flex-wrap: wrap; gap: var(--space-10) var(--space-14); }
+  .rg-row:has(> .rg-c > .tgl:only-child) { flex-wrap: nowrap; }
+  .rg-row:not(:has(> .rg-c > .tgl:only-child)) .rg-c > :is(.rg-sel, .rg-txt, .rg-num) { flex: 1; }
+  .rg-row:not(:has(> .rg-c > .tgl:only-child)) > .rg-l { flex-basis: 100%; }
+  .rg-row:not(:has(> .rg-c > .tgl:only-child)) > .rg-c { flex-wrap: wrap; max-width: 100%; flex-basis: 100%; }
+  .seg.rg-seg { margin: 0 -10px; }
+  .rg-c > .rg-menu { margin-left: auto; }
+  .rg-themes { grid-template-columns: 1fr 1fr; }
+  .rg-chips, .rg-rules { justify-content: flex-start; }
+  .rg-acct { grid-template-columns: 8px 14px 30px minmax(0, 1fr) auto; }
+  .rg-acct .rg-quota, .rg-acct .rg-ws, .rg-acct .rg-tok { grid-column: 4 / -1; }
+  .rg-acct .rg-c { grid-column: 4 / -1; justify-self: stretch; flex-wrap: nowrap; }
+  .rg-kpis { grid-template-columns: repeat(2, 1fr); row-gap: var(--space-16); }
+  .rg-kpis div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .rg-reset { opacity: 1; }
+}
+
+/* A phone's list of the groups (SettingsList.tsx). */
+.settings-home .ln { min-height: 68px; }
+.settings-home .ln > .icon { flex: none; font-size: 18px; color: var(--icon); }
+.settings-home .icon.aside { font-size: 14px; transform: rotate(-90deg); }
+.settings-home .ln-text b { font-size: 16px; }
+.settings-home .ld-label { margin: var(--space-20) 0 0; padding: 0; font: var(--regular) 13px var(--text); letter-spacing: 0; text-transform: none; }

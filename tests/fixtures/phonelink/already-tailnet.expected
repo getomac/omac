@@ -1,0 +1,15 @@
+--- status
+account	camille@example.com
+machine	mac-de-camille
+state	ready
+url	http://100.64.0.7:7685/
+--- address
+account	camille@example.com
+machine	mac-de-camille
+state	ready
+url	http://100.64.0.7:7685/
+--- status after
+state	ready
+--- calls
+--- serve.url: http://100.64.0.7:7685/
+--- a paired phone gets: http://100.64.0.7:7685/#token

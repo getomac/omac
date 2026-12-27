@@ -1,0 +1,11 @@
+run state_github_fresh
+file github.beat now\n
+run state_github_fresh
+age github.beat 20
+run state_github_fresh
+file github.beat now\n
+file github.synced now\n
+age github.synced 5
+run state_github_changed
+run state_net relay
+run state_github_changed

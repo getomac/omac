@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "query": "<@U0ME00001>",
+  "messages": {
+    "total": 3,
+    "matches": [
+      { "type": "message", "channel": { "id": "G0PRIV001", "name": "strategie-commerciale", "is_private": true, "is_im": false }, "user": "U0AAA0001", "username": "simon", "ts": "1764691000.000100", "text": "<@U0ME00001> il me faudrait 4 accès : repo GitHub, jeton Packages, WordPress, Ahrefs", "permalink": "https://agency.slack.com/archives/G0PRIV001/p1764691000000100" },
+      { "type": "message", "channel": { "id": "D0DM00001", "name": "U0AAA0001", "is_im": true }, "user": "U0AAA0001", "username": "simon", "ts": "1764690000.000100", "text": "<@U0ME00001> salut, tu as deux minutes ?", "permalink": "https://agency.slack.com/archives/D0DM00001/p1764690000000100" },
+      { "type": "message", "channel": { "id": "C0CHAN001", "name": "projets", "is_private": false }, "user": "U0AAA0002", "username": "alex", "ts": "1764600000.000100", "text": "<@U0ME00001> on cale la recette ?", "permalink": "https://agency.slack.com/archives/C0CHAN001/p1764600000000100" }
+    ]
+  }
+}

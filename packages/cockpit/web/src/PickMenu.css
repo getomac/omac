@@ -1,0 +1,34 @@
+/* A choice as a quiet button that opens its menu: no box, the value in the secondary ink, a chevron; hovered or open it
+   takes the hover surface. `lead` is the one choice that matters most (the mode), a tinted pill. */
+.pick { position: relative; min-width: 0; }
+.pick-toggle {
+  display: inline-flex; align-items: center; gap: var(--space-6); max-width: 100%; height: var(--control); padding: 0 var(--space-8) 0 var(--space-10);
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--secondary); font: 500 12px var(--text); white-space: nowrap;
+}
+.pick.open .pick-toggle { background: var(--hover); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .pick-toggle:hover { background: var(--hover); color: var(--ink); } }
+.pick.open .pick-toggle, .pick-toggle.lead { box-shadow: var(--raised); }
+.pick-toggle .icon { flex: none; font-size: 14px; }
+.pick-toggle .pick-chevron { font-size: 13px; opacity: .6; transition: transform var(--fade); }
+.pick.open .pick-chevron { transform: rotate(180deg); }
+.pick-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pick-toggle.lead { background: var(--quiet); color: var(--ink); }
+.pick.open .pick-toggle.lead { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { .pick-toggle.lead:hover { background: var(--hover); } }
+/* Its menu, the ⋯ menu's surface laid on the page (PickMenu places it), each choice with its explanation under it. */
+.more-menu.pick-menu { position: fixed; z-index: 60; top: auto; right: auto; display: flex; min-width: 180px; max-width: min(320px, calc(100vw - 16px)); overflow-y: auto; }
+.more-menu.pick-menu button { height: auto; min-height: var(--control); gap: var(--space-10); padding: var(--space-6) var(--space-10); text-align: left; }
+.more-menu.pick-menu button[aria-checked="true"] { color: var(--ink); }
+.pick-label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pick-label small { font-size: 12px; color: var(--dim); white-space: normal; }
+.pick-check { flex: none; font-size: 14px; color: var(--accent-text); }
+.pick-group { padding: var(--space-10) var(--space-10) var(--space-4); font: var(--label); color: var(--dim); }
+.pick-group:first-child { padding-top: var(--space-4); }
+/* The layered menu (PickLayers): a setting per row, its value on the right before a chevron; its choices under a way back. */
+.more-menu.pick-layers { min-width: 260px; }
+.more-menu.pick-layers .pick-layer { gap: var(--space-10); }
+.pick-layer > .icon { flex: none; font-size: 16px; color: var(--secondary); }
+.pick-now { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; font: var(--regular) 12px var(--text); color: var(--secondary); }
+.pick-next { flex: none; font-size: 13px; opacity: .5; transform: rotate(-90deg); }
+.more-menu.pick-layers .pick-back { gap: var(--space-6); margin-bottom: var(--space-4); padding-left: var(--space-6); border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; color: var(--ink); font-weight: 600; }
+.pick-back .icon { font-size: 16px; color: var(--secondary); }

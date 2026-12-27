@@ -1,0 +1,28 @@
+/* The threads of a project's panel (ThreadTree.tsx, #2010): a line each, its tasks under it (#2029); one another project
+   asked for, set in a little. */
+.tt, .tt-tasks { margin: 0; padding: 0; list-style: none; }
+.tt { position: relative; }
+.tt-item { position: relative; }
+.tt-item.child { padding-left: var(--space-16); }
+.tt-tasks { margin-left: var(--space-16); padding-left: var(--space-14); }
+.tt-tasks.child { margin-left: var(--space-32); }
+.tt-tasks > li { position: relative; }
+.tt-tasks .sp-row { gap: var(--space-8); min-height: 32px; padding-left: var(--space-6); font-size: 13px; }
+.tt-tasks .sp-row > .dot:first-child { margin: 0; }
+/* The line that ties a task to its thread: from the curve of the row above to the middle of its own. */
+.tt-tasks > li::before {
+  content: ""; position: absolute; top: calc(-50% - var(--radius)); left: calc(-1 * var(--space-14)); width: 11px; height: calc(100% + var(--radius)); box-sizing: border-box; border: solid var(--line-strong);
+  border-width: 0 0 1px 1px; border-radius: 0 0 0 var(--radius); pointer-events: none;
+}
+.tt-tasks > li:first-child::before { top: -4px; height: calc(50% + 4px); }
+@media (pointer: coarse) { .tt-tasks .sp-row { min-height: 40px; } }
+.tt-more { color: var(--dim); font-size: 13px; }
+.tt-more .icon { margin-left: auto; font-size: 14px; transition: transform var(--motion) var(--ease-out); }
+.tt-more[aria-expanded="false"] .icon { transform: rotate(-90deg); }
+/* « Close » takes the age's place on hover or focus. */
+.tt-item .tt-end { position: absolute; top: 0; bottom: 0; right: var(--space-4); height: 24px; margin: auto 0; padding: 0 var(--space-6); border-radius: var(--radius); background: var(--surface-alt); color: var(--secondary); font: 500 12px var(--text); opacity: 0; pointer-events: none; }
+.tt-item:hover .tt-end, .tt-end:focus-visible { opacity: 1; pointer-events: auto; }
+.tt-item.closable:hover .sp-n, .tt-item.closable:has(.tt-end:focus-visible) .sp-n { visibility: hidden; }
+/* No pointer to hover with: on the thread open. */
+@media (hover: none) { .tt-item:has(> .sp-row.on) .tt-end { opacity: 1; pointer-events: auto; } .tt-item.closable:has(> .sp-row.on) .sp-n { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .tt-more .icon { transition: none; } }

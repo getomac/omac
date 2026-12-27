@@ -1,0 +1,3 @@
+pin omac-gone: ~/.claude/projects/-work-project/gone.jsonl
+pin omac-project: ~/.claude/projects/-work-project/agent.jsonl
+/work/project: claude	~/.claude/projects/-work-project/agent.jsonl

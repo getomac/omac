@@ -1,0 +1,14 @@
+> worktree 1-issue
+> worktree 2-issue
+> proof 1-issue
+> proof 2-issue
+> run project_worktree_drop WORK/1-issue
+rc 0
+> ls proof
+HOME-.omac-worktrees-proj-2-issue/front.png
+> ls agents
+proj-2
+> ls transcripts
+proj-2
+> ls activity
+proj-2

@@ -1,0 +1,16 @@
+> STACK_WAIT_SECONDS=10 DB_DELAY=1000
+> stack_hold "$home/wt-1" 1 "issue 1" "1-issue" local claude plan-code "" "" "" held "the environment is coming up" 0
+> held
+  held: <home>/wt-1 stack:the environment is coming up;
+> tick
+> held
+  held: <home>/wt-1 stack:the database of <home>/proj does not answer yet: see <home>/state/dev-logs/stack-proj.log;
+> tick
+> DB_DELAY=0
+> tick
+> held
+  held:
+> started
+  agent started in wt-1 (#1)
+> notes
+  card: proj #1: the environment did not come up | Try again, start the agent anyway or cancel | proj #1 | the database of <home>/proj does not answer yet: see <home>/state/dev-logs/stack-proj.log

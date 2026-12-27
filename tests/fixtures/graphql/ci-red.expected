@@ -1,0 +1,17 @@
+== base-ci-_work_shop.tsv
+== github.tsv
+project	root	repo	user	updated	error	issues_at	attempt
+proj	/work/shop	acme/proj	-	NOW	-	NOW	NOW
+== issue-versions-_work_shop.tsv
+== issues-_work_shop.tsv
+== prs-_work_shop.tsv
+91	PR for 15-red	15-red	fail	approved	mergeable	false	https://example.invalid/pull/91	alice
+== prs-closed-_work_shop.txt
+== prs-full-_work_shop.tsv
+91	PR for 15-red	15-red	fail	approved	mergeable	false	https://example.invalid/pull/91	alice	false	-	5/5	@HEAD	-	ci_fail
+== prs-merged-_work_shop.txt
+== prs-merged-at-_work_shop.tsv
+== prs-state-_work_shop.tsv
+91	PR for 15-red	15-red	fail	approved	mergeable	false	https://example.invalid/pull/91	alice	false	-	5/5	@HEAD	-	ci_fail	open	-	15-red	-
+== reviews-_work_shop.tsv
+91	PR for 15-red	15-red	alice	false	false	-	fail	approved	mergeable	5/5

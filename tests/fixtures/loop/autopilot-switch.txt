@@ -1,0 +1,23 @@
+# The Start's switch alone decides (#1128): untouched or off, no loop row, whatever an old PROJECT_AUTOPILOT=1 says; on, a row merged by the autopilot.
+world PROJECT_AUTOPILOT=1
+begin 5
+rows
+begin 6 off
+rows
+begin 7 on
+rows
+merges
+# --- autopilot-loop-start
+# A loop keeps the merge it was asked (0 or 1) unless it is started in autopilot, which makes its rows merge=auto (#1128).
+stop
+clear
+start 1 --parallel 1
+merges
+stop
+clear
+start 1 --parallel 1 --merge
+merges
+stop
+clear
+start 1 --parallel 1 --autopilot
+merges

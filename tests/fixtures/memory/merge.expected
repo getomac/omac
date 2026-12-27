@@ -1,0 +1,34 @@
+doctor before:
+  ! shop: its memory is split across 2 Claude account folder(s)
+      Merged into ~/state/omac/memory/-work-shop when the project's next Claude agent starts
+  ! blog: its memory is split across 1 Claude account folder(s)
+      Merged into ~/state/omac/memory/-work-blog when the project's next Claude agent starts
+merged into state/omac/memory/-work-shop:
+  MEMORY.md: - [Same](same.md) — same|- [Clash](clash.md) — default|- [Mine](mine.md) — mine|- [clash.md, other version](clash.from-claude-perso.md) — same name as clash.md in ~/.claude-perso: two versions kept, to reconcile|- [Clash](clash.md) — perso|- [Theirs](theirs.md) — theirs|
+  clash.from-claude-perso.md: perso version|
+  clash.md: default version|
+  mine.md: default only|
+  same.md: same lesson|
+  theirs.md: perso only|
+marker:
+clash.md	clash.from-claude-perso.md	~/.claude-perso/projects/-work-shop/memory
+accounts kept:
+  -work-shop/memory/MEMORY.md: - [Same](same.md) — same|- [Clash](clash.md) — default|- [Mine](mine.md) — mine|
+  -work-shop/memory/clash.md: default version|
+  -work-shop/memory/mine.md: default only|
+  -work-shop/memory/same.md: same lesson|
+  -work-blog/memory/MEMORY.md: - [Blog](blog.md) — blog|
+  -work-blog/memory/blog.md: blog lesson|
+  -work-shop/memory/MEMORY.md: - [Same](same.md) — same|- [Clash](clash.md) — perso|- [Theirs](theirs.md) — theirs|
+  -work-shop/memory/clash.md: perso version|
+  -work-shop/memory/same.md: same lesson|
+  -work-shop/memory/theirs.md: perso only|
+a memory removed after the merge stays removed: yes
+doctor after:
+  ! shop: 1 memory file(s) kept under two versions by the merge
+      Reconcile the *.from-* files listed in ~/state/omac/memory/-work-shop/MEMORY.md
+  ! blog: its memory is split across 1 Claude account folder(s)
+      Merged into ~/state/omac/memory/-work-blog when the project's next Claude agent starts
+doctor reconciled, then a late memory:
+  ! shop: 1 memory item(s) written to a Claude account's folder since the merge, not in ~/state/omac/memory/-work-shop
+      rm ~/state/omac/memory/-work-shop.merged: the project's next Claude agent merges them in (a memory removed since comes back)

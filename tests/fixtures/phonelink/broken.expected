@@ -1,0 +1,15 @@
+--- status
+account	camille@example.com
+machine	mac-de-camille
+state	address
+--- address
+account	camille@example.com
+machine	mac-de-camille
+state	failed
+reason	error: something else
+--- status after
+state	address
+--- calls
+tailscale serve --bg --https=443 http://127.0.0.1:7685
+--- serve.url: http://127.0.0.1:7685/
+--- a paired phone gets: http://127.0.0.1:7685/#token

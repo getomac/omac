@@ -1,0 +1,5 @@
+== both PRs conflict: the task's goes to its agent, the free session's is only notified
+noted: /r#7	conflicts /r#8	conflicts
+board_feedback 8-task
+notify PR #7 · conflicts · Free work
+notify PR #8 · conflicts · Task work: sent to its agent to fix

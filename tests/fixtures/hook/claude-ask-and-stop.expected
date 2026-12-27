@@ -1,0 +1,22 @@
+== a question: the agent waits on you, its question and options read from the hook
+tool -> (nothing)
+status: blocked
+wait	question
+question	Which color do you prefer?
+choice	1	Red	1
+choice	2	Blue	2
+== answered: the agent works again, the question is gone
+working -> (nothing)
+status: working
+(no ask)
+== several choices at once: left to the screen
+tool -> (nothing)
+status: blocked
+wait	question
+== a stop is never refused, in the loop or not: omac delivers the work instead (claude-stop-delivers.env)
+stop -> (nothing)
+status: done
+stop -> (nothing)
+status: done
+stop -> (nothing)
+status: done

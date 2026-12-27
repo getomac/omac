@@ -1,0 +1,9 @@
+# A delivery refused ("Not delivered: why", omac's blocked report) that you set aside (#1093): its report is
+# `dismissed`, without a question; the task no longer asks you anything, and no "Not on GitHub yet" question
+# takes its place. You looked at it since its turn, so it waits on no one.
+agent: done
+turn: 1760900600
+since: 1760901000
+seen: 1760901200
+report: {"at": 1760901100, "status": "dismissed", "summary": "Not delivered: the pre-commit hook failed", "undelivered": "commit", "by": "omac"}
+ahead: 1

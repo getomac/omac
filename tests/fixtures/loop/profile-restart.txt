@@ -1,0 +1,9 @@
+# A loop.tsv from before profiles gets its columns; a restart keeps the order and starts nothing twice.
+start 1 2 --parallel 1
+tick
+legacy
+tick
+time +100
+task 1 stage=ship agent_status=done report=done since=1100 pr=7
+tick
+rows

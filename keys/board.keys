@@ -1,0 +1,37 @@
+# The board's keys: the one list the browser cockpit (`omac serve`, its ?
+# overlay) and docs/KEYBINDINGS.md (`omac keys --md`) are made from.
+# key<TAB>action<TAB>description. A key is a key name (enter, esc, up, a
+# letter…) after its modifiers: cmd- is ⌘ on a Mac or an iPad and Ctrl
+# elsewhere; 1-9 stands for each digit. Alternatives are comma-separated.
+# None of them acts while you type in a field: esc leaves it.
+down,j	down	Next card
+up,k	up	Previous card
+left	view-prev	Previous view
+right	view-next	Next view
+enter	open	Open the card: its chat, the PR or the issue; on an open issue, start it
+space	inspect	Open or close the card
+esc	close	Leave the field, then close the card
+h	chat	The task's chat, open or closed
+d	diff	The task's diff
+f	feedback	Reply, or send more work to the agent
+1-9	choice	Pick a choice of the agent's menu
+shift-up	menu-up	↑ in the agent's menu
+shift-down	menu-down	↓ in the agent's menu
+x	interrupt	Interrupt the agent (esc)
+s	ship	Ship: push and open the PR
+shift-s	draft	Ship as a draft PR
+m	merge	Merge the PR
+c	clean	Clean up a merged task, or close an issue
+p	pin	Pin or unpin an issue in Next
+alt-up	move-up	Move an issue up in Next
+alt-down	move-down	Move an issue down in Next
+a	assign	Assign the issue to you
+r	review	AI review of the PR
+o	browse	The PR on GitHub
+n,cmd-n	new	New issue
+/	search	Search the cards, in every view
+@	project	Filter by a project: pick it, ⏎ makes it a badge
+cmd-1-9	quick	Send a quick reply
+cmd-]	next	Open the next thing that waits on you: an orchestrator, a task, a review
+cmd-r	refresh	Refresh now
+?	help	These keys

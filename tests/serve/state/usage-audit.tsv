@@ -1,0 +1,4 @@
+project	role	sessions	calls	tokens
+cockpit-with-a-long-project-name	worktree	4	812	48213377
+cockpit-with-a-long-project-name	checkout	1	96	6120044
+mobile	worktree	2	240	1844120

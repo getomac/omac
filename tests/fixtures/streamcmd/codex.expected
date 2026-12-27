@@ -1,0 +1,1 @@
+node /omac/packages/agents/lib/stream.ts run task-1 @STATE@/omac --auto-plan --plan-rule /omac/packages/code/core/plan.ts --plan-wait 60 --memory /memory --planning --prompt-file /tmp/task.md -- codex

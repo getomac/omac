@@ -1,0 +1,6 @@
+> file queue.tsv untouched\n
+> file issues-SLUG.tsv 1\tfirst\t-\t-\n
+> run state_backlog
+rc 0
+> show queue.tsv
+untouched

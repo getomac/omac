@@ -1,0 +1,23 @@
+== conversation-and-orchestrator
+-- omac anomalies
+-- omac anomalies --all
+-- status 0
+== orchestrator-and-thread
+-- omac anomalies
+-- omac anomalies --all
+-- status 0
+== two-orchestrators
+kind	key	project	first	last	count	evidence	status
+orchestrator-twice	/work/shop	shop	160	160	1	2 orchestrators on the main checkout: shop-2 shop-3	open
+-- omac anomalies
+orchestrator-twice	/work/shop	shop	160	160	1	2 orchestrators on the main checkout: shop-2 shop-3	open
+-- omac anomalies --all
+orchestrator-twice	/work/shop	shop	160	160	1	2 orchestrators on the main checkout: shop-2 shop-3	open
+-- status 0
+== back-to-one
+kind	key	project	first	last	count	evidence	status
+orchestrator-twice	/work/shop	shop	160	160	1	2 orchestrators on the main checkout: shop-2 shop-3	cleared
+-- omac anomalies
+-- omac anomalies --all
+orchestrator-twice	/work/shop	shop	160	160	1	2 orchestrators on the main checkout: shop-2 shop-3	cleared
+-- status 0

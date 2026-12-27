@@ -1,0 +1,24 @@
+{
+  "files": [
+    "artisan",
+    "composer.json",
+    "composer.lock",
+    "package.json",
+    "package-lock.json",
+    "docker-compose.yml",
+    "vite.config.js"
+  ],
+  "manifests": {
+    "package.json": "{\"private\": true, \"scripts\": {\"dev\": \"vite\", \"build\": \"vite build\"}}",
+    "docker-compose.yml": "services:\n  mysql:\n    image: mysql:8.4\n    environment:\n      MYSQL_DATABASE: ${DB_DATABASE}\n      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}\n    ports:\n      - \"3306:3306\"\n  redis:\n    image: redis:alpine\n"
+  },
+  "compose": null,
+  "composeFiles": [
+    "docker-compose.yml"
+  ],
+  "composeSource": "yaml",
+  "envFiles": [
+    ".env"
+  ],
+  "envPorts": {}
+}

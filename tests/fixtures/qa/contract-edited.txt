@@ -1,0 +1,15 @@
+# After the agreement an edit of acceptance.json by hand is put back and the report refused; a change is proposed blocked.
+qa {"answer":"agree","missing":[],"wrong":[],"summary":"it matches the issue"}
+report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+edit
+show
+done
+show
+edit
+blocked
+show
+report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+reopen
+show
+qa {"answer":"agree","missing":[],"wrong":[],"summary":"the change fits the issue"}
+report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"}]

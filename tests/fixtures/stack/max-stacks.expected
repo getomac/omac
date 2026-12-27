@@ -1,0 +1,16 @@
+> DOCKER_STATE=up
+> OMAC_MAX_STACKS=2 RUNNING=2
+> project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+Not brought up for #1 (no room: max): the card starts the front later
+  gate rc 0
+  stack-wait off
+> held
+  held:
+> tick
+> held
+  held:
+> RUNNING=1
+> tick
+> held
+  held:
+> started

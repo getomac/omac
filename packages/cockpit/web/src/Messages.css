@@ -1,0 +1,15 @@
+/* The inbox (Messages.tsx, #1085): messages that block nothing, the unread in bold. */
+.message { border: 1px solid var(--line); border-radius: var(--radius-card); margin: var(--space-8) 0; }
+.message > summary { display: flex; align-items: center; gap: var(--space-10); padding: var(--space-10) var(--space-14); cursor: pointer; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); min-width: 0; flex-wrap: wrap; }
+.message.unread > summary .message-title { font-weight: 600; color: var(--ink); }
+.message-title { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.message-from { color: var(--dim); font: var(--regular) 12px var(--meta); }
+.message-at { margin-left: auto; font: 12px var(--mono); color: var(--dim); }
+.message-body { padding: var(--space-10) var(--space-14); border-top: 1px solid var(--line); font: var(--regular) 13px/var(--leading-long) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.message-files { list-style: none; margin: 0; padding: 0 var(--space-14) var(--space-8); font: var(--regular) 12px var(--meta); }
+.message-actions { display: flex; gap: var(--space-8); padding: 0 var(--space-14) var(--space-10); flex-wrap: wrap; }
+.message-reply { display: flex; gap: var(--space-8); align-items: flex-end; padding: 0 var(--space-14) var(--space-14); }
+.message-reply textarea { flex: 1; min-width: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-tag); padding: var(--space-6) var(--space-8); resize: vertical; }
+.message-cards { display: inline-flex; align-items: center; gap: var(--space-6); margin: var(--space-14) 0 0; padding: 0; border: 0; background: none; color: var(--accent-text); font: 500 13px var(--text); cursor: pointer; }
+.message-cards .icon:last-child { transform: rotate(-90deg); }
+@media (hover: hover) and (pointer: fine) { .message-cards:hover { text-decoration: underline; } }

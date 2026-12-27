@@ -1,0 +1,17 @@
+{
+  "sources": [
+    { "source": "gmail", "cursor": "2026/12/01", "error": "" },
+    { "source": "calendar", "cursor": "", "error": "list_events: 503 backend error" },
+    { "source": "asana", "cursor": "2026-11-30T17:02:00Z", "error": "" }
+  ],
+  "items": [
+    { "source": "gmail", "id": "thread-urgent", "last_id": "msg-urgent-3", "subject": "URGENT : mise en ligne du formulaire",
+      "last_from": "chef.projet@client.example", "addressed": "to", "at": "2026-11-30T09:12:00Z", "verdict": "inform", "confidence": 0.9,
+      "summary": "Le client confirme que le formulaire est en ligne et remercie : le fil est clos." },
+    { "source": "gmail", "id": "thread-cc", "last_id": "msg-cc-3", "link": "https://mail.google.com/mail/u/0/#inbox/thread-cc",
+      "subject": "Devis hébergement", "last_from": "prestataire@hebergeur.example", "addressed": "to",
+      "at": "2026-12-01T08:05:00Z", "verdict": "decide", "confidence": 0.7, "category": "devis", "importance": 2,
+      "summary": "Le prestataire vous demande directement de valider l'option de sauvegarde.",
+      "reason": "le dernier message vous nomme en À avec une question" }
+  ]
+}

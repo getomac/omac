@@ -1,0 +1,6 @@
+report: -
+source: screen
+asks: -
+stage: toi
+needs: you (question)
+state: waits on what its screen shows

@@ -1,0 +1,4 @@
+setup=2026-10-28 ready
+base=main
+dev=bin/omac serve --dev
+docker=0

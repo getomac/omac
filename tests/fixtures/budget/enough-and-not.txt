@@ -1,0 +1,17 @@
+# Without the option nothing changes: no check, no state.
+shown 1
+# With it, a task that fits (session 5 to 10 points, week 2 to 4) is allowed.
+budget wait 1 on
+budget estimate 1 --session 5-10 --weekly 2-4 --uncertainty low --source orchestrator --agent claude --mode plan-code
+usage claude 50 30 60 1760003600
+shown 1
+# The same task on a nearly full session window waits, and says when the reset lets it try again.
+usage claude 92 30 60 1760003600
+shown 1
+budget show 1
+# A reset that is not known gives no date.
+usage claude 92 30 60
+budget show 1
+# Quota measurements are stored as shares; the decision reports percentage points.
+usage claude 50 30 60
+shown 1

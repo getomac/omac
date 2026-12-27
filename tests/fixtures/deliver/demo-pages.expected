@@ -1,0 +1,8 @@
+== a branch that changes demos of the design system: each demo's page, /demo#ID, joins the task's pages; a sample's id does not
+{"outcome":"ready","message":"Work on 7-feature"}
+card: needs_review by=omac undelivered=- Work delivered
+/demo#pill
+/demo#proactive-feed
+== noted again: each page once
+/demo#pill
+/demo#proactive-feed

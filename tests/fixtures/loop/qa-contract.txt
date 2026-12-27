@@ -1,0 +1,12 @@
+# QA on, a contract agreed before the code: QA checks the contract's criteria and marks them passed with its verdict, then the task ships.
+world ORCH=1
+start 1 --qa on
+contract 1
+row 1 step=qa
+time +100
+task 1 stage=toi agent_status=done report=needs_review since=1100
+tick
+time +10
+qa 1 pass
+time +10
+tick

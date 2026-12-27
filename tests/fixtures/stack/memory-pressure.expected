@@ -1,0 +1,16 @@
+> DOCKER_STATE=up
+> PRESSURE=4
+> project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+Not brought up for #1 (no room: memory): the card starts the front later
+  gate rc 0
+  stack-wait off
+> held
+  held:
+> tick
+> held
+  held:
+> PRESSURE=1
+> tick
+> held
+  held:
+> started

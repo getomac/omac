@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}
+log: permission	allow	Bash	git log --oneline > notes/log.txt 2>&1	unsafe-in-worktree

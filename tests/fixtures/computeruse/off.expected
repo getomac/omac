@@ -1,0 +1,17 @@
+apply 0: 0 {"computerUse":{"macos":"27.0","installed":true,"version":"0.76.7","signed":true,"accessibility":true,"screen":false,"daemon":"down"}}
+LaunchAgent kept bounded: 1, loaded: no
+calls:
+  launchctl bootout gui/UID/com.trycua.cua-driver
+  cua-driver stop
+  launchctl enable gui/UID/com.trycua.cua-driver
+  launchctl bootstrap gui/UID ROOT/mac/Library/LaunchAgents/com.trycua.cua-driver.plist
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status
+  launchctl bootout gui/UID/com.trycua.cua-driver
+  launchctl disable gui/UID/com.trycua.cua-driver
+  launchctl print gui/UID/com.trycua.cua-driver
+  cua-driver stop
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status

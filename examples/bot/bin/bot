@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# omac — examples/bot: a bot built on the bricks cœur, agents, conversation and cockpit, without code
+# (docs/BRICKS.md § 5). It sources their bash only, loads its own folder as its project and routes the
+# commands the Core of those bricks asks of its OMAC_SERVE_BIN.
+
+set -uo pipefail
+
+OMAC_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+BOT_HOME="$OMAC_HOME/examples/bot"
+export OMAC_HOME BOT_HOME
+
+for brick in base agents conversation cockpit; do
+  for f in "$OMAC_HOME/packages/$brick/lib/"*.sh; do [ ! -f "$f" ] || . "$f"; done
+done
+for f in "$BOT_HOME/lib/"*.sh; do [ ! -f "$f" ] || . "$f"; done
+unset f brick
+
+case "${1:-}" in
+  agent) shift; bot_agent "$@" ;;
+  routine) shift; cmd_routine "$@" ;;
+  transcript) shift; cmd_transcript "$@" ;;
+  config) shift; bot_config "$@" ;;
+  *) echo "usage: bot agent FOLDER PROMPT | routine run ID RUN | transcript --find PATH" >&2; exit 2 ;;
+esac

@@ -1,0 +1,23 @@
+== red
+kind	key	project	first	last	count	evidence	status
+base-ci	/work/shop	shop	100	100	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/7	open
+-- omac anomalies
+base-ci	/work/shop	shop	100	100	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/7	open
+-- omac anomalies --all
+base-ci	/work/shop	shop	100	100	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/7	open
+-- status 0
+== red again on a rerun of the same commit
+kind	key	project	first	last	count	evidence	status
+base-ci	/work/shop	shop	100	160	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/8	open
+-- omac anomalies
+base-ci	/work/shop	shop	100	160	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/8	open
+-- omac anomalies --all
+base-ci	/work/shop	shop	100	160	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/8	open
+-- status 0
+== green
+kind	key	project	first	last	count	evidence	status
+base-ci	/work/shop	shop	100	160	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/8	cleared
+-- omac anomalies
+-- omac anomalies --all
+base-ci	/work/shop	shop	100	160	1	CI red on the last commit of the base, 0123456: https://github.com/acme/shop/actions/runs/8	cleared
+-- status 0

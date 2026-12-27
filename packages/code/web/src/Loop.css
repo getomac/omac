@@ -1,0 +1,33 @@
+/* A loop open (Loop.tsx, LoopView, a page of the Agents' panel): one row per issue with its step, its reason and its actions. */
+.loop-view .qa-agreement { margin-top: var(--space-6); font: var(--regular) 13px var(--meta); color: var(--dim); }
+.loop-rows { margin-top: var(--space-20); border-bottom: 1px solid var(--line); }
+.lc-row { border-top: 1px solid var(--line); }
+.lc-open { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-10); row-gap: var(--space-4); width: 100%; height: auto; padding: var(--space-12) 0; border: 0; border-radius: 0;
+  background: none; color: var(--ink); font: inherit; text-align: left; white-space: normal; transition: background-color var(--motion-fast) var(--ease-out); }
+button.lc-open { cursor: pointer; }
+button.lc-open:active { opacity: 1; }
+button.lc-open:focus-visible { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { button.lc-open:hover { background: var(--quiet); } }
+.lc-row.idle:not(.needs) { opacity: .7; }
+/* The title keeps 160 px at least: on a phone, a row with two chips drops them under it rather than squeeze it to a word a line. */
+.lc-main { flex: 1 1 160px; min-width: 0; display: flex; flex-wrap: wrap; column-gap: var(--space-6); }
+.lc-num { font: 500 13px/var(--leading-text) var(--mono); color: var(--dim); }
+.lc-text { flex: 1; min-width: 0; font: 500 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.lc-wait { flex-basis: 100%; margin-top: var(--space-2); font: var(--regular) 12px var(--meta); color: var(--dim); }
+.lc-open .pill { flex: none; margin-top: 1px; }
+.lc-chev { flex: none; width: 10px; font: var(--regular) 16px/20px var(--text); color: var(--dim); opacity: 0; transition: opacity var(--motion-fast) var(--ease-out); }
+button.lc-open:hover .lc-chev, button.lc-open:focus-visible .lc-chev, .lc-row.needs .lc-chev { opacity: 1; }
+@media (hover: none) {
+  .lc-chev { opacity: 1; }
+}
+.lc-why { padding-bottom: var(--space-12); }
+.lc-why b { display: block; font: 500 13px var(--text); color: var(--warn-text); }
+.lc-why p { margin: var(--space-2) 0 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.lc-actions { display: flex; flex-wrap: wrap; gap: var(--space-6); padding: 0 0 var(--space-12); }
+@media (max-width: 599px) {
+  .lc-actions { flex-direction: column; }
+  .lc-actions button { height: 44px; justify-content: center; }
+}
+.loop-rows .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); padding: var(--space-10) var(--space-12); border-top: 1px solid var(--line); background: rgba(var(--bad-rgb), .06); font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); }
+.loop-rows .confirm span { flex: 1 1 18ch; min-width: 0; }
+.loop-rows .confirm button { height: 24px; }

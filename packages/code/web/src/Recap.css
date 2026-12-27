@@ -1,0 +1,35 @@
+/* Recap (Recap.tsx): the recap of a task the autopilot merged. */
+.recap { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface, transparent); margin: var(--space-8) 0; }
+.recap > summary { display: flex; align-items: center; gap: var(--space-10); padding: var(--space-10) var(--space-14); cursor: pointer; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); min-width: 0; flex-wrap: wrap; }
+.recap-where { color: var(--secondary); overflow-wrap: anywhere; }
+.recap-at { margin-left: auto; font: 12px var(--mono); color: var(--dim); }
+.recap-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-6) var(--space-14); margin: 0; padding: var(--space-10) var(--space-14) var(--space-12); border-top: 1px solid var(--line); }
+.recap-rows dt { font: 500 12px var(--meta); color: var(--dim); padding-top: 2px; }
+.recap-rows dd { margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+.recap-rows code { font: 12px var(--mono); margin-right: var(--space-6); }
+.recap-missing { color: var(--dim); font-style: italic; }
+.recap-criteria { list-style: none; margin: var(--space-6) 0 0; padding: 0; }
+.recap-criteria li { display: flex; gap: var(--space-8); padding: var(--space-4) 0; }
+.recap-criteria em { display: block; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); font-style: normal; }
+.recap-mark { flex: none; width: 14px; font-weight: 600; }
+.recap-criteria li.ok .recap-mark { color: var(--good-text); }
+.recap-criteria li.ko .recap-mark { color: var(--bad-text); }
+.recap-shots { display: flex; flex-wrap: wrap; gap: var(--space-8); padding: 0 var(--space-14) var(--space-14); }
+.recap-shots img { display: block; max-width: 220px; max-height: 140px; border: 1px solid var(--line); border-radius: var(--radius-tag); }
+/* The Done box (#1027) */
+.recap.unseen > summary { font-weight: 600; }
+.recap-title { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.recap-actions { display: flex; gap: var(--space-8); padding: 0 var(--space-14) var(--space-12); flex-wrap: wrap; }
+.recap-chat { border-top: 1px solid var(--line); padding: var(--space-8) var(--space-14); }
+.recap-chat > summary { cursor: pointer; font: 500 12px var(--meta); color: var(--secondary); }
+.recap-transcript { list-style: none; margin: var(--space-8) 0 0; padding: 0; max-height: 360px; overflow: auto; }
+.recap-transcript li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-8); padding: var(--space-4) 0; font: var(--regular) 12px/var(--leading-text) var(--text); }
+.recap-transcript b { font: 500 12px var(--meta); color: var(--dim); }
+.recap-transcript span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.done-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-10); }
+@media (max-width: 600px) {
+  .recap-rows { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .recap-rows dd { margin-bottom: var(--space-8); }
+  .recap-shots img { max-width: 100%; }
+}
+.recap-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); margin: 0; font: var(--regular) 12px var(--meta); }

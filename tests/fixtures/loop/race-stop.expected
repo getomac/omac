@@ -1,0 +1,9 @@
+> start 1 2 --parallel 2
+Loop started on #1 #2 (up to 2 at once, merge: you)
+> race tick | stop
+Loop stopped: nothing new starts, agents in flight keep running
+  start #1
+  start #2
+> rows
+#1 working stopped=1
+#2 working stopped=1

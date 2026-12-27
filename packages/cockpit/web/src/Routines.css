@@ -1,0 +1,99 @@
+/* Settings › Routines (#1482, #2022): one line per routine on hairlines under its project, its detail or its form opening
+   under it. The lines fold on the width of the settings' column, not of the window (#1517). */
+.routines { container-type: inline-size; min-width: 0; }
+.routines-head { display: flex; align-items: flex-start; gap: var(--space-16); }
+.routines-head .hint { flex: 1; min-width: 0; margin: 0; }
+.routines-head button { flex: none; }
+
+.routine-group { margin-top: var(--space-32); }
+.routine-group h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); min-width: 0; margin: 0; padding-bottom: var(--space-10); border-bottom: 1px solid var(--line-strong); font: 600 15px var(--text); letter-spacing: 0; text-transform: none; color: var(--ink); overflow-wrap: anywhere; }
+.routine-group h3 span:last-child { font-weight: var(--regular); font-size: 13px; color: var(--dim); }
+
+.routine-list { list-style: none; margin: 0; padding: 0; }
+.routine-list > li { border-bottom: 1px solid var(--line); }
+.routine-past .routine-list > li:last-child { border-bottom: 0; }
+
+.routine-row { display: flex; align-items: center; gap: var(--space-14); }
+.routine-line {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 150px 110px 96px 14px; align-items: center; gap: var(--space-12);
+  height: auto; min-height: 60px; padding: var(--space-8) 0; border: 0; border-radius: 0; background: none; color: inherit; font: var(--regular) 13px/var(--leading-text) var(--text); text-align: left; white-space: normal;
+}
+@media (hover: hover) and (pointer: fine) { .routine-line:hover { background: none; } .routine-line:hover > .icon { color: var(--ink); } }
+.routine-name { min-width: 0; }
+.routine-name b { display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.routine-name small { display: block; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.routine-tag { margin-left: var(--space-6); color: var(--secondary); }
+.routine-when, .routine-next { color: var(--dim); font-variant-numeric: tabular-nums; }
+.routine-line > .icon { font-size: 14px; color: var(--dim); transform: rotate(-90deg); transition: transform var(--motion-fast) var(--ease-out); }
+.routine-row.open .routine-line > .icon { transform: none; }
+.routine-row.paused .routine-name b { color: var(--dim); }
+.routine-state { display: flex; align-items: center; gap: var(--space-8); min-width: 0; font: var(--regular) 13px var(--text); color: var(--dim); white-space: nowrap; }
+.routine-state.accent { color: var(--accent-text); } .routine-state.bad { color: var(--bad-text); } .routine-state.warn { color: var(--warn-text); }
+.routine-state .dot { width: 7px; height: 7px; }
+.routine-state .dot.accent { animation: routine-live 1.2s ease-in-out infinite; }
+@keyframes routine-live { 50% { opacity: .5; } }
+
+.routine-detail { padding: 0 0 var(--space-16) 44px; }
+.routine-list > li.routine-detail { padding-left: 0; }
+.routine-detail h4 { margin: var(--space-14) 0 var(--space-4); font: var(--regular) 13px var(--text); letter-spacing: 0; text-transform: none; color: var(--dim); }
+.routine-detail .none { margin: var(--space-6) 0; }
+.routine-runs { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.routine-run { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 120px; max-width: 260px; height: auto; padding: var(--space-6) var(--space-10); border: 0; border-radius: var(--radius-switch); background: var(--surface-alt); color: var(--ink); text-align: left; cursor: pointer; }
+.routine-run:disabled { cursor: default; opacity: 1; }
+.routine-run b { font-weight: 500; font-size: 12px; }
+.routine-run small { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.routine-run.ok b { color: var(--good-text); }
+.routine-run.error b { color: var(--bad-text); }
+.routine-run.running b { color: var(--accent-text); }
+.routine-prompt { margin: var(--space-4) 0 var(--space-10); padding: var(--space-8) var(--space-10); border-radius: var(--radius-switch); background: var(--surface-alt); color: var(--secondary); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12em; overflow: auto; }
+.routine-file { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.routine-file-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-10); font-size: 12px; color: var(--dim); }
+.routine-file-head code { color: var(--secondary); overflow-wrap: anywhere; }
+.routine-last-said { margin: var(--space-8) 0 0; font-size: 13px; color: var(--secondary); overflow-wrap: anywhere; }
+.routine-last-said b { font-weight: 500; color: var(--ink); }
+.routine-actions { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+
+.routine-past summary { padding: var(--space-12) 0; font-size: 13px; color: var(--dim); cursor: pointer; }
+
+.routine-form { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-10) var(--space-14); align-items: center; margin-top: var(--space-10); }
+.routine-form > label, .routine-form > span { color: var(--secondary); }
+.routine-form > * { min-width: 0; }
+.routine-form input, .routine-form select { max-width: 100%; }
+.routine-form textarea { width: 100%; min-height: 90px; resize: vertical; }
+.routine-when-field, .routine-prompt-field { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); min-width: 0; }
+.routine-prompt-field { align-items: stretch; }
+.routine-script-field { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.routine-script-field input { font-family: var(--mono); }
+.routine-script-field .hint { margin: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--dim); }
+.routine-when-field .seg { flex-wrap: wrap; }
+.routine-when-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.routine-days { display: inline-flex; flex-wrap: wrap; gap: var(--space-4); }
+.routine-days button { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; color: var(--dim); font-size: 12px; }
+.routine-days button.on { border-color: var(--accent); color: var(--ink); }
+
+@container (max-width: 620px) {
+  .routine-line { grid-template-columns: minmax(0, 1fr) auto 14px; grid-template-areas: "name state chev" "when when when"; row-gap: var(--space-2); }
+  .routine-name { grid-area: name; }
+  .routine-line .routine-state { grid-area: state; }
+  .routine-line > .icon { grid-area: chev; }
+  .routine-when { grid-area: when; font-size: 12px; }
+  .routine-next { display: none; }
+  .routine-detail { padding-left: 0; }
+  .routine-form { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .routine-form > span:empty { display: none; }
+  .routines-head { flex-direction: column; }
+}
+
+/* A chain (#1582) in the detail and the form; the list's empty and loading states. */
+.routine-chain-field { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.routine-chain-field .chain-flow { margin: 0; }
+.routine-chain-field .chain-wrap { width: 100%; }
+.routine-chain-actions { margin: var(--space-8) 0 var(--space-4); }
+.routine-name small .chain-line { vertical-align: middle; }
+.routine-empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); margin-top: var(--space-32); }
+.routine-empty b { font: 600 15px var(--display); }
+.routine-empty .hint { margin: 0; }
+.routine-skeleton { display: flex; flex-direction: column; margin-top: var(--space-32); }
+.routine-skeleton i { display: block; height: 60px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, transparent, var(--surface), transparent); background-size: 200% 100%; animation: routine-shimmer 1.4s linear infinite; }
+@keyframes routine-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .routine-skeleton i, .routine-state .dot { animation: none; } }

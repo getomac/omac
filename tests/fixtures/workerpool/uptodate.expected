@@ -1,0 +1,10 @@
+core's pool: {"plugins":["broken@official","frontend-design@official"],"repos":["acme-skill-hub https://github.com/Acme-Agency/acme-skill-hub.git"],"folders":["impeccable"],"omac":["omac"]}
+> omac worker pool
+pool: ok
+calls:
+skills:
+  audit-tracking -> ~/.local/share/acme-skill-hub/audit-tracking
+  impeccable -> ROOT/state/omac/pool-skills/impeccable
+  omac -> OMAC_HOME/skills/omac
+pool.json: {"state":"ok","missing":[],"failed":[],"kept":[]}
+inventory pool: "ok"

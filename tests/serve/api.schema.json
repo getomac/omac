@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omac.example/contracts/api.schema.json",
+  "title": "OMAC cockpit wire contracts before the migration (#349)",
+  "$defs": {
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage", "project", "root", "path", "branch", "issue", "title", "agent", "agent_status", "since", "pane", "ahead", "added", "removed", "dirty", "pr", "pr_url", "ci", "review", "mergeable", "draft", "port", "unpushed", "upstream", "main", "asks", "orchestrator", "fresh", "front", "signin", "dev", "env", "envs", "held", "report", "source", "base", "checks", "admin", "pages", "head", "pr_head", "paused", "stream", "mode", "seen_stage", "started_at", "merged_at", "account", "session", "turn", "attention", "attention_actor", "attention_ack", "worker", "front_note", "target", "front_env", "after_merge", "waits_on_you", "wait_kind", "lane", "bot", "working", "available", "idle", "asleep_since", "starting", "companion", "threads_working", "kept"],
+      "properties": {
+        "stage": {"type": "string", "enum": ["toi", "working", "ship", "review", "merge", "cleanup", "main", "idle", ""]},
+        "project": {"type": "string"}, "root": {"type": "string"}, "path": {"type": "string"}, "branch": {"type": "string"},
+        "issue": {"type": "string"}, "title": {"type": "string"}, "agent": {"type": "string"}, "agent_status": {"type": "string"},
+        "since": {"type": "string"}, "pane": {"type": "string"}, "ahead": {"type": "string"}, "added": {"type": "string"}, "removed": {"type": "string"},
+        "dirty": {"type": "string", "enum": ["0", "1", ""]}, "pr": {"type": "string"}, "pr_url": {"type": "string"},
+        "ci": {"type": "string", "enum": ["pass", "fail", "pending", ""]}, "review": {"type": "string"}, "mergeable": {"type": "string"}, "draft": {"type": "string"},
+        "port": {"type": "string"}, "unpushed": {"type": "string"}, "upstream": {"type": "string"}, "main": {"type": "string", "enum": ["0", "1", ""]},
+        "asks": {"type": "string"}, "orchestrator": {"type": "string"}, "fresh": {"type": "string"}, "front": {"type": "string"}, "signin": {"type": "string"},
+        "dev": {"type": "string", "enum": ["up", "down", ""]}, "env": {"type": "string"}, "envs": {"type": "string"},
+        "held": {"type": "string", "enum": [""]},
+        "report": {"type": "string", "enum": ["done", "blocked", "needs_review", "none", ""]},
+        "source": {"type": "string", "enum": ["report", "screen", ""]},
+        "base": {"type": "string"}, "checks": {"type": "string"}, "admin": {"type": "string"}, "pages": {"type": "string"},
+        "head": {"type": "string"}, "pr_head": {"type": "string"}, "paused": {"type": "string"}, "stream": {"type": "string"}, "mode": {"type": "string"}, "seen_stage": {"type": "string"}, "started_at": {"type": "string"}, "merged_at": {"type": "string"}, "account": {"type": "string"}, "session": {"type": "string"}, "turn": {"type": "string"}, "attention": {"type": "string"}, "attention_actor": {"type": "string"}, "attention_ack": {"type": "string"}, "worker": {"type": "string"}, "front_note": {"type": "string"}, "target": {"type": "string"}, "front_env": {"type": "string"}, "after_merge": {"type": "string"}, "waits_on_you": {"type": "string"}, "wait_kind": {"type": "string"}, "lane": {"type": "string"}, "bot": {"type": "string"}, "working": {"type": "string"}, "available": {"type": "string"}, "idle": {"type": "string"}, "asleep_since": {"type": "string"}, "starting": {"type": "string"}, "companion": {"type": "string"}, "threads_working": {"type": "string"}, "kept": {"type": "string"}, "stale": {"type": "string", "enum": ["1"]}
+      }
+    },
+    "backlogRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["project", "root", "number", "title", "assignees", "labels", "mine", "started", "next"],
+      "properties": {"project": {"type": "string"}, "root": {"type": "string"}, "number": {"type": "string"}, "title": {"type": "string"}, "assignees": {"type": "string"}, "labels": {"type": "string"}, "mine": {"type": "string"}, "started": {"type": "string"}, "next": {"type": "string"}, "updated": {"type": "string"}}
+    },
+    "reviewRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["project", "root", "number", "title", "author", "branch", "draft", "ci", "review", "mergeable", "url", "requested", "worktree", "checks"],
+      "properties": {"project": {"type": "string"}, "root": {"type": "string"}, "number": {"type": "string"}, "title": {"type": "string"}, "author": {"type": "string"}, "branch": {"type": "string"}, "draft": {"type": "string"}, "ci": {"type": "string", "enum": ["pass", "fail", "pending", ""]}, "review": {"type": "string"}, "mergeable": {"type": "string"}, "url": {"type": "string"}, "requested": {"type": "string"}, "worktree": {"type": "string"}, "checks": {"type": "string"}, "reviewed": {"type": "string"}}
+    },
+    "queueRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["project", "root", "running", "limit", "number", "title", "next_project", "next_root", "blocked"],
+      "properties": {"project": {"type": "string"}, "root": {"type": "string"}, "running": {"type": "string"}, "limit": {"type": "string"}, "number": {"type": "string"}, "title": {"type": "string"}, "next_project": {"type": "string"}, "next_root": {"type": "string"}, "blocked": {"type": "string"}}
+    },
+    "loopRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["project", "root", "number", "title", "step", "need", "path", "pr", "fixes", "since", "parallel", "merge", "stopped", "notified", "back", "name"],
+      "properties": {"project": {"type": "string"}, "root": {"type": "string"}, "number": {"type": "string"}, "title": {"type": "string"}, "step": {"type": "string", "enum": ["queued", "working", "review", "qa", "fixing", "shipped", "ready", "merged", "done", "needs", ""]}, "need": {"type": "string"}, "path": {"type": "string"}, "pr": {"type": "string"}, "fixes": {"type": "string"}, "since": {"type": "string"}, "parallel": {"type": "string"}, "merge": {"type": "string"}, "stopped": {"type": "string"}, "notified": {"type": "string"}, "back": {"type": "string"}, "name": {"type": "string"}, "profile": {"type": "string"}, "review": {"type": "string"}, "wait": {"type": "string"}, "qa": {"type": "string"}, "agent": {"type": "string"}, "mode": {"type": "string"}, "env": {"type": "string"}}
+    },
+    "githubRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["project", "root", "repo", "user", "updated", "error"],
+      "properties": {"project": {"type": "string"}, "root": {"type": "string"}, "repo": {"type": "string"}, "user": {"type": "string"}, "updated": {"type": "string"}, "error": {"type": "string"}}
+    },
+    "usageWarningRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "label", "percent", "resets", "running"],
+      "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "label": {"type": "string"}, "percent": {"type": "string"}, "resets": {"type": "string"}, "running": {"type": "string"}, "stop": {"type": "string"}}
+    },
+    "projectRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "root", "project"],
+      "properties": {"kind": {"type": "string", "enum": ["declared", "found", ""]}, "root": {"type": "string"}, "project": {"type": "string"}}
+    },
+    "commit": {
+      "type": "object", "additionalProperties": false, "required": ["sha", "subject"],
+      "properties": {"sha": {"type": "string"}, "subject": {"type": "string"}}
+    },
+    "agentUpdate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "label", "current", "latest", "method", "command", "min", "behind", "below_min"],
+      "properties": {"name": {"type": "string"}, "label": {"type": "string"}, "current": {"type": "string"}, "latest": {"type": "string"}, "method": {"type": "string"}, "command": {"type": "string"}, "min": {"type": "string"}, "behind": {"type": "boolean"}, "below_min": {"type": "boolean"}}
+    },
+    "update": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["behind", "restart", "pending", "pulled", "head", "agents"],
+      "properties": {"behind": {"type": "integer", "minimum": 0}, "restart": {"type": "integer", "minimum": 0}, "pending": {"type": "array", "items": {"$ref": "#/$defs/commit"}}, "pulled": {"type": "array", "items": {"$ref": "#/$defs/commit"}}, "head": {"type": "string"}, "agents": {"type": "array", "items": {"$ref": "#/$defs/agentUpdate"}}}
+    },
+    "qaCriterion": {
+      "type": "object", "additionalProperties": false, "required": ["criterion", "status", "proof"],
+      "properties": {"criterion": {"type": "string"}, "status": {"type": "string", "enum": ["ok", "ko", "unknown"]}, "proof": {"type": "string"}}
+    },
+    "qaVerdict": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "root", "number", "route", "reason", "ts", "commit", "verdict", "confidence", "criteria", "proofs", "question", "summary", "dry_run"],
+      "properties": {"path": {"type": "string"}, "root": {"type": "string"}, "number": {"type": "string"}, "route": {"type": "string", "enum": ["ignore", "unclear", "pass", "back"]}, "reason": {"type": "string"}, "ts": {"type": "number"}, "commit": {"type": "string"}, "verdict": {"type": "string", "enum": ["fixed", "not fixed", "unclear", ""]}, "confidence": {"type": "string", "enum": ["high", "medium", "low", ""]}, "criteria": {"type": "array", "items": {"$ref": "#/$defs/qaCriterion"}}, "proofs": {"type": "array", "items": {"type": "string"}}, "question": {"type": "string"}, "summary": {"type": "string"}, "dry_run": {"type": "boolean"}}
+    },
+    "beatValue": {"type": ["integer", "null"], "minimum": 0},
+    "state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tasks", "backlog", "reviews", "queue", "loop", "usage-warnings", "github", "projects", "beat", "quickReplies", "update", "boot", "lang", "look", "qa", "qaRunning", "qaContracts", "dismissals", "inbox", "agentProposals", "events", "batches", "projectColors", "projectIcons", "projectPins", "here", "workers"],
+      "properties": {
+        "tasks": {"type": "array", "items": {"$ref": "#/$defs/task"}},
+        "backlog": {"type": "array", "items": {"$ref": "#/$defs/backlogRow"}},
+        "reviews": {"type": "array", "items": {"$ref": "#/$defs/reviewRow"}},
+        "queue": {"type": "array", "items": {"$ref": "#/$defs/queueRow"}},
+        "loop": {"type": "array", "items": {"$ref": "#/$defs/loopRow"}},
+        "usage-warnings": {"type": "array", "items": {"$ref": "#/$defs/usageWarningRow"}},
+        "github": {"type": "array", "items": {"$ref": "#/$defs/githubRow"}},
+        "projects": {"type": "array", "items": {"$ref": "#/$defs/projectRow"}},
+        "beat": {"$ref": "#/$defs/beatValue"}, "quickReplies": {"type": "array", "maxItems": 9, "items": {"type": "string"}},
+        "update": {"$ref": "#/$defs/update"}, "boot": {"type": "string", "pattern": "^[0-9a-f]{12}$"}, "lang": {"type": "string", "pattern": "^[a-z]{2}$"},
+        "look": {"type": "object", "additionalProperties": false, "properties": {"omac.theme": {"type": "string"}, "omac.fonts": {"type": "string"}}},
+        "qa": {"type": "array", "items": {"$ref": "#/$defs/qaVerdict"}},
+        "qaRunning": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["path", "since"], "properties": {"path": {"type": "string"}, "since": {"type": "integer"}}}},
+        "revs": {"type": "object", "additionalProperties": {"type": "integer"}}, "cursor": {"type": "integer", "minimum": 0},
+        "dismissals": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["key", "kind", "revision", "until"], "properties": {"key": {"type": "string"}, "kind": {"type": "string", "enum": ["later", "refuse"]}, "revision": {"type": "string"}, "until": {"type": "number"}}}},
+        "qaContracts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["path", "state", "amends", "ts", "criteria", "answer"], "properties": {"path": {"type": "string"}, "state": {"type": "string", "enum": ["written", "agreed", "blocked"]}, "amends": {"type": "integer"}, "ts": {"type": "number"}, "criteria": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "criterion", "how", "passes"], "properties": {"id": {"type": "string"}, "criterion": {"type": "string"}, "how": {"type": "string"}, "passes": {"type": "boolean"}}}}, "answer": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["outcome", "summary", "at", "wrong", "added"], "properties": {"outcome": {"type": "string"}, "summary": {"type": "string"}, "at": {"type": "number"}, "wrong": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "problem"], "properties": {"id": {"type": "string"}, "problem": {"type": "string"}}}}, "added": {"type": "array", "items": {"type": "string"}}}}]}}}},
+        "inbox": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "at", "authorKind", "author", "root", "path", "number", "title", "body", "files", "important", "read", "archived"], "properties": {"id": {"type": "integer"}, "at": {"type": "number"}, "authorKind": {"type": "string", "enum": ["task", "orchestrator", "routine"]}, "author": {"type": "string"}, "root": {"type": "string"}, "path": {"type": "string"}, "number": {"type": ["integer", "null"]}, "title": {"type": "string"}, "body": {"type": "string"}, "files": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["name"], "properties": {"name": {"type": "string"}}}}, "important": {"type": "boolean"}, "read": {"type": "boolean"}, "archived": {"type": "boolean"}}}},
+        "events": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "root", "path", "number", "kind", "pr", "title", "ci", "at"], "properties": {"id": {"type": "string"}, "root": {"type": "string"}, "path": {"type": "string"}, "number": {"type": ["integer", "null"]}, "kind": {"type": "string", "enum": ["pr", "conflict", "ci", "stopped"]}, "pr": {"type": ["integer", "null"]}, "title": {"type": "string"}, "ci": {"type": "string"}, "at": {"type": "number"}}}},
+        "projectPins": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}, "projectColors": {"type": "object", "additionalProperties": {"type": "integer"}}, "projectIcons": {"type": "object", "additionalProperties": {"type": "string"}},
+        "batches": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["root", "primary", "path", "number", "position", "state", "title", "after", "head", "summary", "question", "answer", "at"], "properties": {"root": {"type": "string"}, "primary": {"type": "string"}, "path": {"type": "string"}, "number": {"type": "string"}, "position": {"type": "integer"}, "state": {"type": "string", "enum": ["todo", "doing", "done", "blocked", "skipped"]}, "title": {"type": "string"}, "after": {"type": "array", "items": {"type": "string"}}, "head": {"type": "string"}, "summary": {"type": "string"}, "question": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["text", "options", "by"], "properties": {"text": {"type": "string"}, "options": {"type": "array", "items": {"type": "string"}}, "by": {"type": "string"}}}]}, "answer": {"type": "string"}, "at": {"type": "integer"}}}},
+        "agentProposals": {"type": "object", "additionalProperties": false, "required": ["proposals", "kinds"], "properties": {"proposals": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "root", "path", "source", "kind", "fields", "proposed", "why", "group", "state", "result", "by", "created", "answered", "ranAt"], "properties": {"id": {"type": "integer"}, "root": {"type": "string"}, "path": {"type": "string"}, "source": {"type": "string"}, "kind": {"type": "string"}, "fields": {"type": "object", "additionalProperties": {"type": "string"}}, "proposed": {"type": ["object", "null"], "additionalProperties": {"type": "string"}}, "why": {"type": "string"}, "group": {"type": "string"}, "state": {"type": "string", "enum": ["pending", "accepted", "modified", "refused", "done", "failed"]}, "result": {"type": "string"}, "by": {"type": "string"}, "created": {"type": "number"}, "answered": {"type": ["number", "null"]}, "ranAt": {"type": ["number", "null"]}}}}, "kinds": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["title", "fields"], "properties": {"title": {"type": "string"}, "key": {"type": "string"}, "fields": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["label"], "properties": {"label": {"type": "string"}, "key": {"type": "string"}, "editable": {"type": "boolean"}, "multiline": {"type": "boolean"}, "required": {"type": "boolean"}}}}}}}}},
+        "here": {"type": "boolean"},
+        "workers": {"type": "boolean"},
+        "vpsLabel": {"type": "string"},
+        "userName": {"type": "string"},
+        "workspaces": {"type": "object", "additionalProperties": false, "required": ["list", "projects"], "properties": {"list": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "color", "position", "settings", "phone", "connectors"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "color": {"type": "integer"}, "position": {"type": "integer"}, "settings": {"type": "object", "additionalProperties": {"type": "string"}}, "phone": {"type": "boolean"}, "connectors": {"type": "object"}}}}, "projects": {"type": "object", "additionalProperties": {"type": "string"}}}},
+        "feedMarks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["key", "title", "source", "snoozedUntil", "wokenAt", "dismissedAt", "vote", "votedAt"], "properties": {"key": {"type": "string"}, "title": {"type": "string"}, "source": {"type": "string"}, "snoozedUntil": {"type": ["number", "null"]}, "wokenAt": {"type": ["number", "null"]}, "dismissedAt": {"type": ["number", "null"]}, "vote": {"type": "string", "enum": ["", "up", "down"]}, "votedAt": {"type": ["number", "null"]}}}},
+        "watches": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "root", "targetKind", "target", "event", "action", "channels", "instruction", "label", "author", "state", "at", "firedAt", "path", "firedText", "dueAt", "delay"], "properties": {"id": {"type": "integer"}, "root": {"type": "string"}, "targetKind": {"type": "string"}, "target": {"type": "string"}, "event": {"type": "string"}, "action": {"type": "string", "enum": ["alert", "wake"]}, "channels": {"type": "array", "items": {"type": "string"}}, "instruction": {"type": "string"}, "label": {"type": "string"}, "author": {"type": "string"}, "state": {"type": "string", "enum": ["active", "fired", "removed"]}, "at": {"type": "number"}, "firedAt": {"type": ["number", "null"]}, "path": {"type": "string"}, "firedText": {"type": "string"}, "dueAt": {"type": ["number", "null"]}, "delay": {"type": ["number", "null"]}, "thread": {"type": ["string", "null"]}, "line": {"type": ["integer", "null"]}}}},
+        "checklist": {"type": "object", "additionalProperties": false, "required": ["roots", "lines", "done", "removed", "sessions"], "properties": {"roots": {"type": "array", "items": {"type": "string"}}, "lines": {"type": "array", "items": {"type": "object", "required": ["id", "root", "title", "note", "due", "state", "hands"], "properties": {"id": {"type": "integer"}, "state": {"type": "string", "enum": ["todo", "running", "done"]}}}}, "done": {"type": "object", "additionalProperties": {"type": "integer"}}, "removed": {"type": "array", "items": {"type": "integer"}}, "sessions": {"type": "array", "items": {"type": "string"}}}},
+        "nightTests": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["night", "running", "green", "code", "failed", "issue", "url", "error"], "properties": {"night": {"type": "string"}, "running": {"type": "boolean"}, "green": {"type": "boolean"}, "code": {"type": ["integer", "null"]}, "failed": {"type": "integer"}, "issue": {"type": ["integer", "null"]}, "url": {"type": "string"}, "error": {"type": "string"}}}]}
+      }
+    },
+    "job": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "title", "short", "said", "key", "started", "finished", "state", "reason", "output"],
+      "properties": {
+        "id": {"type": "string"}, "kind": {"type": "string", "enum": ["action", "draft", "draft:metier", "update", "ci", "workflow"]}, "title": {"type": "string"}, "short": {"type": "string"}, "said": {"type": "string"}, "key": {"type": "string"},
+        "started": {"type": "number"}, "finished": {"type": ["number", "null"]}, "state": {"type": "string", "enum": ["running", "done", "failed"]}, "reason": {"type": "string"}, "output": {"type": "string"},
+        "verb": {"type": "string"}, "root": {"type": "string"}, "timeout": {"type": "number"}, "canceled": {"type": "boolean"}, "url": {"type": "string"}, "words": {"type": "string"}, "heading": {"type": "string"}, "ref": {"type": "string"}, "sha": {"type": "string"}, "queued": {"type": "boolean"}
+      }
+    },
+    "jobs": {
+      "type": "object", "additionalProperties": false, "required": ["jobs", "now", "version"],
+      "properties": {"jobs": {"type": "array", "items": {"$ref": "#/$defs/job"}}, "now": {"type": "number"}, "version": {"type": "integer"}}
+    },
+    "eventState": {"$ref": "#/$defs/state"},
+    "eventJobs": {"$ref": "#/$defs/jobs"},
+    "eventPatch": {"type": "object", "additionalProperties": false, "properties": {"revs": {"$ref": "#/$defs/state/properties/revs"}, "tasks": {"$ref": "#/$defs/state/properties/tasks"}, "backlog": {"$ref": "#/$defs/state/properties/backlog"}, "reviews": {"$ref": "#/$defs/state/properties/reviews"}, "queue": {"$ref": "#/$defs/state/properties/queue"}, "loop": {"$ref": "#/$defs/state/properties/loop"}, "usage-warnings": {"$ref": "#/$defs/state/properties/usage-warnings"}, "github": {"$ref": "#/$defs/state/properties/github"}, "projects": {"$ref": "#/$defs/state/properties/projects"}, "quickReplies": {"$ref": "#/$defs/state/properties/quickReplies"}, "update": {"$ref": "#/$defs/state/properties/update"}, "lang": {"$ref": "#/$defs/state/properties/lang"}, "look": {"$ref": "#/$defs/state/properties/look"}, "qa": {"$ref": "#/$defs/state/properties/qa"}, "qaRunning": {"$ref": "#/$defs/state/properties/qaRunning"}, "qaContracts": {"$ref": "#/$defs/state/properties/qaContracts"}, "dismissals": {"$ref": "#/$defs/state/properties/dismissals"}, "inbox": {"$ref": "#/$defs/state/properties/inbox"}, "agentProposals": {"$ref": "#/$defs/state/properties/agentProposals"}, "events": {"$ref": "#/$defs/state/properties/events"}, "batches": {"$ref": "#/$defs/state/properties/batches"}, "projectColors": {"$ref": "#/$defs/state/properties/projectColors"}, "projectIcons": {"$ref": "#/$defs/state/properties/projectIcons"}, "projectPins": {"$ref": "#/$defs/state/properties/projectPins"}, "watches": {"$ref": "#/$defs/state/properties/watches"}, "checklist": {"$ref": "#/$defs/state/properties/checklist"}}},
+    "eventUsage": {
+      "type": "object", "additionalProperties": false, "required": ["agents", "collector", "audit"],
+      "properties": {"agents": {"type": "array", "items": {"type": "object"}}, "collector": {"type": "boolean"}, "audit": {"type": "array", "items": {"type": "object"}}, "error": {"type": "string"}}
+    },
+    "eventBeat": {"type": "object", "additionalProperties": false, "required": ["beat"], "properties": {"beat": {"$ref": "#/$defs/beatValue"}}},
+    "eventView": {"type": "object", "additionalProperties": false, "required": ["view", "card"], "properties": {"view": {"type": "string"}, "card": {"type": "string"}}}
+  }
+}

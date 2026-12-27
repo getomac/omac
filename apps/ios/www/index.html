@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>omac</title>
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body data-page="start">
+<main>
+  <img class="mark" src="mark.png" alt="">
+  <h1>Relier omac à ton Core</h1>
+  <p>Colle le lien d’appairage donné par <code>omac serve --pair iphone</code>, ou l’adresse du Core.</p>
+  <form id="address" novalidate>
+    <label for="core">Adresse ou lien d’appairage</label>
+    <input id="core" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <div id="problem" class="problem" role="alert"></div>
+    <button type="submit">Ouvrir le cockpit</button>
+  </form>
+</main>
+<script type="module" src="launcher.js"></script>
+</body>
+</html>

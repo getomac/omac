@@ -1,0 +1,17 @@
+== test-run: no saved command, nothing is run
+rc 2 {"ok":false,"error":"no test command: save one in Settings › Projects › Workflow"}
+== test-run: a passing command runs at the root, its output kept
+rc 0 {"ok":true,"result":{"code":0,"sha":"HEAD","command":"echo \"tests at $(basename \"$PWD\")\"; echo passed","seconds":N,"timedOut":false}}
+tests at repo
+passed
+== test-run: a failing command is a result with its code
+rc 0 {"ok":true,"result":{"code":3,"sha":"HEAD","command":"echo \"1 failing\"; exit 3","seconds":N,"timedOut":false}}
+1 failing
+== test-run: the deadline kills a command that does not end
+rc 0 {"ok":true,"result":{"code":124,"sha":"HEAD","command":"tail -f /dev/null","seconds":N,"timedOut":true}}
+== test-run: an id used once, a bad id
+rc 2 {"ok":false,"error":"this test run has already started"}
+rc 2 {"ok":false,"error":"invalid test run id"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== test-run: the output folder cannot be made
+rc 1 {"ok":false,"error":"could not prepare the test run"}

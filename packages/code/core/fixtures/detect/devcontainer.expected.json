@@ -1,0 +1,85 @@
+{
+  "environment": {
+    "version": 1,
+    "setup": "bin/setup --skip-server",
+    "compose": {
+      "files": [
+        ".devcontainer/compose.yml"
+      ],
+      "services": {
+        "app": {
+          "mode": "per-worktree"
+        },
+        "postgres": {
+          "mode": "shared"
+        },
+        "worker": {
+          "mode": "per-worktree"
+        }
+      }
+    },
+    "processes": {
+      "app": {
+        "command": "bin/rails server -b 127.0.0.1 -p {port}",
+        "port": {
+          "env": "PORT",
+          "main": 3000
+        },
+        "url_path": "/"
+      }
+    },
+    "system": {
+      "bins": [
+        "ruby",
+        "bundle"
+      ]
+    }
+  },
+  "notes": {
+    "install": {
+      "source": "Gemfile.lock",
+      "confidence": "sure"
+    },
+    "processes.app": {
+      "source": "bin/rails",
+      "confidence": "sure"
+    },
+    "setup": {
+      "source": ".devcontainer/devcontainer.json",
+      "confidence": "inferred"
+    },
+    "compose.services.app": {
+      "source": ".devcontainer/devcontainer.json",
+      "confidence": "sure"
+    },
+    "compose.services.postgres": {
+      "source": "docker compose config",
+      "confidence": "unknown"
+    },
+    "compose.services.worker": {
+      "source": "docker compose config: built locally",
+      "confidence": "inferred"
+    },
+    "compose.files": {
+      "source": "compose files",
+      "confidence": "sure"
+    },
+    "system.bins": {
+      "source": "lockfiles and scripts",
+      "confidence": "sure"
+    }
+  },
+  "install": {
+    "manager": "bundler",
+    "command": "bundle install"
+  },
+  "unknowns": [
+    "compose.services.postgres: the name of the database a worktree copies (no MARIADB_DATABASE, MYSQL_DATABASE, POSTGRES_DB)"
+  ],
+  "missingVariables": [],
+  "blockers": [
+    "worker: container_name shop-worker is fixed, so two worktrees cannot both run it"
+  ],
+  "valid": true,
+  "errors": []
+}

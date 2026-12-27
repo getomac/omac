@@ -1,0 +1,4 @@
+dev: export TURBO_ENV_MODE=loose; export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<machine>.ts.net; npm start
+KO   tailnet    relay: nothing answers on port 23001 (omac serve keeps it on the VPS, the worker's daemon on a worker)
+                → omac serve --status on the VPS; omac worker status on a worker
+down: tailnet

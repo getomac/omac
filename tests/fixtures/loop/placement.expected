@@ -1,0 +1,13 @@
+> world OMAC_MAX_AGENTS=1 OMAC_WORKERS=on LOOP_TEST_WORKER=mac
+> start 1 2 --parallel 2
+Loop started on #1 #2 (up to 2 at once, merge: you)
+> tick
+  start #1
+  start #2 on mac
+= Loop proj
+= #1 first: working
+= #2 second: working
+> tick
+= Loop proj
+= #1 first: working
+= #2 second: working

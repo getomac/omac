@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Blocked by omac supervise rule: outside-worktree: Write inside your worktree WORK/agent-wt, not in WORK/main/lib/x.sh"}}}
+log: permission	deny	Edit	WORK/main/lib/x.sh	outside-worktree

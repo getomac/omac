@@ -1,0 +1,47 @@
+/* The pool's quota card (QuotaCard.tsx): bars in the colour of what is left; wide, docked as a round at the bottom right. */
+.quota-card {
+  position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--space-8); flex: none; margin-top: auto;
+  padding: var(--space-12) var(--space-12) var(--space-10); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
+  box-shadow: 0 -10px 14px -6px var(--bg, transparent);
+}
+.quota-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-10); }
+.quota-head b { font: 600 13px var(--display); letter-spacing: 0; color: var(--ink); }
+.quota-switch { all: unset; cursor: pointer; font: var(--regular) 12px var(--meta); color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.quota-line { display: flex; flex-direction: column; gap: var(--space-4); }
+.quota-row { display: flex; justify-content: space-between; font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.quota-row b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.quota-track { display: block; height: 6px; border-radius: var(--radius-pill); overflow: hidden; background: var(--hover); }
+.quota-fill { display: block; height: 100%; border-radius: inherit; background: var(--good); }
+.quota-fill.low { background: var(--warn-text); }
+.quota-fill.critical { background: var(--bad); }
+.quota-fill.unknown { background: var(--dim); }
+.quota-reset { font: var(--regular) 12px var(--meta); color: var(--dim); }
+
+/* The round: the ring of what is left of the session, its percent inside. */
+.quota-face {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: var(--surface-high);
+  box-shadow: var(--float), inset 0 0 0 1px var(--line-strong); color: var(--good-text);
+  transition: opacity var(--motion) var(--ease-out), transform var(--motion-slow) var(--ease-out);
+}
+.quota-face svg { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+.quota-face circle { fill: none; stroke-width: 2.5; }
+.quota-face .track { stroke: var(--hover); }
+.quota-face .fill { stroke: currentColor; stroke-linecap: round; transition: stroke-dasharray var(--motion-slow) var(--ease-out); }
+.quota-face b { font: 600 11px var(--meta); color: var(--ink); font-variant-numeric: tabular-nums; }
+.quota-face.low { color: var(--warn-text); } .quota-face.critical { color: var(--bad-text); } .quota-face.unknown { color: var(--dim); }
+
+/* The dock: a round at the foot of the side navigation, the ring of what is left of the session; clicked or focused from
+   the keyboard, it opens into the card upward from that corner, smoothly (hovered, the rail's bubble speaks). */
+.quota-dock { display: none; }
+@media (min-width: 900px) {
+  .quota-dock { position: relative; z-index: 25; display: block; flex: none; width: 44px; height: 44px; border-radius: 50%; outline: none; }
+  .quota-dock .quota-card {
+    position: absolute; left: 0; bottom: 0; width: 260px; margin: 0; box-shadow: var(--float);
+    opacity: 0; pointer-events: none; transform: scale(.25); transform-origin: bottom left;
+    transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out);
+  }
+  .quota-dock.open .quota-card, .quota-dock:focus-visible .quota-card, .quota-dock:has(:focus-visible) .quota-card { opacity: 1; pointer-events: auto; transform: none; }
+  .quota-dock.open .quota-face, .quota-dock:focus-visible .quota-face, .quota-dock:has(:focus-visible) .quota-face { opacity: 0; transform: scale(.6); }
+  .quota-dock:focus-visible .quota-card { box-shadow: var(--float), var(--ring-focus); }
+}
+@media (prefers-reduced-motion: reduce) { .quota-face, .quota-dock .quota-card, .quota-face .fill { transition: none; } }

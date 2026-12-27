@@ -1,0 +1,1 @@
+warn: 2 entries of yours older than two days in /tmp, 6 MB | the biggest: /tmp/big (4 MB), /tmp/mid (2 MB); omac never removes them, check and delete them yourself

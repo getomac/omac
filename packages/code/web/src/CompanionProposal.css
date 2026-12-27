@@ -1,0 +1,36 @@
+/* The card of work handed to a project's companion (#1751, CompanionProposal.tsx), inside its decision card: who it goes
+   to (the project's planet, its name under a small eyebrow) and the source with its service's mark on one line, then the
+   request as the companion will read it, on the alternate surface. On a phone the source goes under the project. */
+.companion-prop { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; }
+.companion-prop-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6) var(--space-12); min-width: 0; }
+.companion-prop-to { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.companion-prop-names { display: flex; flex-direction: column; min-width: 0; }
+.companion-prop-eyebrow { font: 600 10px/14px var(--meta); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--secondary); }
+.companion-prop-project { font: 600 14px/18px var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.companion-prop-source {
+  display: inline-flex; align-items: center; gap: var(--space-6); margin-left: auto; height: 26px; padding: 0 var(--space-10);
+  border: 1px solid var(--line); border-radius: var(--radius-tag); background: var(--surface);
+  font: 500 12px var(--text); color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.companion-prop-source .icon { font-size: 14px; color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) { .companion-prop-source:hover { border-color: var(--line-strong, var(--secondary)); } }
+.companion-prop-request {
+  padding: var(--space-10) var(--space-12); border-radius: var(--radius); border-left: 3px solid var(--accent);
+  background: var(--surface-alt); font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--ink); overflow-wrap: anywhere;
+}
+.companion-prop-request > :first-child { margin-top: 0; }
+.companion-prop-request > :last-child { margin-bottom: 0; }
+.companion-prop-request.compact { max-height: 160px; overflow: auto; }
+.companion-prop-edit { display: flex; flex-direction: column; gap: var(--space-4); }
+.companion-prop-edit > span { font: 600 12px var(--meta); color: var(--secondary); }
+.companion-prop-edit textarea { width: 100%; box-sizing: border-box; font: var(--regular) 14px/var(--leading-text) var(--text); resize: vertical; }
+.companion-prop-sent { display: inline-flex; align-items: center; gap: var(--space-6); }
+.companion-prop-sent .icon { color: var(--good-text); }
+@container (max-width: 520px) {
+  .companion-prop-source { margin-left: 0; }
+  .companion-prop-edit textarea { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .companion-prop-source { margin-left: 0; }
+  .companion-prop-edit textarea { font-size: 16px; }
+}

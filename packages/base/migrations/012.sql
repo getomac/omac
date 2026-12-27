@@ -1,0 +1,4 @@
+CREATE TABLE look (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);

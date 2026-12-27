@@ -1,0 +1,77 @@
+/* A decision in large (DecisionLarge.tsx, #2083): over the page, what it is and where it stands among the others at the
+   top, the card whole under it (DecisionCard.tsx, LARGE) scrolling over its gestures; a phone gives it the screen. */
+.decision-scrim { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: var(--space-32); background: var(--scrim); animation: dg-fade var(--motion-fast) var(--ease-out); }
+.decision-dialog {
+  display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 920px; height: min(780px, 100%); min-height: 0; overflow: hidden; border-radius: var(--radius-dialog);
+  background: var(--panel); box-shadow: var(--float); color: var(--ink); outline: none; animation: dg-rise var(--motion-slow) var(--ease-out);
+}
+@keyframes dg-fade { from { opacity: 0; } }
+@keyframes dg-rise { from { transform: translateY(14px) scale(.985); opacity: 0; } }
+.decision-dialog-head { flex: none; display: flex; align-items: center; gap: var(--space-8); min-height: 56px; box-sizing: border-box; padding: 0 var(--space-12) 0 var(--space-24); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.decision-dialog-kind { min-width: 0; overflow: hidden; color: var(--secondary); text-overflow: ellipsis; white-space: nowrap; }
+.decision-dialog-head time { white-space: nowrap; }
+.decision-dialog-head time::before { content: "· "; }
+.decision-dialog-steps { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; padding-right: var(--space-8); border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.decision-dialog-head button { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--radius-switch); background: none; box-shadow: none; color: var(--icon); font-size: 18px; }
+@media (hover: hover) and (pointer: fine) { .decision-dialog-head button:hover { background: var(--hover); color: var(--ink); } }
+.decision-dialog-head :not(.decision-dialog-steps) + .decision-dialog-close { margin-left: auto; }
+.decision-dialog-card { flex: 1; min-height: 0; display: flex; }
+
+.decision-card.large { flex: 1; max-width: none; max-height: none; margin: 0; padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; }
+.large > .decision-large-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-24); outline: none; }
+.large .decision-head { display: none; }
+.large .decision-top { gap: var(--space-8); }
+.large .decision-top :is(.decision-title, .decision-said) { max-height: none; overflow: visible; }
+.large .decision-title { font-size: 24px; letter-spacing: var(--tracking-tight); text-wrap: balance; }
+.large .decision-title code { font-size: 18px; }
+.large .decision-said { font-size: 16px; line-height: var(--leading-long); color: var(--secondary); }
+.large .decision-opinion { font-size: 15px; line-height: var(--leading-long); }
+.decision-large-body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: var(--space-24) var(--space-32); margin-top: var(--space-24); }
+.decision-large-main { display: flex; flex-direction: column; gap: var(--space-24); min-width: 0; }
+.decision-large-main:only-child { grid-column: 1 / -1; }
+.decision-large-facts { display: grid; align-content: start; gap: var(--space-14); margin: 0; font-size: 14px; }
+.decision-large-facts dt { font-size: 13px; color: var(--dim); }
+.decision-large-facts dd { margin: var(--space-2) 0 0; overflow-wrap: anywhere; color: var(--ink); }
+.decision-large-facts :is(a, .decision-fact-link) { height: auto; padding: 0; border: 0; background: none; box-shadow: none; color: var(--accent-text); font: inherit; text-align: left; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .decision-large-facts :is(a, .decision-fact-link):hover { background: none; text-decoration: underline; } }
+.decision-large-error { margin: var(--space-16) 0 0; padding: var(--space-12) var(--space-14); border-radius: var(--radius-row); background: var(--bad-tint); color: var(--bad-text); font-size: 14px; line-height: var(--leading-text); overflow-wrap: anywhere; }
+.large :is(.decision-section, .merge-prop-section) h4 { margin: 0 0 var(--space-8); font: 500 13px/var(--leading-text) var(--text); color: var(--dim); }
+.large :is(.merge-prop, .task-prop) { gap: var(--space-24); }
+.large .merge-prop-review { max-height: none; padding: 0; background: none; box-shadow: none; font-size: 15px; line-height: var(--leading-long); }
+.large .merge-prop-test-name { font: var(--regular) 15px/var(--leading-text) var(--text); }
+.decision-plan-text { font: var(--regular) 15px/var(--leading-long) var(--text); color: var(--secondary); }
+.large .decision-details pre, .large .decision-pre { max-height: none; }
+.large .draft-text > span, .large .proposal-question > span { font-size: 13px; color: var(--dim); }
+.large :is(.draft-text, .proposal-question) textarea { font-size: 15px; }
+.large textarea { scroll-margin: var(--space-16); }
+
+.decision-large-foot { flex: none; display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-24); border-top: 1px solid var(--line); }
+.decision-large-foot .decision-buttons { flex: 1; justify-content: flex-end; }
+.decision-large-foot .decision-buttons > button { height: 38px; padding: 0 var(--space-16); }
+.decision-refusal > button.danger { height: 38px; margin-left: calc(-1 * var(--space-12)); padding: 0 var(--space-12); border-radius: var(--radius-switch); background: none; box-shadow: none; color: var(--bad-text); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .decision-refusal > button.danger:hover { background: var(--bad-tint); } }
+.decision-refusal.end { display: none; }
+
+@media (max-width: 899px) {
+  /* What is left over the keyboard (viewport.ts). */
+  .decision-scrim { top: var(--viewport-top, 0px); bottom: auto; height: var(--viewport-height, 100%); padding: 0; }
+  .decision-dialog { max-width: none; height: 100%; padding-top: env(safe-area-inset-top); border-radius: 0; box-shadow: none; }
+  .decision-dialog-head { gap: var(--space-6); padding: 0 var(--space-4) 0 var(--gutter); }
+  .decision-dialog-head time { display: none; }
+  .decision-dialog-head button { width: 44px; height: 44px; }
+  .decision-dialog-steps { gap: 0; padding-right: 0; border-right: 0; }
+  .large > .decision-large-scroll { padding: var(--space-20) var(--gutter); }
+  .large .decision-title { font-size: 20px; }
+  .decision-large-body { grid-template-columns: minmax(0, 1fr); }
+  .decision-large-facts { grid-template-columns: 1fr 1fr; padding-top: var(--space-20); border-top: 1px solid var(--line); }
+  .large :is(.draft-text, .proposal-question) textarea { font-size: 16px; }
+  .decision-large-foot { padding: var(--space-12) var(--gutter) calc(var(--space-12) + env(safe-area-inset-bottom)); }
+  .decision-large-foot .decision-buttons { flex-wrap: wrap; }
+  .decision-large-foot .decision-buttons > button { flex: 1 1 0; justify-content: center; height: 48px; border-radius: var(--radius-touch); white-space: normal; }
+  .decision-large-foot .decision-buttons > button:last-child { order: -1; flex-basis: 100%; }
+  .decision-large-foot .decision-refusal { display: none; }
+  .decision-refusal.end { display: block; margin-top: var(--space-20); }
+  .decision-refusal > button.danger { height: 44px; }
+}
+@media (max-width: 899px) { body.keyboard .decision-large-foot { padding-bottom: var(--space-12); } }
+@media (prefers-reduced-motion: reduce) { .decision-scrim, .decision-dialog { animation: none; } }

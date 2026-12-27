@@ -1,0 +1,7 @@
+# A branch name already merged on GitHub, taken again by new work (another head commit): that work is not merged, and the
+# old merged list, which knows names only, does not say so (#1010).
+worktree 41-again
+commit 41-again 1
+push 41-again
+prsstate 41-again merged head=other at=1760900000
+merged 41-again

@@ -1,0 +1,6 @@
+# No machine imposed on a project with a worker (#1204): omac places the first row on this server, which has room for one
+# (OMAC_MAX_AGENTS), and the second on the worker, counting the first's start.
+world OMAC_MAX_AGENTS=1 OMAC_WORKERS=on LOOP_TEST_WORKER=mac
+start 1 2 --parallel 2
+tick
+tick

@@ -1,0 +1,25 @@
+/* ShellBubble (Chat.tsx): a ! command and its output, a small terminal on the console's black. */
+.shell-cmd { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8); min-width: 0; max-width: 100%; padding: var(--space-10) var(--space-14); border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-tag) var(--radius-bubble); background: var(--console); border: 1px solid rgba(var(--warn-rgb), .35); font: 12px/var(--leading-long) var(--mono); color: var(--ink); font-variant-ligatures: none; }
+.shell-cmd .prompt { color: var(--warn-text); font-weight: 600; -webkit-user-select: none; user-select: none; }
+.shell-cmd code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.journal .j-row.shell-output { margin-right: 0; align-items: stretch; }
+.shell-out { min-width: 0; border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-tag); background: var(--console); border: 1px solid var(--line); overflow: hidden; }
+.shell-out.ko { border-color: rgba(var(--bad-rgb), .4); }
+.shell-head { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-12); border-bottom: 1px solid var(--line); font: var(--regular) 12px var(--meta); color: var(--dim); }
+.shell-out:not(:has(pre)) .shell-head { border-bottom: 0; }
+.shell-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.shell-out.ko .shell-dot { background: var(--bad); }
+.shell-out.running .shell-dot { background: var(--warn-text); -webkit-animation: shell-pulse 1.2s ease-in-out infinite alternate; animation: shell-pulse 1.2s ease-in-out infinite alternate; }
+@-webkit-keyframes shell-pulse { from { opacity: .35; -webkit-transform: scale(.8); } to { opacity: 1; -webkit-transform: scale(1.1); } }
+@keyframes shell-pulse { from { opacity: .35; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
+.shell-code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 11px var(--mono); color: var(--good-text); }
+.shell-out.ko .shell-code { color: var(--bad-text); }
+.shell-out.running .shell-code { color: var(--warn-text); }
+.shell-meta { flex: none; }
+.shell-more { margin-left: auto; height: auto; padding: 0; background: none; border: 0; font: var(--regular) 12px var(--meta); color: var(--accent-text); }
+.shell-out pre { margin: 0; padding: var(--space-10) var(--space-12); font: 12px/var(--leading-long) var(--mono); color: var(--quoted); white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none; }
+.shell-out.folded pre { max-height: calc(12 * 1.55em + 20px); overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.shell-send { align-self: flex-start; height: 28px; padding: 0 var(--space-10); font: var(--regular) 12px var(--meta); }
+@media (prefers-reduced-motion: reduce) {
+  .shell-out.running .shell-dot { animation: none; }
+}

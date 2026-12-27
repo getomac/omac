@@ -1,0 +1,20 @@
+> start 1 2 --parallel 1 --merge
+Loop started on #1 #2 (up to 1 at once, merge: when green)
+> row 1 step=ready pr=7
+> time +100
+> task 1 stage=review agent_status=done pr=7 ci=pass mergeable=mergeable since=1100
+> tick
+  merge PR #7
+  notify: OMAC | PR #7 merged
+= Loop proj
+= #1 first: merged
+= #2 second: queued
+> task 1 stage=cleanup pr=-
+> tick
+  pull
+  checks
+  clean 1-issue
+  start #2
+= Loop proj
+= #1 first: done
+= #2 second: working

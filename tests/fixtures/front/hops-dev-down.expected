@@ -1,0 +1,4 @@
+dev: export TURBO_ENV_MODE=loose; export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<machine>.ts.net; npm start
+KO   tailnet    dev: nothing listens on port 3001 (its dev window: omac logs)
+                → the front's window (omac logs), or restart it from the cockpit
+down: tailnet

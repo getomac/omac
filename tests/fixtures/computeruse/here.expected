@@ -1,0 +1,15 @@
+off, a task: driver no, told no
+config.sh cannot turn it on: 1
+ready, a task: driver yes, told yes
+ready, its resume: driver yes, told yes
+ready, a free session: driver yes, told yes
+ready, a folder without a repo: driver yes, told yes
+ready, the main checkout: driver no, told no
+ready, Codex: driver no, told no
+session stop: 0
+one stopped: the task deny session_stopped, the free session allow, the folder's allow
+another stopped: the task allow, the free session allow, the folder's deny session_stopped
+stopped on the Mac: driver no, told no
+stopped in the cockpit: driver no, told no
+not installed: driver no, told no
+calls:

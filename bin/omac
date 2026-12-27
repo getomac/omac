@@ -1,0 +1,242 @@
+#!/usr/bin/env bash
+# omac — the command layer under OMAC's cockpit, its Core and its agents.
+#
+# This file only dispatches; the commands live in packages/*/lib/, one file per area, and the product's doctor.sh,
+# update.sh and uninstall.sh beside it.
+#
+# Override any app choice in ~/.config/omac/config.sh — see config.sh.example.
+
+set -uo pipefail
+unset PROJECT_AGENT_ORCHESTRATOR
+# No git of omac, nor of what it starts, waits on a username typed in a terminal nobody watches.
+export GIT_TERMINAL_PROMPT=0
+
+OMAC_HOME="${OMAC_HOME:-$HOME/.config/omac}"
+[ -d "$OMAC_HOME/packages" ] || [ ! -d "$HOME/.config/omarchy-mac/lib" ] || OMAC_HOME="$HOME/.config/omarchy-mac"
+[ -r "$OMAC_HOME/config.sh" ] && . "$OMAC_HOME/config.sh"
+
+# The bricks' bash in their order (docs/BRICKS.md: a brick only calls the ones before it), then the product's.
+for brick in base agents conversation workers cockpit code; do
+  for f in "$OMAC_HOME/packages/$brick/lib/"*.sh; do [ ! -f "$f" ] || . "$f"; done
+done
+for f in "$OMAC_HOME/doctor.sh" "$OMAC_HOME/update.sh" "$OMAC_HOME/uninstall.sh"; do [ ! -f "$f" ] || . "$f"; done
+# An OMAC_HOME of before the code brick (#1415), whose bash was in lib/: this checkout's preview run by an older omac.
+for f in "$OMAC_HOME"/lib/*.sh; do [ ! -f "$f" ] || . "$f"; done
+unset f brick
+folders_move_once
+worker_mode_force
+
+cmd_help() {
+  cat <<'USAGE'
+omac — OMAC command layer (Orchestrated Multi-Agent Coding)
+
+  omac keys [--list|--md]   Print the keybindings
+  omac keys --bindings      OMAC's keys in force (key, command, description),
+                            for a window manager to bind
+  omac dashboard [--select CARD | --issues ROOT]
+                            Open the cockpit: every task, PR and issue by stage
+  omac issue [path]         The project's GitHub issues in the cockpit (start, write a new one)
+  omac inbox                The chat on the agent waiting on you longest; each answer moves on
+  omac env show [--tsv] [PATH]  The project's environment: its .omac.yml validated, else what its settings run today
+  omac env detect [--json] [PATH]  The .omac.yml omac proposes from the project as it is, with what it could not tell
+  omac env run [PATH]       Every process of the .omac.yml, each on its own port (what the dev window runs)
+  omac env reset-db [PATH]  The worktree's databases copied again from the main checkout's
+  omac project add PATH [LABEL]  Declare a folder as a project, with or without a git repo
+  omac workspace [list] | add NAME | set ID KEY VALUE | remove ID
+                            The workspaces: their projects' default Claude account, GitHub account, machine; their phone
+  omac project show [LABEL] | set LABEL KEY VALUE | unset LABEL KEY
+                            A project's settings, the ones Settings › Projects does not show too (docs/PROJECTS.md)
+  omac project move OLD NEW [--repo ROLE]  Move a project (or one repo of it) and everything omac keeps of it; NEW OLD moves it back
+  omac project export [PATH] | import FILE [PATH]
+                            A project's config as a file to give a colleague, and one received applied here
+  omac project resource list LABEL | add LABEL KIND REF [NAME [REPO]] | remove LABEL ID
+                            A project's resources (repo, asana, client, files, url), told to its agents
+  omac lessons list [ROOT]  The lessons of the project (proposed from omac report --lesson, accepted in the inbox)
+  omac worker [run] | pair NAME | setup URL TOKEN | join URL TOKEN | install [on|off] | restart | inventory | with-token COMMAND… | load | stats PATH [SESSION] | front PATH | env-files ROOT
+                            A machine of the tailnet that runs tasks for the Core (OMAC_WORKERS, docs/WORKERS.md)
+  omac files list | get NAME  A file of the files/ folder of the task's project, asked from the VPS on a worker (docs/WORKERS.md)
+  omac computer-use [status|stop]
+                            On a Mac: what Cua Driver says; stop every agent's computer use at once (docs/WORKERS.md)
+  omac inbox post --title T A message for the user's inbox that blocks nothing (--body-file, --file, --important)
+  omac free ROOT "prompt" [--agent A] [--env E]
+                            A free session: an agent on the prompt alone, in a worktree detached on the base
+  omac metier draft ROOT IDEA_FILE
+                            A metier drafted by an agent from a few words, as JSON for the editor (nothing written)
+  omac batch ROOT N1 N2 … [--after N:M] [--machine NAME]
+                            A batch of issues in one worktree: one fresh session and one commit per issue, one PR
+  omac batch item ROOT PRIMARY N skip|retry|answer [VALUE]
+                            Skip, retry or answer item N of the batch of PRIMARY, without its agent's session
+  omac batch review PATH on|off
+                            Whether the loop reviews, QAs and merges a batch's PR (read when the PR opens)
+  omac ship path [draft]    Push a worktree and open its PR
+  omac watch [--status|--stop|--once]
+                            Keep the restart on new code and the tasks restored; says when OMAC Core stops
+  omac tick agents [PID]|observe|observed|loop|quotas|updates|maintenance|health|ports|net [slow|relay]
+                            One worker of the cockpit's pass, as OMAC Core's scheduler runs it
+  omac state [--refresh|--dir|tasks|backlog|reviews|done]
+                            The cockpit's state, as OMAC Core's scheduler writes it
+  omac loop [start [N…] [--next] [--parallel K] [--merge] [--autopilot] [--name NAME] [--profile auto|serial|dependent] [--review ai|off] [--qa on|off] | status | stop | clear | approve PATH | feedback PATH TEXT | hold PATH REASON | takeover PATH | autopilot N | interventions [--days N] | retry N | requeue N]
+                            Issues run on their own from start to merge, driven by OMAC Core
+  omac mcp --role ROLE [--task PATH] | --config ROLE [--task PATH]
+                            The MCP server of an agent that steers omac (orchestrator, review, read), and its --mcp-config
+  omac supervise [status|log|take|release|act|suggest [--apply]|rules|allow-like]
+                            The Supervisor (OMAC_SUPERVISOR=on): answers permission requests by rules,
+                            and the contract the orchestrator reads and calls
+  omac restore              Bring back the tasks in flight before a reboot (agents resumed, fronts)
+  omac orchestrator [--status|--ensure|--fresh [PATH]|--notes [SECTION [TEXT]]]
+                            Each active project's orchestrator agent (OMAC_ORCHESTRATOR);
+                            --fresh: a new conversation (/clear) on its brief, notebook and omac's state;
+                            --notes: its notebook, or SECTION (progress, decisions, promises, watches, next) replaced
+  omac hotfix --check [PATH]
+                            Is the main checkout safe for a direct commit? (branch, clean tree, no git operation)
+  omac serve [--start | --dev] [--tailscale] | --stop | --status | --url | --local
+                            The cockpit over HTTP, for the iPad and any browser
+                            (--url: this machine's address; --local: its own window)
+  omac serve --pair NAME | --qr NAME | --devices | --revoke NAME | --new-token
+                            A link per device, revoked one by one or all at once
+                            (--qr: NAME paired, its QR code in a window)
+  omac notify --test | --phone-on | --phone-off
+                            Notifications on the phone (ntfy) and a webhook: test, turn on, off
+  omac transcript PATH | --find PATH | --read FILE KIND [ROOT]
+                            The conversation of the agent in a worktree, as JSON
+  omac routine run ID RUN   One routine (cockpit: Settings › Routines): an ephemeral read-only claude -p on its project, its result a message of the inbox
+  omac routine act ROOT CONNECTOR TOOLS PROMPT   A card of To do accepted, done at once on one claude.ai connector with only TOOLS (fields as JSON on stdin)
+  omac shot URL [--wide] [--phone] [--out DIR] [--seconds N]
+                            The wide and phone captures of a page, by a Chrome used once and stopped with its helpers
+  omac qa run PATH          The QA agent: one ephemeral read-only claude -p on the task's worktree, ends with its verdict
+  omac qa browser PATH      The QA agent's headless browser (--mcp-config JSON) on the task's front, proofs in its proof dir
+  omac qa verdict PATH JSON The QA agent's verdict (JSON on one line, or - and stdin) on a task: validated, routed by the Core, kept in omac.db
+  omac anomalies [--all]    What omac found wrong by itself (open ones, or all with --all), kept in omac.db
+  omac anomalies link KIND KEY N|OWNER/REPO#N | ignore KIND KEY [--days D]
+                            Answer an anomaly relayed to the orchestrator: note its issue, or mute it (7 days)
+  omac journal [--since EPOCH] [--project NAME] [--source S] [--origin O] [--trace KEY] [--json]
+                            What the Supervisor and omac did without you, newest first
+  omac health --history [--json]
+                            The machine's consumption by number of agents (p95, max over 7, 30, 90 days) and the server size it suggests
+  omac reserve list | take HOLDER VERB RESOURCE… | release HOLDER
+                            One owner at a time for a task, its PR and its worktree: the cockpit, the CLI and the loop share it
+  omac prim NAME ARGS… | --list
+                            A system primitive for OMAC Core, one JSON line (docs/PRIMITIVES.md)
+  omac budget show|estimate|wait|allow|history N [--project PATH]
+                            Wait for enough quota before a task starts: its estimate, the accounts' windows, why it waits
+  omac usage [--refresh|--audit [--days N] [--until YYYY-MM-DD] [--project NAME] [--json]]
+                            Each AI subscription's limits and tokens, as omac on the Mac (or Omarchy's collector) records them;
+                            --audit: where Claude's tokens of the week went, by project and role
+  omac goto <value>         Jump to an agent or a PR (notification clicks)
+  omac project --browse PATH | connectors ROOT
+                            Internal: what the board calls to open a checkout, a project's claude.ai connectors as JSON
+  omac running --idle       The worktrees untouched for 14 days, no PR: size on disk, what frees it
+  omac running --free PATH | --remove PATH [--yes]
+                            Delete a worktree's dependency and build folders (keeps it), or remove it
+                            (never with uncommitted or unpushed work); asks first
+  omac shell logs [PATH]  Commands run directly from the chat, their output and exit codes
+  omac logs [PATH] [LINES]  The last lines of this checkout's front, its dev server
+  omac check [--fix] [--wait S]  Is this checkout's environment up as omac runs it? (deps, front, services, back)
+  omac deps [PATH] [--background]
+                            A worktree's dependencies installed for its lockfile, once (omac starts it with the worktree)
+  omac report [--status S] [--summary T] [--question T --option T…] …
+                            An agent's report when it stops, for the cockpit (omac report --help)
+  omac doctor               Check the setup and say how to fix what is missing
+  omac startup              Launch omac watch and omac serve (at login)
+  omac settings-app         Open OMAC's Settings
+  omac settings map [SEARCH] Where a setting lives, its help, its key and the cockpit link that opens it
+  omac config get|set|unset OMAC_KEY [VALUE] | list OMAC_KEY…
+                            Read or change config.sh (what Settings writes)
+  omac prompts [--write ID < text | --reset ID | --text ID]
+                            The prompts omac gives agents, and this machine's overrides (prompts.local/)
+  omac lang [--list]        The language OMAC speaks (OMAC_LANG), or the ones it has
+  omac login [on|off]       Start OMAC at login
+  omac github [status|login|switch ACCOUNT|targets|repos]
+                            The GitHub accounts gh is signed in with, the active one first; sign in; make one active;
+                            the repos OMAC Core syncs, with the token of each
+  omac prefs                Everything Settings shows
+  omac sessions [attach S]  The agents' tmux sessions
+  omac provider status|login|key|keys|env
+                            The agents' sign-in, API keys and environment
+  omac pool connect claude NAME|connect-show|connect-code|connect-cancel|forget|share
+                            Sign an account in from the cockpit (a link, a code) and add it to the subscription pool; share
+                            [--dry-run] links the accounts' settings, CLAUDE.md and skills to ~/.claude-shared
+  omac agent-hook EVENT     Run by the agents' hooks: their status for the cockpit
+  omac modes [status|models|default [AGENT [MODE]]]
+                            How agents start on an issue: plan, plan + code, code, prompt;
+                            default: each agent's mode preselected in this project
+  omac agents [--update A]  The agents' CLI versions, the latest, how each was installed;
+                            --update runs the command that updates one
+  omac skill [--install|--uninstall]
+                            The omac skill in each agent that reads skills (Claude):
+                            state, or link it from OMAC / remove the link
+  omac update               Pull OMAC, its Core's packages and its front
+  omac update --restart     The same, then restart omac watch and omac serve
+  omac update --rollback    Back on the version before the last update, then restart
+  omac uninstall [--yes]    Remove OMAC from this machine; asks before the clone and the state
+USAGE
+}
+
+case "${1:-help}" in
+  keys|keybindings) shift; cmd_keys "$@" ;;
+  project) shift; cmd_project "$@" ;;
+  workspace) shift; cmd_workspace "$@" ;;
+  dashboard) shift; cmd_dashboard "$@" ;;
+  inbox) shift
+    case "${1:-}" in post) shift; cmd_inbox_post "$@" ;; *) cmd_dashboard --inbox ;; esac ;;
+  lessons) shift; cmd_lessons "$@" ;;
+  env) shift; cmd_env "$@" ;;
+  worker) shift; cmd_worker "$@" ;;
+  files) shift; cmd_files "$@" ;;
+  computer-use) shift; cmd_computer_use "$@" ;;
+  report) shift; cmd_report "$@" ;;
+  watch) shift; cmd_watch "$@" ;;
+  tick) shift; cmd_tick "$@" ;;
+  goto) shift; cmd_goto "$@" ;;
+  check) shift; cmd_check "$@" ;;
+  deps) shift; cmd_deps "$@" ;;
+  state) shift; cmd_state "$@" ;;
+  orchestrator) shift; cmd_orchestrator "$@" ;;
+  hotfix) shift; cmd_hotfix "$@" ;;
+  loop) shift; cmd_loop "$@" ;;
+  mcp) shift; cmd_mcp "$@" ;;
+  supervise) shift; cmd_supervise "$@" ;;
+  shell) shift; cmd_shell "$@" ;;
+  transcript) shift; cmd_transcript "$@" ;;
+  running) shift; cmd_running "$@" ;;
+  logs) shift; cmd_logs "$@" ;;
+  restore) shift; cmd_restore "$@" ;;
+  usage) shift; cmd_usage "$@" ;;
+  budget) shift; cmd_budget "$@" ;;
+  anomalies) shift; cmd_anomalies "$@" ;;
+  journal) shift; cmd_journal "$@" ;;
+  health) shift; cmd_health "$@" ;;
+  reserve) shift; cmd_reserve "$@" ;;
+  prim) shift; cmd_prim "$@" ;;
+  qa) shift; cmd_qa "$@" ;;
+  shot) shift; cmd_shot "$@" ;;
+  routine) shift; cmd_routine "$@" ;;
+  serve) shift; cmd_serve "$@" ;;
+  notify) shift; cmd_notify "$@" ;;
+  issue) shift; cmd_issue "$@" ;;
+  ship) shift; cmd_ship "$@" ;;
+  free) shift; cmd_free "$@" ;;
+  metier) shift; cmd_metier "$@" ;;
+  batch) shift; cmd_batch "$@" ;;
+  startup) shift; cmd_startup "$@" ;;
+  doctor) shift; cmd_doctor "$@" ;;
+  settings-app) shift; cmd_dashboard --settings ;;
+  settings) shift; cmd_settings "$@" ;;
+  config) shift; cmd_config "$@" ;;
+  lang) shift; cmd_lang "$@" ;;
+  login) shift; cmd_login "$@" ;;
+  github) shift; cmd_github "$@" ;;
+  prefs) shift; cmd_prefs "$@" ;;
+  sessions) shift; cmd_sessions "$@" ;;
+  provider) shift; cmd_provider "$@" ;;
+  pool) shift; cmd_pool "$@" ;;
+  prompts) shift; cmd_prompts "$@" ;;
+  agent-hook) shift; cmd_agent_hook "$@" ;;
+  agents) shift; cmd_agents "$@" ;;
+  skill) shift; cmd_skill "$@" ;;
+  update) shift; cmd_update "$@" ;;
+  uninstall) shift; cmd_uninstall "$@" ;;
+  modes) shift; cmd_modes "$@" ;;
+  help|-h|--help) cmd_help ;;
+  *) echo "omac: unknown command '$1'" >&2; cmd_help; exit 1 ;;
+esac

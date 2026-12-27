@@ -1,0 +1,16 @@
+shop, orchestrator, account default: ~/state/omac/memory/-work-shop / stream ~/state/omac/memory/-work-shop
+shop, worktree, account default: ~/state/omac/memory/-work-shop / stream ~/state/omac/memory/-work-shop
+blog, orchestrator, account default: ~/state/omac/memory/-work-blog / stream ~/state/omac/memory/-work-blog
+shop, orchestrator, account .claude-perso: ~/state/omac/memory/-work-shop / stream ~/state/omac/memory/-work-shop
+shop, worktree, account .claude-perso: ~/state/omac/memory/-work-shop / stream ~/state/omac/memory/-work-shop
+blog, orchestrator, account .claude-perso: ~/state/omac/memory/-work-blog / stream ~/state/omac/memory/-work-blog
+cross-session messages: refuse / stream refuse
+agent view disabled: true / stream true
+supervised tools: stream Bash|Edit|MultiEdit|Write|NotebookEdit|mcp__.* / plugin Bash|Edit|MultiEdit|Write|NotebookEdit|mcp__.*
+read denies, Supervisor off: [] / stream []
+read denies, Supervisor on: 4 / stream Read(//**/.env*) Read(//**/*.pem) Read(//**/*.key) Read(//**/.ssh/**), allow kept ["Bash(omac report:*)","Bash(omac check:*)"]
+shared memories:
+ -work-blog/
+ -work-shop/
+  MEMORY.md: - [Old](old.md) — old|
+  old.md: old lesson|

@@ -1,0 +1,10 @@
+# Autopilot: an issue started outside loop start (no row yet) is enrolled, and its green PR merged without the user, its recap written.
+begin 1 on
+rows
+row 1 step=ready pr=7
+time +100
+task 1 stage=review agent_status=done pr=7 ci=pass mergeable=mergeable since=1100
+tick
+task 1 stage=cleanup pr=-
+tick
+tick

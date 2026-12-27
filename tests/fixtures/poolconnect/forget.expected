@@ -1,0 +1,5 @@
+in the pool: ~/.claude-used is still used: remove it from the pool and the projects first|(status 1)
+not an account folder: only ~/.claude-NAME folders can be deleted|(status 1)
+default folder: only ~/.claude-NAME folders can be deleted|(status 1)
+unused: deleted ~/.claude-old
+old folder left: no

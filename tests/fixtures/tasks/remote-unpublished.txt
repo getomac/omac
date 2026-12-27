@@ -1,0 +1,4 @@
+# A task whose front runs on a worker but is not published on the tailnet (#1290): the worker says its dev window is up, the port of its front and why Tailscale refused to serve it, with no address. The card keeps dev up and says why in front_note, for the cockpit to show the Environment tab with that reason and the front's logs.
+remote 8-unpublished mac shop-8 ahead=1 head=abc123 dev=up port=3000 unpublished=tailscale+serve+--http=13000:+Access+denied:+serve+config+denied
+agentfile shop-8 idle
+issue 8 Fix the header

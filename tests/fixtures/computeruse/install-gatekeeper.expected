@@ -1,0 +1,6 @@
+install: 1 Gatekeeper refuses ROOT/CuaDriver.app: not used
+verified: no
+calls:
+  curl -fsSL --max-time 60 https://cua.ai/driver/install.sh
+  codesign --verify --deep --strict ROOT/CuaDriver.app
+  spctl --assess --type execute ROOT/CuaDriver.app

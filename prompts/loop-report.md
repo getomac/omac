@@ -1,0 +1,1 @@
+You stopped without your work being delivered or reported. If something is left to do, finish it, then stop: omac delivers your work when you stop. If you cannot finish, say why with omac report --status blocked.

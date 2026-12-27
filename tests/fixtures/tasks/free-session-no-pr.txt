@@ -1,0 +1,10 @@
+worktree 12-free
+commit 12-free 2
+agent helper 12-free idle
+startmode 12-free free
+freetitle 12-free Rends le bouton bleu
+freetitle 13-task ignored outside a free session
+worktree 13-task
+commit 13-task 2
+agent other 13-task idle
+startmode 13-task code

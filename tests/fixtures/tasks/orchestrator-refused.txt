@@ -1,0 +1,4 @@
+# An orchestrator Claude refused to resume (its conversation moved to a background session, #993): paused, its row asks you, Resume brings back its original conversation.
+project PROJECT_ORCHESTRATOR=1
+paused main
+refused main Claude Code moved its conversation to a background session (2f050990): Resume takes back its original conversation; to open the background one instead, run claude attach 2f050990 in its terminal

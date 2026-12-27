@@ -1,0 +1,20 @@
+== loop-requeue: a row back to queued at its place, its untouched worktree removed (#1285)
+rc 0 {"ok":true,"result":{"already":false}}
+51 has no worktree
+schedules
+rc 0 {"ok":true,"result":{"already":true}}
+rc 2 {"ok":false,"error":"#52 keeps its worktree: it has 1 commit(s) that origin/main does not have"}
+rc 2 {"ok":false,"error":"#53 keeps its worktree: it has uncommitted changes"}
+rc 2 {"ok":false,"error":"#54 keeps its place: it has PR #7"}
+rc 2 {"ok":false,"error":"#99 is not in the loop"}
+rc 2 {"ok":false,"error":"#41 is done"}
+50 queued - - - -
+51 queued - - - -
+52 working - <home>/52-committed - -
+53 working - <home>/53-dirty - -
+54 shipped - - - -
+== loop-requeue arguments
+rc 2 {"ok":false,"error":"not an issue number: fifty"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+== loop-requeue while the loop is being written: busy
+rc 3 {"ok":false,"error":"the loop is busy"}

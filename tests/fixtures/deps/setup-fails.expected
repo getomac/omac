@@ -1,0 +1,8 @@
+--- setup
+new: missing / pending
+ensure (1): ok / failed
+generated file: 
+anomaly raised: worktree-setup (project)
+inbox: Worktree setup failed in 12-issue (--important)
+second ensure (0): failed, ran again: no
+log: 2 setup line(s)

@@ -1,0 +1,8 @@
+> worktree 60-cart
+> worktree 70-other
+> file batches root\tnumber\tprimary\tposition\tstate\tafter\tbranch\tpath\tbase\thead\tat\nROOT\t60\t60\t0\tblocked\t-\t60-cart\tWORK/60-cart\t-\t-\t1\nROOT\t61\t60\t1\tdoing\t-\t60-cart\tWORK/60-cart\t-\t-\t1\nROOT\t62\t60\t2\tblocked\t-\t60-cart\tWORK/60-cart\t-\t-\t1\nROOT\t70\t70\t0\tdoing\t-\t70-other\tWORK/70-other\t-\t-\t1\nROOT\t71\t70\t1\tdone\t-\t70-other\tWORK/70-other\t-\t-\t1\n
+> tasks working\t%1\tWORK/60-cart/src\tclaude\t\tshop-60\nworking\t%2\tWORK/70-other\tclaude\t\tshop-70\n
+rc 0
+~/.omac/worktrees/proj/60-cart	toi	question	you	The batch waits on you, blocked on #60, #62: answer, retry or skip
+~/.omac/worktrees/proj/70-other	working	-	-	-
+~/proj	main	-	-	-

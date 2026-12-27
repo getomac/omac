@@ -1,0 +1,9 @@
+# Set aside (park, #911) with its own PR red and in conflict, its agent stopped: not
+# Needs you, the stage parked.
+agent: -
+pr: 7
+mine: 1
+mergeable: conflicting
+ci: fail
+ahead: 3
+held: parked

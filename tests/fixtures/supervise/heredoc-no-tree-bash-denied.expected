@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by omac supervise rule: sudo *"}}
+log: permission	deny	Bash	bash <<'EOF' sudo apt install x EOF	sudo *

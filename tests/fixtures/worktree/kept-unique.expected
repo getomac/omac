@@ -1,0 +1,12 @@
+--- board
+.omac/worktrees/project/253-issue	253-issue
+--- drop
+its sub-agent worktree .claude/worktrees/agent-dirty has uncommitted changes; its sub-agent worktree .claude/worktrees/agent-unique holds 1 commit(s) not in 253-issue
+kept some
+--- left
+project
+.omac/worktrees/project/253-issue
+.omac/worktrees/project/253-issue/.claude/worktrees/agent-dirty
+.omac/worktrees/project/253-issue/.claude/worktrees/agent-unique
+worktree-agent-dirty
+worktree-agent-unique

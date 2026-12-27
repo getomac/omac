@@ -1,0 +1,42 @@
+/* What an agent asks in its chat (AskCard.tsx, #2083): the surface of the decisions' rows, on the field's own edges in the
+   dock. Bounded: its words shrink and scroll first, its answers stay; when they alone run past it, the card scrolls. */
+.ask-card {
+  --ask-height: min(52dvh, 460px);
+  display: flex; flex-direction: column; gap: var(--space-10); box-sizing: border-box; width: calc(100% - 2 * var(--chat-edge)); max-width: var(--chat-width); max-height: var(--ask-height); min-height: 0; margin: 0 auto;
+  padding: var(--space-12) var(--space-16) var(--space-16); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card);
+}
+.chat-dock > .ask-card { flex: 0 1 auto; }
+/* Never under the header (dock.ts): at most what the field and the keyboard leave of the page. */
+.chat-dock > .ask-card { max-height: min(var(--ask-height), var(--ask-room, 100%)); }
+.ask-card > * { flex: none; }
+.ask-head { display: flex; align-items: center; gap: var(--space-8); min-height: 34px; margin-right: calc(-1 * var(--space-8)); font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
+.ask-head > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask-card.bad .ask-head > span:nth-child(2) { color: var(--bad-text); }
+.ask-enlarge { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--radius-switch); background: none; box-shadow: none; color: var(--icon); font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .ask-enlarge:hover { background: var(--hover); color: var(--ink); } }
+.ask-card > .ask-words { flex: 0 1 auto; min-height: 1.5em; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--space-8); font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.ask-card :is(.ask-words.more, .plan-scroll.more) { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-32)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-32)), transparent); }
+.ask-words p { margin: 0; }
+.ask-words b { font-weight: 600; color: var(--ink); }
+.ask-words .ask-question { font: 600 15px/var(--leading-text) var(--text); color: var(--ink); white-space: pre-line; }
+.ask-words .ask-question.mono { font: 12px/var(--leading-text) var(--mono); white-space: pre-wrap; }
+.ask-words .console.ask { flex: none; margin: 0; font-size: 12px; }
+.ask-card.short { padding: var(--space-6) var(--space-6) var(--space-6) var(--space-14); overflow: hidden; }
+.ask-short { display: flex; align-items: center; gap: var(--space-8); }
+.ask-short strong { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font: 600 14px/var(--leading-title) var(--text); }
+.ask-short strong.whole { display: block; -webkit-line-clamp: none; }
+.ask-short strong.bad { color: var(--bad-text); }
+.ask-short > button.primary { flex: none; gap: var(--space-6); height: 44px; border-radius: var(--radius-touch); }
+.ask-error { margin: 0; font-size: 13px; line-height: var(--leading-text); color: var(--bad-text); overflow-wrap: anywhere; }
+.ask-card > .plan-review { flex: 0 1 auto; min-height: 0; }
+.ask-card.leave-right { pointer-events: none; animation: ask-right var(--motion-slow) var(--ease-out) forwards; }
+@keyframes ask-right { to { transform: translateX(60px); opacity: 0; } }
+/* In large, the plan is read whole. */
+.large .plan-review > .plan-scroll { overflow: visible; }
+.large .plan-review { gap: var(--space-16); }
+.large .free-answer textarea { min-height: 76px; }
+@media (max-width: 899px) {
+  .ask-card { --ask-height: min(62dvh, 560px); width: calc(100% - 2 * var(--space-16)); padding: var(--space-8) var(--space-14) var(--space-14); }
+  .ask-enlarge { width: 44px; height: 44px; margin: calc(-1 * var(--space-4)) 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ask-card.leave-right { animation: none; } }

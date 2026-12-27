@@ -1,0 +1,2 @@
+{"type":"user","uuid":"u1","timestamp":"2026-12-09T10:00:00Z","message":{"role":"user","content":"Fix the plan card"}}
+{"type":"assistant","uuid":"u2","timestamp":"2026-12-09T10:00:05Z","message":{"content":[{"type":"text","text":"On it."}]}}

@@ -1,0 +1,9 @@
+not offered: 1
+{"mcpServers":{"cua":{"command":"ROOT/CuaDriver.app/Contents/MacOS/cua-driver","args":["mcp"],"env":{"CUA_DRIVER_NO_CONNECT":"1","DO_NOT_TRACK":"1"}}}}
+denied: Bash(cua-driver:*) Bash(ROOT/CuaDriver.app/Contents/MacOS/cua-driver:*) Bash(launchctl:*) Read(/ROOT/state/omac/computer-use/**) Edit(/ROOT/state/omac/computer-use/**) Write(/ROOT/state/omac/computer-use/**) Read(/ROOT/mac/Library/LaunchAgents/com.trycua.cua-driver.plist) Edit(/ROOT/mac/Library/LaunchAgents/com.trycua.cua-driver.plist) Write(/ROOT/mac/Library/LaunchAgents/com.trycua.cua-driver.plist)
+brief not offered: 1
+brief:
+Computer use: this task runs on mac-atelier, a Mac where you may use the applications the user allowed (com.apple.TextEdit, com.apple.Notes), in the background,
+names the window: 1
+not installed: 1
+calls:

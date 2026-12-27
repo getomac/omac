@@ -1,0 +1,11 @@
+{
+  "sources": [
+    { "source": "slack", "cursor": "", "error": "slack_search_public_and_private: 429 rate limited" },
+    { "source": "asana", "cursor": "2026-12-01T08:10:00Z", "error": "" }
+  ],
+  "items": [
+    { "source": "asana", "id": "1200000000000009", "last_id": "2026-12-01T08:10:00Z", "subject": "Maquette de la page contact",
+      "last_from": "camille", "addressed": "to", "at": "2026-12-01T08:10:00Z", "verdict": "inform", "confidence": 0.9,
+      "summary": "Camille a joint la maquette révisée." }
+  ]
+}

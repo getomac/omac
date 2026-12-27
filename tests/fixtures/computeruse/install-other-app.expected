@@ -1,0 +1,4 @@
+install: 1 ROOT/CuaDriver.app is com.example.other, not com.trycua.driver: not used
+verified: no
+calls:
+  curl -fsSL --max-time 60 https://cua.ai/driver/install.sh

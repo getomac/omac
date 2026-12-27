@@ -1,0 +1,7 @@
+/* ProjectIconPicker (ProjectIconPicker.tsx): the project icons to choose from, in the project's colour (--c). */
+.project-icons { display: grid; grid-template-columns: repeat(auto-fill, 40px); gap: var(--space-4); width: 100%; max-width: 440px; }
+.project-icons button { justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-tile); background: none; color: var(--c); }
+.project-icons svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.project-icons button[aria-checked="true"] { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--c); }
+@media (hover: hover) and (pointer: fine) { .project-icons button:hover { background: var(--hover); } }
+@media (pointer: coarse) { .project-icons { grid-template-columns: repeat(auto-fill, 44px); } .project-icons button { width: 44px; height: 44px; } }

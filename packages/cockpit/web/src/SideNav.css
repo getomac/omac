@@ -1,0 +1,159 @@
+/* The side navigation (SideNav.tsx), wide only: sections under small spaced capitals, items picked by their background. */
+.side-nav { display: flex; flex-direction: column; gap: var(--space-2); width: var(--side-width); min-width: 0; padding: var(--space-8) var(--space-10) var(--space-16) var(--space-12); overflow-y: auto; scrollbar-width: none; }
+.side-nav::-webkit-scrollbar { display: none; }
+#side { display: none; }
+/* Wide, it is the whole left column (App.tsx, WideSide), a rail of icons: the logo at its top, every view, then the
+   pool's quota and the small buttons one under the other at its foot. It stands on the ground, the page a sheet beside it (SidePanel.css). */
+#side-col { display: none; }
+@media (min-width: 900px) {
+  :root { --side-col: var(--side-rail); }
+  #side-col { position: relative; z-index: 40; display: flex; flex-direction: column; flex: 0 0 var(--side-rail); width: var(--side-rail); min-height: 0; }
+  #side-col #side { display: flex; flex: 1 1 auto; min-height: 0; }
+  #side-col .brand { min-width: 0; color: transparent; white-space: nowrap; cursor: pointer; }
+  #side-col .brand .live-state { display: none; }
+  #side-col .side-nav { width: 100%; align-items: center; padding: var(--space-8) 0 var(--space-16); }
+  #side-col .side-item { position: relative; width: 40px; height: 36px; padding: 0; justify-content: center; border-radius: var(--radius-tag); }
+  #side-col .side-item .icon { font-size: 16px; }
+  #side-col .side-item > .side-name { display: none; }
+  /* A view's count folds into a dot on its icon's corner; its number is in the bubble's words (aria-label). */
+  #side-col .side-count, #side-col .side-alert { position: absolute; top: 6px; left: 25px; min-width: 0; width: 8px; height: 8px; margin: 0; padding: 0; font-size: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--ground); }
+  #side-col .side-count.warn { background: var(--warn-text); }
+  #side-col .side-count.unread { background: var(--accent); }
+  #side-col #top-actions { display: flex; flex-direction: column; align-items: center; min-width: 0; margin: 0; gap: var(--space-2); }
+  #side-col #top-actions .ghost { position: relative; width: 40px; height: 36px; justify-content: center; padding: 0; border-radius: var(--radius-tag); }
+  #side-col #top-actions .ghost.on { background: var(--surface); }
+@media (hover: hover) and (pointer: fine) { #side-col #top-actions .ghost:hover { background: var(--surface); } }
+  #side-col #top-actions svg.icon { font-size: 16px; }
+  #side-col #top-actions .count { top: 2px; right: 2px; }
+}
+.side-label {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); padding: var(--space-16) var(--space-8) var(--space-6);
+  font: var(--label); color: var(--dim);
+}
+.side-label:first-child { padding-top: var(--space-4); }
+.side-label .n { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 400; }
+.side-nav .side-item {
+  display: flex; align-items: center; gap: var(--space-10); width: 100%; height: var(--control); padding: 0 var(--space-8);
+  border: 0; border-radius: var(--radius-switch); background: none; color: var(--secondary); font: 500 13px var(--text); text-align: left;
+}
+@media (hover: hover) and (pointer: fine) { .side-nav .side-item:hover { background: var(--surface); color: var(--ink); } }
+.side-nav .side-item.on { background: var(--surface-high); color: var(--ink); box-shadow: var(--raised); }
+@media (hover: hover) and (pointer: fine) { .side-nav .side-item.on:hover { background: var(--surface-high); color: var(--ink); box-shadow: var(--raised); } }
+.side-nav .side-item:active { opacity: 1; }
+.side-nav .side-item .icon { flex: none; font-size: 16px; }
+.side-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-alert { flex: none; margin-left: auto; }
+/* A view's count, one of the three badges (app.css): a plain number, orange when it waits on you, blue when unread. */
+.side-count {
+  flex: none; margin-left: auto; min-width: 16px; height: 16px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  display: inline-grid; place-items: center; font: 600 11px/1 var(--mono); font-variant-numeric: tabular-nums;
+  background: none; color: var(--dim);
+}
+.side-count + .side-count, .side-count + .side-alert { margin-left: var(--space-6); }
+@media (min-width: 900px) { body.kanban #main { padding-left: 0; } }
+
+/* Its demo (SideNav.demo.tsx) on the ground it lives on. */
+.ds-side { width: var(--side-width); padding-block: var(--space-8); border-radius: var(--radius-card); background: var(--ground); box-shadow: var(--outline-card); }
+
+/* PhoneNav in App.tsx: the bottom bar's menu and a swipe share one reveal progress. */
+#nav-veil, #nav-drawer, #phone-tabs { display: none; }
+/* The link lost, a pill at the top of the screen says it while it lasts (App.tsx, LinkPill), wide as on a phone. */
+#link-pill {
+  position: fixed; z-index: 42; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-8);
+  height: 32px; padding: 0 var(--space-14); border-radius: var(--radius-pill); background: var(--surface-high); box-shadow: inset 0 0 0 1px var(--line-strong), var(--float);
+  font: 500 12px var(--text); color: var(--ink); white-space: nowrap;
+}
+@media (min-width: 900px) { #link-pill { top: 10px; } }
+@media (max-width: 899px) {
+  /* The bar at the bottom (#1455): Agents, To do, To read, then the menu opening the drawer. */
+  #phone-tabs {
+    position: fixed; z-index: 38; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; align-items: stretch;
+    height: calc(66px + env(safe-area-inset-bottom)); padding: 8px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--pane); border-top: 1px solid var(--line);
+  }
+  #phone-tabs button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; background: none;
+    color: var(--dim); font: 500 11px var(--text);
+  }
+  #phone-tabs button.on { color: var(--ink); }
+  #phone-tabs .phone-tab-icon { position: relative; display: grid; place-items: center; }
+  #phone-tabs .icon { font-size: 18px; }
+  #phone-tabs .phone-tab-count {
+    position: absolute; left: calc(100% - 6px); top: -5px; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center;
+    border-radius: var(--radius-pill); font: 600 10px var(--mono); font-variant-numeric: tabular-nums;
+  }
+  /* They fade as the keyboard covers them; the chat's page takes their room (viewport.ts). */
+  #phone-tabs { transition: opacity var(--motion-fast) var(--ease-out), visibility var(--motion-fast); }
+  body.keyboard #phone-tabs { opacity: 0; visibility: hidden; pointer-events: none; }
+  #app:has(#phone-tabs) #main { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body.keyboard #app:has(#phone-tabs) #main { padding-bottom: 0; }
+  /* Reveal the navigation as the stationary view blurs.
+     navSwipe drives the same two layers directly until the finger lifts. */
+  /* Its shadow is the status bar's room above it in the iOS app: it hides the project's menu there and slides with the page. */
+  #main { z-index: 2; background: var(--void); box-shadow: 0 calc(-1 * env(safe-area-inset-top)) 0 var(--void); }
+  #nav-veil, #nav-drawer {
+    --nav-progress: 0;
+    position: fixed; visibility: hidden; pointer-events: none;
+    transition-duration: var(--motion-slow);
+    transition-timing-function: var(--ease-out);
+  }
+  #nav-veil.open, #nav-drawer.open { --nav-progress: 1; visibility: visible; pointer-events: auto; }
+  #nav-veil {
+    z-index: 39; inset: 0; display: block;
+    background: color-mix(in srgb, var(--void) calc(68% * var(--nav-progress)), transparent);
+    transition-property: background-color, -webkit-backdrop-filter, backdrop-filter, visibility;
+  }
+  /* Leave no filter on the idle page in Safari, even behind an invisible veil. */
+  #nav-veil.open, #nav-veil.dragging {
+    -webkit-backdrop-filter: blur(calc(12px * var(--nav-progress)));
+    backdrop-filter: blur(calc(12px * var(--nav-progress)));
+  }
+  #nav-drawer {
+    z-index: 40; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; width: min(320px, 84vw);
+    padding: calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 16px) env(safe-area-inset-left);
+    overflow: hidden;
+    opacity: var(--nav-progress);
+    transform: translateX(calc((var(--nav-progress) - 1) * 16%));
+    transition-property: transform, opacity, visibility; transition-timing-function: var(--ease-travel);
+  }
+  #nav-drawer.open, #nav-veil.open { transition-timing-function: linear; }
+  #nav-veil.dragging, #nav-drawer.dragging { visibility: visible; transition: none; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #nav-veil { background: var(--void); opacity: var(--nav-progress); transition-property: opacity, visibility; }
+  }
+  #nav-drawer .nav-brand { display: flex; flex: none; align-items: center; padding: 0 var(--space-16) var(--space-8); }
+  /* As wide, only the navigation scrolls: the brand stays at its top and the foot's buttons at its bottom (#1211). */
+  #nav-drawer #side { display: flex; flex: 1 1 auto; width: 100%; min-height: 0; padding-bottom: var(--space-8); overflow-y: auto; overscroll-behavior: contain; }
+  #nav-drawer .side-nav .side-item { height: 40px; font-size: 14px; }
+  /* Its foot, level with the round: the quota's round at the bottom left, then the header's buttons. A tap on the round
+     opens the quota's card over it, from that corner. */
+  #nav-drawer .nav-foot { display: flex; align-items: center; gap: var(--space-8); flex: none; min-height: 46px; padding: var(--space-12) var(--space-16) 1px; border-top: 1px solid var(--line); }
+  #nav-drawer #top-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; min-width: 0; margin: 0; gap: 0; }
+  #nav-drawer .quota-dock { position: relative; z-index: 1; display: block; flex: none; width: 44px; height: 44px; border-radius: 50%; outline: none; }
+  #nav-drawer .quota-dock .quota-card {
+    position: absolute; left: 0; bottom: 0; width: min(260px, calc(84vw - 32px)); margin: 0; box-shadow: var(--float);
+    opacity: 0; pointer-events: none; transform: scale(.25); transform-origin: bottom left;
+    transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out);
+  }
+  #nav-drawer .quota-dock.open .quota-card { opacity: 1; pointer-events: auto; transform: none; }
+  #nav-drawer .quota-dock.open .quota-face { opacity: 0; transform: scale(.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav-veil, #nav-drawer, #nav-drawer.open, #phone-tabs { transition: none; }
+  #nav-drawer { transform: none; }
+}
+
+/* A phone's drawer, a step up as the views (AgentsTower.css) but less: rows a finger's height, bigger words and icons,
+   « Projects » a plain dim heading as Claude's app, the foot's buttons easier to hit. */
+@media (max-width: 599px) {
+  #nav-drawer .nav-brand { padding-bottom: var(--space-12); }
+  #nav-drawer .brand { font-size: 20px; }
+  #nav-drawer .workspace-toggle { height: 48px; font-size: 16px; }
+  #nav-drawer .side-nav { gap: var(--space-4); }
+  #nav-drawer .side-nav .side-item { height: 46px; gap: var(--space-14); font-size: 16px; }
+  #nav-drawer .side-nav .side-item .icon { font-size: 18px; }
+  #nav-drawer .side-label { padding: var(--space-20) var(--space-8) var(--space-8); font: 500 15px var(--text); letter-spacing: 0; text-transform: none; color: var(--dim); }
+  #nav-drawer   #nav-drawer #top-actions { gap: var(--space-4); }
+  #nav-drawer #top-actions .ghost { width: 44px; height: 44px; justify-content: center; }
+  #nav-drawer #top-actions svg.icon { font-size: 18px; }
+}

@@ -1,0 +1,2 @@
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu-1", "name": "Write", "input": {"file_path": "/home/user/.claude/plans/p.md", "content": "1. Touch a file.\n\nOpen points: none\n"}}]}, "session_id": "id-1"}
+{"type": "control_request", "request_id": "id-3", "request": {"subtype": "can_use_tool", "tool_name": "ExitPlanMode", "input": {}, "tool_use_id": "toolu-3"}}

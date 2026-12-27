@@ -1,0 +1,15 @@
+# A QA run whose process died is run again once; dead twice, it needs you. Too many runs at once waits.
+world QA_RC=3
+world ORCH=1
+start 1 --qa on
+row 1 step=qa
+time +100
+task 1 stage=toi agent_status=done report=needs_review since=1100
+tick
+world QA_RC=0
+tick
+world QA_LOST=1
+time +10
+tick
+tick
+tick

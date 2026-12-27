@@ -1,0 +1,7 @@
+journal session id-1
+settings plan ⇥ m
+journal ✗ plan held: unreadable plan
+activity null
+status blocked
+ask wait	plan ⏎ question	Approve this plan? ⏎ choice	1	Yes, and use auto mode	1 ⏎ choice	2	Yes, and allow all edits this session	2 ⏎ choice	3	Yes, and approve each edit	3 ⏎ choice	4	No, keep planning	4
+journal ? ExitPlanMode

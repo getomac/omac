@@ -1,0 +1,4 @@
+/* A start's choice that does not apply here (#1904: a group names no machine): kept in view, greyed, why under it. */
+.start-choice-off { color: var(--dim); }
+.start-choice-off select { cursor: not-allowed; }
+.start-choice-why { display: block; margin-top: var(--space-2); font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--dim); }

@@ -1,0 +1,25 @@
+> begin 1 on
+> rows
+#1 working stopped=0
+> row 1 step=ready pr=7
+> time +100
+> task 1 stage=review agent_status=done pr=7 ci=pass mergeable=mergeable since=1100
+> tick
+  merge PR #7
+  notify: OMAC | PR #7 merged
+= Loop proj
+= #1 started by hand: merged
+> task 1 stage=cleanup pr=-
+> tick
+  notify: proj | #1 merged into main
+= Loop proj
+= #1 started by hand: merged
+> tick
+  pull
+  checks
+  clean 1-issue
+  notify: proj | Loop over: 1 merged, 0 waiting on you
+  inbox from omac omac: Loop over: 1 merged, 0 waiting on you
+  #1 started by hand: merged
+= Loop proj
+= #1 started by hand: done

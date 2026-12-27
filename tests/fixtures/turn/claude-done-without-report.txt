@@ -1,0 +1,9 @@
+# Claude Code done on a feedback: its last report.json is from the turn
+# before (at 1760900000), this turn began at 1760900600. Looked at since
+# (seen): it says it stopped without a report, out of Needs you once looked at.
+agent: done
+turn: 1760900600
+since: 1760900900
+seen: 1760900950
+report: {"at": 1760900000, "status": "done", "summary": "Plan written, implementation committed"}
+ahead: 3

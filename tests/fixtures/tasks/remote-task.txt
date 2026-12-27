@@ -1,0 +1,6 @@
+# A task that runs on a worker (#1156): its row comes from remote-tasks, its worktree is not on this machine. The git columns are the worker's, the agent's status the relayed agents/<session>, the report the relayed report.json; worker says where it runs. Its front is the address the worker serves on the tailnet (#1158).
+remote 7-remote mac shop-7 ahead=2 added=10 removed=3 dirty=0 unpushed=1 upstream=1 head=abc123 front=https://mac.tailnet.ts.net:15173/
+agentfile shop-7 done 100 sess 1 1 hook
+since shop-7 done 120 100
+report 7-remote {"at":130,"status":"done","summary":"Cart fixed"}
+issue 7 Fix the cart

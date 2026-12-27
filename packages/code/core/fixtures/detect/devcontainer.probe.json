@@ -1,0 +1,55 @@
+{
+  "root": "/work/shop",
+  "files": [
+    ".devcontainer/devcontainer.json",
+    ".devcontainer/compose.yml",
+    "Gemfile",
+    "Gemfile.lock",
+    "bin/rails",
+    "config/routes.rb"
+  ],
+  "manifests": {
+    ".devcontainer/devcontainer.json": "// The dev container of the shop\n{\n  \"name\": \"shop\",\n  \"dockerComposeFile\": \"compose.yml\",\n  \"service\": \"app\",\n  \"forwardPorts\": [3000], /* rails */\n  \"postCreateCommand\": \"bin/setup --skip-server\",\n}\n"
+  },
+  "compose": {
+    "services": {
+      "app": {
+        "build": {
+          "context": "/work/shop",
+          "dockerfile": ".devcontainer/Dockerfile"
+        },
+        "volumes": [
+          {
+            "type": "bind",
+            "source": "/work/shop",
+            "target": "/workspaces/shop"
+          }
+        ],
+        "environment": {
+          "DATABASE_URL": "postgres://postgres@postgres/shop"
+        }
+      },
+      "postgres": {
+        "image": "postgres:16",
+        "environment": {
+          "POSTGRES_PASSWORD": "${POSTGRES_PASSWORD:-postgres}"
+        }
+      },
+      "worker": {
+        "build": {
+          "context": "/work/shop"
+        },
+        "container_name": "shop-worker",
+        "environment": {
+          "API": "http://app:3000"
+        }
+      }
+    }
+  },
+  "composeFiles": [
+    ".devcontainer/compose.yml"
+  ],
+  "composeSource": "docker",
+  "envFiles": [],
+  "envPorts": {}
+}

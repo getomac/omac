@@ -1,0 +1,27 @@
+/* Whether a project's environment really starts (EnvironmentProof.tsx, #2059): a line per machine, its page's capture beside it. */
+.envproof-list { display: flex; flex-direction: column; }
+.envproof { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-16); padding: var(--space-14) 0; font: var(--regular) 13px/var(--leading-text) var(--text); }
+.envproof-list > .envproof + .envproof { border-top: 1px solid var(--line); }
+.envproof p { margin: 0; }
+.envproof-main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.envproof .envproof-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-2); }
+.envproof-where { color: var(--dim); overflow-wrap: anywhere; }
+.envproof-said { color: var(--ink); font-size: 14px; text-wrap: pretty; overflow-wrap: anywhere; }
+.envproof-next { color: var(--secondary); text-wrap: pretty; overflow-wrap: anywhere; }
+.envproof-note { color: var(--warn-text); }
+.envproof-facts { color: var(--dim); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.envproof-acts { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-6); }
+.envproof-shot { align-self: start; width: 208px; height: auto; padding: 0; border: 0; border-radius: var(--radius-row); background: none; cursor: zoom-in; }
+.envproof-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: var(--radius-row); box-shadow: 0 0 0 1px var(--line-strong); background: var(--surface); }
+@media (hover: hover) and (pointer: fine) { .envproof-shot:hover { background: none; } .envproof-shot:hover img { box-shadow: 0 0 0 1px var(--dim); } }
+.envproof[data-state="old"] .envproof-shot img, .envproof[data-state="running"] .envproof-shot img { opacity: .55; }
+.envproof-server { margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
+.envproof.compact { gap: var(--space-12); padding: var(--space-10) 0; }
+.envproof.compact:first-child { padding-top: 0; }
+.envproof.compact .envproof-said { font-size: 13px; }
+.envproof.compact .envproof-shot { width: 88px; }
+@media (max-width: 899px) {
+  .envproof:not(.compact) { grid-template-columns: minmax(0, 1fr); }
+  .envproof:not(.compact) .envproof-shot { width: 100%; }
+  .envproof-acts button { min-height: 44px; width: 100%; justify-content: center; text-align: center; }
+}

@@ -1,0 +1,24 @@
+== the red CI of the head it ran on, the same agent: sent, counted
+  sent to 9
+  rc 0
+  fixes: 1
+== the agent did not take it: not counted
+  sent to 9
+  rc 1
+  fixes: 1
+== a push since: the head is another, nothing is sent
+  rc 1
+  fixes: 1
+== the CI passes again by itself: nothing is sent
+  rc 1
+  fixes: 1
+== another session of the agent since
+  rc 1
+  fixes: 1
+== the agent asks a question since
+  rc 1
+  fixes: 1
+== it waits on you since
+  rc 1
+  fixes: 1
+  refused: ci-fix-refused proj#9;ci-fix-refused proj#9;ci-fix-refused proj#9;ci-fix-refused proj#9;ci-fix-refused proj#9;

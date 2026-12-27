@@ -1,0 +1,2 @@
+{"type":"user","sessionId":"s1","message":{"role":"user","content":"hello"}}
+{"type":"attachment","sessionId":"s1","attachment":{"type":"skill_listing","names":["deslop","deck","review"],"content":"- deslop: Remove AI slop\nfrom a text\n- deck: Build a pitch deck\n- review: Review the branch"}}

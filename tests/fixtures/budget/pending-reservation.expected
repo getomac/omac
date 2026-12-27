@@ -1,0 +1,16 @@
+> budget wait 1 on
+#1: starts only with enough budget
+> budget wait 2 on
+#2: starts only with enough budget
+> budget estimate 1 --session 10-30 --weekly 2-6 --uncertainty low
+#1: estimate recorded (manual, uncertainty low)
+> budget estimate 2 --session 10-30 --weekly 2-6 --uncertainty low
+#2: estimate recorded (manual, uncertainty low)
+> usage claude 60 20 30
+> board_issue start "$ROOT"$'\t'1
+  start #1
+  started #1
+> NOW=1760000400
+> usage claude 60 20 30
+> shown 2
+{"state":"insufficient","vars":{"account":"claude","label":"Session (5-hour)","percent":"60","reserved":"30","need":"30","short":"20","when":""},"retryAt":null,"margins":[{"kind":"session","percent":60,"reserved":30,"margin":-20},{"kind":"weekly","percent":20,"reserved":6,"margin":68}]}

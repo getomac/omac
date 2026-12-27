@@ -1,0 +1,57 @@
+== open-9-min
+/work/shop	699	1	open
+== no-orchestrator
+/work/shop	760	1	open
+== open-11-min
+sent /work/shop | prompt stay
+  [omac] anomaly base-ci /work/shop
+  CI red
+  Read the anomaly page of the omac-companion skill. Fix nothing and create no issue in omac's repository before the user answers.
+/work/shop	760	1	relayed
+== next-tick
+/work/shop	820	1	relayed
+== daily-cap-reached
+/work/shop	900	1	open
+== next-day
+sent /work/shop | prompt stay
+  [omac] anomaly base-ci /work/shop
+  CI red
+  Read the anomaly page of the omac-companion skill. Fix nothing and create no issue in omac's repository before the user answers.
+/work/shop	90000	1	relayed
+== ignored-not-expired
+/work/shop	91000	1	ignored:176400
+== ignored-expired
+sent /work/shop | prompt stay
+  [omac] anomaly base-ci /work/shop
+  CI red
+  Read the anomaly page of the omac-companion skill. Fix nothing and create no issue in omac's repository before the user answers.
+/work/shop	176500	1	relayed
+== issue-open
+/work/shop	270000	1	issue:12
+== issue-made-before-backlog-read
+/work/shop	270000	1	issue:12
+== issue-closed
+sent /work/shop | prompt stay
+  [omac] anomaly base-ci /work/shop
+  CI red
+  Read the anomaly page of the omac-companion skill. Fix nothing and create no issue in omac's repository before the user answers.
+/work/shop	270000	1	relayed
+omac anomalies: no anomaly base-ci /nope
+link unknown 1
+omac anomalies: no anomaly base-ci /nope
+ignore unknown 1
+link usage 2
+link repo 0
+/work/shop	issue:oma-suite/omac#408
+link no owner 2
+link no number 2
+link number 0
+/work/shop	issue:7
+== orchestrator-restarting
+/work/shop	500000	1	issue:7
+== orchestrator-restarted
+sent /work/shop | prompt stay
+  [omac] anomaly base-ci /work/shop
+  CI red
+  Read the anomaly page of the omac-companion skill. Fix nothing and create no issue in omac's repository before the user answers.
+/work/shop	500000	1	relayed

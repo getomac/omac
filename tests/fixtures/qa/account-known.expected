@@ -1,0 +1,1 @@
+exit 1 omac qa verdict: needs_account: QA_LOGIN, QA_PASSWORD are in the project's test account and you did not try to log in: open the login page and type them with browser_type or browser_fill_form, then send the verdict

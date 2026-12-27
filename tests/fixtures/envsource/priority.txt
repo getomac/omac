@@ -1,0 +1,26 @@
+# The environment omac keeps wins over the repository's validated .omac.yml, which wins over the project's settings, key by
+# key (a key neither file has, test here, stays the setting's); a .omac.yml not validated is ignored.
+setting PROJECT_DEV="npm run dev" PROJECT_URL_PATH=/settings PROJECT_TEST="npm test"
+echo "== settings alone"
+show
+yml 'version: 1
+processes:
+  web:
+    command: pnpm dev
+    url_path: /dashboard
+'
+echo "== a .omac.yml not validated: ignored"
+show
+validate
+echo "== the validated .omac.yml wins over the settings"
+show
+keep 'version: 1
+processes:
+  web:
+    command: pnpm start
+    url_path: /admin
+  api:
+    command: pnpm api
+'
+echo "== kept in omac: wins over the file"
+show

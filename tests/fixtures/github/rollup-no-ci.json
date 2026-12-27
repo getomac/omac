@@ -1,0 +1,7 @@
+{
+  "workflow": "name: Release\n# Not on pull_request: a tag publishes the release.\non:\n  push:\n    tags: ['v*']\njobs:\n  release:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n",
+  "prs": [
+    {"number": 42, "headRefName": "7-copy", "isDraft": false, "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN", "reviewDecision": "", "statusCheckRollup": []},
+    {"number": 41, "headRefName": "6-menu", "isDraft": false, "mergeable": "CONFLICTING", "mergeStateStatus": "DIRTY", "reviewDecision": "", "statusCheckRollup": []}
+  ]
+}

@@ -1,0 +1,10 @@
+# The port of a worktree's front: the first free of the range, never one another front's relay or tailnet address takes
+# (the main checkout's front on 8000 is served on the tailnet at 18000, #413), nor one whose relay port is held (38001),
+# nor one a listener holds; kept while free, moved when something else holds it.
+TASK_PORTS="8000"
+LISTENING=$'38001\n18002'
+claim front-a front dev
+claim front-a front dev
+LISTENING=$'38001\n18002\n18003'
+claim front-a front dev
+kept

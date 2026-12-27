@@ -1,0 +1,9 @@
+== its agent stopped, the pane back to a shell: the agent resumes in the session
+started shop-12: claude resume
+== its agent still running: nothing started beside it
+== the main checkout reopened: its front is neither typed nor revived, its stack still comes up
+stack up for local
+front typed in shop-12: none
+== a task reopened: its own front is revived
+stack up for local
+front typed in shop-12: pnpm run dev

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Installation d’omac</title>
+  <link rel="stylesheet" href="installer.css">
+</head>
+<body>
+  <main>
+    <header>
+      <svg class="mark" viewBox="103 103 307 307" aria-hidden="true">
+        <defs>
+          <linearGradient id="fill" x1="103" y1="103" x2="410" y2="410" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#d3dafa"/><stop offset="1" stop-color="#a4b2f8"/>
+          </linearGradient>
+          <mask id="o" x="103" y="103" width="307" height="307" maskUnits="userSpaceOnUse">
+            <rect x="103" y="103" width="307" height="307" fill="#fff"/>
+            <circle cx="410" cy="410" r="160.6" fill="none" stroke="#000" stroke-width="52"/>
+          </mask>
+        </defs>
+        <rect x="103" y="103" width="307" height="307" rx="94.5" fill="url(#fill)" mask="url(#o)"/>
+      </svg>
+      <h1></h1>
+      <p class="intro"></p>
+    </header>
+
+    <section class="view choice" data-view="choice">
+      <div class="choices">
+        <button type="button" class="choice-card here"><span class="name"></span><span class="hint"></span></button>
+        <button type="button" class="choice-card distant"><span class="name"></span><span class="hint"></span></button>
+      </div>
+      <button type="button" class="link choice-cancel"></button>
+    </section>
+
+    <form class="view connect" data-view="connect" novalidate>
+      <label for="address"></label>
+      <input id="address" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="problem help">
+      <p id="problem" class="problem" role="alert"></p>
+      <p id="help" class="hint"></p>
+      <div class="actions">
+        <button type="submit" class="primary"></button>
+        <button type="button" class="secondary connect-back"></button>
+      </div>
+    </form>
+
+    <section class="view connecting" data-view="connecting" data-state="running" role="status">
+      <span class="icon" aria-hidden="true"></span>
+      <span class="text"><span class="name"></span><span class="hint where"></span></span>
+    </section>
+
+    <section class="view unreachable" data-view="unreachable" role="alert">
+      <p class="where"></p>
+      <div class="actions">
+        <button type="button" class="primary unreachable-retry"></button>
+        <button type="button" class="secondary unreachable-change"></button>
+      </div>
+    </section>
+
+    <div class="view install" data-view="steps">
+    <ol class="steps">
+      <li data-step="tools" data-state="pending"><span class="icon" aria-hidden="true"></span><span class="text"><span class="name"></span><span class="hint"></span></span><span class="status"></span></li>
+      <li data-step="omac" data-state="pending"><span class="icon" aria-hidden="true"></span><span class="text"><span class="name"></span><span class="hint"></span></span><span class="status"></span></li>
+      <li data-step="cockpit" data-state="pending"><span class="icon" aria-hidden="true"></span><span class="text"><span class="name"></span><span class="hint"></span></span><span class="status"></span></li>
+    </ol>
+
+    <section class="failure" role="alert" hidden>
+      <h2 class="failure-title"></h2>
+      <p class="failure-fix"></p>
+      <div class="actions">
+        <button type="button" class="primary retry"></button>
+        <button type="button" class="secondary failure-action" hidden></button>
+      </div>
+    </section>
+
+    <p class="opening" role="status" hidden></p>
+
+    <details class="log">
+      <summary></summary>
+      <pre class="log-lines" tabindex="0"></pre>
+      <button type="button" class="link open-log"></button>
+    </details>
+    </div>
+  </main>
+  <script src="core-address.js"></script>
+  <script src="messages.js"></script>
+  <script src="installer.js"></script>
+</body>
+</html>

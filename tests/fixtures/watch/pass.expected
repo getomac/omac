@@ -1,0 +1,58 @@
+== omac tick, part by part
+project_declared 
+anomaly_beat_check 
+project_declared 
+project_declared 
+state_tasks agents
+restore_record 
+== the observation reads the agents the agents worker recorded
+agents
+project_declared 
+state_tasks recorded
+restore_record 
+project_declared 
+state_tasks agents
+restore_record 
+== run by the Core's scheduler, observe only reads into the facts file; observed tells what follows
+project_declared 
+state_observe_facts agents
+state_queue_facts 
+project_declared 
+front_sync 
+restore_record 
+project_declared 
+update_tick 
+agents_tick 
+project_declared 
+usage_tick 
+usage_watch 
+project_declared 
+state_projects 
+project_declared 
+state_net 
+project_declared 
+state_net slow
+project_declared 
+relay without a GitHub change: 0
+project_declared 
+state_net relay
+project_declared 
+orchestrator_ensure agents
+state_admins 
+budget_tick
+idle_tick 
+artifact_captures_purge 
+project_declared 
+anomaly_tick_detached agents
+project_declared 
+Usage: omac tick agents [PID]|observe|observed|quotas|updates|maintenance|health|ports|net [slow|relay]
+refresh, no longer a worker: 1
+project_declared 
+Usage: omac tick agents [PID]|observe|observed|quotas|updates|maintenance|health|ports|net [slow|relay]
+unknown part: 1
+== omac watch only watches the Core's beat
+no beat: 1
+fresh beat: 0
+stale beat: 1
+== the Needs you count reaches SketchyBar once per change
+0

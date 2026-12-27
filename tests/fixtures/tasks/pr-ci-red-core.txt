@@ -1,0 +1,5 @@
+me alice
+worktree 15-red
+commit 15-red 2
+push 15-red
+graphql ci-red head=stale

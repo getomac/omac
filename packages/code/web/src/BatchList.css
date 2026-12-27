@@ -1,0 +1,57 @@
+/* BatchList (BatchList.tsx): the issues of a batch of tasks and their state, in the task's Detail. */
+.batch { flex: none; margin: var(--space-8) 28px; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); overflow: hidden; }
+.batch.open { max-height: 62vh; display: flex; flex-direction: column; }
+.batch-head { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-12); min-width: 0; }
+.batch.open .batch-head { border-bottom: 1px solid var(--line); }
+.batch-toggle { display: flex; align-items: center; gap: var(--space-8); flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font: 500 13px var(--text); text-align: left; }
+svg.batch-caret { color: var(--dim); font-size: 14px; }
+.batch-bar { flex: 1; max-width: 160px; height: 4px; border-radius: var(--radius-bar); background: var(--hover); overflow: hidden; }
+.batch-bar span { display: block; height: 100%; background: var(--good); transform-origin: left center; transition: transform var(--motion) var(--ease-out); }
+.batch-items { position: relative; list-style: none; margin: 0; padding: var(--space-4) 0; overflow-y: auto; min-height: 0; }
+.batch-item { display: flex; align-items: flex-start; gap: var(--space-8); padding: var(--space-8) var(--space-12) var(--space-8) var(--space-6); border-top: 1px solid var(--line); outline: none; }
+.batch-item:first-child { border-top: 0; }
+.batch-item:focus-visible { box-shadow: var(--ring-picked); }
+.batch-item.doing { background: var(--accent-tint); }
+.batch-item.blocked { background: rgba(var(--warn-rgb), .05); }
+.batch-item.skipped .batch-title { color: var(--dim); text-decoration: line-through; }
+.batch-grip { flex: none; display: inline-grid; place-items: center; width: 14px; height: 20px; margin-top: 1px; cursor: grab; color: var(--dim); font-size: 14px; opacity: .6; user-select: none; touch-action: none; transition: opacity var(--motion-fast) var(--ease-out); }
+.batch-item:hover .batch-grip, .batch-item:focus-visible .batch-grip { opacity: 1; }
+.batch-grip svg.icon { font-size: 14px; stroke-width: 3; }
+.batch-grip.off { visibility: hidden; }
+.batch-mark { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--hover); color: var(--secondary); font: 500 11px var(--mono); }
+.batch-mark.done { background: var(--good-tint); color: var(--good-text); }
+.batch-mark.doing { background: var(--accent); color: var(--on-button); }
+.batch-mark.blocked { background: var(--warn-tint); color: var(--warn-text); }
+.batch-mark svg.icon { font-size: 14px; }
+.batch-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.batch-line { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.batch-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px/var(--leading-text) var(--text); color: var(--ink); }
+.batch-no { color: var(--dim); font: 500 12px var(--mono); }
+.batch-meta { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); }
+.batch-sha { flex: none; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-tag); background: var(--hover); color: var(--accent-text); cursor: pointer; font: 500 11px/18px var(--mono); }
+@media (hover: hover) and (pointer: fine) { .batch-sha:hover:not(:disabled) { background: var(--accent-tint); } }
+.batch-summary { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.batch-wait, .batch-answer { font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--dim); }
+.batch-question { padding: var(--space-8) var(--space-10); border-radius: var(--radius); background: var(--warn-tint); }
+.batch-question p { margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+.batch-options, .batch-actions, .batch-foot { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.batch-options { display: block; margin-top: var(--space-8); }
+.batch-line .batch-inline { flex: none; min-height: 0; height: auto; padding: var(--space-2) var(--space-8); font-size: 12px; }
+.batch-foot { justify-content: flex-end; padding: var(--space-6) var(--space-12); border-top: 1px solid var(--line); }
+@media (min-width: 900px) {
+  .batch { width: calc(100% - 2 * var(--chat-edge)); max-width: var(--chat-width); margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 599px) {
+  .batch { margin: var(--space-6) var(--space-10); }
+  .batch.open { max-height: 64vh; }
+  .batch-foot { justify-content: flex-start; gap: var(--space-2) var(--space-4); padding: var(--space-4) var(--space-6); }
+  .batch-foot button { min-height: 0; height: auto; padding: var(--space-6) var(--space-8); font-size: 13px; }
+  .batch-bar { display: none; }
+  .batch-grip { display: none; }
+  .batch-item { padding-left: var(--space-10); }
+  .batch-actions button, .batch-options button { min-height: var(--control-touch); }
+}
+@media (pointer: coarse) { .batch-grip { display: none; } }
+/* The order of a batch chosen in the Backlog (« One by one », Backlog.tsx GroupDetail). */
+.group-order { margin: 0; padding-left: 22px; font: var(--regular) 13px/var(--leading-long) var(--text); color: var(--ink); }
+.group-order li::marker { color: var(--dim); font: 500 12px var(--mono); }

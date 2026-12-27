@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Blocked by omac supervise rule: outside-worktree: Stay in your worktree WORK/agent-wt: read the main checkout or another worktree, never write there"}}}
+log: permission	deny	Bash	cd WORK/main && touch x	outside-worktree

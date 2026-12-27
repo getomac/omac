@@ -1,0 +1,5 @@
+# Three issues, two at once: the third waits for a slot.
+start 1 2 3 --parallel 2
+tick
+task 1 stage=working agent_status=working
+tick

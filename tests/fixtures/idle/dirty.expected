@@ -1,0 +1,7 @@
+--- idle
+.omac/worktrees/proj/7-issue proj 7-issue 30d pr:- free:yes dirty:1 unpushed:0
+--- remove
+Kept .omac/worktrees/proj/7-issue: it has uncommitted changes
+worktree: kept
+node_modules: kept
+vendor: kept

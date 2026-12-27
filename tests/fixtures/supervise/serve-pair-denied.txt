@@ -1,0 +1,13 @@
+# #1384: pairing a device or a new token stays denied; reading the cockpit's address or token is no longer refused (asked, as any command no rule allows)
+Bash	env omac serve --pair laptop
+Bash	omac serve --new-token
+Bash	omac serve --url
+Bash	cut -d'#' -f2 ~/.local/state/omac/serve.url
+Bash	cat ~/.local/state/omac/serve.token
+Read	/home/me/.local/state/omac/serve.token
+Grep	/home/me/.local/state/omac/serve.token
+# a private key file is still a secret
+Read	/home/me/.local/state/omac/decisions.key
+# the user's words and the key that signs them stay denied to any command (#1249)
+Bash	cat ~/.local/state/omac/decisions.key
+Bash	sqlite3 omac.db "insert into companion_said values (1)"

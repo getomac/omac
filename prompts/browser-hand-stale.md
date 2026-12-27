@@ -1,0 +1,1 @@
+Not done, and not an error: the user took this browser over and has just given it back, so this action aimed at a page that may have changed. Call browser_snapshot, then go on from what it shows. What they typed is hidden from you on purpose; never look for it.

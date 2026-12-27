@@ -1,0 +1,18 @@
+budget wait 1 on
+budget wait 2 on
+budget estimate 1 --session 10-30 --weekly 2-6 --uncertainty low
+budget estimate 2 --session 10-30 --weekly 2-6 --uncertainty low
+usage claude 60 20 30
+# Task 1 fits (60 + 30 = 90) and is admitted; task 2 would fit alone, but not after it.
+board_issue start "$ROOT"$'\t'1
+board_issue start "$ROOT"$'\t'2
+shown 2
+# Once task 1 consumed part of its reservation, the margin comes back accordingly.
+usage claude 70 22 30
+shown 2
+# A running task with no estimate counts as large as this one.
+stopped
+running 9 claude
+budget wait 3 on
+budget estimate 3 --session 10-20 --weekly 2-6 --uncertainty low
+shown 3

@@ -1,0 +1,16 @@
+> task 1 stage=review agent_status=done report=done since=900 pr=7 ci=pending mergeable=mergeable
+> batch 1
+rc 0
+> batch 1
+rc 2
+> tick
+= Loop proj
+= #1 batch: review
+> tick
+  notify: proj #1 | ready for your review
+= Loop proj
+= #1 batch: review
+> approve 1
+> tick
+= Loop proj
+= #1 batch: CI

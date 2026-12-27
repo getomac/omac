@@ -1,0 +1,5 @@
+--- prints
+~/Dev/test-to-drop
+exit: 0
+--- gh
+gh repo clone https://github.com/account/test-to-drop ~/Dev/test-to-drop -- -q

@@ -1,0 +1,9 @@
+fix: front: running npm run dev, log <state>/dev-logs/shop.log
+fix: front: exited before answering, starting it once more
+fix: front: running npm run dev, log <state>/dev-logs/shop.log
+front: OK after 6 s
+omac check — shop, env local
+OK   front      up
+All up.
+Front started in the background, log: <state>/dev-logs/shop.log
+exit 0

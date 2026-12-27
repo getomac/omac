@@ -1,0 +1,9 @@
+--- prints
+Cloned account/initech-api into ~/Dev/initech/dev/api: the repo api of initech.
+--- repos of initech
+repo	~/Dev/initech/dev/api	api
+exit: 0
+--- gh
+gh repo view account/initech-api --json viewerPermission --jq .viewerPermission
+gh repo create account/initech-api --private --add-readme
+gh repo clone https://github.com/account/initech-api ~/Dev/initech/dev/api -- -q

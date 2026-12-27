@@ -1,0 +1,17 @@
+> run state_github_fresh
+rc 1
+> file github.beat now\n
+> run state_github_fresh
+rc 0
+> age github.beat 20
+> run state_github_fresh
+rc 1
+> file github.beat now\n
+> file github.synced now\n
+> age github.synced 5
+> run state_github_changed
+rc 0
+> run state_net relay
+rc 0
+> run state_github_changed
+rc 1

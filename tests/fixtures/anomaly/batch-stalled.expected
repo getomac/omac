@@ -1,0 +1,19 @@
+== done-for-100s
+-- omac anomalies
+-- omac anomalies --all
+-- status 0
+== done-for-10min
+kind	key	project	first	last	count	evidence	status
+batch-stalled	/work/shop-7	shop	800	800	1	Batch item done for 10 min without moving on: its delivery request was lost or refused	open
+-- omac anomalies
+batch-stalled	/work/shop-7	shop	800	800	1	Batch item done for 10 min without moving on: its delivery request was lost or refused	open
+-- omac anomalies --all
+batch-stalled	/work/shop-7	shop	800	800	1	Batch item done for 10 min without moving on: its delivery request was lost or refused	open
+-- status 0
+== moved-on
+kind	key	project	first	last	count	evidence	status
+batch-stalled	/work/shop-7	shop	800	800	1	Batch item done for 10 min without moving on: its delivery request was lost or refused	cleared
+-- omac anomalies
+-- omac anomalies --all
+batch-stalled	/work/shop-7	shop	800	800	1	Batch item done for 10 min without moving on: its delivery request was lost or refused	cleared
+-- status 0

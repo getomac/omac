@@ -1,0 +1,35 @@
+> DOCKER_STATE=up
+> LINUX=1
+> PRESSURE=4
+> psi 0.00
+> meminfo 600
+> project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+Not brought up for #1 (no room: memory): the card starts the front later
+  gate rc 0
+  stack-wait off
+> held
+  held:
+> meminfo 4096
+> psi 25.00
+> project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+Not brought up for #1 (no room: memory): the card starts the front later
+  gate rc 0
+  stack-wait off
+> psi 0.00
+> cgroup 4294967296 3500
+> project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+Not brought up for #1 (no room: memory): the card starts the front later
+  gate rc 0
+  stack-wait off
+> cgroup 4294967296 1000
+> STACK_MARGIN_MB=2048
+> meminfo 1500
+> project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+Not brought up for #1 (no room: memory): the card starts the front later
+  gate rc 0
+  stack-wait off
+> STACK_MARGIN_MB=
+> tick
+> held
+  held:
+> started

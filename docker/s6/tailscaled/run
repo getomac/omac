@@ -1,0 +1,52 @@
+#!/command/with-contenv bash
+set -eu
+
+if [ "${OMAC_TAILSCALE:-on}" = off ]; then
+  exec sleep infinity
+fi
+
+socket=/var/run/tailscale/tailscaled.sock
+state=/var/lib/tailscale/tailscaled.state
+authkey=${TS_AUTHKEY:-}
+unset TS_AUTHKEY
+
+mkdir -p /var/run/tailscale /var/lib/tailscale
+
+tailscaled --tun=userspace-networking --state="$state" --socket="$socket" &
+tailscaled_pid=$!
+
+stop_tailscaled() {
+  kill "$tailscaled_pid" 2>/dev/null || true
+  wait "$tailscaled_pid" 2>/dev/null || true
+}
+trap stop_tailscaled INT TERM HUP
+
+attempt=0
+while [ ! -S "$socket" ]; do
+  attempt=$((attempt + 1))
+  if [ "$attempt" -ge 30 ]; then
+    echo "tailscaled: socket unavailable after 30 seconds" >&2
+    stop_tailscaled
+    exit 1
+  fi
+  kill -0 "$tailscaled_pid" 2>/dev/null || {
+    wait "$tailscaled_pid"
+    exit $?
+  }
+  sleep 1
+done
+
+if tailscale --socket="$socket" status --json 2>/dev/null \
+  | grep -Eq '"BackendState"[[:space:]]*:[[:space:]]*"Running"'; then
+  tailscale --socket="$socket" set --hostname="${TS_HOSTNAME:-omac}" --ssh --operator=omac
+elif [ -n "$authkey" ]; then
+  set -- --socket="$socket" up --authkey="$authkey" --hostname="${TS_HOSTNAME:-omac}" --ssh --operator=omac
+  if [ -n "${TS_ADVERTISE_TAGS:-}" ]; then
+    set -- "$@" --advertise-tags="$TS_ADVERTISE_TAGS"
+  fi
+  tailscale "$@"
+else
+  echo "tailscaled: first start needs TS_AUTHKEY in the .env beside compose.yaml; omac serve answers inside the container only until then" >&2
+fi
+
+wait "$tailscaled_pid"

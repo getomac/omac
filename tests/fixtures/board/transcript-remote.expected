@@ -1,0 +1,4 @@
+> transcript /work/task
+{"source":"claude","relayed":true,"messages":[{"role":"user","text":"Fix the plan card"},{"role":"agent","text":"On it."}]}
+> find /work/other
+exit 1

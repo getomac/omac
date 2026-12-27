@@ -1,0 +1,1 @@
+ALTER TABLE projects ADD COLUMN loop_qa TEXT NOT NULL DEFAULT '';

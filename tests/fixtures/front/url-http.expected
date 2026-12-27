@@ -1,0 +1,5 @@
+url: http://<machine>.ts.net:13001
+first: http://<machine>.ts.net:13001
+test on:
+http://<machine>.ts.net:13001
+http://localhost:3001

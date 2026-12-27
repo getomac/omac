@@ -1,0 +1,260 @@
+/* An open task (Detail.tsx): the conversation's column under its one-line bar, and beside it, the full height of the pane,
+   its context (TaskContext.tsx), wide enough screens only: sections under small spaced capitals, each line an icon and its
+   words, a value at the end in mono. */
+.task-split { flex: 1; min-height: 0; display: flex; }
+.task-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The bar: on a phone its head and actions stay as they were (the actions in their sheet); wide, one line of 52 px with
+   the title clamped to one line and its state, then the actions that fit, ⋯ for the others. */
+.task-bar { display: contents; }
+@media (min-width: 900px) {
+  .task-bar { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-12); flex: none; min-width: 0; height: 52px; padding: 0 var(--space-12) 0 var(--space-16); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-head); }
+  .task-bar { container: task-bar / inline-size; }
+  .task-bar .head { flex: 1 1 auto; min-width: 180px; align-items: center; gap: var(--space-10); padding: 0; }
+  .task-bar .head .line { display: none; }
+  .task-bar .head .what b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/var(--leading-title) var(--text); letter-spacing: 0; }
+  .task-bar .head-pill { padding-top: 0; }
+  .task-bar .head .back { display: none; }
+  .task-bar .actions { flex: none; flex-wrap: nowrap; gap: var(--space-6); padding: 0; border-bottom: 0; box-shadow: none; }
+  .task-bar .actions button { height: 30px; padding: 0 var(--space-12); }
+  .task-bar .actions .pages-toggle { padding: 0 26px 0 var(--space-12); }
+  .task-bar .actions .more-toggle { width: 30px; padding: 0; justify-content: center; }
+  .task-bar .actions .more-toggle .icon { font-size: 16px; }
+  .task-bar .actions .more-wrap { margin-left: 0; }
+}
+.task-context { display: none; }
+/* Narrower, its button next to ⋯ (in the head on a phone, in the actions' row above) opens it over the task: a sheet from
+   the bottom on a phone, a drawer from the right above, over the scrim, its × in its top right corner. */
+.ctx-toggle, .ctx-full.ctx-close, .ctx-scrim { display: none; }
+@keyframes ctx-drawer { from { transform: translateX(100%); } to { transform: none; } }
+@media (max-width: 1099px) {
+  .actions .ctx-toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; height: 32px; padding: 0 var(--space-12); }
+  .actions > :not(.more-wrap) + .ctx-toggle, .actions > .ctx-toggle:first-child { margin-left: auto; }
+  .ctx-toggle .icon { font-size: 16px; }
+  .ctx-scrim { display: block; position: fixed; inset: 0; z-index: 7; background: var(--scrim); animation: fade-in var(--motion) var(--ease-out); }
+  .task-context.open {
+    position: fixed; z-index: 8; top: 0; right: 0; bottom: 0; width: 340px; max-width: calc(100vw - 48px);
+    display: flex; flex-direction: column; padding: 0 0 env(safe-area-inset-bottom);
+    --ctx-ground: var(--surface); background: var(--surface); box-shadow: var(--float); animation: ctx-drawer var(--motion) var(--ease-out);
+  }
+  /* A page, the captures or the front need more room than the context: the drawer widens for them. */
+  .task-context.open.staged { width: 560px; }
+  .task-context.open .ctx-full.ctx-close { display: inline-flex; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .task-bar .actions .ctx-toggle { width: 30px; height: 30px; padding: 0; }
+}
+@media (max-width: 599px) {
+  .actions.sheet .ctx-toggle { display: none; }
+  .head .ctx-toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; }
+  .head .ctx-toggle .icon { font-size: 18px; }
+  .task-context.open {
+    top: auto; left: 0; width: auto; max-width: none; max-height: 85vh; max-height: 85dvh;
+    border-radius: var(--radius-bubble) var(--radius-bubble) 0 0; animation-name: rise;
+  }
+  .task-context.open.staged { width: auto; height: 85vh; height: 85dvh; }
+  .task-context.open .ctx-tools > button { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .ctx-scrim, .task-context.open { animation: none; } }
+@media (min-width: 1100px) {
+  /* Beside its context the task has no bar (Detail.tsx, .bare): the conversation starts at the top, its actions are the
+     ⋯ at the end of the context's tabs and the lead at its foot. */
+  .task-main.bare > #conversation { padding-top: var(--space-16); }
+  .task-main.bare > .subagent-scroll#conversation, .task-main.bare > .pane-scroll#conversation { padding-top: 0; }
+  /* Its width the one its left edge was dragged to. */
+  .task-context { position: relative; flex: 0 0 var(--ctx-width, 408px); display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--line); }
+  #detail[data-pane="full"] .task-context .panel-grip { display: block; left: -4px; }
+  body.panel-resizing { cursor: col-resize; user-select: none; }
+  body.panel-resizing iframe { pointer-events: none; }
+}
+/* The tabs (Tabs.tsx) by their names, the open one underlined, its count or its state's dot beside its name; too many for the
+   width, they scroll on their own, and what stands at their right (« Notify me », ⋯, ⤢, ×) never leaves. */
+.ctx-tabs { flex: none; display: flex; align-items: stretch; justify-content: space-between; height: 48px; padding: 0 var(--space-12) 0 var(--space-20); border-bottom: 1px solid var(--line); }
+.ctx-tabs > .tabs { gap: 18px; margin-bottom: -1px; padding-right: var(--space-16); }
+.ctx-tabs > .tabs button { gap: var(--space-4); color: var(--dim); font: var(--regular) 14px var(--text); }
+.ctx-tabs > .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+.ctx-tabs > .tabs button:focus-visible { outline-offset: -2px; }
+.ctx-tabs .tabs-count { font: var(--regular) 12px var(--text); }
+.ctx-tabs .dot { margin-left: 1px; }
+.ctx-tabs .dot.working { animation: ctx-pulse 1.4s ease-in-out infinite; }
+@keyframes ctx-pulse { 50% { opacity: .25; } }
+.ctx-tools { position: relative; flex: none; display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-8); }
+.ctx-tools::before { content: ''; position: absolute; top: 0; bottom: 0; right: 100%; width: var(--space-16); background: linear-gradient(to right, transparent, var(--ctx-ground, var(--pane))); pointer-events: none; }
+.ctx-full { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-switch); background: none; color: var(--dim); }
+.ctx-full svg.icon { font-size: 16px; }
+.ctx-full[aria-pressed="true"] { background: var(--surface-alt); color: var(--ink); }
+.ctx-bell.ringing { color: var(--accent-text); }
+@media (hover: hover) and (pointer: fine) { .ctx-full:hover { background: var(--hover); color: var(--ink); } }
+/* The task's actions (TaskMenu), their menu fixed under their ⋯. */
+.ctx-more { flex: none; }
+.ctx-more.open .ctx-more-toggle { background: var(--hover); color: var(--ink); }
+.ctx-more .more-menu { min-width: 220px; }
+.ctx-more .more-menu button { gap: var(--space-8); }
+.ctx-more-page { margin-left: auto; font: 12px var(--mono); color: var(--dim); }
+/* ⤢: any tab over the whole task, the chat hidden (TaskContext's full). */
+@media (min-width: 1100px) {
+  .task-split:has(> .task-context.full) > .task-main { display: none; }
+  .task-context.full { flex: 1 1 auto; border-left: 0; }
+  .task-context.full .panel-grip { display: none; }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .task-context.open.full { width: 100vw; max-width: none; }
+}
+@media (max-width: 599px) { .ctx-widen { display: none; } }
+.ctx-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 22px var(--space-20) 28px; overflow-y: auto; scrollbar-width: none; }
+.ctx-body::-webkit-scrollbar { display: none; }
+/* A page: its list or bar on top, the frame filling what is left. */
+.ctx-body.artifacts { overflow: hidden; gap: var(--space-8); padding-bottom: var(--space-20); }
+/* The plan: the last one as a page, the column's width, its title and state on top; those it replaced folded under it. */
+.plan-sheet { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--quoted); overflow-wrap: anywhere; }
+.plan-sheet .md { font: inherit; }
+.plan-sheet-head { display: flex; align-items: baseline; gap: var(--space-10); padding-bottom: var(--space-14); border-bottom: 1px solid var(--line); }
+.plan-sheet-head b { flex: 1; min-width: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: -.015em; color: var(--ink); }
+.plan-sheet-head time, .plan-sheet-head .plan-state { flex: none; display: inline-flex; align-items: center; gap: var(--space-6); font: var(--regular) 13px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); }
+.plan-sheet-head .plan-state { color: var(--accent-text); }
+.plan-sheet .plan-open { padding: var(--space-10) var(--space-12); border-radius: var(--radius-switch); background: var(--surface-alt); }
+.plan-earlier { margin-top: 18px; }
+.plan-old { border-bottom: 1px solid var(--line); }
+.plan-old summary { display: flex; align-items: center; gap: var(--space-10); min-height: 42px; cursor: pointer; color: var(--quoted); font: var(--regular) 14px var(--text); list-style: none; }
+.plan-old summary .ctx-text { flex: 1; }
+.plan-old summary::-webkit-details-marker { display: none; }
+.plan-old summary > .icon { flex: none; font-size: 14px; color: var(--dim); rotate: -90deg; transition: rotate var(--motion) var(--ease-out); }
+.plan-old[open] summary > .icon { rotate: 0deg; }
+.plan-old .md { padding: 0 0 var(--space-14); font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+/* A list to pick from (Artifacts): lines parted by hairlines, the one picked on the hover's tint. */
+.ctx-list { flex: none; display: flex; flex-direction: column; max-height: 40%; margin: 0 -10px; overflow-y: auto; scrollbar-width: none; }
+.ctx-list .ctx-row { position: relative; flex: none; padding: 0 var(--space-10); border: 0; border-radius: var(--radius-switch); }
+.ctx-list .ctx-row + .ctx-row::before { content: ''; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--line); }
+.ctx-list .ctx-row.on { background: rgba(var(--ink-rgb), .08); color: var(--ink); }
+.ctx-stage-bar { flex: none; display: flex; align-items: center; gap: var(--space-6); min-width: 0; min-height: 34px; }
+.ctx-stage-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 14px var(--text); color: var(--ink); }
+.ctx-stage-tools { flex: none; display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.ctx-stage-bar > .seg:first-child { margin-left: -10px; }
+.ctx-tool { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: var(--radius-switch); color: var(--secondary); font-size: 14px; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .ctx-tool:hover { background: var(--hover); color: var(--ink); } }
+.ctx-tool .icon { font-size: 16px; }
+.ctx-tool[aria-pressed="true"] { color: var(--ink); }
+/* Centred by its margins: a phone's page wider than the column scrolls whole, its left side included. */
+.ctx-stage { flex: 1; min-height: 0; display: flex; overflow: auto; }
+.ctx-stage > * { margin-inline: auto; }
+.ctx-frame { flex: 1; display: flex; min-width: 0; border-radius: var(--radius-row); overflow: hidden; background: var(--ground); box-shadow: 0 0 0 1px var(--line-strong); }
+.ctx-frame.narrow { flex: none; }
+.ctx-frame iframe { flex: 1; width: 100%; height: 100%; border: 0; }
+/* A page of the branch or the front has its own look: on white, as a browser shows it. The report's pages take the cockpit's. */
+.ctx-frame iframe.site { background: var(--paper); }
+.ctx-frame .none { margin: auto; color: var(--dim); }
+/* Captures: how many and the button that takes them, then two by two their thumbnails, a name and a date under each. */
+.ctx-shot-count { font-size: 14px; color: var(--ink); }
+.ctx-body.captures .ctx-stage-tools button { height: 32px; }
+.ctx-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); gap: var(--space-16) var(--space-12); margin-top: var(--space-10); }
+.ctx-shot { display: block; width: 100%; height: auto; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-row); background: none; color: var(--ink); text-align: left; cursor: zoom-in; }
+.ctx-shot img { display: block; width: 100%; height: 112px; margin-bottom: var(--space-8); object-fit: cover; object-position: top; border-radius: var(--radius-row); box-shadow: 0 0 0 1px var(--line-strong); background: var(--surface); }
+.ctx-shot :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx-shot b { font: 500 14px/var(--leading-text) var(--text); }
+.ctx-shot small { font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .ctx-shot:hover { background: none; } .ctx-shot:hover img { box-shadow: 0 0 0 1px var(--dim); } }
+.ctx-shot:active { opacity: 1; }
+/* Environment, until its page shows: what happens, centred in the column; starting, its steps over the front's last lines. */
+.ctx-start { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-10); padding: var(--space-16) var(--space-8); text-align: center; }
+.ctx-start.starting { justify-content: flex-start; align-items: stretch; text-align: left; }
+.ctx-start-title { margin: 0; color: var(--ink); font: 600 14px var(--text); }
+.ctx-start-title.bad { color: var(--bad-text); }
+.ctx-start-note { margin: 0; max-width: 340px; color: var(--secondary); font: var(--regular) 13px/var(--leading-text) var(--text); }
+.ctx-detect { align-self: stretch; text-align: left; }
+.ctx-start-url { color: var(--dim); font: 12px var(--mono); overflow-wrap: anywhere; }
+.ctx-start > button { margin-top: var(--space-4); height: 36px; padding: 0 var(--space-16); }
+.ctx-steps { flex: none; display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.ctx-step { display: flex; align-items: baseline; gap: var(--space-10); color: var(--dim); font: var(--regular) 13px/var(--leading-text) var(--text); }
+.ctx-step.now { color: var(--ink); }
+.ctx-step.done { color: var(--secondary); }
+.ctx-step-mark { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; align-self: center; }
+.ctx-step.done .ctx-step-mark { color: var(--good-text); }
+.ctx-step.next .ctx-step-mark::before { content: ''; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ctx-step .ctx-start-url { margin-left: var(--space-4); }
+.ctx-link { height: auto; min-height: 0; padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .ctx-link:hover { background: none; } }
+.ctx-logs { flex: 1; min-height: 120px; display: flex; flex-direction: column; }
+.ctx-logs pre { flex: 1; min-height: 0; margin: var(--space-10) 0 0; padding: var(--space-8) var(--space-10); overflow: auto; border-radius: var(--radius-card); background: var(--ground); box-shadow: 0 0 0 1px var(--line); color: var(--secondary); font: 11px/var(--leading-text) var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.ctx-empty { margin: 0; color: var(--dim); font: var(--regular) 13px/var(--leading-text) var(--text); }
+/* A section: its title on a hairline (LinesHead), then its lines (KeyLine, or a .ctx-row: an icon, a name, a value). */
+.task-context section { display: flex; flex-direction: column; min-width: 0; }
+.task-context section .ln-head { min-height: 44px; }
+.task-context section .ln-head .ln-count { margin-left: auto; }
+.ctx-body.context > * + * { margin-top: 18px; }
+.ln-value .pick-toggle { height: 32px; padding: 0; background: none; box-shadow: none; color: inherit; font: var(--regular) 14px var(--text); }
+.ctx-note { margin: 0; padding: var(--space-12) 0 0; font-size: 13px; line-height: var(--leading-text); color: var(--dim); }
+.ctx-note.warn { color: var(--warn-text); }
+.ctx-row { display: flex; align-items: center; gap: var(--space-12); width: 100%; min-width: 0; min-height: 42px; height: auto; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--quoted); font: var(--regular) 14px var(--text); text-align: left; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { a.ctx-row:hover, button.ctx-row:hover { background: none; color: var(--ink); } }
+button.ctx-row:active { opacity: 1; }
+.ctx-row .icon { flex: none; font-size: 16px; color: var(--dim); }
+.ctx-shape { flex: none; display: flex; align-items: center; justify-content: center; width: 15px; }
+.ctx-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx-text.mono { font: 12px var(--mono); }
+.ctx-text.good { color: var(--good-text); } .ctx-text.bad { color: var(--bad-text); } .ctx-text.dim { color: var(--dim); } .ctx-text.warn { color: var(--warn-text); }
+.ctx-value { flex: none; margin-left: auto; font: var(--regular) 13px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); }
+.ctx-value.good { color: var(--good-text); } .ctx-value.bad { color: var(--bad-text); } .ctx-value.accent { color: var(--accent-text); } .ctx-value.warn { color: var(--warn-text); }
+.ctx-value .add { color: var(--good-text); } .ctx-value .del { color: var(--bad-text); }
+/* Its demo shows it at any width, framed as in the pane. */
+.ds-context .task-context { display: flex; flex-direction: column; flex: none; width: 408px; max-width: 100%; border-left: 0; border-radius: var(--radius-card); box-shadow: var(--outline-card); background: var(--ground); }
+/* The foot under the body: the next step of the work as the one button, a second way beside it, the other actions in a ⋯
+   menu that opens upwards, Commit's form above them. */
+.ctx-foot { flex: none; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-14) var(--space-20); border-top: 1px solid var(--line); }
+.ctx-foot-actions { display: flex; align-items: center; gap: var(--space-8); }
+.ctx-foot-actions > button { height: 34px; }
+.ctx-foot-main { flex: 1; justify-content: center; }
+.ctx-foot-main .icon { font-size: 14px; }
+.ctx-foot-count { font: 12px var(--mono); opacity: .75; }
+.ctx-foot .more-wrap { margin-left: 0; }
+.ctx-foot .more-menu { top: auto; bottom: calc(100% + 4px); }
+.ctx-row:disabled { opacity: .5; cursor: default; }
+.ctx-commit { display: flex; flex-direction: column; gap: var(--space-6); }
+.ctx-commit-label { font: var(--label); color: var(--dim); }
+.ctx-commit textarea { width: 100%; min-height: 64px; max-height: 160px; resize: vertical; font: var(--regular) 13px/var(--leading-text) var(--text); }
+.ctx-commit-actions { display: flex; justify-content: flex-end; gap: var(--space-6); }
+.ctx-commit-actions button { height: 30px; padding: 0 var(--space-12); }
+/* A command's output, or the tests': mono on the ground, in full on a click. */
+.ctx-output { max-height: 260px; margin: 0 0 var(--space-10); padding: var(--space-12) var(--space-14); overflow: auto; border-radius: var(--radius-switch); background: var(--ground); color: var(--secondary); font: 12px/var(--leading-long) var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.flow-tests summary { list-style: none; cursor: pointer; }
+.flow-tests summary::-webkit-details-marker { display: none; }
+.flow-tests[open] summary { border-bottom: 0; }
+.flow-tests[open] .flow-fold { rotate: 0deg; }
+.ds-context-grid { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: flex-start; }
+.ds-context-grid figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.ds-context-grid figcaption { font: var(--label); color: var(--dim); }
+
+
+/* What the agent ran: a line each, mono for a command, red with its code when it failed, its output under it. */
+.cmd-list { display: flex; flex-direction: column; margin-top: var(--space-6); }
+.cmd-line { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-12); width: 100%; height: auto; min-height: 40px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--quoted); font: var(--regular) 14px var(--text); text-align: left; }
+.cmd-line[aria-expanded="true"] { border-bottom: 0; }
+.cmd-what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd-what code { font: 12px var(--mono); letter-spacing: 0; }
+.cmd-code, .cmd-line time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.cmd-line.failed :is(.cmd-what, .cmd-code) { color: var(--bad-text); }
+@media (hover: hover) and (pointer: fine) { .cmd-line:hover { background: none; color: var(--ink); } }
+.cmd-line:active { opacity: 1; }
+.cmd-line:focus-visible { outline-offset: -2px; }
+@media (max-width: 899px) { .cmd-line { min-height: 46px; } }
+.ctx-frame { position: relative; }
+
+.pick-pin-at { position: absolute; z-index: 3; }
+.pick-pin { width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; min-height: 0; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--sans); background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--on-accent), 0 2px 6px rgba(var(--shade-rgb), .3); }
+.pick-pin.on { outline: 2px solid var(--ink); }
+.pick-field { position: absolute; top: 18px; left: -11px; display: grid; gap: var(--space-4); width: min(260px, 70vw); padding: var(--space-6); border-radius: var(--radius-card); background: var(--surface, var(--ground)); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong), 0 8px 24px rgba(var(--shade-rgb), .25); }
+.pick-sel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--secondary); font: 11px var(--mono); }
+.pick-field textarea { width: 100%; resize: vertical; font: 13px var(--sans); }
+.pick-field-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
+.pick-tray { flex: none; display: flex; align-items: center; gap: var(--space-6); padding: var(--space-6) 0 0; }
+.pick-hint { flex: 1; min-width: 0; color: var(--secondary); font-size: 12px; }
+@media (max-width: 640px) {
+  .pick-field { position: fixed; left: var(--space-6); right: var(--space-6); top: auto; bottom: 64px; width: auto; }
+}
+
+/* A narrow bar keeps the title readable: the front says its state by its dot alone (its words in its title), and the lead
+   action drops to its icon-less short padding; what does not fit is already in ⋯ (barRoom, Detail.tsx). */
+@container task-bar (max-width: 720px) {
+  .task-bar .actions .pages-toggle { width: 38px; padding: 0 var(--space-16) 0 var(--space-10); background-position: right 7px center; }
+  .task-bar .actions .pages-toggle .pages-label { display: none; }
+  .task-bar .actions button.lead { padding: 0 var(--space-10); }
+}

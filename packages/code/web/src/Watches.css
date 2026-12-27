@@ -1,0 +1,74 @@
+/* The watches (Watches.tsx, #1638, #2027): « Notify me », in the task's panel or floating under a bell lit in the accent while
+   a watch of its target is active: its watches on hairlines, « On an event » or « At a date » (#1740), lines to tick, the
+   channels' switches (Lines.css), the button held at its foot. Settings › Watches, the same rows grouped reminders to come,
+   active then fired; a reminder's row has a clock in place of the dot. A phone opens the floating one as a sheet at the bottom. */
+.watch-wrap { position: relative; display: inline-flex; flex: none; }
+.watch-toggle { position: relative; width: var(--control); padding: 0; justify-content: center; }
+.watch-toggle[data-on] { color: var(--accent-text); background: var(--accent-tint); }
+.watch-count {
+  position: absolute; top: 2px; right: 2px; min-width: 14px; height: 14px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--on-accent); font: 600 11px/14px var(--text); text-align: center; font-variant-numeric: tabular-nums;
+}
+.watch-pop {
+  position: absolute; z-index: 40; top: calc(100% + var(--space-6)); right: 0; width: 320px; max-height: min(70vh, 560px); overflow-y: auto;
+  border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--float); animation: float-in var(--motion-pop) var(--ease-out);
+}
+.watch-panel { display: flex; flex-direction: column; min-height: 100%; box-sizing: border-box; padding: var(--space-16) var(--space-16) 0; }
+.ctx-body.watch { padding: 0; }
+.ctx-body.watch .watch-panel { padding: 22px var(--space-20) 0; }
+.watch-head h3 { margin: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: -.015em; color: var(--ink); }
+.watch-head p { margin: var(--space-4) 0 var(--space-14); overflow: hidden; font-size: 13px; line-height: var(--leading-text); color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
+.watch-panel > .seg { align-self: flex-start; margin: 0 0 var(--space-8) -10px; }
+.watch-panel .watch-list { margin-bottom: var(--space-16); }
+.watch-panel section { margin-top: 18px; }
+.watch-panel .ln-head { min-height: 44px; }
+.watch-panel section .ln-kv { color: var(--quoted); }
+.watch-tick { min-height: 40px; color: var(--quoted); }
+.watch-tick.on > :first-child { color: var(--ink); font-weight: 500; }
+.watch-tick .ln-value { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.watch-tick .ln-value > .icon { font-size: 16px; color: var(--accent-text); }
+@media (hover: hover) and (pointer: fine) { button.watch-tick:hover { color: var(--ink); } }
+.watch-foot { position: sticky; bottom: 0; margin: auto calc(-1 * var(--space-20)) 0; padding: var(--space-14) var(--space-20); border-top: 1px solid var(--line); background: var(--ctx-ground, var(--pane)); }
+.watch-panel .watch-input { width: 100%; box-sizing: border-box; margin-top: var(--space-10); }
+.watch-panel .watch-foot { margin-top: auto; }
+.watch-foot button { width: 100%; height: 34px; justify-content: center; }
+.watch-pop .watch-foot { margin-left: calc(-1 * var(--space-16)); margin-right: calc(-1 * var(--space-16)); background: var(--surface); }
+.watch-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.watch-row { display: flex; align-items: flex-start; gap: var(--space-10); padding: var(--space-10) 0; border-bottom: 1px solid var(--line); }
+.watch-dot { flex: none; width: var(--dot); height: var(--dot); margin-top: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.watch-row[data-state="fired"] .watch-dot { background: var(--good); box-shadow: 0 0 0 3px var(--good-tint); }
+.watch-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.watch-what b { font: 500 14px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.watch-what small { font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); }
+.watch-row[data-state="fired"] .watch-what small:first-of-type { color: var(--good-text); }
+.watch-instruction { color: var(--dim) !important; font-style: italic; }
+.watch-project { display: inline-block; margin-right: var(--space-6); padding: 0 var(--space-6); border-radius: var(--radius-tag); background: var(--surface-alt); color: var(--secondary); font: 500 11px/18px var(--text); }
+.watch-remove { flex: none; width: 26px; height: 26px; padding: 0; justify-content: center; color: var(--dim); }
+.watch-events { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.watch-events button {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 var(--space-10); border: 0; border-radius: var(--radius-pill);
+  background: var(--quiet); box-shadow: inset 0 0 0 1px var(--line); color: var(--secondary); font: 500 12px var(--text); cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .watch-events button:hover { background: var(--hover); color: var(--ink); } }
+.watch-events button.on { background: var(--accent-tint); box-shadow: var(--ring-picked); color: var(--accent-text); }
+.watch-events button:focus-visible { outline: var(--focus-outline); outline-offset: 1px; }
+.watches-settings { display: flex; flex-direction: column; gap: var(--space-20); max-width: 720px; }
+.watch-note { margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); }
+.watch-group { display: flex; flex-direction: column; gap: var(--space-8); }
+.watch-group h3 { margin: 0; font: var(--label); color: var(--dim); }
+.watch-group-count { margin-left: var(--space-4); color: var(--secondary); }
+.watch-none { margin: 0; padding: var(--space-16); border: 1px dashed var(--line-strong); border-radius: var(--radius); text-align: center; font: var(--regular) 13px var(--meta); color: var(--dim); }
+.watch-clock { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--accent-text); }
+.watch-row[data-state="fired"] .watch-clock { color: var(--good-text); }
+.watch-input {
+  height: 32px; padding: 0 var(--space-10); border: 0; border-radius: var(--radius); background: var(--pane); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink); font: var(--regular) 13px var(--text); color-scheme: light dark;
+}
+.watch-input::placeholder { color: var(--dim); }
+.watch-input:focus-visible { outline: var(--focus-outline); outline-offset: 1px; }
+@media (max-width: 899px) {
+  .watch-pop { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 80vh; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .watch-events button, .watch-input { height: var(--control-touch); }
+  .watch-tick { min-height: 46px; }
+  .watch-input { font-size: 16px; }
+}

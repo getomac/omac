@@ -1,0 +1,34 @@
+> world PROJECT_AUTOPILOT=1
+> begin 5
+> rows
+> begin 6 off
+> rows
+> begin 7 on
+> rows
+#7 working stopped=0
+> merges
+#7 merge=auto
+> stop
+Loop stopped: nothing new starts, agents in flight keep running
+> clear
+Loop cleared
+> start 1 --parallel 1
+Loop started on #1 (up to 1 at once, merge: you)
+> merges
+#1 merge=0
+> stop
+Loop stopped: nothing new starts, agents in flight keep running
+> clear
+Loop cleared
+> start 1 --parallel 1 --merge
+Loop started on #1 (up to 1 at once, merge: when green)
+> merges
+#1 merge=1
+> stop
+Loop stopped: nothing new starts, agents in flight keep running
+> clear
+Loop cleared
+> start 1 --parallel 1 --autopilot
+Loop started on #1 (up to 1 at once, merge: autopilot)
+> merges
+#1 merge=auto

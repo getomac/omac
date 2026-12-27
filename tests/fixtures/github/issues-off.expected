@@ -1,0 +1,5 @@
+--- prints
+{"on":false,"me":"","items":[]}
+exit: 0
+--- gh
+gh api repos/acme/shop --jq [token another]

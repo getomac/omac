@@ -1,0 +1,22 @@
+# A pass reads a project's facts again only when they may have moved (#1711): git status at every pass, the rest when
+# .git, a checkout's status or its report changed.
+worktree 1-fix
+observe
+observe
+gitcalls
+observe
+gitcalls
+run git -C WORK/1-fix -c user.name=T -c user.email=t@example.invalid commit -q --allow-empty -m next
+observe
+gitcalls
+run touch WORK/1-fix/new.txt
+observe
+gitcalls
+file proof/HOME-.omac-worktrees-proj-1-fix/report.json {"status": "done", "summary": "fixed"}
+observe
+gitcalls
+# Never two readings at once: one already running, the next reads nothing.
+hold observe.lock
+run state_tasks
+gitcalls
+release observe.lock

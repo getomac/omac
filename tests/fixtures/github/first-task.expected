@@ -1,0 +1,4 @@
+--- prints
+<issue id="1" repo="acme-shop" labels="">Translate {language} and {issues}</issue>
+exit: 0
+--- gh

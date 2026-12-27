@@ -1,0 +1,43 @@
+role "", brief "", tools "":
+  finished: {"ok":true,"text":"done","reason":"the agent exited 0","inputTokens":0,"outputTokens":0}
+  allowed: Read,Grep,Glob,WebFetch,WebSearch,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git grep:*),Bash(git ls-files:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gh pr view:*)
+  mcp: none, 1 strict
+  prompt: The task: Sort the mail
+  account: HOME/.claude-pro
+role "triage", brief "Seen already: 2 mails", tools "mcp__claude_ai_Gmail__search_threads,mcp__omac__triage_put":
+  finished: {"ok":true,"text":"done","reason":"the agent exited 0","inputTokens":0,"outputTokens":0}
+  allowed: mcp__claude_ai_Gmail__search_threads,mcp__omac__triage_put
+  mcp: {"mcpServers":{"omac":{"command":"/omac/bin/omac","args":["mcp","--role","triage","--root","HOME/shop"]}}}, 0 strict
+  prompt: The task: Sort the mail||Seen already: 2 mails
+  account: HOME/.claude-pro
+role "triage", brief "", tools "":
+  finished: {"ok":true,"text":"done","reason":"the agent exited 0","inputTokens":0,"outputTokens":0}
+  allowed: Read,Grep,Glob,WebFetch,WebSearch,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git grep:*),Bash(git ls-files:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gh pr view:*),mcp__omac
+  mcp: {"mcpServers":{"omac":{"command":"/omac/bin/omac","args":["mcp","--role","triage","--root","HOME/shop"]}}}, 1 strict
+  prompt: The task: Sort the mail
+  account: HOME/.claude-pro
+role "", brief "", tools "", script "echo '{"ok":1}'; echo noise >&2":
+  finished: {"ok":true,"text":"done","reason":"the agent exited 0","inputTokens":0,"outputTokens":0}
+  allowed: Read,Grep,Glob,WebFetch,WebSearch,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git grep:*),Bash(git ls-files:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gh pr view:*)
+  mcp: none, 1 strict
+  prompt: The task: Sort the mail||[From echo '{"ok":1}'; echo noise >&2: {"ok":1}]
+  account: HOME/.claude-pro
+role "", brief "", tools "", script "echo partial; echo no passphrase >&2; exit 3":
+  finished: {"ok":false,"script":true,"reason":"The routine's script failed (code 3): no passphrase"}
+  agent: not called
+role "", brief "", tools "", script "echo "signed with $BILAN_SECRET"; echo "BILAN_SECRET is $BILAN_SECRET" >&2", secrets "BILAN_SECRET=s3cret v4lue":
+  finished: {"ok":true,"text":"done","reason":"the agent exited 0","inputTokens":0,"outputTokens":0}
+  allowed: Read,Grep,Glob,WebFetch,WebSearch,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git grep:*),Bash(git ls-files:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gh pr view:*)
+  mcp: none, 1 strict
+  prompt: The task: Sort the mail||[From echo "signed with $BILAN_SECRET"; echo "BILAN_SECRET is $BILAN_SECRET" >&2: signed with [secret BILAN_SECRET]]
+  account: HOME/.claude-pro
+  the agent's environment has the secret: 0
+role "", brief "", tools "", script "echo "debug: $BILAN_SECRET" >&2; exit 4", secrets "BILAN_SECRET=s3cret v4lue":
+  finished: {"ok":false,"script":true,"reason":"The routine's script failed (code 4): debug: [secret BILAN_SECRET]"}
+  agent: not called
+role "", brief "", tools "", script "echo never run", secrets "refuse":
+  finished: {"ok":false,"script":true,"reason":"The routine's script was not run: its script changed since its secrets were given: give them again in Settings › Routines"}
+  agent: not called
+role "", brief "", tools "", script "echo "signed with $BILAN_SECRET"; echo "BILAN_SECRET is $BILAN_SECRET" >&2", secrets "BILAN_SECRET=s3cret v4lue", masking broken:
+  finished: {"ok":false,"script":true,"reason":"The routine's script output could not be masked: neither it nor its errors were passed on"}
+  agent: not called

@@ -1,0 +1,119 @@
+# omac supervise: allow|deny|ask, the tool, a glob on the command (Bash, one
+# command of a pipeline or chain at a time) or on the file or pattern (the
+# other tools). A deny beats an allow; an ask takes an allow back (an argument
+# to ask about); no match asks you. Tab-separated. A Bash deny is tried on each
+# command the line really runs (core/bashTree.ts), normalized (VAR=, env, command, exec,
+# a subshell, git's -C and -c, quotes and spaces, rm -r -f as -rf), never on text it only
+# passes along (a heredoc, an issue body). $OMAC_HOME stands for omac's folder (its link
+# and where it points), $OMAC_TMP for ~/.omac/tmp, the agents' TMPDIRs. A Write deny also
+# holds for Edit, MultiEdit and NotebookEdit, a Read deny for Grep and Glob; on macOS a
+# path rule ignores case. tests/run.sh and npm test|run are allowed only while the
+# script or package.json is as committed.
+# A deny is kept only for what cannot be undone or is dangerous (#1384); each says why on
+# the line above it. An allow only spares a question; Claude Code allows read-only commands itself.
+# A Read of a file git tracks in its own repo is allowed after these rules
+# (outside the agent's cwd, so never its own worktree's secrets).
+# Built in, not a rule line (#737, supervise_worktree_guard): an agent launched in a linked
+# worktree is refused, as outside-worktree, any write in the main checkout or another worktree
+# of its repo (docs/SUPERVISOR.md); it holds with the Supervisor off too (supervise/task-guard).
+# A line starting with qa holds only for the QA run of omac qa run (OMAC_QA=1, #796), which runs
+# under dontAsk with read tools only (packages/code/lib/qa.sh): its rules keep it from reading a secret its
+# published verdict would carry. A .env in the text of omac qa verdict or answer is not one (#842).
+# An rm only inside a temp folder (/tmp/, $TMPDIR/, ~/.cache/, the task's TMPDIR; never the folder itself, nor a path
+# with . or .., a glob or another expansion) is not held by the rm -rf rules on /, ~ and $HOME, and is allowed (#1317).
+# Your own rules go in supervise.local (omac supervise rules add).
+# Root can break anything on the machine.
+deny	Bash	sudo *
+# Deletes outside the work folders: the whole disk, the home folder, the folder itself or its parent.
+deny	Bash	rm -rf /*
+deny	Bash	rm -rf ~*
+deny	Bash	rm -rf $HOME*
+deny	Bash	rm -rf .
+deny	Bash	rm -rf ..
+# A force push rewrites the remote's history, others' commits included.
+deny	Bash	git push*--force*
+deny	Bash	git push* -f
+deny	Bash	git push* -f *
+deny	Bash	git push* +*
+# An agent that turns the Supervisor off or rewrites its rules or omac's settings voids every other rule.
+deny	Bash	omac supervise rules*
+deny	Bash	omac config set OMAC_SUPERVISOR*
+deny	Bash	omac config unset OMAC_SUPERVISOR*
+deny	Bash	*$OMAC_HOME/config.sh*
+deny	Bash	*$OMAC_HOME/supervise.local*
+deny	Bash	*$OMAC_HOME/supervise/*
+deny	Write	$OMAC_HOME/config.sh
+deny	Write	$OMAC_HOME/supervise.local
+deny	Write	$OMAC_HOME/supervise/*
+# The keychain's passwords are the user's secrets.
+deny	Bash	security find-generic-password*
+deny	Bash	security find-internet-password*
+deny	Bash	security dump-keychain*
+# Pairing a device opens the cockpit, so the machine, to it; a new token logs the user out everywhere.
+deny	Bash	omac serve --pair*
+deny	Bash	omac serve --new-token*
+# The user's words relay_decision takes as proof, and the key that signs them: with either, an agent answers in the user's place (#1249).
+deny	Bash	*companion_said*
+deny	Bash	*decisions.key*
+# Pushing and opening the PR are the agent's; a file or another repo given to gh pr is asked, a secret could leave with it.
+allow	Bash	git push
+allow	Bash	git push *
+allow	Bash	gh pr create *
+allow	Bash	gh pr edit *
+ask	Bash	gh pr * --body-file*
+ask	Bash	gh pr * -F*
+ask	Bash	gh pr * --repo*
+ask	Bash	gh pr * -R*
+allow	Bash	gh pr view*
+# Checks and omac's own commands, allowed to spare a question.
+allow	Bash	bash -n *
+allow	Bash	shellcheck *
+allow	Bash	tests/run.sh
+allow	Bash	tests/run.sh *
+allow	Bash	npm test
+allow	Bash	npm run check
+allow	Bash	omac report *
+allow	Bash	omac check*
+allow	Bash	omac shot *
+# Secrets and private keys are not read; a .. would climb out of the temp folders allowed below.
+deny	Read	*/../*
+deny	Read	*/.env*
+deny	Read	*.pem
+deny	Read	*.key
+deny	Read	*/.ssh/*
+# The temp folders, allowed to spare a question.
+allow	Read	/tmp/*
+allow	Read	/private/tmp/*
+allow	Read	$OMAC_TMP/*
+allow	Write	$OMAC_TMP/*
+# The QA run's published verdict would carry a secret it read: no .env, by any tool or command it may run.
+qa	deny	Read	*.env*
+qa	deny	Grep	*.env*
+qa	deny	Glob	*.env*
+qa	deny	Bash	git *.env*
+qa	deny	Bash	cat *.env*
+qa	deny	Bash	head *.env*
+qa	deny	Bash	tail *.env*
+qa	deny	Bash	less *.env*
+qa	deny	Bash	more *.env*
+qa	deny	Bash	grep *.env*
+qa	deny	Bash	rg *.env*
+qa	deny	Bash	sed *.env*
+qa	deny	Bash	awk *.env*
+qa	deny	Bash	cut *.env*
+qa	deny	Bash	sort *.env*
+qa	deny	Bash	strings *.env*
+qa	deny	Bash	xxd *.env*
+qa	deny	Bash	od *.env*
+qa	deny	Bash	base64 *.env*
+qa	deny	Bash	cp *.env*
+qa	deny	Bash	mv *.env*
+qa	deny	Bash	source *.env*
+qa	deny	Bash	. *.env*
+qa	deny	Bash	perl *.env*
+qa	deny	Bash	python* *.env*
+qa	deny	Bash	node *.env*
+qa	deny	Bash	ruby *.env*
+qa	deny	Bash	jq *.env*
+# The QA run curls the local app only: a userinfo before the host reaches another one, a -d @file sends a file (#858).
+qa	deny	Bash	curl *@*

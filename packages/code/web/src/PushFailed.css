@@ -1,0 +1,9 @@
+/* PushFailed (PushFailed.tsx): why the last push did not go through, over what pushes again. */
+.push-failed { display: flex; flex: none; align-items: flex-start; gap: var(--space-8); color: var(--bad-text); }
+.push-failed .icon { flex: none; margin-top: var(--space-2); font-size: 16px; }
+.push-failed p { flex: 1; min-width: 0; max-height: 9em; margin: 0; overflow-y: auto; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.push-failed b { font-weight: 600; color: var(--bad-text); }
+.chat-dock > .push-failed { width: calc(100% - 2 * var(--chat-edge)); max-width: var(--chat-width); margin: 0 auto; padding: var(--space-10) 0; border-top: 1px solid var(--line); }
+@media (max-width: 899px) {
+  .chat-dock > .push-failed { width: calc(100% - 2 * var(--space-16)); max-width: none; }
+}

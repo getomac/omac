@@ -1,0 +1,38 @@
+== template
+rc 0: copied shop to shop_7 (template)
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop'
+  psql: SELECT pg_database_size('shop')
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: CREATE DATABASE "shop_7" TEMPLATE "shop" OWNER "postgres"
+  databases: postgres shop shop_7 
+== the source has open connections: a dump
+rc 0: copied shop to shop_7 (dump: the source had open connections)
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop'
+  psql: SELECT pg_database_size('shop')
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: CREATE DATABASE "shop_7" TEMPLATE "shop" OWNER "postgres"
+  psql: CREATE DATABASE "shop_7" OWNER "postgres"
+  pg_dump: -U postgres shop
+  psql: restored into shop_7: the rows of shop
+  databases: postgres shop shop_7 
+== over DB_CLONE_MAX_MB: empty, for the seed
+rc 4: created shop_7 empty: shop is 300 MB, over 200 MB
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop'
+  psql: SELECT pg_database_size('shop')
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: CREATE DATABASE "shop_7" OWNER "postgres"
+  databases: postgres shop shop_7 
+== no source database: empty, for the seed
+rc 4: created shop_7 empty: the main checkout has no database shop
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop'
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  psql: CREATE DATABASE "shop_7" OWNER "postgres"
+  databases: postgres shop_7 
+== already copied
+rc 3
+  psql: SELECT 1 FROM pg_database WHERE datname = 'shop_7'
+  databases: postgres shop shop_7 

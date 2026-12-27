@@ -1,0 +1,16 @@
+/* Contract (Contract.tsx): the acceptance contract in the chat and its checks in the QA view. */
+.contract-rows { list-style: none; margin: var(--space-10) 0 0; padding: 0 var(--space-14); }
+.contract-rows li { display: flex; align-items: flex-start; gap: var(--space-10); padding: var(--space-8) 0; border-top: 1px solid var(--line); min-width: 0; }
+.contract-rows li > div { min-width: 0; }
+.contract-rows b { display: block; font: 500 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.contract-rows p { margin: var(--space-2) 0 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); overflow-wrap: anywhere; }
+.contract-id { flex: none; min-width: 26px; margin-top: 1px; padding: 1px var(--space-6); border-radius: var(--radius-tag); background: var(--hover); font: 500 11px/16px var(--mono); color: var(--secondary); text-align: center; }
+.contract-rows li.wrong .contract-id { background: var(--bad-tint); color: var(--bad-text); }
+.contract-rows li.added .contract-id { background: var(--accent-tint); color: var(--accent-text); }
+.contract-rows p.contract-why { color: var(--bad-text); }
+.contract-tag { margin-left: var(--space-6); font: 500 11px var(--meta); color: var(--accent-text); }
+.contract-foot { display: flex; gap: var(--space-8); padding: var(--space-10) var(--space-14) var(--space-12); border-top: 1px solid var(--line); font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); }
+.contract-foot span { flex: none; font-family: var(--mono); color: var(--dim); }
+.contract-rows.flat { margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.contract-rows.flat .qa-mark { margin-top: 1px; }
+.contract-frozen { margin-left: auto; font: var(--regular) 12px var(--meta); color: var(--dim); }

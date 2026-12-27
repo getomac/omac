@@ -1,0 +1,13 @@
+> start 1 2 --parallel 1
+Loop started on #1 #2 (up to 1 at once, merge: you)
+> tick
+  start #1
+= Loop proj
+= #1 first: working
+= #2 second: queued
+> clear
+The loop is still live: stop it first, or wait for it to finish
+> tick
+= Loop proj
+= #1 first: working
+= #2 second: queued

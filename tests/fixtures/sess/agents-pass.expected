@@ -1,0 +1,36 @@
+== a pass
+working	work	<home>/p/work	claude		work
+idle	rest	<home>/p/rest	claude		rest
+done	finished	<home>/p/finished	claude		finished
+working	bg	<home>/p/bg	claude		bg
+done	waited	<home>/p/waited	claude		waited
+blocked	expired	<home>/p/expired	claude	signin	expired
+working	busy	<home>/p/busy	claude		busy
+bg=working busy=working expired=idle finished=done front=idle rest=idle shell=idle waited=done work=working 
+== again, nothing changed
+working	work	<home>/p/work	claude		work
+idle	rest	<home>/p/rest	claude		rest
+done	finished	<home>/p/finished	claude		finished
+working	bg	<home>/p/bg	claude		bg
+done	waited	<home>/p/waited	claude		waited
+blocked	expired	<home>/p/expired	claude	signin	expired
+working	busy	<home>/p/busy	claude		busy
+== a background command in the transcript of an agent that was done
+working	work	<home>/p/work	claude		work
+idle	rest	<home>/p/rest	claude		rest
+working	finished	<home>/p/finished	claude		finished
+working	bg	<home>/p/bg	claude		bg
+done	waited	<home>/p/waited	claude		waited
+blocked	expired	<home>/p/expired	claude	signin	expired
+working	busy	<home>/p/busy	claude		busy
+bg=working busy=working expired=idle finished=working front=idle rest=idle shell=idle waited=done work=working 
+== a session gone between the list and its screen
+working	work	<home>/p/work	claude		work
+idle	rest	<home>/p/rest	claude		rest
+working	finished	<home>/p/finished	claude		finished
+working	bg	<home>/p/bg	claude		bg
+done	waited	<home>/p/waited	claude		waited
+blocked	expired	<home>/p/expired	claude	signin	expired
+working	busy	<home>/p/busy	claude		busy
+== the commands of a pass, 3 agents then 12
+grows with the agents: no

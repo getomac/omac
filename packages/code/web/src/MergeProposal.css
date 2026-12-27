@@ -1,0 +1,84 @@
+/* The card of a PR to merge (#1734, MergeProposal.tsx), inside its decision card: the GitHub mark, the PR's number and the
+   project on one line, the review, the tests as green or red boxes, the captures, what follows the merge, then
+   its outcome. Colours are the theme's states (--good, --bad, --warn and their tints); on a phone the head wraps. */
+.merge-prop { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.merge-prop-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6) var(--space-10); min-width: 0; }
+.merge-prop-number { display: inline-flex; align-items: baseline; gap: var(--space-2); font: 600 14px var(--mono); color: var(--accent-text); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { a.merge-prop-number:hover, a.merge-prop-issue:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.merge-prop-project { display: inline-flex; align-items: center; gap: var(--space-6); min-width: 0; font: 600 13px var(--text); color: var(--ink); }
+.merge-prop-repo { font: 500 13px var(--mono); color: var(--secondary); }
+.merge-prop-issue { margin-left: auto; font: 500 13px var(--mono); color: var(--secondary); text-decoration: none; }
+.merge-prop-moved {
+  display: flex; align-items: flex-start; gap: var(--space-6); margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius);
+  background: var(--warn-tint); font: 600 13px/var(--leading-text) var(--text); color: var(--warn-text);
+}
+.merge-prop-section { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.merge-prop-section h4 {
+  display: flex; align-items: center; gap: var(--space-8); margin: 0;
+  font: 500 13px var(--text); text-transform: none; letter-spacing: 0; color: var(--dim);
+}
+.merge-prop-head-sha { padding: 0 var(--space-4); border-radius: var(--radius-tag); background: var(--surface-alt); font: 500 11px var(--mono); color: var(--secondary); }
+.merge-prop-review {
+  max-height: 260px; overflow: auto; padding: var(--space-8) var(--space-12); border-radius: var(--radius); background: var(--surface-alt);
+  font: var(--regular) 13px/var(--leading-long) var(--text); color: var(--ink);
+}
+.merge-prop-review > :first-child { margin-top: 0; }
+.merge-prop-review > :last-child { margin-bottom: 0; }
+.merge-prop-count { padding: 0 var(--space-6); border-radius: var(--radius-tag); font: 600 11px/18px var(--mono); }
+.merge-prop-count.good { background: var(--good-tint); color: var(--good-text); }
+.merge-prop-count.bad { background: var(--bad-tint); color: var(--bad-text); }
+.merge-prop-tests { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.merge-prop-tests li { display: grid; grid-template-columns: 20px minmax(0, auto) minmax(0, 1fr); align-items: center; gap: var(--space-8); min-width: 0; font: 500 13px var(--text); color: var(--ink); }
+.merge-prop-box { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius); }
+.merge-prop-box svg { width: 13px; height: 13px; }
+.merge-prop-tests li.good .merge-prop-box { background: var(--good-tint); color: var(--good-text); }
+.merge-prop-tests li.bad .merge-prop-box { background: var(--bad-tint); color: var(--bad-text); }
+.merge-prop-test-name { font-family: var(--mono); overflow-wrap: anywhere; }
+.merge-prop-test-detail { min-width: 0; color: var(--secondary); font-size: 12px; overflow-wrap: anywhere; }
+.merge-prop-test-text { margin: 0; white-space: pre-wrap; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); }
+.merge-prop-tree, .merge-prop-after {
+  display: flex; align-items: center; gap: var(--space-6); margin: 0; font: var(--regular) 12px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere;
+}
+.merge-prop-tree svg, .merge-prop-after svg, .merge-prop-captures svg, .merge-prop-moved svg, .merge-prop-outcome svg { flex: none; width: 14px; height: 14px; }
+.merge-prop-captures { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.merge-prop-captures a, .merge-prop-captures span {
+  display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-8); border-radius: var(--radius-tag);
+  background: var(--surface-alt); font: 500 12px var(--text); color: var(--ink); text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) { .merge-prop-captures a:hover { color: var(--accent-text); } }
+.merge-prop-after { padding-top: var(--space-8); border-top: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+.merge-prop-outcome {
+  display: flex; align-items: center; gap: var(--space-8); margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius);
+  font: 600 13px/var(--leading-text) var(--text);
+}
+.merge-prop-outcome.running { background: var(--accent-tint); color: var(--accent-text); }
+.merge-prop-outcome.good { background: var(--good-tint); color: var(--good-text); }
+.merge-prop-outcome.bad { background: var(--bad-tint); color: var(--bad-text); }
+.merge-prop-outcome.back { flex-direction: column; align-items: stretch; gap: var(--space-4); background: var(--surface-alt); color: var(--secondary); }
+.merge-prop-outcome.back p { margin: 0; font-weight: var(--regular); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.merge-prop-spinner { flex: none; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: merge-prop-spin .8s linear infinite; }
+@keyframes merge-prop-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .merge-prop-spinner { animation: none; } }
+@container (max-width: 520px) {
+  .merge-prop-issue { margin-left: 0; }
+  .merge-prop-tests li { grid-template-columns: 20px minmax(0, 1fr); }
+  .merge-prop-test-detail { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .merge-prop-issue { margin-left: 0; }
+  .merge-prop-tests li { grid-template-columns: 20px minmax(0, 1fr); }
+  .merge-prop-test-detail { grid-column: 2; }
+}
+/* In a chat (compact): the tests, the tree and what follows, one line each; the rest behind Details, in To do. */
+.merge-prop-compact { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.merge-prop-line { display: flex; align-items: flex-start; gap: var(--space-6); margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.merge-prop-line svg { flex: none; width: 14px; height: 14px; margin-top: 2px; }
+.merge-prop-line b { font: 600 12px var(--mono); }
+.merge-prop-line.good svg, .merge-prop-line.good b { color: var(--good-text); }
+.merge-prop-line.bad svg, .merge-prop-line.bad b { color: var(--bad-text); }
+.merge-prop-diff { width: fit-content; font: 600 13px var(--text); color: var(--accent-text); text-decoration: none; }
+/* In large, the captures themselves. */
+.merge-prop-captures.seen { gap: var(--space-14); }
+.merge-prop-captures li.seen a { display: grid; gap: var(--space-6); padding: 0; background: none; box-shadow: none; }
+.merge-prop-captures li.seen img { display: block; max-width: 220px; max-height: 160px; border-radius: var(--radius-tile); box-shadow: 0 0 0 1px var(--line-strong); }
+.merge-prop-captures li.seen small { max-width: 220px; overflow: hidden; font-size: 13px; color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }

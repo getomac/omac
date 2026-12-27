@@ -1,0 +1,38 @@
+== night-tests start: run in the background, its code once it ends; a night started is refused
+rc 0 {"ok":true,"result":{}}
+125
+copy of ~/repo
+night-tests: could not make the copy of main
+rc 2 {"ok":false,"error":"the night of 2026-12-01 already started"}
+== night-tests: an action, a checkout, a date it does not know
+rc 2 {"ok":false,"error":"start or report: stop"}
+rc 2 {"ok":false,"error":"no checkout at ~/none"}
+rc 2 {"ok":false,"error":"not a date: tonight"}
+== night-tests start: the state cannot hold the night
+rc 1 {"ok":false,"error":"the night's suite could not start"}
+== night-tests report: a new issue at the head of the loop, ahead of the queued ones; the same issue rewritten while open
+rc 0 {"ok":true,"result":{"number":42,"created":true}}
+gh issue create --title Repair the tests of 01/12 --body-file BODY
+gh repo view --json nameWithOwner --jq .nameWithOwner
+42	queued	2	1
+5	queued	2	1
+6	queued	2	1
+rc 0 {"ok":true,"result":{"number":42,"created":false}}
+gh issue view 42 --json state --jq .state
+gh issue edit 42 --title Repair the tests of 02/12 --body-file ~/body.md
+gh repo view --json nameWithOwner --jq .nameWithOwner
+42	queued
+5	queued
+6	queued
+== night-tests report: the issue closed meanwhile, a new one; GitHub refusing
+rc 0 {"ok":true,"result":{"number":42,"created":true}}
+gh issue view 42 --json state --jq .state
+gh issue create --title Repair the tests of 03/12 --body-file BODY
+gh repo view --json nameWithOwner --jq .nameWithOwner
+rc 1 {"ok":false,"error":"GitHub refused the edit of #42"}
+rc 1 {"ok":false,"error":"GitHub did not create the issue: HTTP 403"}
+rc 2 {"ok":false,"error":"report: a title and a body file"}
+rc 2 {"ok":false,"error":"not an issue number: x1"}
+== night-tests report: run from omac's install clone, the issue goes on the loop of the declared project of its repository
+rc 0 {"ok":true,"result":{"number":42,"created":true}}
+~/repo	42

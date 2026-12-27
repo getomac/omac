@@ -1,0 +1,23 @@
+{
+  "name": "@omac/example-bot",
+  "private": true,
+  "type": "module",
+  "description": "A bot on OMAC's bricks base, agents, conversation and cockpit, without the code brick: an agent and its conversation, a routine and the cockpit",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@omac/agents": "*",
+    "@omac/base": "*",
+    "@omac/cockpit": "*",
+    "@omac/conversation": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

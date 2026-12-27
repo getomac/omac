@@ -1,0 +1,29 @@
+answer: none
+log: 
+== rules add ask
+rc 0
+== allow-like
+Always allowed: pnpm lint *
+rc 0
+omac supervise: pnpm deletes, publishes or runs any code: never allowed in one click (omac supervise rules add allow Bash '…')
+rc 1
+omac supervise: rm deletes, publishes or runs any code: never allowed in one click (omac supervise rules add allow Bash '…')
+rc 1
+Always allowed: git log *
+rc 0
+omac supervise: only a Bash command is allowed this way
+rc 1
+== suggest --apply
+allow	Bash	curl -s *	3
+allow	Bash	make test *	3
+Not added: curl -s * deletes, publishes or runs any code: omac supervise rules add allow Bash '…' if you want it
+Added: allow Bash make test * (3 asks)
+== supervise.local
+ask	Bash	make deploy*
+allow	Bash	pnpm lint *
+allow	Bash	git log *
+allow	Bash	make test *
+== decided
+allow
+allow
+ask

@@ -1,0 +1,24 @@
+/* The card of a skill proposed (#2062, SkillProposal.tsx). */
+.skill-ask { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-14); min-width: 0; margin-top: var(--space-4); }
+.skill-ask-part { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); min-width: 0; }
+.skill-ask-part h4, .skill-ask-edit label > span { margin: 0; font: 600 12px var(--meta); color: var(--secondary); }
+.skill-ask-part p { margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.skill-ask-name { align-self: flex-start; max-width: 100%; padding: var(--space-2) var(--space-8); border-radius: var(--radius); background: var(--surface-alt); font: 500 13px/var(--leading-text) var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.skill-ask-seen { display: flex; flex-direction: column; gap: var(--space-6); width: 100%; margin: 0; padding: 0; list-style: none; font: var(--regular) 13px/var(--leading-text) var(--text); }
+.skill-ask-seen li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-10); }
+.skill-ask-seen time { color: var(--dim); font-variant-numeric: tabular-nums; }
+.skill-ask-seen span { color: var(--ink); overflow-wrap: anywhere; }
+.skill-ask-text { align-self: stretch; box-sizing: border-box; padding: var(--space-10) var(--space-12); border-radius: var(--radius-switch); background: var(--surface-alt); font: var(--regular) 13px/var(--leading-long) var(--text); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.skill-ask-text.folded { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: 0; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.skill-ask-more { align-self: flex-start; height: auto; min-height: 0; padding: var(--space-2) 0; border: 0; background: none; box-shadow: none; font: var(--regular) 13px var(--text); color: var(--accent-text); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .skill-ask-more:hover { background: none; text-decoration: underline; } }
+.skill-ask-where { margin: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--dim); overflow-wrap: anywhere; }
+.skill-ask-done { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0; }
+.skill-ask-done svg { flex: none; width: 16px; height: 16px; margin-top: var(--space-2); color: var(--good-text); }
+.skill-ask-edit label { display: flex; flex-direction: column; gap: var(--space-4); }
+.skill-ask-edit input, .skill-ask-edit textarea { width: 100%; box-sizing: border-box; font: var(--regular) 14px/var(--leading-text) var(--text); resize: vertical; }
+.skill-ask-edit input { font-family: var(--mono); }
+@media (pointer: coarse) {
+  .skill-ask-edit input, .skill-ask-edit textarea { font-size: 16px; }
+  .skill-ask-more { min-height: 32px; }
+}

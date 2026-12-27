@@ -1,0 +1,4 @@
+.test-account-head { display: flex; align-items: center; gap: var(--space-8); }
+.test-account-head h3 { margin: 0; }
+.test-account > .none { padding: var(--space-6) 0 var(--space-12); }
+.test-account .form .none { padding: 0; }

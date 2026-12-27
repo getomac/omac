@@ -1,0 +1,17 @@
+== the first prompt of a session: working, turn 1
+session -> (nothing)
+prompt -> (nothing)
+status file: working sess-1 1 1 hook
+== a tool of the same session: the turn and the session stay, the sequence moves
+working -> (nothing)
+status file: working sess-1 1 2 hook
+== /clear opens another session, its prompt is turn 1 of it
+session -> (nothing)
+prompt -> (nothing)
+status file: working sess-2 1 3 hook
+== a late event of the old session is refused: nothing is written
+stop -> (nothing)
+status file: working sess-2 1 3 hook
+== an event without a session (an older Claude Code) is taken
+working -> (nothing)
+status file: working sess-2 1 4 hook

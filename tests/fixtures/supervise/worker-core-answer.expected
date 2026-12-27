@@ -1,0 +1,3 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}
+log: 
+request: {"task":"/w/shop#1","epoch":1,"event":"PermissionRequest","tool":"Bash","cwd":"WORK/agent-wt","subject":"make lint","facts":{"guard":"","tracked":false,"testsEdited":false,"packageEdited":false,"nocase":false,"home":"OMAC_HOME","homeReal":"OMAC_HOME","tmp":"TMP","qa":false},"seconds":35}

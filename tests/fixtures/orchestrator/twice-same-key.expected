@@ -1,0 +1,11 @@
+== first start, a new conversation
+account chosen for a new conversation
+claude --resume c4bcc5db in project
+sessions: project
+== second start a few seconds later, on the older conversation
+status 0
+sessions: project
+== its agent quit: the next start takes its session back
+account chosen for a new conversation
+claude --resume c4bcc5db in project
+sessions: project

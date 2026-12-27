@@ -1,0 +1,4 @@
+# A task whose worker stopped answering for 10 minutes (#1157): held worker-lost, it waits on you (wait, resume elsewhere from its pushed branch, abandon), whatever its relayed agent last said. Its dev window is the worker's last word on it (down: Launch).
+remote 8-lost mac shop-8 ahead=2 added=10 removed=3 dirty=0 unpushed=1 upstream=1 head=abc123 lease=lost dev=down
+agentfile shop-8 working 100 sess 1 1 hook
+issue 8 Fix the menu

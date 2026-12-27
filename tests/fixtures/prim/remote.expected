@@ -1,0 +1,22 @@
+== pr-open: the PR of a task a worker pushed, opened here from origin's branch and assigned; one open is kept
+rc 0 {"ok":true,"result":{"url":"https://example.invalid/pull/5","opened":true}}
+gh pr create --base main --head 7-fix --assignee @me
+rc 0 {"ok":true,"result":{"url":"https://example.invalid/pull/4","opened":false}}
+rc 0 {"ok":true,"result":{"url":"https://example.invalid/pull/5","opened":true}}
+opened as a draft
+rc 1 {"ok":false,"error":"8-gone is not on origin"}
+rc 2 {"ok":false,"error":"not a task a worker runs: ~/repo"}
+== deliver-record: a remote task's delivery keeps the head origin has, its worktree being on the worker
+rc 0 {"ok":true,"result":{"resend":false,"text":"","refusals":0}}
+head: the pushed branch's
+needs_review Work delivered
+== deliver-record, report-dismiss: a remote task's refusal asks nothing; set aside here, without its checkout (#1182)
+rc 0 {"ok":true,"result":{"resend":false,"text":"","refusals":1}}
+dismissed no question Not delivered: your work list has unfinished steps
+rc 0 {"ok":true,"result":{"dismissed":true}}
+dismissed Not delivered: your work list has unfinished steps no reason
+rc 0 {"ok":true,"result":{"already":true}}
+== feedback-text: a remote task's text composed here from its branch's PR, its worktree being on the worker
+rc 0 {"ok":true,"result":{"text":"[omac] PR #9 conflicts with OPEN. Run git fetch origin then git merge origin/OPEN, resolve the conflicts keeping the intent of both sides, run the tests, and commit the merge. omac pushes it when you stop, so the CI starts at once."}}…
+rc 0 {"ok":true,"result":{"text":"Rebase it…
+rc 2 {"ok":false,"error":"nothing to send: a note is required"}

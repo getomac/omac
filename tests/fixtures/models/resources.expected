@@ -1,0 +1,39 @@
+start plan-code: [--permission-mode] [plan] [--model] [opusplan] [--append-system-prompt] [Keep your chat replies short: answer in a few lines, lead with the result, and write no commentary between two tool calls.
+
+This only applies to what you say in the chat. Everything you write for someone else keeps its full level of detail: issues, plans (including the plan you propose before coding), PR descriptions, commit messages, and every field of `omac report` (summary, question, options, tests, notes). Security warnings and anything irreversible (deleting, overwriting, pushing, spending) are always stated in full.] [PROMPT] env: ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6 ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6
+start plan: [--permission-mode] [plan] [--model] [claude-opus-5-6] [PROMPT] env: 
+start code: [--model] [claude-opus-5-6] [--append-system-prompt] [Keep your chat replies short: answer in a few lines, lead with the result, and write no commentary between two tool calls.
+
+This only applies to what you say in the chat. Everything you write for someone else keeps its full level of detail: issues, plans (including the plan you propose before coding), PR descriptions, commit messages, and every field of `omac report` (summary, question, options, tests, notes). Security warnings and anything irreversible (deleting, overwriting, pushing, spending) are always stated in full.] [PROMPT] env: 
+start prompt: [--model] [claude-opus-5-6] [PROMPT] env: 
+start (none): [--permission-mode] [plan] [--model] [claude-opus-5-6] [PROMPT] env: 
+resume code: [--continue] [--model] [claude-opus-5-6] [--append-system-prompt] [Keep your chat replies short: answer in a few lines, lead with the result, and write no commentary between two tool calls.
+
+This only applies to what you say in the chat. Everything you write for someone else keeps its full level of detail: issues, plans (including the plan you propose before coding), PR descriptions, commit messages, and every field of `omac report` (summary, question, options, tests, notes). Security warnings and anything irreversible (deleting, overwriting, pushing, spending) are always stated in full.] env: 
+hint plan-code: plan on Opus 5.6, then code on Sonnet 5.6 once you approve
+hint plan: plan mode on Opus 5.6, a plan only
+hint code: straight to the code on Opus 5.6, then checks
+hint prompt: the issue's prompt alone
+orchestrator: --model claude-opus-5-6
+concise start plan-code: yes
+concise start plan: no
+concise start code: yes
+concise start prompt: no
+concise start (none): no
+concise resume code: yes
+concise orchestrator: no
+task system prompt:
+Keep your chat replies short: answer in a few lines, lead with the result, and write no commentary between two tool calls.
+
+This only applies to what you say in the chat. Everything you write for someone else keeps its full level of detail: issues, plans (including the plan you propose before coding), PR descriptions, commit messages, and every field of `omac report` (summary, question, options, tests, notes). Security warnings and anything irreversible (deleting, overwriting, pushing, spending) are always stated in full.
+
+This project's resources, beside your working folder: use each with the tool named, without asking for its reference again.
+- repo `shop`: `TMP/shop`, the project's main git checkout (role `shop`); omac runs its issues, PRs and worktrees, and starts there when no repo is named
+- repo `Front`: `TMP/front`, another git checkout of the project (role `front`); omac runs its issues, PRs and worktrees too: a change to it is a task of its own, and a tool that takes repo starts there with repo=`front`
+- asana `Roadmap`: the Asana project gid `1201234567890`; read it with the Asana MCP tools
+- client `Acme Corp`: its connectors are the MCP servers `google_acme_corp_read` (Google Analytics 4, Search Console, Ads) and `hubspot_acme_corp_read` (HubSpot)
+- files `drive`: the folder `TMP/drive`
+contract claude plan-code: ## Mode: plan, then code | asks-plan-approval:yes
+contract claude plan: ## Mode: plan | asks-plan-approval:yes
+contract claude code: ## Mode: code | asks-plan-approval:no
+contract claude prompt: - | asks-plan-approval:no

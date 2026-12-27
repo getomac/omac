@@ -1,0 +1,203 @@
+/* The Dashboard (#1768, FleetDashboard.tsx), the mockup's d-* classes (docs/mockups/cockpit-redesign.html) on the
+   cockpit's tokens, drawn as the Home (#2022): the bar, the alert band, four numbers parted by hairlines, two columns of
+   lists past a hairline (the right one 380 px), no card. */
+.d-view { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--pane); }
+.d-view .lbl { font: var(--label); color: var(--dim); }
+.d-view .mono { font-variant-numeric: tabular-nums; }
+.d-view .dim { color: var(--dim); }
+
+/* The bar: the name, the period, then live and Start at its end. */
+.d-bar { position: static; flex: none; }
+.d-seg { margin-left: 4px; }
+.d-spacer { flex: 1; }
+.d-livebadge { display: inline-flex; align-items: center; gap: 8px; margin-right: 6px; font-size: 13px; color: var(--dim); white-space: nowrap; }
+.d-livebadge i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.d-launch { flex: none; margin-left: 0; }
+.d-launch-btn { height: max(34px, var(--control)); border-radius: var(--radius-switch); }
+.d-launch-btn .icon { font-size: 16px; }
+.d-launch .more-menu { min-width: 210px; }
+.d-launch .more-menu button { gap: var(--space-10); }
+.d-launch .more-menu .icon { flex: none; font-size: 16px; color: var(--secondary); }
+.d-view > .cc-launch { position: relative; display: flex; justify-content: center; padding: 24px 24px 20px; border-bottom: 1px solid var(--line); }
+.cc-launch-close { position: absolute; top: var(--space-10); right: var(--space-12); width: var(--control); height: var(--control); padding: 0; justify-content: center; }
+
+.d-body { flex: 1; min-height: 0; overflow-y: auto; }
+.d-wrap { padding: 0 20px 48px; }
+
+/* The alert band: its icon, its kind, its subject, its project, Open. */
+.d-alert { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; margin-top: 16px; padding: 0 8px 0 12px; border-radius: var(--radius-row); background: var(--warn-tint); font-size: 14px; animation: d-in var(--motion) var(--ease-out, ease); }
+.d-ai { display: grid; color: var(--warn-text); }
+.d-ai .icon { font-size: 16px; }
+.d-alert b { font-weight: 500; color: var(--warn-text); }
+.d-at { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.d-alert .dim { font-size: 13px; white-space: nowrap; }
+.d-open { height: 30px; padding: 0 10px; }
+@keyframes d-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* The four numbers, parted by hairlines. */
+.d-kpis { display: grid; grid-template-columns: repeat(4, 1fr); padding: 24px 0; border-bottom: 1px solid var(--line); }
+.d-kpi { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 24px; color: inherit; text-decoration: none; }
+.d-kpi:first-child { padding-left: 0; }
+.d-kpi + .d-kpi { border-left: 1px solid var(--line-strong); }
+.d-kv { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.d-kv b { font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: var(--tracking-tight); color: var(--ink); }
+.d-kv small { font-size: 13px; color: var(--dim); }
+.d-spark { flex: none; align-self: flex-end; width: 96px; height: 28px; margin-left: auto; }
+.d-delta { display: flex; align-items: center; gap: 4px; overflow: hidden; font-size: 13px; color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
+.d-delta.up { color: var(--good-text); }
+.d-delta .icon { flex: none; font-size: 14px; }
+a.d-kpi { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { a.d-kpi:hover .lbl { color: var(--ink); } }
+.d-kpi.warn .d-kv b, .d-kpi.warn .d-delta { color: var(--warn-text); }
+
+/* Two columns: the Activity and what was merged, the Capacity and who works now. */
+.d-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 404px; }
+.d-colL { min-width: 0; padding-right: 24px; }
+.d-colR { min-width: 0; padding-left: 24px; border-left: 1px solid var(--line); }
+.d-card { min-width: 0; padding: 14px 0 24px; }
+.d-card + .d-card { border-top: 1px solid var(--line); }
+.d-h { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 52px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.d-h h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 14px var(--text); color: var(--ink); white-space: nowrap; }
+.d-n { font: var(--regular) 13px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); }
+.d-sum { margin-left: auto; overflow: hidden; font-size: 13px; color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
+.d-sum b { font-weight: 500; color: var(--ink); }
+.d-link { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 13px; color: var(--dim); text-decoration: none; cursor: pointer; transition: color var(--motion-pop); }
+.d-link .icon { font-size: 14px; }
+@media (hover: hover) and (pointer: fine) { .d-link:hover { color: var(--ink); } }
+.d-none { margin: 4px 0 2px; font-size: 13px; color: var(--dim); }
+
+/* The Activity: the scale's two lines, a column per hour or day stacked by project, its value on hover. */
+.d-chart { position: relative; height: 210px; padding-left: 28px; }
+.d-chart-wait { display: grid; place-items: center; padding: 0; font-size: 13px; }
+.d-grid { position: absolute; inset: 0 0 22px 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.d-grid span { display: flex; align-items: center; gap: 6px; height: 0; font-size: 11px; color: var(--dim); }
+.d-grid span::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.d-bars { position: absolute; inset: 0 0 0 28px; display: grid; gap: 4px; align-items: end; padding-bottom: 22px; }
+.d-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; cursor: default; }
+.d-stack { display: flex; flex-direction: column-reverse; justify-content: flex-start; gap: 1px; height: 100%; }
+.d-stack i { display: block; min-height: 2px; border-radius: var(--radius-mark); background: var(--c); transition: filter var(--motion-pop), opacity var(--motion-pop); }
+.d-stack i:last-child { border-radius: var(--radius-bar) var(--radius-bar) var(--radius-mark) var(--radius-mark); }
+@media (hover: hover) and (pointer: fine) {
+  .d-bars:hover .d-stack i { opacity: .45; }
+  .d-col:hover .d-stack i { opacity: 1; filter: brightness(1.12); }
+  .d-col[data-n]:hover::after { opacity: 1; }
+}
+.d-col[data-n]::after { content: attr(data-n); position: absolute; left: 50%; bottom: calc(100% - 10px); transform: translateX(-50%); padding: 2px 6px; border-radius: var(--radius-tag); background: var(--surface-high); box-shadow: var(--raised); color: var(--ink); font: 500 11px var(--mono); opacity: 0; pointer-events: none; transition: opacity var(--motion-pop); }
+.d-col.now .d-stack i { box-shadow: 0 0 12px -2px var(--c); }
+.d-hl { position: absolute; bottom: -20px; left: 0; font-size: 11px; color: var(--dim); white-space: nowrap; }
+.d-col.now .d-hl { left: 50%; transform: translateX(-50%); }
+.d-col.now:first-child .d-hl { left: 0; transform: none; }
+.d-col.now:last-child .d-hl { left: auto; right: 0; transform: none; }
+.d-chart-none { position: absolute; inset: 0 0 22px 28px; display: grid; place-items: center; font-size: 13px; pointer-events: none; }
+.d-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 13px; color: var(--dim); }
+.d-leg { display: inline-flex; align-items: center; gap: 6px; }
+.d-leg b { font-weight: 500; color: var(--ink); }
+/* The key of the bars' colours: a square, not the project's icon. */
+.d-key { flex: none; width: 10px; height: 10px; border-radius: var(--radius-bar); }
+
+/* Rows: what was merged, who works now. */
+.d-rows { display: flex; flex-direction: column; margin: -12px -10px 0; }
+.d-row { display: flex; align-items: center; gap: 10px; position: relative; min-width: 0; height: 44px; padding: 0 10px; border: 0; border-radius: var(--radius-switch); background: none; color: var(--ink); font: var(--regular) 14px var(--text); text-align: left; transition: background var(--motion-pop); }
+.d-row + .d-row::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--line); }
+@media (hover: hover) and (pointer: fine) { .d-row:hover { background: var(--surface); } }
+.d-num { flex: none; font-size: 13px; color: var(--dim); }
+.d-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-pr { display: inline-flex; flex: none; align-items: center; gap: 4px; font-size: 13px; color: var(--project-1); }
+.d-pr .icon { font-size: 14px; }
+.d-time { flex: none; width: 44px; font-size: 13px; color: var(--dim); text-align: right; }
+.d-more { height: 28px; margin: 6px 8px 0; padding: 0 8px; border: 0; background: none; color: var(--dim); font: var(--regular) 13px var(--text); text-align: left; }
+@media (hover: hover) and (pointer: fine) { .d-more:hover { background: none; color: var(--ink); } }
+button.d-row { width: 100%; cursor: pointer; }
+.d-live .d-time { width: auto; }
+.d-live .d-m { flex: none; width: 62px; overflow: hidden; font-size: 13px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.d-pulse { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: d-pulse 1.6s ease-in-out infinite; }
+@keyframes d-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .5); } 50% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0); } }
+
+/* The Capacity: each account's ring, each machine's processor. */
+.d-sub { margin: 4px 0 8px; }
+.d-sub + .d-acc { margin-top: 0; }
+.d-acc { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.d-ring { flex: none; width: 34px; height: 34px; }
+.d-ring circle { fill: none; stroke-width: 3.4; stroke-linecap: round; transition: stroke-dasharray var(--motion-slow) var(--ease-out, ease); }
+.d-ring .tr { stroke: var(--hover); }
+.d-accl { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; }
+.d-accl b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.d-accl > span { overflow: hidden; font-size: 13px; color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
+.d-accl .mono { color: var(--secondary); }
+.d-pace { font-size: 13px; font-weight: 400; color: var(--good-text); white-space: nowrap; }
+.d-pace.over { color: var(--warn-text); }
+.d-acc + .d-sub { margin-top: 14px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--line); }
+.d-mach { display: grid; grid-template-columns: 8px 86px 1fr 90px 40px; align-items: center; gap: 10px; height: 36px; font-size: 14px; }
+.d-mach b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.d-mach .dim { font-size: 13px; white-space: nowrap; }
+.d-mach.off { opacity: .55; }
+.d-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.d-dot.off { background: var(--dim); }
+.d-meter { height: 4px; overflow: hidden; border-radius: var(--radius-bar); background: var(--line-strong); }
+.d-meter i { display: block; height: 100%; border-radius: inherit; background: var(--quoted); transition: width var(--motion-slow) var(--ease-out, ease); }
+.d-meter i.warn { background: var(--warn-text); }
+.d-meter i.bad { background: var(--bad); }
+.d-meter i.off { background: transparent; }
+.d-pc { font-size: 13px; color: var(--dim); text-align: right; }
+
+@media (prefers-reduced-motion: reduce) { .d-pulse, .d-alert { animation: none; } }
+
+/* A narrower window: one column. A phone: the numbers two by two, the bar on two lines. */
+@media (max-width: 1099px) {
+  .d-grid2 { grid-template-columns: minmax(0, 1fr); }
+  .d-colL, .d-colR { padding: 0; border-left: 0; }
+  .d-colR { border-top: 1px solid var(--line); }
+}
+@media (max-width: 899px) {
+  .d-bar { flex-wrap: wrap; row-gap: 8px; }
+  .d-seg { order: 5; width: 100%; margin-left: 0; }
+  .d-seg .seg { display: flex; }
+  .d-seg .seg button { flex: 1; justify-content: center; }
+  .d-wrap { padding: 0 var(--gutter) 96px; }
+  .d-kpis { grid-template-columns: repeat(2, 1fr); row-gap: 20px; }
+  .d-kpi:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .d-spark { display: none; }
+  .d-kv b { font-size: 20px; }
+  .d-chart { height: 180px; }
+  .d-bars { gap: 2px; }
+  .d-alert .dim, .d-alert .project-icon { display: none; }
+  .d-h { flex-wrap: wrap; row-gap: 4px; }
+  .d-act .d-sum { margin-left: 0; width: 100%; }
+  .d-mach { grid-template-columns: 8px 86px 1fr 70px 40px; }
+}
+.d-view .d-h h2 { letter-spacing: 0; text-transform: none; }
+
+/* A phone, sized as the Agents view (AgentsTower.css): a large title, bigger words, plain dim labels as Claude's app,
+   the page's own black with no seam under the status bar. */
+@media (max-width: 599px) {
+  .d-view { background: var(--void); }
+  .d-view .d-bar { row-gap: var(--space-12); padding-top: var(--space-16); padding-bottom: var(--space-12); border-bottom: 0; background: none; }
+  .d-view .d-bar h1 { font-size: 28px; font-weight: 600; letter-spacing: var(--tracking-tight); }
+  .d-livebadge { font-size: 15px; }
+  .d-launch-btn { height: 40px; padding: 0 var(--space-14); font-size: 15px; }
+  .d-launch-btn .icon { font-size: 18px; }
+  .d-seg .seg button { height: 36px; font-size: 14px; }
+  .d-view .lbl { font-size: 15px; }
+  .d-kv b { font-size: 28px; }
+  .d-kv small { font-size: 15px; }
+  .d-delta { font-size: 15px; }
+  .d-delta .icon { font-size: 16px; }
+  .d-h { margin-bottom: var(--space-14); }
+  .d-view .d-h h2 { font-size: 16px; }
+  .d-sum, .d-link { font-size: 15px; }
+  .d-none, .d-chart-none { font-size: 15px; }
+  .d-legend { gap: var(--space-10) var(--space-16); font-size: 15px; }
+  .d-row { height: 48px; gap: var(--space-12); font-size: 16px; }
+  .d-num, .d-time, .d-live .d-m { font-size: 14px; }
+  .d-time { width: 52px; }
+  .d-more { height: 40px; font-size: 15px; }
+  .d-acc { gap: var(--space-14); padding: var(--space-8) 0; }
+  .d-ring { width: 40px; height: 40px; }
+  .d-accl { gap: var(--space-4); }
+  .d-accl b { font-size: 16px; }
+  .d-accl > span { font-size: 15px; }
+  .d-pace { font-size: 14px; }
+  .d-mach { grid-template-columns: 8px 96px 1fr 64px 44px; height: 40px; font-size: 16px; }
+  .d-mach .dim, .d-pc { font-size: 14px; }
+  .d-alert { font-size: 15px; }
+}

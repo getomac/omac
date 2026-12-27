@@ -1,0 +1,9 @@
+/* KeptLine (KeptLine.tsx): why a merged task's worktree is still there, on the field's own edges, above it. */
+.kept-line { display: flex; flex: none; align-items: center; gap: var(--space-8) var(--space-16); width: calc(100% - 2 * var(--chat-edge)); max-width: var(--chat-width); margin: 0 auto; padding: var(--space-10) 0; border-top: 1px solid var(--line); }
+.kept-line p { flex: 1; min-width: 0; margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.kept-acts { display: flex; flex: none; gap: var(--space-8); }
+@media (max-width: 899px) {
+  .kept-line { flex-wrap: wrap; }
+  .kept-line p { flex-basis: 100%; }
+  .kept-acts { flex-wrap: wrap; }
+}

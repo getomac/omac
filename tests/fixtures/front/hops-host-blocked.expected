@@ -1,0 +1,4 @@
+dev: export TURBO_ENV_MODE=loose; export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<machine>.ts.net; npm start
+KO   tailnet    https://<machine>.ts.net:13001 → 403: the dev server blocks the tailnet name
+                → restart the front from omac (it exports __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS with TURBO_ENV_MODE=loose), or allow <machine>.ts.net in its config
+down: tailnet

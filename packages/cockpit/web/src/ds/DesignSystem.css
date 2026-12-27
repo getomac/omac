@@ -1,0 +1,33 @@
+/* The design system (ds/DesignSystem.tsx): each component on a stage, drawn by its own code. */
+.ds { padding-bottom: 24px; }
+/* One sticky line: the component in view as a button that floats them all, and how many there are. */
+.ds-nav { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-10); margin-bottom: var(--space-8); padding: var(--space-8) 0; background: var(--void); box-shadow: 0 1px 0 var(--line); }
+@media (min-width: 900px) {
+  .ds-nav { background: var(--pane); }
+}
+/* The button's text lines up with the titles: the shift is on its box, so its own width keeps the whole name. */
+.ds-nav .pick { flex: none; max-width: 70%; margin-left: calc(-1 * var(--space-10)); }
+.ds-nav .pick-toggle { color: var(--ink); }
+.ds-count { margin-left: auto; font: var(--regular) 12px var(--meta); color: var(--dim); }
+.ds-group h2 { margin: 24px 0 var(--space-8); font: var(--label); color: var(--dim); }
+.ds-demo { margin-bottom: var(--space-16); scroll-margin-top: 64px; }
+.ds-demo header h3 { margin: 0; font: 600 14px var(--text); color: var(--ink); }
+.ds-demo header p { margin: var(--space-4) 0 var(--space-10); font: var(--regular) 12px/var(--leading-text) var(--text); color: var(--secondary); }
+.ds-stage { padding: var(--space-16); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--void); overflow: hidden; }
+.ds-stage > .journal { margin: 0; }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-10); }
+.ds-swatch { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.ds-swatch i { flex: none; width: 28px; height: 28px; border-radius: var(--radius); border: 1px solid var(--line-strong); }
+.ds-swatch code { font: 11px var(--mono); color: var(--secondary); overflow: hidden; text-overflow: ellipsis; }
+.ds-cards { display: flex; flex-direction: column; gap: var(--space-8); max-width: 448px; }
+.ds-stack { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-pane { display: flex; flex-direction: column; height: 560px; margin: calc(-1 * var(--space-16)); overflow: hidden; }
+/* /demo (ds/demoPage.tsx): the page alone, centred, the sticky bar on the page's own ground. */
+.ds-page { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-16) env(safe-area-inset-bottom); }
+.ds-page .ds-nav { background: var(--void); }
+.ds-page a.ds-count { color: var(--accent-text); text-decoration: none; }
+/* /demo's Demo data / Worst case switch: plain chrome at the bottom centre, out of the demos' way, instant. */
+.ds-data { position: fixed; z-index: 3; left: 50%; bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-switch); background: var(--surface); box-shadow: var(--float); }
+.ds-data a { padding: var(--space-6) var(--space-12); border-radius: var(--radius); font: 500 12px/1 var(--text); color: var(--secondary); white-space: nowrap; }
+.ds-data a[aria-current] { background: var(--surface-high); color: var(--ink); box-shadow: var(--raised); }

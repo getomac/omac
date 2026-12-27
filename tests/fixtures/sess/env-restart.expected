@@ -1,0 +1,17 @@
+== started again: the environment of a new session
+laid for claude before its command
+ANTHROPIC_API_KEY=key-secret"$x
+GATEWAY=gate way
+GH_TOKEN=token-of-bot
+OMAC_AGENT_NAME=shop
+OMAC_GH_USER=bot
+PWD=<home>/shop
+TMPDIR=<home>/.omac/tmp/shop/.root
+== a token and a key taken away since: gone at the next start
+laid for claude before its command
+GATEWAY=gate way
+OMAC_AGENT_NAME=shop
+PWD=<home>/shop
+TMPDIR=<home>/.omac/tmp/shop/.root
+== values shown: 0
+left in TMPDIR: 0

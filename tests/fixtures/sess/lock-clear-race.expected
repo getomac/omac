@@ -1,0 +1,4 @@
+C found it busy
+B took the lock
+holder: B
+clear guard left: no

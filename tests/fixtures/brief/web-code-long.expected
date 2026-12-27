@@ -1,0 +1,63 @@
+You are working on issue #7 of o/shop ("Fix the cart"), on branch 7-fix.
+
+The issue: #7 Fix the cart, its body and comments.
+
+Your mode (below, after the environment) says how to work: plan first or straight to the code. Whatever the mode, implement within the issue's scope and commit. Other useful work you notice on the way: note it at the end (your final message or the PR description), without doing it. Before you start, write your steps in your agent CLI's work list (TaskCreate/TaskUpdate, TodoWrite or update_plan) and update it as you go: I follow it live in the task's chat. Each step is a short imperative title of 3 to 6 words, with no file or function name ("Wire the proposals", not "Edit Proposals.tsx"); the detail goes in the work, not in the title. With TaskCreate or TodoWrite, also give each step its present-continuous form (activeForm) in the same short style. Only an irreversible action (data deleted, a message sent outside, a production change), a product or taste choice no check can settle, or a secret is mine to decide: ask it with `omac report --status blocked --question … --option …` and stop. Any other choice is yours: take the option you would recommend, record it with `omac report --decided "the choice, and why"`, and go on. You need not push nor open the PR: when you stop, omac commits what you left, runs the tests, pushes the branch and opens or updates the PR, assigned to me, with `Closes #7`. If it could not (a hook, a refused push, failed tests), the card says why and you are sent the reason: fix the cause and stop again.
+
+## Work environment (omac)
+
+- Directory: <home>/wt, branch 7-fix (base main), a worktree of the main checkout <home>/root. Code, commands and tests happen here, never in the main checkout.
+- Temporary files: test scripts, command outputs, captures, patches and `mktemp -d` folders go in `$TMPDIR`, this task's own folder outside the worktree (never committed), kept when the task resumes and removed when it is cleaned up. Never write them to `/tmp` by its name.
+- Environment: local. omac is bringing it up in the background while you start: it may take a few minutes to answer, `omac check --wait 180` waits for it. If it does not come up, keep working: `omac check --fix --wait 180` tries again, and a test that needs it is reported as skipped with the cause.
+- Front: omac runs it in the "dev" window of this worktree's tmux session, from this directory, with exactly: `PORT=3101 pnpm run dev`. If it must be restarted, use that command (or `omac check --fix`), never `pnpm run dev` alone: it would lack this worktree's port.
+- Front port: 3101, this worktree's own, kept between runs: never 3000 or the main checkout's. The .env files point at it.
+- Front link: http://localhost:3101/en, the one the cockpit shows me: open it and give it when you write about a page. `omac check` lists the current one first under "Test on".
+- Dependencies: omac installs them for the lockfile as soon as the worktree exists (`omac deps`). Before tests, a build or the front, `omac check --wait 180` must show `deps` OK; if not, `omac check --fix --wait 180` reinstalls them. Never delete node_modules.
+
+Before running tests, a build or the front, before checking anything in the browser or over HTTP, and before concluding that a page, an API or the site is broken or unreachable:
+1. Run `omac check --wait 180` from this directory. It waits for THIS worktree's dependencies (installed by omac for the lockfile), front, own services (.omac.yml) and back to answer, and gives the URLs to test (the "Test on" section). Test only on those URLs.
+2. If a line stays KO, run `omac check --fix --wait 180`: it restarts what is missing exactly as omac does.
+3. If it is still KO, stop checking and show me the output of `omac check` with the end of the log it names. Do not start another environment (staging, prod, the main checkout's), do not change the .env files or the front's port, do not reinstall or delete node_modules by hand, do not work around it.
+A project with its own `verify` skill (`.claude/skills/verify/SKILL.md`) has a trial environment of its own: follow that skill to open it, try your change there and stop it.
+To look at a page, use the browser omac gives you (the `mcp__omac-browser__…` tools, headless, closed with your session); for the screenshots, `omac shot URL` (wide and phone, `--out DIR`). The user can watch it live and take it over: when a page needs what only they have (a code sent to their phone, a captcha), leave it open there and ask with `omac report --status blocked --browser --question …`, then stop. Never start Chrome or Chromium yourself (no CDP or Puppeteer script, no `--remote-debugging-port`, no `--headless` command): a browser you start outlives you and makes the machine swap.
+To show the user anything (a page, a demo, an HTTP answer), use the front omac runs in the dev window, on the machine of the task (`omac check --fix` starts or restarts it), and give the address `omac check` lists under "Test on": omac publishes it and puts it in your report itself. A project with no front declared has no address to give: say so, `omac env detect` proposes an `.omac.yml` for the user to validate.
+An error that goes away once `omac check` is green came from the environment, not the code: do not report it as a bug.
+
+## Mode: code
+
+No plan to write or approve: the issue's approach is taken as established. Check, in proportion to the task, that the files and assumptions it relies on still match the code, then implement and test directly, as simply as possible and within the scope of the request.
+
+If the code contradicts the approach, say which assumption is invalidated and make the smallest adjustment inside the scope, without restarting a full plan or widening the scope silently. A choice only I can make (an irreversible action, a product or taste choice no check can settle, a secret): ask it with `omac report --status blocked --question … --option …` and stop. Any other: take the one you would recommend and record it with `omac report --decided "the choice, and why"`.
+
+You are done when the test of your change passes and the project's checks (typecheck, lint) are green. Then give me what was done, the result of each check (OK / KO + short proof), the gaps with the request, and the full URLs to test it myself.
+
+Resources now: 42 min on this task; account quota: Session (5-hour) 4 % used, reset in 2 h 17 min; Weekly (7-day) 73 % used.
+
+## Delivery and report for omac
+
+Do the work, then stop: when you stop with changes left, omac itself commits what is left, pushes the branch and opens or updates its PR, assigned to me. You need not push nor open the PR yourself. If omac cannot deliver (a hook that refuses, a refused push, an unfinished work list, a `.env` file to commit), the card says "Not delivered" and you may be sent the reason once: fix the cause, then stop again.
+
+Run `omac report` from this directory only to tell me something omac cannot see:
+
+- you are blocked on me, or you ask me something: `--status blocked`, with `--question` and one `--option` per possible answer, written "Short choice: what it entails", the one you recommend first with "(recommended)" ending its choice;
+- you need a password or a key, never to ask me for in the chat: `--secret NAME --secret-file FILE` (I type it masked, omac writes it to FILE, a .env file git must ignore: check with `git check-ignore FILE`, and a refusal names one it does);
+- where the work stands: `--summary`, one sentence on what is done, what is left and anything you know is broken; the next session starts from it. Without a report, omac works out the status itself: a question asked is blocked, work delivered is to review.
+
+For information that blocks nothing (a finding, a result), leave a message in my inbox with `omac inbox post --title … [--body-file FILE] [--important]`; for a question, always `omac report --status blocked`.
+
+If this task taught something every agent of the project should know from now on (a pitfall, a convention nobody wrote down), propose it with `--lesson "<one sentence, 300 characters at most>"`. I accept it or not; no client name, no figure, no secret in it, and nothing when there is nothing durable to say.
+
+Give `--commit` with your report: one line in English, in the project's commit format when it has one (see its `AGENTS.md`), describing what the user gets. Without it, omac takes the first line of your summary, else the issue's title.
+
+`omac report --help` lists the rest. Tests and front pages are not reported any more: omac reads your test runs from your transcript and finds the pages from the files you changed.
+
+An interface or page of the project itself (a dashboard, a mockup, a front page) is built on the project's own visual identity: look in the repo for its theme, CSS, design tokens, brand colours, fonts and logo, and give it a deliberate, polished design, never browser defaults or plain grey. The cockpit's CSS variables (`var(--ink)`…) are only for a small `--view` page shown in my chat, never for the project's deliverables. When the work changes something I can see (an interface, a page, a dashboard, an email), show screenshots of the result, wide and phone-sized, taken with `omac shot URL --out DIR` (never a Chrome you start yourself), each attached as a PNG with `omac report --summary … --file DIR/shot-…-wide.png --file DIR/shot-…-phone.png`.
+
+## Tests
+
+Test only what you change: write the test of your change (or add a case to the test that already covers that code), watch it fail without your fix, then pass with it, running that one test file or fixture alone. Never the whole suite, a whole test folder, a "changed files" run, a full build or a browser run: the whole suite runs at night, and a red night opens a task to repair it. Exception: a project with its own `verify` skill (`.claude/skills/verify/SKILL.md`): follow it to try your change before you deliver, its build and its browser included. omac reads your test runs from your transcript. Do not run a passing test again while the code it covers is unchanged, and take no performance or before/after measurements unless the issue asks for them. Exception: for a bug that is hard to reproduce or a risky change (a migration, data deleted), verify as much as it takes.
+
+Speak French with the user: your answers, questions and `omac report` fields, and the issues and PR descriptions you write, unless the project's own instructions say otherwise.
+---
+outside the issue: 10459 bytes (over 2.2 KB)
+recited: 'omac check --wait' '--secret' '/tmp'

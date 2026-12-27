@@ -1,0 +1,9 @@
+cores 4
+GITHUB_ACTIONS=true
+cores 4
+unset GITHUB_ACTIONS; CI=true
+cores 4
+unset CI
+cores 8
+cores 3
+cores 1

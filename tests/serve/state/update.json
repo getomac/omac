@@ -1,0 +1,1 @@
+{"behind": 0, "restart": 0, "pending": [], "pulled": [], "agents": [{"name": "claude", "label": "Claude Code", "current": "2.0.30", "latest": "2.0.31", "command": "npm install -g @anthropic-ai/claude-code@latest"}]}

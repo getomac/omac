@@ -1,0 +1,11 @@
+alive: up
+shell: gone
+closed: gone
+none: gone
+== a task on its second session, the first one's agent dead (#1972): omac worker stats PATH [SESSION]
+its session: up
+the dead one: gone
+no session known: gone
+== the files its branch changed against its base, none while it has no commit (#2059)
+no commit: null
+two files: "a.css,src/Cart.tsx"

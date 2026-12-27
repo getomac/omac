@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>omac</title>
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body data-page="unreachable">
+<main>
+  <img class="mark" src="mark.png" alt="">
+  <h1>Le Core ne répond pas</h1>
+  <p>Vérifie que Tailscale est connecté sur ce téléphone, puis réessaie.</p>
+  <p id="where" class="where"></p>
+  <div class="actions">
+    <button id="retry" type="button">Réessayer</button>
+    <button id="change" class="quiet" type="button">Changer d’adresse</button>
+  </div>
+  <form id="address" novalidate>
+    <label for="core">Adresse ou lien d’appairage</label>
+    <input id="core" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <div id="problem" class="problem" role="alert"></div>
+    <button type="submit">Ouvrir le cockpit</button>
+  </form>
+</main>
+<script type="module" src="launcher.js"></script>
+</body>
+</html>

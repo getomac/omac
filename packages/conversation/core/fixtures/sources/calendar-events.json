@@ -1,0 +1,21 @@
+{
+  "kind": "calendar#events",
+  "items": [
+    {
+      "id": "evt001", "status": "confirmed", "htmlLink": "https://www.google.com/calendar/event?eid=evt001",
+      "updated": "2026-12-02T14:10:00.000Z", "summary": "Atelier maquettes",
+      "description": "Revue des écrans", "location": "Visio",
+      "organizer": { "email": "claire@client.example" },
+      "attendees": [{ "email": "me@agency.example", "self": true, "responseStatus": "needsAction" }],
+      "start": { "dateTime": "2026-12-04T10:00:00+01:00" }, "end": { "dateTime": "2026-12-04T11:00:00+01:00" }
+    },
+    {
+      "id": "evt002", "status": "confirmed", "htmlLink": "https://www.google.com/calendar/event?eid=evt002",
+      "updated": "2026-12-02T09:00:00.000Z", "summary": "Bloc concentration",
+      "organizer": { "email": "me@agency.example", "self": true },
+      "start": { "date": "2026-12-05" }, "end": { "date": "2026-12-06" }
+    },
+    { "id": "evt003", "status": "cancelled" }
+  ],
+  "nextSyncToken": "CPDAlvWDx8oCEPDAlvWDx8oCGAU="
+}

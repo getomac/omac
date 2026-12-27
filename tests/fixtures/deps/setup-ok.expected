@@ -1,0 +1,7 @@
+--- setup
+new: missing / pending
+ensure (0): ok / ok
+generated file: from project
+anomaly cleared: worktree-setup
+second ensure (0): ok, ran again: no
+log: 1 setup line(s)

@@ -1,0 +1,12 @@
+# A folder project without a repo (#1466, #1488): its companion is its main task and each session subfolder a task, with
+# their agents, without a branch, a PR or git facts; a message held for the companion is due once its turn ended. A
+# declared project whose .git git cannot read stays unobserved (incomplete, #1010).
+folder agence PROJECT_ORCHESTRATOR=1
+session agence/brief
+agent orch-agence agence idle
+agent brief agence/brief working
+startmode agence/brief free
+freetitle agence/brief Prépare le brief client
+since orch-agence idle 120 100
+hold agence Rapport de la routine
+broken lost

@@ -1,0 +1,7 @@
+# Two claims at once never take the same port: one made while another is between reading the ports and writing its own
+# is refused (or waits for it, DOCKER_CLAIM_WAIT), and N claims started together get N ports.
+DOCKER_CLAIM_WAIT=0
+nested front-b
+claim front-a front dev
+claim front-b front dev
+race 4

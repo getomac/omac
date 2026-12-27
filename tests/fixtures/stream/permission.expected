@@ -1,0 +1,14 @@
+journal session id-1
+status working
+journal › Create the file a.txt containing "x" with the Write tool.
+activity {"kind":"thinking"}
+activity {"kind":"tool","tool":"Write","detail":""}
+journal ⚙ Write /work/project/a.txt
+activity {"kind":"tool","tool":"Write","detail":"/work/project/a.txt"}
+activity null
+status blocked
+ask wait	permission ⏎ context	Write /work/project/a.txt ⏎ question	Do you want to allow Write? ⏎ choice	1	Yes	1 ⏎ choice	2	Yes, and allow all edits this session	2 ⏎ choice	3	No	3
+journal ? Write
+claude {"type":"control_response","response":{"subtype":"success","request_id":"id-3","response":{"behavior":"allow","updatedInput":{"file_path":"/work/project/a.txt","content":"x"},"updatedPermissions":[{"type":"setMode","mode":"acceptEdits","destination":"session"}]}}}
+status working
+ask 

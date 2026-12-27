@@ -1,0 +1,11 @@
+/* A project's .omac.yml (ProjectEnvironment.tsx, #1221). */
+.envfile { display: flex; flex-direction: column; gap: var(--space-10); }
+.envfile-head { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; margin: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
+.envfile-text, .envfile-diff { font: 12px/var(--leading-text) var(--mono); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-tag); padding: var(--space-8) var(--space-10); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea.envfile-text { resize: vertical; }
+.envfile-diff .added { color: var(--good-text); }
+.envfile-diff .removed { color: var(--bad-text); }
+.envfile-notes { margin: 0; padding-left: var(--space-16); font: var(--regular) 12px/var(--leading-text) var(--text); color: var(--dim); }
+.envfile-notes .warn, .envfile-commands { color: var(--warn-text); }
+.envfile-commands { margin: 0; font: var(--regular) 12px/var(--leading-text) var(--text); }
+.envfile-actions { display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: center; }

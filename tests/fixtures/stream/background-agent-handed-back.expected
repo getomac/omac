@@ -1,0 +1,21 @@
+journal session id-1
+status working
+journal › Write the docs too.
+journal ⚙ Agent Docs
+activity {"kind":"tool","tool":"Agent","detail":"Docs"}
+journal The doc agent runs in the background: I wait for it.
+activity {"kind":"text","text":"The doc agent runs in the background: I wait for it."}
+activity null
+activity {"kind":"waiting"}
+status working
+journal ✓ 2 turns 2s
+journal … work in the background still runs: not finished
+activity null
+status working
+journal › <task-notification> ↵ <task-id>a1e5</task-id> ↵ <tool-use-id>toolu_1</tool-use-id> ↵ </task-notification>
+journal The docs are written and committed.
+activity {"kind":"text","text":"The docs are written and committed."}
+activity null
+status done
+journal ✓ 1 turns 1s
+finished

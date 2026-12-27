@@ -1,0 +1,19 @@
+== commit: no identity, nothing committed
+rc 2 {"ok":false,"error":"not committed: git has no author identity: run git config --global user.name \"Your Name\" and git config --global user.email you@example.com"}
+?? a.txt
+== commit: done
+rc 0 {"ok":true,"result":{"sha":"…","message":"Add a"}}
+Add a
+== commit: nothing to commit
+rc 0 {"ok":true,"result":{"already":true}}
+== commit: a .env is refused and the index reset
+rc 2 {"ok":false,"error":"not committed: .env.production would go to GitHub, and a .env file holds secrets. Add it to .gitignore (git rm --cached it if git tracks it)."}
+?? .env.production
+?? b.txt
+== commit: a .env.example goes with the rest
+rc 0 {"ok":true,"result":{"sha":"…","message":"Add b"}}
+== commit: a failing pre-commit hook
+rc 2 {"ok":false,"error":"not committed: the project's pre-commit hook refused the commit: lint failed: no TODO allowed (full output: ~/state/omac/proof/…/commit-refused.log)"}
+== commit: wrong arguments
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 2 {"ok":false,"error":"no commit message"}

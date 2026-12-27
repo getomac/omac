@@ -1,0 +1,8 @@
+omac check — shop, env local
+OK   back       2 container(s) running in <repo>, the main checkout's compose, shared: a worktree never runs docker compose on it
+OK   front      http://localhost:3004 → 200 (node, pid 42), port 3004, link http://box:13004/shop, run with: npm run dev
+Test on:
+  http://box:13004
+  http://localhost:3004
+All up.
+exit 0

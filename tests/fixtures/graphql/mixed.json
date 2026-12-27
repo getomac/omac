@@ -1,0 +1,322 @@
+{
+ "targets": [
+  {
+   "root": "@ROOT",
+   "label": "shop",
+   "repo": "acme/shop"
+  },
+  {
+   "root": "/work/blog",
+   "label": "blog",
+   "repo": "acme/blog"
+  }
+ ],
+ "response": {
+  "data": {
+   "r0": {
+    "open": {
+     "nodes": [
+      {
+       "number": 91,
+       "title": "Fix the cart total",
+       "headRefName": "fix-cart",
+       "reviewDecision": "APPROVED",
+       "mergeable": "MERGEABLE",
+       "isDraft": false,
+       "url": "https://example.invalid/pull/91",
+       "isCrossRepository": false,
+       "headRefOid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "author": {
+        "login": "alice"
+       },
+       "reviewRequests": {
+        "nodes": []
+       },
+       "commits": {
+        "nodes": [
+         {
+          "commit": {
+           "statusCheckRollup": {
+            "contexts": {
+             "checkRunCountsByState": [
+              {
+               "state": "SUCCESS",
+               "count": 3
+              },
+              {
+               "state": "FAILURE",
+               "count": 1
+              },
+              {
+               "state": "IN_PROGRESS",
+               "count": 1
+              }
+             ],
+             "statusContextCountsByState": []
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "number": 90,
+       "title": "Add\tthe export",
+       "headRefName": "add-export",
+       "latestReviews": { "nodes": [{ "state": "APPROVED", "author": { "login": "carol" } }, { "state": "PENDING", "author": { "login": "dave" } }] },
+       "reviewDecision": null,
+       "mergeable": "UNKNOWN",
+       "isDraft": false,
+       "url": "https://example.invalid/pull/90",
+       "isCrossRepository": false,
+       "headRefOid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "author": {
+        "login": "bob"
+       },
+       "reviewRequests": {
+        "nodes": [
+         {
+          "requestedReviewer": {
+           "login": "alice"
+          }
+         },
+         {
+          "requestedReviewer": {
+           "name": "core-team"
+          }
+         }
+        ]
+       },
+       "commits": {
+        "nodes": [
+         {
+          "commit": {
+           "statusCheckRollup": {
+            "contexts": {
+             "checkRunCountsByState": [
+              {
+               "state": "SUCCESS",
+               "count": 2
+              },
+              {
+               "state": "QUEUED",
+               "count": 2
+              }
+             ],
+             "statusContextCountsByState": [
+              {
+               "state": "PENDING",
+               "count": 1
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "number": 89,
+       "title": "Draft: new header",
+       "headRefName": "new-header",
+       "reviewDecision": "REVIEW_REQUIRED",
+       "mergeable": "CONFLICTING",
+       "isDraft": true,
+       "url": "https://example.invalid/pull/89",
+       "isCrossRepository": false,
+       "headRefOid": "cccccccccccccccccccccccccccccccccccccccc",
+       "author": {
+        "login": "alice"
+       },
+       "reviewRequests": {
+        "nodes": []
+       },
+       "commits": {
+        "nodes": [
+         {
+          "commit": {
+           "statusCheckRollup": null
+          }
+         }
+        ]
+       }
+      },
+      {
+       "number": 88,
+       "title": "From a fork",
+       "headRefName": "from-fork",
+       "reviewDecision": "CHANGES_REQUESTED",
+       "mergeable": "MERGEABLE",
+       "isDraft": false,
+       "url": "https://example.invalid/pull/88",
+       "isCrossRepository": true,
+       "headRefOid": "dddddddddddddddddddddddddddddddddddddddd",
+       "author": null,
+       "reviewRequests": {
+        "nodes": []
+       },
+       "commits": {
+        "nodes": [
+         {
+          "commit": {
+           "statusCheckRollup": {
+            "contexts": {
+             "checkRunCountsByState": [
+              {
+               "state": "SUCCESS",
+               "count": 4
+              },
+              {
+               "state": "SKIPPED",
+               "count": 1
+              },
+              {
+               "state": "NEUTRAL",
+               "count": 1
+              }
+             ],
+             "statusContextCountsByState": [
+              {
+               "state": "SUCCESS",
+               "count": 1
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "number": 87,
+       "title": "Status only red",
+       "headRefName": "status-red",
+       "reviewDecision": "",
+       "mergeable": "MERGEABLE",
+       "isDraft": false,
+       "url": "https://example.invalid/pull/87",
+       "isCrossRepository": false,
+       "headRefOid": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+       "author": {
+        "login": "alice"
+       },
+       "reviewRequests": {
+        "nodes": []
+       },
+       "commits": {
+        "nodes": [
+         {
+          "commit": {
+           "statusCheckRollup": {
+            "contexts": {
+             "checkRunCountsByState": [],
+             "statusContextCountsByState": [
+              {
+               "state": "ERROR",
+               "count": 1
+              },
+              {
+               "state": "SUCCESS",
+               "count": 2
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "recent": {
+     "nodes": [
+      {
+       "number": 86,
+       "headRefName": "old-merged",
+       "mergedAt": "2026-10-20T10:00:00Z"
+      },
+      {
+       "number": 85,
+       "headRefName": "abandoned",
+       "mergedAt": null
+      }
+     ]
+    },
+    "issues": {
+     "nodes": [
+      {
+       "number": 30,
+       "title": "Cart rounds wrongly",
+       "assignees": {
+        "nodes": [
+         {
+          "login": "alice"
+         }
+        ]
+       },
+       "labels": {
+        "nodes": [
+         {
+          "name": "bug"
+         },
+         {
+          "name": "p1"
+         }
+        ]
+       }
+      },
+      {
+       "number": 29,
+       "title": "Export to CSV",
+       "assignees": {
+        "nodes": []
+       },
+       "labels": {
+        "nodes": []
+       }
+      },
+      {
+       "number": 28,
+       "title": "Tab\tin title",
+       "assignees": {
+        "nodes": [
+         {
+          "login": "bob"
+         },
+         {
+          "login": "alice"
+         }
+        ]
+       },
+       "labels": {
+        "nodes": [
+         {
+          "name": "idea"
+         }
+        ]
+       }
+      }
+     ],
+     "pageInfo": {
+      "hasNextPage": false,
+      "endCursor": null
+     }
+    }
+   },
+   "r1": null
+  },
+  "errors": [
+   {
+    "type": "NOT_FOUND",
+    "path": [
+     "r1"
+    ],
+    "message": "Could not resolve to a Repository with the name 'acme/blog'."
+   }
+  ]
+ }
+}

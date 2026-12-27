@@ -1,0 +1,18 @@
+> world ORCH=1
+> start 1
+Loop started on #1 (up to 2 at once, merge: you)
+> row 1 step=working
+> time +100
+> tests 1
+> task 1 stage=toi agent_status=done report=needs_review since=1100
+> tick
+= Loop proj
+= #1 first: review
+> notes
+#1 review notified=tests-failed
+> feedback 1 fix the failing test
+  feedback 1-issue: fix the failing test
+> tick
+  review dossier: review ~/w/1-issue
+= Loop proj
+= #1 first: review

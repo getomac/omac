@@ -1,0 +1,19 @@
+> qa {"answer":"amend","missing":[{"criterion":"an empty form is refused","how":"submit it empty in the browser"}],"wrong":[{"id":"c2","problem":"the page is not named"}],"summary":"incomplete"}
+> report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row","how":"curl -s the list page"}]
+The QA amended your contract:
+- c2 is wrong: the page is not named
+Added by the QA, keep them:
+- q3: an empty form is refused (how: submit it empty in the browser)
+Fix your list, keep every id, and run omac report --status contract again. A second amendment goes to the user.
+exit 0
+> qa {"answer":"amend","missing":[],"wrong":[{"id":"c1","problem":"reload is not how a save is seen"}],"summary":"still wrong"}
+> report [{"id":"c1","criterion":"the save button stores the form","how":"click it in the browser, reload"},{"id":"c2","criterion":"the list shows the saved row on /en/list","how":"curl -s http://localhost:3000/en/list"},{"id":"q3","criterion":"an empty form is refused","how":"submit it empty in the browser"}]
+The QA amended your contract a second time: the user decides.
+Reported (blocked).
+exit 0
+> show
+[["c1",false],["c2",false],["q3",false]]
+contract blocked, 2 amend
+report blocked: The QA twice found the acceptance contract incomplete or wrong:
+qa runs: 1
+dossier: 2 title, 1 c1

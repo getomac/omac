@@ -1,0 +1,13 @@
+/* The matrix of what the agent does (ToolMatrix.tsx): its colour says the family of the tool, from the theme;
+   data-tool-tone gives it to a line or a dot (AgentSteps.css). */
+:is(.tool-matrix.think, [data-tool-tone="think"]) { --tool-tone: var(--warn-text); }
+:is(.tool-matrix.search, [data-tool-tone="search"]) { --tool-tone: var(--project-7); }
+:is(.tool-matrix.read, [data-tool-tone="read"]) { --tool-tone: var(--accent); }
+:is(.tool-matrix.run, [data-tool-tone="run"]) { --tool-tone: var(--project-6); }
+:is(.tool-matrix.write, [data-tool-tone="write"]) { --tool-tone: var(--project-5); }
+:is(.tool-matrix.agent, [data-tool-tone="agent"]) { --tool-tone: var(--project-11); }
+:is(.tool-matrix.work, [data-tool-tone="work"]) { --tool-tone: var(--secondary); }
+:is(.tool-matrix.wait, [data-tool-tone="wait"]) { --tool-tone: var(--warn-text); }
+:is(.tool-matrix.done, [data-tool-tone="done"]) { --tool-tone: var(--good); }
+:is(.tool-matrix.fail, [data-tool-tone="fail"]) { --tool-tone: var(--bad); }
+.tool-matrix { display: block; flex: none; color: var(--tool-tone, var(--secondary)); }

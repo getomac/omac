@@ -1,0 +1,21 @@
+> start 1 --parallel 1
+Loop started on #1 (up to 1 at once, merge: you)
+> row 1 step=needs need=ci pr=7 fixes=2
+> merges
+#1 merge=0
+> start 1 --parallel 1 --merge
+Loop started on #1 (up to 1 at once, merge: when green)
+> merges
+#1 merge=1
+> rows
+#1 shipped stopped=0
+> time +100
+> task 1 stage=review agent_status=done pr=7 ci=pass mergeable=mergeable since=1100
+> tick
+= Loop proj
+= #1 first: ready
+> tick
+  merge PR #7
+  notify: OMAC | PR #7 merged
+= Loop proj
+= #1 first: merged

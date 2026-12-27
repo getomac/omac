@@ -1,0 +1,1 @@
+test scripts, command outputs, captures, patches and `mktemp -d` folders go in `$TMPDIR`, this task's own folder outside the worktree (never committed), kept when the task resumes and removed when it is cleaned up. Never write them to `/tmp` by its name.

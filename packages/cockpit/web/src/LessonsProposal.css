@@ -1,0 +1,17 @@
+/* The card that tidies the lessons (#2086, LessonsProposal.tsx). */
+.lesson-tidy { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; margin: var(--space-4) 0 0; padding: 0; }
+.lesson-tidy-lines { list-style: none; }
+.lesson-tidy-lines li + li { border-top: 1px solid var(--line); }
+.lesson-tidy-row { display: flex; align-items: flex-start; gap: var(--space-10); padding: var(--space-10) 0; cursor: pointer; }
+.lesson-tidy-row input { margin-top: var(--space-2); }
+.lesson-tidy-said { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; font: var(--regular) 13px/var(--leading-text) var(--text); overflow-wrap: anywhere; }
+.lesson-tidy-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.lesson-tidy-head b { font: 600 13px/var(--leading-text) var(--text); color: var(--ink); }
+.lesson-tidy-text { color: var(--ink); }
+.lesson-tidy-from { font: 500 12px/var(--leading-text) var(--meta); color: var(--dim); }
+.lesson-tidy-source { padding-left: var(--space-10); color: var(--secondary); }
+.lesson-tidy-why { color: var(--dim); }
+.lesson-tidy-row.off .lesson-tidy-text, .lesson-tidy-row.off .lesson-tidy-head b { color: var(--dim); }
+.lesson-tidy-done { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0; }
+.lesson-tidy-done svg { flex: none; width: 16px; height: 16px; margin-top: var(--space-2); color: var(--good-text); }
+.lesson-tidy-where { margin: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--dim); }

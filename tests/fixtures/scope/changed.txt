@@ -1,0 +1,32 @@
+repo
+put packages/code/lib/a.sh 'one() {\n  echo 1\n  echo 2\n}\ntwo() {\n  one\n  core_call prim.ts\n}\nthree() {\n  echo 3\n}\n# note\n'
+put tests/run/y.sh 'run_y() { three; }\n'
+put tests/run/z.sh 'run_z() { cat; }\n'
+put tests/fixtures/y/case.txt 'x\n'
+put tests/fixtures/z/uses-one.txt 'one\n'
+put tests/fixtures/z/uses-three.txt 'three\n'
+put tests/fixtures/z/uses-two.txt 'two\n'
+commit
+edit packages/code/lib/a.sh '3s/2/22/'
+changed
+reset
+edit packages/code/lib/a.sh '10s/3/33/'
+changed
+reset
+edit packages/code/lib/a.sh '11s/note/remark/'
+changed
+reset
+edit packages/code/lib/a.sh '5i TOP=1'
+changed
+reset
+put packages/code/lib/b.sh 'four() {\n  three\n}\n'
+changed
+reset
+put packages/code/core/prim.ts 'x\n'
+changed
+reset
+edit packages/code/lib/a.sh '7d'
+changed
+reset
+put tests/fixtures/z/uses-one.txt 'one\nmore\n'
+changed

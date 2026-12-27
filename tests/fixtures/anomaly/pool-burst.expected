@@ -1,0 +1,15 @@
+== five-in-a-minute
+kind	key	project	first	last	count	evidence	status
+pool-burst	pool	-	7300	7300	1	5 moves of the pool in the minute of 6000 (more than 3): 4 from Claude to Claude perso, 1 from Claude perso to Claude	open
+-- omac anomalies
+pool-burst	pool	-	7300	7300	1	5 moves of the pool in the minute of 6000 (more than 3): 4 from Claude to Claude perso, 1 from Claude perso to Claude	open
+-- omac anomalies --all
+pool-burst	pool	-	7300	7300	1	5 moves of the pool in the minute of 6000 (more than 3): 4 from Claude to Claude perso, 1 from Claude perso to Claude	open
+-- status 0
+== one-per-pass
+kind	key	project	first	last	count	evidence	status
+pool-burst	pool	-	7300	7300	1	5 moves of the pool in the minute of 6000 (more than 3): 4 from Claude to Claude perso, 1 from Claude perso to Claude	cleared
+-- omac anomalies
+-- omac anomalies --all
+pool-burst	pool	-	7300	7300	1	5 moves of the pool in the minute of 6000 (more than 3): 4 from Claude to Claude perso, 1 from Claude perso to Claude	cleared
+-- status 0

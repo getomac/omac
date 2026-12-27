@@ -1,0 +1,13 @@
+== set in a file git ignores, made when missing, then replaced
+rc 0 {"ok":true,"result":{"said":"STRIPE_KEY set in .env.local"}}
+rc 0 {"ok":true,"result":{"said":"STRIPE_KEY set in .env.local"}}
+STRIPE_KEY=sk_test_2
+== refused: a tracked file, a production file, a name, no value, no folder
+rc 2 {"ok":false,"error":".env.development is tracked by git: a secret written there would be committed. Use .env.local instead: git ignores it here."}
+rc 2 {"ok":false,"error":".env.production is a production file: it stays on the server."}
+rc 2 {"ok":false,"error":".env.Prod.local is a production file: it stays on the server."}
+rc 2 {"ok":false,"error":"Not a variable name: BAD-NAME"}
+rc 2 {"ok":false,"error":"No value for STRIPE_KEY."}
+rc 2 {"ok":false,"error":"No folder at ~/nowhere."}
+~/repo/.env.local:0
+~/repo/.env.development:0

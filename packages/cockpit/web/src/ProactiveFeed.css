@@ -1,0 +1,457 @@
+/* The proactive feed (#1552, ProactiveFeed.tsx): a greeting over two columns, the list of the cards on the left, the cards
+   scrolling on the right; one column on a phone. Each app keeps its own colour for its mark, tinted on the surface. */
+.feed {
+  --source-omac: var(--accent);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.feed-head h2 {
+  margin: 0;
+  font: 600 20px/var(--leading-title) var(--display);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+}
+
+.feed-head p {
+  margin: var(--space-6) 0 0;
+  font: var(--regular) 14px/var(--leading-text) var(--text);
+  color: var(--secondary);
+}
+
+.feed-body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--space-16);
+  height: 640px;
+  min-height: 0;
+  align-items: start;
+}
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--radius-card);
+  background: var(--pane);
+  box-shadow: var(--outline-card);
+  overflow: hidden;
+  position: sticky;
+  top: 6px;
+}
+
+.feed-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-6);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.feed-row-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  width: 100%;
+  height: auto;
+  padding: var(--space-8);
+  text-align: left;
+  background: none;
+  border-radius: var(--radius);
+  white-space: normal;
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) { button.feed-row-item:hover {
+  background: var(--hover); } }
+
+.feed-row-item.on {
+  background: var(--picked);
+  box-shadow: var(--ring-picked);
+}
+
+@media (hover: hover) and (pointer: fine) { .feed-row-item.on:hover {
+  background: var(--picked); } }
+
+.feed-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.feed-row-title {
+  font: 500 13px/var(--leading-title) var(--text);
+  color: var(--ink);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.feed-row-from {
+  font: 12px/var(--leading-title) var(--meta);
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-row-item.done .feed-row-title {
+  text-decoration: line-through;
+  color: var(--dim);
+}
+
+.feed-row-check {
+  flex: none;
+  color: var(--good-text);
+  font-size: 14px;
+}
+
+.feed-row-item.later button {
+  flex: none;
+  height: 26px;
+  font-size: 12px;
+}
+
+.feed-empty {
+  padding: var(--space-12);
+  font: 13px/var(--leading-text) var(--text);
+  color: var(--dim);
+}
+
+.feed-counts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.feed-counts button {
+  font-size: 12px;
+}
+
+.feed-counts button.on {
+  color: var(--ink);
+  background: rgba(var(--ink-rgb), .06);
+}
+
+.feed-source {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  color: var(--source);
+  background: color-mix(in srgb, var(--source) 16%, transparent);
+}
+
+.feed-source.gmail {
+  --source: var(--source-gmail);
+}
+
+.feed-source.asana {
+  --source: var(--source-asana);
+}
+
+.feed-source.slack {
+  --source: var(--source-slack);
+}
+
+.feed-source.calendar {
+  --source: var(--source-calendar);
+}
+
+.feed-source.omac {
+  --source: var(--source-omac);
+}
+
+.feed-cards {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-right: var(--space-4);
+  scroll-behavior: smooth;
+}
+
+.feed-card {
+  flex: none;
+}
+
+.feed-cards .decision-card {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-14) var(--space-16);
+}
+
+.feed-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+}
+
+.feed-card-title strong {
+  display: block;
+  font: 600 15px/var(--leading-title) var(--text);
+  color: var(--ink);
+}
+
+.feed-card-sentence {
+  display: block;
+  margin-top: var(--space-2);
+  font: var(--regular) 13px/var(--leading-text) var(--text);
+  color: var(--secondary);
+}
+
+.feed-cards .decision-card.done .feed-card-title strong {
+  text-decoration: line-through;
+  color: var(--secondary);
+}
+
+.feed-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.feed-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.feed-field>span,
+.feed-block-label,
+.feed-facts dt,
+.feed-change.head span {
+  font: var(--label);
+  color: var(--dim);
+}
+
+.feed-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: var(--space-10);
+}
+
+.feed-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.feed-text {
+  margin: 0;
+  font: var(--regular) 13px/var(--leading-text) var(--text);
+  color: var(--ink);
+}
+
+.feed-points {
+  margin: 0;
+  padding-left: var(--space-16);
+  font: var(--regular) 13px/var(--leading-text) var(--text);
+  color: var(--ink);
+}
+
+.feed-points li+li {
+  margin-top: var(--space-2);
+}
+
+.feed-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.feed-checks label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius);
+  background: var(--quiet);
+  font: 13px/var(--leading-text) var(--text);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.feed-checks input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.feed-checks label.dropped span {
+  text-decoration: line-through;
+  color: var(--dim);
+}
+
+.feed-changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.feed-change {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 16px minmax(0, 1.2fr);
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.feed-change-field {
+  font: 500 13px var(--text);
+  color: var(--secondary);
+}
+
+.feed-change-before {
+  font: 13px var(--text);
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-change-arrow {
+  color: var(--dim);
+  text-align: center;
+}
+
+.feed-change input {
+  padding: var(--space-6) var(--space-10);
+}
+
+.feed-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-8) var(--space-14);
+  margin: 0;
+  align-items: center;
+}
+
+.feed-facts dd {
+  margin: 0;
+  font: 13px var(--text);
+  color: var(--ink);
+}
+
+.feed-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.feed-person {
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-pill);
+  background: rgba(var(--ink-rgb), .06);
+  font: 12px/var(--leading-long) var(--text);
+  color: var(--ink);
+}
+
+.feed-comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.feed-row {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.feed-later-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-10);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+.feed-later-pick>button:not(.ghost) {
+  background: var(--surface);
+}
+
+.feed-later-at {
+  display: inline-flex;
+  gap: var(--space-6);
+}
+
+.feed-later-at input {
+  width: 116px;
+  height: var(--control);
+  padding: 0 var(--space-10);
+}
+
+.feed-thumbs {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.feed-thumbs button {
+  padding: 0 var(--space-8);
+  font-size: 15px;
+}
+
+.feed-thumbs button.on {
+  color: var(--accent-text);
+  background: var(--accent-tint);
+}
+
+/* A phone: one column, the cards in the page's scroll; the list shows only its counts above the cards, and the cards put off in their place when asked. */
+@container (max-width: 720px) {
+  .feed-body {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .feed.view-feed .feed-rows {
+    display: none;
+  }
+
+  .feed.view-later .feed-cards {
+    display: none;
+  }
+
+  .feed-counts {
+    border-top: 0;
+  }
+
+  .feed-cards {
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .feed-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feed-change {
+    grid-template-columns: 76px minmax(0, 1fr) 12px minmax(0, 1.2fr);
+    gap: var(--space-6);
+  }
+
+  .feed-head h2 {
+    font-size: 20px;
+  }
+}

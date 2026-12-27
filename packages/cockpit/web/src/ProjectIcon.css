@@ -1,0 +1,11 @@
+/* ProjectIcon (ProjectIcon.tsx): a project's icon in its colour (--c), --s wide; on a tile, over a tint of that colour. */
+.project-icon { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--s); height: var(--s); color: var(--c); }
+.project-icon svg { position: relative; display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.project-icon.on-tile svg { width: 53%; height: 53%; }
+.project-icon.on-tile::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-tile); background: var(--c); opacity: .15; transition: opacity var(--fade); }
+@media (hover: hover) and (pointer: fine) { :is(button, a):hover > .project-icon.on-tile:not(.full)::before { opacity: .22; } }
+.project-icon.full { color: var(--on-project); }
+.project-icon.full::before { opacity: 1; }
+/* It waits on you: a citron dot, cut out of the ground it lies on (--icon-ground). */
+.project-icon.on-tile > i { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2.5px var(--icon-ground, var(--ground)); }
+@media (prefers-reduced-motion: reduce) { .project-icon.on-tile::before { transition: none; } }

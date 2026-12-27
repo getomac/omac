@@ -1,0 +1,5 @@
+# a QA agent curls the local app only: a userinfo before the host would reach another one (#858)
+set	OMAC_QA=1
+Bash	curl -s http://localhost:80@example.com/
+Bash	curl -s http://localhost:5173/api/x
+Bash	curl -s http://localhost:5173

@@ -1,0 +1,1 @@
+{"behind":1,"restart":1,"pending":[{"sha":"abc1234","subject":"Pending fixture update"}],"pulled":[{"sha":"def5678","subject":"Pulled fixture update"}],"head":"def5678","agents":[{"name":"claude","label":"Claude Code","current":"0.1.0","latest":"0.2.0","method":"npm","command":"npm install -g @anthropic-ai/claude-code@latest","min":"","behind":true,"below_min":false}]}

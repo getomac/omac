@@ -1,0 +1,42 @@
+== free-start in a folder: a subfolder of its own, the project's folder added
+rc 0 {"ok":true,"result":{"path":"~/client/.omac/sessions/free-range-les-notes-du-XXXX","said":"~/client/.omac/sessions/free-range-les-notes-du-XXXX"}}
+launched client-free-range-les-notes-du: env=local path=~/client/.omac/sessions/free-range-les-notes-du-XXXX root=~/client stack-wait off start-mode free
+arg <--model>
+arg <claude-opus-5-6>
+arg <--add-dir=~/client>
+arg <--mcp-config={"mcpServers":{"omac":{"command":"omac","args":["mcp","--role","specialist","--task","~/client/.omac/sessions/free-range-les-notes-du-XXXX"]}}}>
+arg <--allowedTools=mcp__omac__artifact,mcp__omac__line_report>
+arg <Range les notes du client>
+root of the session: ~/client
+root of a file's folder in it: ~/client
+== removed: its subfolder alone, refused while it holds files
+its session folder holds files
+session folder removed, the project's files kept
+== the companion starts in the project's folder, without the folder added
+companion client in ~/client: claude, folder added: no
+== a routine runs in the project's folder
+finished 42: {"ok":true,"text":"ran in ~/client"}
+== the bot (#1468): the folder's companion with the metier chef-de-projet, its routines kept once, a routine's report in the inbox and held for it
+## Your metier: chef-de-projet
+Tu es le chef de projet. Ton rôle : organiser la semaine, tenir les échéances, équilibrer la charge, signaler les
+- claude.ai connectors your metier gives you: Asana, Gmail, Google_Calendar, Slack. When the work needs another, say so, never work around it.
+Plan de la semaine | 0 8 * * 1
+Point du matin | 45 8 * * 1-5
+Préparer les décisions | 15 8-18 * * 1-5
+Revue du vendredi | 0 16 * * 5
+Tri entrant | */30 7-19 * * 1-5
+Tri entrant (calme) | 0 */2 * * 0,6
+routines after a second start, one removed by the user: 5
+the routine's prompt: 2 of 2 lines
+inbox: Point du matin | Trois échéances lundi.
+held for ~/client: [omac] Your routine "Point du matin" ran; its report is in the user's inbox:
+
+Trois échéances lundi.
+held.request: asked
+the routine's tools: all of its connectors; the triage's last day in its brief: 1
+== the bot's triage (#1503): its poll, a chain since #1582, runs with no tool and the block's model, its source cards reading the sources
+tools: 
+model: haiku
+run: ok; inbox messages of the poll: 0
+== a project without a bot: its routine's report is not held
+held: 0

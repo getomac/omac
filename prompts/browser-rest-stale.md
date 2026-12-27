@@ -1,0 +1,1 @@
+Not done, and not an error: this browser had been closed while you were not using it, to give its memory back, so this action aimed at a page that is no longer there. Call browser_snapshot: it opens the browser again, with its cookies, local storage and IndexedDB, on the last address. Then go on from what it shows.

@@ -1,0 +1,20 @@
+work	Travail	phone on
+perso	Perso
+perso	Perso
+Not a default of a workspace: PROJECT_TEST (PROJECT_CLAUDE_CONFIG_DIR, PROJECT_AGENT_POOL, PROJECT_GH_USER, PROJECT_WORKER).
+exit: 1
+work	Travail	phone on
+perso	Perso	phone off
+  PROJECT_CLAUDE_CONFIG_DIR='/home/me/.claude perso'
+-- perso:
+blog	HOME/p/blog
+  PROJECT_WORKSPACE=perso
+  PROJECT_CLAUDE_CONFIG_DIR=/home/me/.claude\ perso
+-- work:
+shop	HOME/p/shop
+  PROJECT_TEST=npm\ test
+No workspace nope: omac workspace lists them
+exit: 1
+-- the blog's task reads: /home/me/.claude perso
+-- after removal, the blog reads: []
+The default workspace stays: rename it rather.

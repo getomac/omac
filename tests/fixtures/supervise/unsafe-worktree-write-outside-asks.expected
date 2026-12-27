@@ -1,0 +1,2 @@
+answer: none
+log: permission	ask	Bash	echo export X=1 >> ~/.bashrc	unsafe

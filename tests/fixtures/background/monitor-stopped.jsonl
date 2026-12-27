@@ -1,0 +1,5 @@
+{"type":"user","isSidechain":false,"timestamp":"2026-11-03T06:40:00.000Z","message":{"role":"user","content":"Watch the test suite and report"}}
+{"type":"assistant","isSidechain":false,"timestamp":"2026-11-03T06:40:04.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01Mon","name":"Monitor","input":{"command":"until grep -q '^end$' /tmp/claude/tasks/b7f2c1.output; do sleep 5; done"}}]}}
+{"type":"user","isSidechain":false,"timestamp":"2026-11-03T06:40:05.000Z","message":{"role":"user","content":[{"tool_use_id":"toolu_01Mon","type":"tool_result","content":"Monitor started (task m4k9z2, expires in 15m unless the source ends first). You will be notified on each event."}]}}
+{"type":"assistant","isSidechain":false,"timestamp":"2026-11-03T06:40:06.000Z","message":{"role":"assistant","content":[{"type":"text","text":"I watch the end of the run."}]}}
+{"type":"user","isSidechain":false,"timestamp":"2026-11-03T06:50:00.000Z","message":{"role":"user","content":"<task-notification>\n<task-id>m4k9z2</task-id>\n<tool-use-id>toolu_01Mon</tool-use-id>\n<status>killed</status>\n<summary>Monitor stopped</summary>\n</task-notification>"}}

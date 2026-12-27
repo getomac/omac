@@ -1,0 +1,6 @@
+--- prints
+Closes #13
+Closes #12
+exit: 0
+--- gh
+gh issue view 12 --json title --jq .title

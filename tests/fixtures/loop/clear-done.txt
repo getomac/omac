@@ -1,0 +1,5 @@
+# A loop whose issues are all done is cleared.
+start 1 --parallel 1 --merge
+row 1 step=done
+clear
+tick

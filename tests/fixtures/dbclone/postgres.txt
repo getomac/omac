@@ -1,0 +1,17 @@
+# A worktree's copy of a Postgres database: TEMPLATE when nothing holds the source, a dump when something does, an empty
+# database for the seed when the source is over DB_CLONE_MAX_MB or missing, nothing when the copy is already there.
+DBS="postgres shop"; SIZE=$((300 * 1048576))
+echo "== template"
+clone shop shop_7
+echo "== the source has open connections: a dump"
+TEMPLATE=busy
+clone shop shop_7
+echo "== over DB_CLONE_MAX_MB: empty, for the seed"
+TEMPLATE=ok; DB_CLONE_MAX_MB=200
+clone shop shop_7
+echo "== no source database: empty, for the seed"
+DBS="postgres"; unset DB_CLONE_MAX_MB
+clone shop shop_7
+echo "== already copied"
+DBS="postgres shop shop_7"
+clone shop shop_7

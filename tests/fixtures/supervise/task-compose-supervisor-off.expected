@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"Warning from omac supervise: task-compose: the back is the main checkout's; run omac check"}}
+log: permission	warn	Bash	cd sub && docker compose up -d	task-compose

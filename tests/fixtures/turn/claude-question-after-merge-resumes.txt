@@ -1,0 +1,8 @@
+# The same task taken up again after the merge: its new question is a new generation and waits on you (#1010).
+agent: idle
+turn: 1760900600
+since: 1760901000
+seen: -
+gone: 1
+merged: 1760900000
+report: {"at": 1760900990, "status": "blocked", "summary": "Two ways to store the report", "question": "Keep the report in tasks.tsv or read report.json from the page?", "options": ["tasks.tsv", "report.json"]}

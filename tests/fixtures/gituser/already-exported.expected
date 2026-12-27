@@ -1,0 +1,2 @@
+git -C ~/repo push origin main GH_TOKEN=token-of-acct
+git push origin main GH_TOKEN=token-of-acct

@@ -1,0 +1,30 @@
+/* ProjectPicker (ProjectPicker.tsx): the project's name as a quiet button, and the menu it opens over its panel, or the rail's
+   grid beside the rail. */
+.project-switch { min-width: 0; height: 36px; flex: 0 1 auto; margin-left: calc(-1 * var(--space-8)); padding: 0 var(--space-8); gap: var(--space-8); border: 0; border-radius: var(--radius-switch); background: none; font: 600 16px var(--text); color: var(--ink); }
+.project-switch > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-switch .icon { flex: none; font-size: 15px; color: var(--dim); }
+.project-switch[aria-expanded="true"] { background: var(--hover); }
+.project-menu {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; width: 284px; max-width: calc(100vw - 16px); overflow: hidden;
+  border-radius: var(--radius-dialog); background: var(--surface-high); box-shadow: var(--float); animation: project-menu-in var(--motion-pop) var(--ease-out);
+}
+@keyframes project-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+.project-menu label { display: flex; align-items: center; gap: var(--space-10); flex: none; height: 44px; padding: 0 var(--space-14); border-bottom: 1px solid var(--line-strong); color: var(--dim); }
+.project-menu label .icon { flex: none; font-size: 16px; }
+.project-menu input[type="text"], .project-menu input[type="text"]:focus { flex: 1; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; font: var(--regular) 14px var(--text); color: var(--ink); }
+.project-menu input::placeholder { color: var(--dim); opacity: 1; }
+.project-menu-lines { display: flex; flex-direction: column; min-height: 0; }
+.project-menu-list { min-height: 0; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-6); }
+.project-menu-list:empty { display: none; }
+.project-menu [role="option"] { width: 100%; height: 38px; gap: var(--space-12); padding: 0 var(--space-10); border: 0; border-radius: var(--radius-switch); background: none; font: var(--regular) 14px var(--text); color: var(--quoted, var(--ink)); }
+.project-menu [role="option"] > span:not(.project-icon) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.project-menu [role="option"].at { background: rgba(var(--ink-rgb), .06); color: var(--ink); }
+.project-menu [role="option"][aria-selected="true"] { background: rgba(var(--ink-rgb), .085); color: var(--ink); font-weight: 500; }
+.project-menu-foot { flex: none; padding: var(--space-6); border-top: 1px solid var(--line-strong); }
+.project-menu-foot .icon { flex: none; width: 20px; font-size: 16px; color: var(--dim); }
+.project-menu-check { flex: none; font-size: 15px; color: var(--secondary); }
+.project-menu p { margin: 0; padding: var(--space-14); font: var(--regular) 13px var(--text); color: var(--dim); }
+.project-menu p:empty { display: none; }
+@media (pointer: coarse), (max-width: 899px) { .project-switch, .project-menu [role="option"] { height: 44px; } }
+@media (hover: hover) and (pointer: fine) { .project-switch:hover { background: var(--hover); } }
+@media (prefers-reduced-motion: reduce) { .project-menu { animation: none; } }

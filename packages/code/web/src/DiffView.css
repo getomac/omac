@@ -1,0 +1,104 @@
+/* A diff as a code review reads it (DiffView.tsx): the total and two switches over it, then a card per file on the
+   console's black, its header held under the pane's bar while its lines scroll, the lines numbered in a gutter, added
+   and removed lines tinted with a bar at their left, the words that changed tinted brighter, the lines git left out
+   counted between two thin rules. The colours are the theme's: --good, --bad and their tints. */
+.diff-view { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; margin: var(--space-8) 0 var(--space-16); --dv-add: rgba(var(--good-rgb), .1); --dv-add-mark: rgba(var(--good-rgb), .3); --dv-del: rgba(var(--bad-rgb), .1); --dv-del-mark: rgba(var(--bad-rgb), .3); }
+.dv-preamble { margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius); background: var(--surface); font: 11px/var(--leading-long) var(--mono); color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); min-width: 0; font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.dv-total { font: 500 11px var(--meta); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--dim); }
+.dv-spacer { flex: 1; }
+.dv-tool { flex: none; height: 26px; padding: 0 var(--space-10); border-radius: var(--radius); background: var(--surface-alt); color: var(--secondary); font: 500 12px var(--text); }
+@media (hover: hover) and (pointer: fine) { .dv-tool:hover { background: var(--hover); color: var(--ink); } }
+.dv-tool.on { background: var(--accent-tint); color: var(--accent-text); }
+.dv-count { display: inline-flex; gap: var(--space-6); flex: none; font: 12px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.dv-count .add { color: var(--good-text); }
+.dv-count .del { color: var(--bad-text); }
+
+.dv-file { min-width: 0; border-radius: var(--radius-card); background: var(--console); box-shadow: var(--outline-card, inset 0 0 0 1px var(--line)); }
+.dv-file-head { position: sticky; top: 48px; z-index: 1; display: flex; align-items: center; gap: var(--space-6); min-width: 0; min-height: 38px; padding: 0 var(--space-12) 0 var(--space-6); border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+.dv-file:has(.dv-toggle[aria-expanded="false"]) .dv-file-head { border-bottom: 0; border-radius: var(--radius-card); }
+.dv-toggle { display: flex; align-items: center; gap: var(--space-8); flex: 0 1 auto; min-width: 0; height: 30px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius); background: none; text-align: left; color: var(--secondary); font: 12px var(--mono); }
+@media (hover: hover) and (pointer: fine) { .dv-toggle:hover { background: var(--hover); color: var(--ink); } }
+.dv-chevron { display: inline-flex; flex: none; color: var(--dim); transition: transform var(--motion-fast) var(--ease-out); }
+.dv-chevron .icon { font-size: 14px; }
+.dv-chevron.shut { transform: rotate(-90deg); }
+.dv-status { flex: none; padding: 1px var(--space-6); border-radius: var(--radius-tag); font: 600 10px var(--meta); letter-spacing: var(--label-tracking); text-transform: uppercase; }
+.dv-status.added { background: var(--good-tint); color: var(--good-text); }
+.dv-status.deleted { background: var(--bad-tint); color: var(--bad-text); }
+.dv-status.renamed { background: var(--accent-tint); color: var(--accent-text); }
+.dv-path { display: flex; min-width: 0; white-space: nowrap; }
+.dv-dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
+.dv-name { flex: none; color: var(--ink); font-weight: 500; }
+.dv-copy { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .dv-copy:hover { background: var(--hover); color: var(--ink); } }
+.dv-copy svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dv-file-head > .dv-count { margin-left: auto; }
+
+/* The files as the lines of a list (the task's panel, Lines.css): the one open keeps its line in sight over its code. */
+.diff-view.listed { gap: 0; margin: 0; }
+.listed .dv-bar { min-height: 34px; margin-bottom: var(--space-6); gap: var(--space-2); font: var(--regular) 14px var(--text); color: var(--ink); }
+.listed .dv-bar .dv-count { margin-left: var(--space-8); }
+.listed .dv-count { font: var(--regular) 13px var(--text); }
+.listed .ctx-tool:not([aria-pressed="true"]) { color: var(--dim); }
+.listed .dv-file { border-radius: 0; background: none; box-shadow: none; }
+.listed .dv-file + .dv-file { border-top: 1px solid var(--line); }
+.listed .dv-file-head, .listed .dv-file:has([aria-expanded="false"]) .dv-file-head { top: -22px; margin: 0; padding: 0; min-height: 0; border: 0; border-radius: 0; background: var(--ctx-ground, var(--pane)); }
+.listed .dv-line { flex: 1; width: 0; min-height: 57px; margin: 0; padding: var(--space-8) 0; }
+.listed .dv-line .ln-text small::first-letter { text-transform: none; }
+@media (hover: hover) and (pointer: fine) { .listed button.dv-line:hover { background: none; } .listed .dv-line:hover .ln-text b { text-decoration: underline; text-underline-offset: 3px; } }
+.listed .dv-lines { margin: 0 calc(-1 * var(--space-20)) var(--space-10); border-radius: 0; background: var(--console); }
+.listed .dv-num { width: 44px; padding-right: var(--space-8); }
+.listed .dv-tray { margin-top: var(--space-12); }
+
+.dv-lines { overflow-x: auto; padding: var(--space-4) 0; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.dv-grid { display: flex; flex-direction: column; min-width: max-content; font: 12px/var(--leading-long) var(--mono); font-variant-ligatures: none; color: var(--secondary); }
+.wrap .dv-grid { min-width: 0; }
+.dv-row { display: flex; min-width: 0; }
+.dv-num { position: sticky; left: 0; flex: none; width: 52px; padding-right: var(--space-12); text-align: right; color: var(--dim); opacity: .7; font-variant-numeric: tabular-nums; user-select: none; background: var(--console); }
+.dv-code { flex: 1; min-width: 0; padding-right: var(--space-16); white-space: pre; tab-size: 4; }
+.wrap .dv-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dv-row.add { background: var(--dv-add); box-shadow: inset 3px 0 0 var(--good); }
+.dv-row.del { background: var(--dv-del); box-shadow: inset 3px 0 0 var(--bad); }
+.dv-row.add .dv-num, .dv-row.del .dv-num { opacity: 1; }
+.dv-row.add .dv-num { color: var(--good-text); background: linear-gradient(var(--dv-add), var(--dv-add)), var(--console); box-shadow: inset 3px 0 0 var(--good); }
+.dv-row.del .dv-num { color: var(--bad-text); background: linear-gradient(var(--dv-del), var(--dv-del)), var(--console); box-shadow: inset 3px 0 0 var(--bad); }
+.dv-row.add .dv-code, .dv-row.del .dv-code { color: var(--ink); }
+.dv-row mark { border-radius: var(--radius-bar); color: inherit; }
+.dv-row.add mark { background: var(--dv-add-mark); }
+.dv-row.del mark { background: var(--dv-del-mark); }
+.dv-gap { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-4) var(--space-16); font: var(--regular) 12px var(--meta); color: var(--dim); }
+.dv-gap::before, .dv-gap::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+.dv-slot:first-child > .dv-gap { padding-top: var(--space-2); }
+
+/* Comments on lines (a task's diff): a line takes a pointer and lights its number when it can be commented, the lines
+   picked are tinted with the accent, and under them the field and the comments sit as cards inset from the gutter,
+   warn while not sent, dimmed once sent. The comments not sent are counted in a tray held at the pane's bottom. */
+.dv-slot { display: flex; flex-direction: column; min-width: 0; }
+.dv-row.can { cursor: pointer; }
+.dv-row.can:hover .dv-num { color: var(--accent-text); opacity: 1; }
+.dv-row.picked, .dv-row.picked.add, .dv-row.picked.del { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
+.dv-row.picked .dv-num { color: var(--accent-text); opacity: 1; background: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--console); box-shadow: inset 3px 0 0 var(--accent); }
+.dv-note, .dv-form { position: sticky; left: 0; display: flex; flex-direction: column; gap: var(--space-6); max-width: min(640px, calc(100vw - 48px)); margin: var(--space-6) var(--space-12) var(--space-8) 52px; padding: var(--space-8) var(--space-12); border-radius: var(--radius); background: linear-gradient(var(--warn-tint), var(--warn-tint)), var(--surface); box-shadow: inset 0 0 0 1px rgba(var(--warn-rgb), .3); font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--ink); white-space: normal; }
+.dv-form { background: var(--surface); box-shadow: var(--ring-picked); }
+.dv-note.sent { background: linear-gradient(var(--good-tint), var(--good-tint)), var(--surface); box-shadow: inset 0 0 0 1px rgba(var(--good-rgb), .3); color: var(--secondary); }
+.dv-note-head { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.dv-note-where { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px var(--mono); color: var(--dim); }
+.dv-note-head .pill { flex: none; }
+.dv-note-remove { flex: none; width: 24px; height: 24px; margin-left: auto; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--dim); font: var(--regular) 16px/1 var(--text); }
+@media (hover: hover) and (pointer: fine) { .dv-note-remove:hover { background: var(--hover); color: var(--ink); } }
+.dv-note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dv-form textarea { width: 100%; min-height: 64px; resize: vertical; font: var(--regular) 13px/var(--leading-text) var(--text); }
+.dv-form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); }
+.dv-form-hint { flex: 1 1 200px; font: var(--regular) 12px var(--meta); color: var(--dim); }
+.dv-tray { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-10) var(--space-12); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card, inset 0 0 0 1px var(--line)), 0 -8px 24px rgba(var(--shade-rgb), .25); }
+.dv-tray-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.dv-tray-count { font: 500 13px var(--text); color: var(--warn-text); }
+.dv-moved { display: flex; flex-direction: column; gap: var(--space-4); }
+.dv-moved .dv-note { position: static; margin: 0; max-width: none; }
+
+@media (max-width: 700px) {
+  .dv-num { width: 40px; padding-right: var(--space-8); }
+  .dv-grid { font-size: 12px; }
+  .dv-note, .dv-form { margin-left: var(--space-8); max-width: calc(100vw - 32px); }
+  .dv-form textarea { font-size: 16px; }
+}

@@ -1,0 +1,43 @@
+/* The launcher's look: the cockpit's Void theme (packages/cockpit/serve/web/app.css), system font as it loads offline. */
+:root {
+  --void: #0b0c0e; --surface: #131418; --surface-alt: #1a1c21;
+  --line-strong: rgba(232, 233, 236, .12);
+  --ink: #e8e9ec; --secondary: #9ba0ab; --dim: #858995;
+  --accent: #5b8def; --bad: #e5655e;
+  --accent-fill: linear-gradient(135deg, transparent 20%, rgba(0, 0, 0, .2)), var(--accent);
+  --radius-touch: 12px; --radius-dialog: 14px;
+  --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-24: 24px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--void); color: var(--ink); }
+body {
+  font: 400 16px/1.45 -apple-system, system-ui, sans-serif;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + var(--space-24)) calc(env(safe-area-inset-right) + var(--space-24))
+    calc(env(safe-area-inset-bottom) + var(--space-24)) calc(env(safe-area-inset-left) + var(--space-24));
+  -webkit-user-select: none; user-select: none;
+}
+main { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: var(--space-16); }
+.mark { width: 56px; height: 56px; border-radius: var(--radius-dialog); }
+h1 { font-size: 22px; font-weight: 600; margin: 0; }
+p { margin: 0; color: var(--secondary); }
+code { font: 400 14px ui-monospace, "SF Mono", monospace; color: var(--ink); white-space: nowrap; }
+.where { font: 400 14px ui-monospace, "SF Mono", monospace; color: var(--dim); word-break: break-all; }
+form, .actions { display: flex; flex-direction: column; gap: var(--space-12); }
+form { display: none; }
+body.editing form { display: flex; }
+body.editing .actions { display: none; }
+label { font-size: 13px; font-weight: 500; color: var(--secondary); }
+input {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--radius-touch); padding: var(--space-12) var(--space-16); -webkit-user-select: text; user-select: text;
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+button {
+  font: 600 16px -apple-system, system-ui, sans-serif; border: 0; border-radius: var(--radius-touch);
+  padding: var(--space-12) var(--space-16); color: #fff; background: var(--accent-fill);
+}
+button.quiet { color: var(--ink); background: var(--surface-alt); }
+.problem { min-height: 1.45em; font-size: 14px; color: var(--bad); }
+body[data-page="start"]:not(.editing) main { visibility: hidden; }

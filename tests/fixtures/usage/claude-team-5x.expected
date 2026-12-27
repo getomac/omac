@@ -1,0 +1,18 @@
+[
+  {
+    "label": "Session (5-hour)",
+    "percent": 0.06,
+    "resetsAt": "2026-10-19T15:20:00.172367+00:00"
+  },
+  {
+    "label": "Weekly (7-day)",
+    "percent": 0.51,
+    "resetsAt": "2026-10-21T17:00:00.172393+00:00"
+  },
+  {
+    "label": "Fable Weekly",
+    "title": "Fable Weekly",
+    "percent": 0,
+    "resetsAt": "2026-10-21T17:00:00+00:00"
+  }
+]

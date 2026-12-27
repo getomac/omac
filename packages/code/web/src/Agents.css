@@ -1,0 +1,35 @@
+/* An agent's row as the project pages list it (ProjectContext.tsx, ControlCenter.tsx): a face, a name, the hour, its
+   project's badge and the agent's last words; a shape for what it is, a colour for its state. The Agents view itself is
+   AgentsTower.css. */
+.agent-row {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--space-10); row-gap: 1px; align-items: center;
+  width: 100%; height: auto; min-height: 0; margin-bottom: 4px; padding: var(--space-8); border: 0; border-radius: var(--radius); background: none; color: var(--ink);
+  font: 400 13px/var(--leading-text) var(--text); text-align: left; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .agent-row:hover { background: var(--hover); } }
+/* The row picked: an open tab's grey (surface-alt) in relief (--outline-card: its hairline, lit along its top). */
+.agent-row { position: relative; }
+.agent-row.on { --face-ground: var(--surface-alt); background: var(--surface-alt); box-shadow: var(--outline-card); }
+.agent-name { display: flex; align-items: baseline; gap: var(--space-6); min-width: 0; }
+.agent-name b { overflow: hidden; font: 600 13px var(--text); text-overflow: ellipsis; white-space: nowrap; }
+.agent-tag { flex: none; padding: 1px 6px; border-radius: var(--radius-tag); background: var(--surface-alt); color: var(--secondary); font: 500 11px/var(--leading-text) var(--mono); }
+/* Under the name, the project's badge (its square and its name), then the agent's last words. */
+.agent-sub { grid-column: 2 / 4; display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
+.agent-project { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 45%; height: 18px; padding: 0 6px; border-radius: var(--radius-tag); background: var(--surface-alt); color: var(--secondary); font: 500 11px var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agent-project i { flex: none; width: 6px; height: 6px; border-radius: var(--radius-mark); }
+.agent-time { color: var(--dim); font: 12px var(--meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agent-last { flex: 1; min-width: 0; overflow: hidden; color: var(--secondary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.agent-last.working { color: var(--accent-text); }
+.agent-last.waiting { color: var(--warn-text); }
+
+.agent-shape { flex: none; width: 9px; height: 9px; background: currentColor; }
+.agent-shape.shape-task { border-radius: 50%; }
+.agent-shape.shape-bot { border-radius: var(--radius-mark); }
+.agent-shape.shape-free { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid currentColor; background: none; }
+.agent-shape.tone-work { color: var(--accent-text); animation: agent-breath 2.4s ease-in-out infinite; }
+.agent-shape.tone-wait { color: var(--warn-text); animation: agent-pulse 1.1s ease-in-out infinite; }
+.agent-shape.tone-ready { color: var(--good-text); }
+.agent-shape.tone-idle { color: var(--dim); opacity: .7; }
+@keyframes agent-breath { 50% { opacity: .5; } }
+@keyframes agent-pulse { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .agent-shape.tone-work, .agent-shape.tone-wait { animation: none; } }

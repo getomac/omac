@@ -1,0 +1,8 @@
+worktree 12-fix-header
+worktree 13-other
+file prs-merged-SLUG.txt 12-fix-header\n
+run issue_local_branch 12
+run issue_local_branch 13
+run issue_branch_fresh 12-fix-header
+run issue_branch_fresh 13-other
+run issue_branch_fresh 14-new

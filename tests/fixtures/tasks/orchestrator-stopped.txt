@@ -1,0 +1,2 @@
+# An orchestrator turned on whose terminal is back to a shell (#993): the main checkout's row stays, without an agent, rather than vanishing.
+project PROJECT_ORCHESTRATOR=1

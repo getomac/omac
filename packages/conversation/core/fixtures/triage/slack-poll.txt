@@ -1,0 +1,21 @@
+```json
+{
+  "sources": [
+    { "source": "slack", "cursor": "1796025600.000100", "error": "" }
+  ],
+  "items": [
+    { "source": "slack", "id": "C0PROJET:1796025600.000100", "last_id": "1796035200.004200",
+      "link": "https://agence.slack.com/archives/C0PROJET/p1796025600000100", "subject": "#projet-portail : date de mise en ligne",
+      "last_from": "ines", "addressed": "to", "at": "1796035200.004200", "verdict": "decide", "confidence": 0.85, "category": "planning",
+      "importance": 2, "summary": "Inès vous demande dans le fil de confirmer la date de mise en ligne.", "reason": "mention directe avec une question" },
+    { "source": "slack", "id": "C0PROJET:1796025600.000100", "last_id": "1796030100.002000",
+      "link": "https://agence.slack.com/archives/C0PROJET/p1796025600000100", "subject": "#projet-portail : date de mise en ligne",
+      "last_from": "leo", "addressed": "none", "at": "1796030100.002000", "verdict": "inform", "confidence": 0.9,
+      "summary": "Léo dit que la recette avance.", "reason": "message dans le canal, rien à faire" },
+    { "source": "slack", "id": "D0DIRECT:1796030100.001000", "last_id": "1796030100.001000",
+      "link": "https://agence.slack.com/archives/D0DIRECT/p1796030100001000", "subject": "Message direct de Camille",
+      "last_from": "camille", "addressed": "to", "at": 1796030100.001, "verdict": "inform", "confidence": 0.9,
+      "summary": "Camille partage le compte rendu de la réunion.", "reason": "pour information" }
+  ]
+}
+```

@@ -1,0 +1,5 @@
+/* Siri's phrases for « Send to a companion » (#1882), in French: each keeps ${applicationName}. */
+"Send to a companion in ${applicationName}" = "Envoyer à un compagnon ${applicationName}";
+"Message my ${applicationName} companion" = "Envoie un message à ${applicationName}";
+"Write to my companion in ${applicationName}" = "Écris à mon compagnon ${applicationName}";
+"Send to ${project} with ${applicationName}" = "Envoie à ${project} avec ${applicationName}";

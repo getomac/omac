@@ -1,0 +1,12 @@
+closed shop-8
+== one-removed-one-moved
+kind	key	project	first	last	count	evidence	status
+session-cwd	<home>/wt/7-kept	shop	100	100	1	Session whose shell is not in its checkout (<home>/elsewhere)	open
+session-cwd	<home>/shop/.omac/threads/moved	shop	100	100	1	Session whose shell is not in its checkout (<home>/elsewhere)	open
+-- omac anomalies
+session-cwd	<home>/wt/7-kept	shop	100	100	1	Session whose shell is not in its checkout (<home>/elsewhere)	open
+session-cwd	<home>/shop/.omac/threads/moved	shop	100	100	1	Session whose shell is not in its checkout (<home>/elsewhere)	open
+-- omac anomalies --all
+session-cwd	<home>/wt/7-kept	shop	100	100	1	Session whose shell is not in its checkout (<home>/elsewhere)	open
+session-cwd	<home>/shop/.omac/threads/moved	shop	100	100	1	Session whose shell is not in its checkout (<home>/elsewhere)	open
+-- status 0

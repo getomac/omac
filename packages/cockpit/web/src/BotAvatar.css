@@ -1,0 +1,11 @@
+/* BotAvatar (BotAvatar.tsx): a project's planet (planet.ts, on a canvas) and its state's dot; its icon is ProjectIcon's. */
+.companion-face { position: relative; display: grid; place-items: center; flex: none; box-sizing: border-box; }
+.companion-face.paused { color: var(--dim); }
+.companion-face canvas { display: block; width: 100%; height: 100%; }
+.face-dot {
+  position: absolute; right: var(--face-dot-offset); bottom: var(--face-dot-offset); width: var(--face-dot); height: var(--face-dot);
+  border-radius: 50%; box-shadow: 0 0 0 var(--face-dot-ring) var(--face-ground, var(--pane));
+}
+.face-dot.working { background: var(--accent); animation: breathe 1.2s ease-in-out infinite alternate; }
+.face-dot.waiting { background: var(--warn-text); }
+@media (prefers-reduced-motion: reduce) { .face-dot.working { animation: none; } }

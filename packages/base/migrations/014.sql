@@ -1,0 +1,29 @@
+CREATE TABLE projects (
+  path TEXT PRIMARY KEY,
+  position INTEGER NOT NULL,
+  stamp TEXT NOT NULL,
+  label TEXT NOT NULL,
+  file TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  dev TEXT NOT NULL,
+  url TEXT NOT NULL,
+  docker TEXT NOT NULL,
+  wp TEXT NOT NULL,
+  base TEXT NOT NULL,
+  base_default TEXT NOT NULL,
+  compose TEXT NOT NULL,
+  envs TEXT NOT NULL,
+  extra TEXT NOT NULL,
+  orchestrator TEXT NOT NULL,
+  gh_user TEXT NOT NULL,
+  asana TEXT NOT NULL,
+  repo_dev TEXT NOT NULL,
+  repo_url TEXT NOT NULL,
+  repo_docker TEXT NOT NULL,
+  repo_base TEXT NOT NULL,
+  claude_dir TEXT NOT NULL
+);
+CREATE TABLE project_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);

@@ -1,0 +1,9 @@
+> pin 1
+{"ok":true,"result":{"next":true}}
+rc 0
+> race backlog | pin 2
+{"ok":true,"result":{"next":true}}
+rc 0
+> next
+1
+2

@@ -1,0 +1,7 @@
+--- prints
+Cloned account/initech-site into ~/Dev/initech/dev/site-web: the repo site-web of initech.
+--- repos of initech
+repo	~/Dev/initech/dev/site-web	site-web
+exit: 0
+--- gh
+gh repo clone https://github.com/account/initech-site ~/Dev/initech/dev/site-web -- -q

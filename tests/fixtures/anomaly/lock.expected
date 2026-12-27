@@ -1,0 +1,18 @@
+tick done
+link 0
+== linked
+kind	key	project	first	last	count	evidence	status
+base-ci	/work/shop	shop	100	100	1	CI red	issue:12
+-- omac anomalies
+-- omac anomalies --all
+base-ci	/work/shop	shop	100	100	1	CI red	issue:12
+-- status 0
+tick done
+ignore 0
+== ignored
+kind	key	project	first	last	count	evidence	status
+base-ci	/work/shop	shop	100	100	1	CI red	ignored:172900
+-- omac anomalies
+-- omac anomalies --all
+base-ci	/work/shop	shop	100	100	1	CI red	ignored:172900
+-- status 0

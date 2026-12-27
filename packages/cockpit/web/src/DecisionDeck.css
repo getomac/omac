@@ -1,0 +1,13 @@
+/* The card open in To do (DecisionDeck.tsx): on the page itself, it arrives from blurred to sharp and leaves to the side its
+   answer says. */
+.decision-deck { min-width: 0; }
+.deck-slot { position: relative; display: flex; min-width: 0; border-radius: var(--radius-card); outline: none; }
+.deck-slot:focus-visible { box-shadow: var(--ring-focus); }
+.deck-slot > * { flex: 1 1 auto; min-width: 0; }
+.deck-slot[data-depth="0"] { animation: todo-arrive 340ms var(--ease-out); }
+.deck-slot.leave-right { animation: todo-right var(--motion-slow) var(--ease-out) forwards; }
+.deck-slot.leave-left { animation: todo-left var(--motion-slow) var(--ease-out) forwards; }
+@keyframes todo-arrive { from { filter: blur(6px); opacity: .35; transform: translateY(var(--arrive-y)); } }
+@keyframes todo-right { to { transform: translateX(60%) rotate(3deg); opacity: 0; } }
+@keyframes todo-left { to { transform: translateX(-60%) rotate(-3deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .deck-slot[data-depth="0"], .deck-slot:is(.leave-right, .leave-left) { animation: none; } }

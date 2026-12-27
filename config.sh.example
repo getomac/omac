@@ -1,0 +1,442 @@
+# omac — per-machine overrides. Copied to ~/.config/omac/config.sh
+# by install.sh. This file is machine-local and git-ignored, so one machine can
+# differ from another.
+
+# The language OMAC speaks (i18n/): auto (unset) is the Mac's, or the session's
+# LANG on Linux, English when OMAC does not have it; Settings › General. Agents
+# get their briefs in English, plus a line asking them to speak this language
+# with you (none for English), and draft new issues in it.
+# OMAC_LANG="fr"                     # auto | en | fr
+
+# Your first name, in the greeting of the To-do view (« Good evening, Ann »);
+# empty, the greeting has no name. Settings › General.
+# OMAC_USER_NAME="Ann"
+
+# Apps. Leave unset to auto-detect the first one installed.
+# OMAC_TERMINAL="Ghostty"            # Ghostty | Alacritty | WezTerm | kitty | iTerm | Terminal
+# OMAC_BROWSER="Google Chrome"       # Google Chrome | Brave Browser | Arc | Firefox | Safari
+
+# Agents run in tmux, in the background, OMAC's own server (tmux -L omac); the
+# cockpit shows them, t opens one in the terminal (Settings › Sessions).
+# OMAC_TMUX_ATTACH=1                 # also open each new tmux session in the terminal
+
+# Projects: every folder directly under this one is a project (~/Projets/<slug>),
+# its repos in dev/<role>; a git repo there is a project of its own. Projects
+# that live elsewhere are declared in Settings › Projects, which keeps each
+# project's settings (omac project show|set|unset, docs/PROJECTS.md).
+# OMAC_PROJECTS_DIR="$HOME/Projets"
+# Every git repo directly under this folder is a project too, while projects
+# move to OMAC_PROJECTS_DIR; omac clones and creates repos there.
+# OMAC_DEV_DIR="$HOME/Dev"
+
+# Every notification OMAC sends to the OS (agents, PRs, jobs, shortcuts); 0 to
+# keep to what the cockpit and its jobs show.
+# OMAC_OS_NOTIFICATIONS=1
+# The phone, whatever OMAC_OS_NOTIFICATIONS says: what OMAC_NOTIFY_CARDS_ONLY
+# lets through. Each carries omac serve's link to its card,
+# never the token. ntfy: a topic on ntfy.sh (secret: whoever knows it reads
+# them) or your own server; Settings › Notifications picks one and shows its QR
+# code. The webhook gets a JSON POST: event, title, message, card, link (n8n…).
+# omac notify --test sends one to each. docs/COCKPIT.md « Les notifications sur le téléphone » says what leaves.
+# OMAC_NOTIFY_NTFY="https://ntfy.sh/omac-<secret>"
+# OMAC_NOTIFY_NTFY_TOKEN="tk_…"     # a self-hosted ntfy with access control
+# OMAC_NOTIFY_WEBHOOK="https://n8n.example.com/webhook/omac"
+# Only a card of To do disturbs you (the phone, a background OS notification, a
+# watch's Slack message): a proposal, a task's plan, question or permission, a
+# card put off that comes back; the rest is read in the inbox or the thread
+# (packages/base/core/disturb.ts). 0: as before, by the two settings below.
+# OMAC_NOTIFY_CARDS_ONLY=1
+# With OMAC_NOTIFY_CARDS_ONLY=0, the events that go to the phone, from: done
+# blocked job-done job-failed ci ready inbox later. Empty or unset: all of them.
+# omac notify --test always goes.
+# OMAC_NOTIFY_EVENTS="done"
+# With OMAC_NOTIFY_CARDS_ONLY=0, only what needs you, whatever OMAC_NOTIFY_EVENTS
+# says: an agent or the loop waiting on you, a PR to merge, a cockpit job that
+# failed, a message or a card.
+# OMAC_NOTIFY_HUMAN=1
+# Live line on the phone by Web Push: one notification per agent at work, replaced quietly every 2 minutes with
+# what it does, then by its finished or waiting one. The iOS app has live activities of its own instead, turned on in
+# its Settings › Notifications (Live activities), whatever this says.
+# OMAC_NOTIFY_LIVE=1
+# The iOS app (apps/ios) gets the same notifications by APNs once it is turned on in its Settings and the team's
+# APNs key (.p8) is given in Settings › Notifications. Its bundle id, when the app is built under another one:
+# OMAC_APNS_TOPIC="com.omasuite.omac"
+
+# The Phonon voice that reads the companion's replies aloud (Settings › Listen), as owner/name@commit on Hugging Face.
+# Downloaded once with your own Hugging Face token, under the model's licence (CC BY-NC 4.0 for the French one).
+# OMAC_LISTEN_MODEL="gradium/phonon-40m-fr@313e09abe39ebe470160d58b6e9adfd59a0f3e6a"
+
+# Reviews' merge method when none is chosen: merge | squash | rebase. The
+# dashboard asks on m and remembers your choice.
+# OMAC_MERGE_METHOD="merge"
+
+# Chrome profile the dev server opens in, so localhost never lands in your
+# personal profile. The folder name under ~/Library/Application Support/Google/Chrome.
+# OMAC_BROWSER_PROFILE="Default"
+
+# A PR of yours that turns conflicting goes straight to its worktree's agent
+# (started if there is none) with the conflict to resolve; 0 to keep it in
+# Needs you for you to send.
+# OMAC_AUTO_FIX_CONFLICTS=1
+
+# A PR of yours whose CI turns red goes to its worktree's agent the same way,
+# with the failing log, at most twice per PR (then it waits in Needs you), and
+# never to an agent waiting on you; 0 to keep it in Needs you for you to send.
+# OMAC_AUTO_FIX_CI=1
+
+# off: the projects have no CI to wait for (GitHub Actions switched off, say). The
+# loop neither waits for a PR's checks nor sends a red one back to its agent, and
+# a merge (the loop's, the cockpit's) does not look at them; conflicts, reviews and
+# the rest still hold it, and the tests before the push are the only ones. The
+# cockpit still shows the checks. A project's PROJECT_CI replaces it.
+# OMAC_CI=on
+
+# The Supervisor answers an agent's permission requests by rules
+# (supervise/rules.default, your own in supervise.local; omac supervise rules):
+# a deny rule refuses, allow rules for every command of a Bash chain allow,
+# anything else asks you as before. Agents started after the change use it.
+# OMAC_SUPERVISOR=on
+
+# How many agents run at once on this server, the main checkouts, their companions and routines
+# aside (a task waiting on you or at work, or with a live agent; a task on a worker counts on that worker, whose
+# own limit is set in the Machines view). At it, or with the server short of memory, the loop waits for a free
+# place before it starts an issue (#1203). Under it, the cockpit offers the first issue of Next when one frees up;
+# at it, Start says `3/3 agents` in orange and still starts. Unset or 0: no limit.
+# OMAC_MAX_AGENTS=3
+
+# The agents' slice (Linux with a systemd user manager): every agent omac starts, and all it runs (tests, builds,
+# browsers, demo servers), lives in omac-agents.slice, bounded together so an agent never starves the cockpit or the
+# server. AGENT_MEMORY_MAX is each agent's own ceiling (#1870): past it the kernel kills one of its processes, the
+# commands it runs before the agent itself, and the other agents go on. AGENTS_MEMORY_MAX bounds them all together
+# (the kernel kills there too, never slows them all down); a % of the RAM or a size: 8G. SWAP_MAX caps what they push to
+# swap; CPU_WEIGHT (100 is everyone else's) has them yield the CPU. Empty: that limit is off. Agents started after the
+# change use it; the Machines view shows the slice.
+# OMAC_AGENT_MEMORY_MAX=25%
+# OMAC_AGENTS_MEMORY_MAX=50%
+# OMAC_AGENTS_SWAP_MAX=1G
+# OMAC_AGENTS_CPU_WEIGHT=20
+
+# The subscription pool: the accounts a task tries in this order, one `agent:folder` per line (the folder is the
+# account's config folder: CLAUDE_CONFIG_DIR or CODEX_HOME; empty is the default account; a `!` in front switches an
+# entry off). A new task starts on the first entry under OMAC_USAGE_STOP; one whose account runs out moves to the
+# next available entry with its conversation, and never moves back by itself. A project's PROJECT_AGENT_POOL
+# replaces it; a project's own PROJECT_CLAUDE_CONFIG_DIR is tried first. Settings > Agents edits it too.
+# A workspace (Settings > Workspaces, omac workspace, docs/WORKSPACES.md) gives its projects a PROJECT_CLAUDE_CONFIG_DIR,
+# PROJECT_AGENT_POOL, PROJECT_GH_USER and PROJECT_WORKER they do not set themselves.
+# Companions follow it on its Claude entries: a new conversation (start, `omac orchestrator --fresh`) takes the first
+# available one, and a companion at rest whose account ran out is started afresh on the next, never mid-conversation.
+# OMAC_AGENT_POOL="claude:~/.claude-perso
+# codex:~/.codex-pro
+# claude:"
+
+# Autopilot (#1121, #1128): a task started with the Start's autopilot switch on (off by default; never a project
+# setting: a PROJECT_AUTOPILOT line is ignored, omac doctor says so), or in a loop started in autopilot, goes from its start to the merge into the
+# project's base on its own, its plan approved as it arrives, when the fresh-context review, the QA, the CI and the
+# captures are green. Switch off, its plan waits for the Approve button and you merge it.
+# OMAC_AUTOPILOT_REVIEW_TRIES: how many times the review may send a task back before it needs you (2).
+# OMAC_AUTOPILOT_HOLD: the paths a diff may not touch for a task to merge on its own (space-separated globs, * matches
+# across folders; unset, the default below, which Settings shows); the task needs you instead. *secret* and *credentials* spare code files (.ts, .sh…) and tests/. A project adds its own, one glob per line, in .omac-hold at the root of
+# its checkout. A PR that does not target the project's base, one without any CI check, and a risk the review flags
+# hold a task the same way.
+# OMAC_AUTOPILOT_REVIEW_TRIES=2
+# OMAC_AUTOPILOT_HOLD="*migrations/* *.sql .env* */.env* *secret* *.pem *.key *credentials* .github/workflows/* *deploy* .omac-hold"
+
+# A Claude plan nobody answered (Approve or Refuse) is approved after this many minutes, so a task does not wait all
+# night; its agent settles the plan's open points itself and says which in its report. 0: a plan always waits for you.
+# OMAC_PLAN_WAIT_MINUTES=60
+
+# The usage windows of the agents' accounts (omac usage): at OMAC_USAGE_WARN
+# percent, once per window, a Needs you card and a notification say how much
+# is left and when it resets; at OMAC_USAGE_STOP percent, the queue starts no
+# new issue and says why. Each Claude account (a project's
+# PROJECT_CLAUDE_CONFIG_DIR) has its own windows: it holds back only its own projects.
+# OMAC_USAGE_WARN=80
+# OMAC_USAGE_STOP=95
+
+# A Docker project's Start is held (stack:memory, stack:max) instead of bringing its environment up
+# while macOS memory pressure (sysctl kern.memorystatus_vm_pressure_level: 1 normal, 2 warning,
+# 4 critical) is at 2 or more, or while OMAC_MAX_STACKS other worktree stacks
+# run (empty: no limit). It starts by itself once the condition is lifted; waiting is not a failure.
+# OMAC_MAX_STACKS=
+# On Linux (a VPS), the same hold while the memory pressure of omac's cgroup (else the host's,
+# /proc/pressure/memory, PSI "some avg10") is 10 percent or more, or while fewer
+# than 1024 MB are available (/proc/meminfo MemAvailable) or left under the
+# cgroup's memory.max. This is the machine's "full" rule (#1202): a worker reads it the same
+# way and reports it to the Core with its load, so a full machine is told apart everywhere.
+
+# The night's tests (#1496): at this hour (HH:MM, this machine's time) the Core's scheduler runs omac's whole test suite
+# (tests/run.sh --all) once, on origin's main in a copy of its own (night-tests/checkout in the state, never this
+# checkout). Red, omac opens (or rewrites, while it is open) an issue "Repair the tests of DD/MM" with the failures and
+# puts it at the head of the omac project's loop. Empty: never. The agents only run the test of their own change.
+# OMAC_NIGHT_TESTS=04:00
+
+# The morning recap: at this hour (HH:MM, this machine's time) omac posts in the inbox, one message per project, the
+# choices the agents made without you since the last recap (omac report --decided), grouped by task. Empty: never.
+# OMAC_MORNING_RECAP=07:00
+
+# The captures (images) a task published as artifacts go by themselves once the task is finished (omac's state, a worker's tasks included, no longer knows it) and
+# they were not changed for this many days (#1735); the companion's artifacts, pages, documents, tables and demos always
+# stay. 0: never.
+# OMAC_ARTIFACT_CAPTURES_DAYS=7
+
+# The incoming triage (docs/TRIAGE.md): an item the poll (Haiku) sorted with a confidence under this one (0 to 1) goes to
+# the preparation (Sonnet) whatever its verdict, as every item to decide does.
+# OMAC_TRIAGE_CONFIDENCE=0.8
+# A client's message the triage handed to the companion of its project (#1885) that the companion left without a card
+# nor a verdict for this many hours after it was delivered (or never delivered that long after it was handed) is
+# signalled in To do; the triage never drafts an answer to the client in its place.
+# OMAC_TRIAGE_HANDOFF_HOURS=4
+
+# A card of To do (a Gmail draft, an Asana change, a Slack message) is done by omac when you click its button (#1572): a
+# short agent of this model, allowed only the tools of that connector, with the fields as you accepted them.
+# OMAC_PROPOSAL_MODEL=haiku
+
+# A project folder without a repo at its root (~/Projets/<slug>) is a git omac commits to after each of its writes, never
+# pushed (#1525): a file of its files/ over this many MB stays out of it.
+# OMAC_FOLDER_GIT_MAX_MB=20
+
+# Each container of a worktree's own services (.omac.yml, per-worktree; packages/code/lib/envstack.sh) may use
+# OMAC_STACK_MEMORY (a Docker size; empty: no limit). The main checkout's stack is not capped.
+# OMAC_STACK_MEMORY=768m
+
+
+# On by default (0 turns it off): each active project (a worktree, or its main checkout open) keeps an
+# companion in its main checkout, the agent opening it starts there, briefed by
+# modes/orchestrator.md: you ask it about the project, and it steers the other
+# agents when you ask, never on its own. omac watch starts it again when it
+# stops; close the project's workspace with no worktree left to put it to sleep.
+# A project's PROJECT_ORCHESTRATOR=1 or 0 turns it on or off for that
+# project alone, whatever this says.
+# OMAC_ORCHESTRATOR=1
+# Its agent, when not the project's (its last choice).
+# OMAC_ORCHESTRATOR_AGENT="claude"
+# OMAC_COMPANION_SLEEP_HOURS=24
+# A companion without a message of yours nor an event (loop, anomaly, relay) for OMAC_COMPANION_SLEEP_HOURS
+# (24; 0 never) sleeps on its conversation, unless a loop or a watch that is to wake it keeps it;
+# a message, a routine, the end of a loop or an anomaly to relay wakes it. The plans, questions and
+# permissions that wait on you, and the main events of the tasks (a PR opened or in conflict, a CI really red,
+# a task stopped without delivering nor asking), are told to it in one message a minute after the first
+# (prompts/decisions-waiting.md, prompts/task-events.md); you decide them in its chat in one sentence naming
+# the tasks, and it relays each with relay_decision, which omac refuses without your exact words
+# (docs/COCKPIT.md « Le compagnon, point de validation unique »). Its Fresh start turns red once its context grew 200000 tokens beyond its
+# conversation's start; nothing restarts on its own.
+# fork: each thread of a companion's chat runs in its own Claude session, a fork of the companion's
+# conversation (#1801): threads go on side by side without mixing. one (the default): one session for all its threads.
+# A project's PROJECT_COMPANION_THREADS wins. At most OMAC_COMPANION_FORKS_MAX forks run at once per companion; one
+# idle for OMAC_COMPANION_FORK_IDLE_MINUTES writes its notebook section and closes, back at the next message in it.
+# OMAC_COMPANION_THREADS=one
+# OMAC_COMPANION_FORKS_MAX=3
+# OMAC_COMPANION_FORK_IDLE_MINUTES=20
+# The model a companion runs on (`--model`, at start and on resume), for
+# instance haiku or fable. Empty: Opus 5.6.
+# OMAC_ORCHESTRATOR_MODEL="claude-opus-5-6"
+# A Claude companion hands reading and sorting to two sub-agents (`--agents`, at
+# start and on resume; prompts companion-reader and companion-triage): a PR diff,
+# a transcript, a screenshot or a log to sum up, and an inbox, proposals or issues
+# to sort. Their models, haiku and sonnet when unset; empty: the companion's own.
+# They win over OMAC_ORCHESTRATOR_SUBAGENT_MODEL.
+# OMAC_COMPANION_READER_MODEL=haiku
+# OMAC_COMPANION_TRIAGE_MODEL=sonnet
+
+# Claude Code only, two settings per role, each empty by default (Claude's own,
+# nothing changes). Turn on ONE at a time and measure it for two days
+# (docs/COCKPIT.md, "Mesurer un réglage").
+# Sub-agent model: the model of the Agent calls that name none, in
+# CLAUDE_CODE_SUBAGENT_MODEL (an Agent call with an explicit model, such as the
+# companion's Opus escalations, keeps it). For tasks, then for the companion:
+# OMAC_CLAUDE_SUBAGENT_MODEL=
+# OMAC_ORCHESTRATOR_SUBAGENT_MODEL=
+# Reasoning effort, --effort at start and on resume: low, medium, high, xhigh or max. The default
+# of the Start's Effort option (a choice made there is kept for the task's resumes).
+# OMAC_CLAUDE_EFFORT=
+# OMAC_ORCHESTRATOR_EFFORT=
+
+# Host ports OMAC picks on 127.0.0.1 for a project's containers: a worktree's
+# own services, and a stack's port another stack already holds. Each is kept
+# between runs and freed when the worktree is cleaned up.
+# OMAC_PORT_RANGE="18000-18999"
+
+# omac serve (the cockpit for the iPad): the address it listens on, 127.0.0.1
+# unless set (--tailscale picks this machine's Tailscale address), and its port.
+# OMAC_SERVE_HOST="<tailscale ip -4>"
+# OMAC_SERVE_PORT=7685
+# The https address of a relay in front of omac serve, when omac cannot see it
+# (tailscale serve status shows the one that hands "/" to omac serve): announced
+# by omac serve --url, the QR code and the notifications.
+# OMAC_SERVE_PUBLIC_URL="https://<machine>.<tailnet>.ts.net:8443"
+# Recommended behind tailscale serve: omac serve on 127.0.0.1 only (no second,
+# plain HTTP door on the Tailscale address), the relay pointing at it:
+#   OMAC_SERVE_HOST="127.0.0.1"
+#   OMAC_SERVE_PUBLIC_URL="https://<machine>.<tailnet>.ts.net:8443"
+#   (as an admin) tailscale serve --bg --https=8443 http://127.0.0.1:7685
+# Optional: besides the token, a request must carry the Tailscale-User-Login
+# tailscale serve adds, one of these logins (space or comma separated); a tagged
+# device has none and gets a 401. Needs omac serve on 127.0.0.1 (it refuses to
+# start otherwise, and in a container). `omac serve --url` on this machine keeps
+# the token alone. Not a Setting: edit it here.
+# OMAC_SERVE_TAILSCALE_USERS="me@example.com"
+
+# How often, in minutes, omac watch fetches OMAC's own repository: the
+# cockpit's badge before the bell then says how many commits are not pulled
+# (Update & restart, `omac update --restart`). 0: never (a pull by hand still
+# shows that omac serve needs a restart).
+# OMAC_UPDATE_CHECK=15
+
+# A task's front on the tailnet, for the browser cockpit on an iPad or OMAC on
+# a VPS: "tailscale" serves each front port with `tailscale serve`, on this
+# machine's Tailscale address only, and the card links to
+# http://<MagicDNS name>:<port>. Unset, fronts stay on localhost. omac light
+# turns it on. Needs `sudo tailscale set --operator=$USER` once; on a shared
+# VPS, install.sh --shared-vps sets it and installs a rule limited to creating
+# and cutting these relays instead (docs/ARCHITECTURE.md « Tailscale »).
+# OMAC_FRONT_HOST=tailscale
+
+# After a reboot, omac watch brings back the tasks in flight (packages/code/lib/restore.sh):
+# their agents resumed on their conversations, their fronts. 0 turns it off;
+# omac restore runs it by hand.
+# OMAC_RESTORE=0
+
+# ⌥I: agents offered for an issue, in this order (only the installed ones show).
+# OMAC_AGENTS="claude codex"
+# Only the installed ones show, and Claude once signed in.
+# Hidden from the start of an issue (⌘, › Agents writes it):
+# OMAC_AGENTS_HIDDEN=""
+
+# An issue starts in a mode, picked in its Start section and remembered per
+# agent (modes/, packages/agents/lib/modes.sh): Plan + code, Plan, Code or Prompt. Claude's
+# models (⌘, › Agents writes them): Plan + code runs Claude Code's
+# opusplan, the plan on the planner, the code on the coder once you approve
+# (ANTHROPIC_DEFAULT_OPUS_MODEL and ..._SONNET_MODEL in the agent's
+# environment); Plan starts on the planner; Code, with no plan to lean on, on
+# OMAC_CLAUDE_CODE_MODEL, like a prompt or a free session. A model chosen at the Start wins over all three.
+# Unset: these defaults. Set but empty: Claude's own default model, no --model.
+# OMAC_CLAUDE_PLANNER_MODEL="claude-opus-5-6"
+# OMAC_CLAUDE_CODER_MODEL="claude-sonnet-5-6"
+# OMAC_CLAUDE_CODE_MODEL="claude-opus-5-6"
+
+# Each Claude agent, companions included, runs `claude -p` in stream-json behind a Node
+# bridge (packages/agents/lib/stream.ts) in its tmux pane. Its answers show word by word in the
+# chat, its messages are never typed into a terminal, and its permissions,
+# questions and plans are answered from the cockpit; the chat picks its model and
+# permission mode, and a resume keeps them. A bridge whose Claude dies or asks
+# for /login tells you why. Needs Node 24 and the Claude Code of OMAC_MIN_CLAUDE
+# (omac doctor): without them no agent starts.
+
+# The permission mode a Claude agent starts in, terminal or stream, when nothing else sets one
+# (an issue started in plan mode, the mode a resume keeps from its conversation): auto (the
+# default), acceptEdits, or default for Claude's own setting.
+# OMAC_CLAUDE_PERMISSION_MODE="auto"
+
+# Every prompt OMAC sends to an agent is edited in Settings › OMAC › Prompts
+# (or `omac prompts`), kept in prompts.local/ and reset there to its default.
+# The four below still work as before: a prompt edited there wins over them.
+#
+# ⌥I: the prompt the agent starts on. {number} {title} {repo} {branch}, and
+# {issue} for the issue with its comments (gh issue view --comments).
+# OMAC_ISSUE_PROMPT="Work on issue #{number} of {repo}, on branch {branch}.
+#
+# {issue}
+#
+# Read the relevant code, propose a short plan, then implement it and commit."
+
+# ⌥I, new issue: the command that drafts it (prompt on stdin, draft on stdout,
+# title first, or on a line "TITLE: …"; a preamble before it is dropped) and
+# the prompt it gets, with {idea} (what you typed), {repo} and {language}
+# (OMAC_LANG's, in English: "English", "French"). With claude, keep --no-session-persistence: the draft runs in
+# the main checkout, and its transcript would replace the companion's chat.
+# OMAC_DRAFT_CMD="claude -p --model claude-sonnet-5-6 --no-session-persistence --strict-mcp-config --disable-slash-commands --allowedTools Read,Grep,Glob"
+# OMAC_NEW_ISSUE_PROMPT="Write a GitHub issue for {repo} in {language} from this idea: {idea}
+# TITLE: the title on the first line, then the body in Markdown."
+
+# ⌥I, Just a change: the prompt the agent starts on. {number} {title} {repo}
+# {branch}, {issue} for the issue (context only) and {change} for what you typed.
+# OMAC_CHANGE_PROMPT="Around issue #{number} of {repo}, on branch {branch}:
+#
+# {issue}
+#
+# Make only this change: {change}"
+
+
+# The prompt the agent starts a review on. {number} {title} {repo} {branch},
+# and {pr} for the pull request with its comments (gh pr view --comments).
+# OMAC_REVIEW_PROMPT="Review PR #{number} of {repo} ({title}), on branch {branch}.
+#
+# {pr}
+#
+# Read the diff (gh pr diff {number}) and report issues by severity. Change nothing."
+
+# When an agent stops, omac does not deliver its work while its work list has unfinished steps or
+# the acceptance contract is not agreed (the card says "Not delivered", and a loop task's agent is
+# told once). off: neither check applies.
+# OMAC_REPORT_GATE=off
+
+# The brief a task agent starts on (#1263). long (the default during the experiment): the full brief, every rule
+# recited. short: the issue, its mode, the delivery and the `omac` skill to read by topic (skills/omac), plus only the
+# lines that apply (the env, the contract, the files other tasks change, the lessons, the project's QA
+# procedure, the language). The rules it no longer recites are enforced by the task guard.
+# OMAC_TASK_BRIEF=short
+
+# Short chat replies for task agents (#928): Claude's system prompt gets prompts/concise-chat.md at launch and on resume
+# (flows code and plan-code). Issues, plans, PRs, commits and omac report keep their detail; a companion, a plan
+# alone, a review and QA never get it. A project's PROJECT_CONCISE_CHAT=on|off beats this.
+# OMAC_CONCISE_CHAT=off
+
+# claude.ai connectors (#1490): a metier alone decides those of its agents (Settings › Metiers): a task's agent gets
+# those of the project's metier code, a free session or a bot those of its own metier, a routine of a project without a
+# bot none; a companion without a metier keeps them all. There is no setting here. `omac usage --audit` shows the starting context per role.
+
+# A routine's script (#1721, Settings › Routines): omac runs it in the project's root before the agent, at most this many
+# seconds, and hands the agent at most this many bytes of its stdout.
+# OMAC_ROUTINE_SCRIPT_SECONDS=120
+# OMAC_ROUTINE_SCRIPT_MAX_BYTES=20000
+
+# A snapshot of a checkout's files before each of your messages to its agent, for the chat's
+# This turn and Go back before (packages/code/lib/checkpoint.sh), the last 100 kept. off: none.
+# OMAC_CHECKPOINTS=off
+
+# The chat's quick replies (⌘1–9), one per line, after the one the agent offers, when
+# ~/.local/state/omac/quick-replies has none. None by default; Settings › Board edits them, no restart.
+# OMAC_QUICK_REPLIES="Go ahead
+# Run the tests and fix what fails
+# Commit & push"
+
+# Branch new worktrees and PRs start from, when origin has it; otherwise the
+# repo's default branch. One repo can differ: git config omac.base main
+# OMAC_BASE_BRANCH="development"
+
+# The loop's review: a `claude -p` given the task's dossier; OMAC_REVIEW_CMD replaces it
+# (a shell command reading the dossier on stdin, ending with omac loop approve|feedback).
+# OMAC_REVIEW_CMD="my-reviewer"
+
+# The QA run of `omac qa run PATH` (#796): a read-only `claude -p` on the task's worktree, given the issue,
+# its comments and the front's URLs, ending with omac qa verdict. The front must answer first, else no
+# agent starts and the run ends as ignore. OMAC_QA_CMD replaces the agent (a shell command reading the
+# dossier on stdin).
+# OMAC_QA_MODEL=sonnet
+
+# Task workers (docs/WORKERS.md): another machine of the tailnet (the Mac, a mini-PC) runs a task's worktree and agent, the
+# VPS stays the brain. on: the cockpit's Start asks for a Machine and omac serve answers /api/worker/* (omac worker pair NAME on
+# the VPS, omac worker join on the machine). Empty: nothing changes. A worker silent for a minute shows its
+# tasks as silent, for 10 minutes as lost; nothing is ever restarted on another machine. An issue labelled
+# OMAC_VPS_LABEL (vps by default) starts on the VPS whatever its project's PROJECT_WORKER, at the cockpit's Start, the
+# companion's start and in the loop; a machine chosen at the Start still wins. A task that changes omac's cockpit takes it:
+# its front (omac serve --dev) shows the VPS's real tasks, backlog and projects, a worker's are nearly empty.
+# OMAC_WORKERS=on
+# OMAC_VPS_LABEL=vps
+# Computer use on a Mac, a worker or the one omac runs on (docs/WORKERS.md § 10, Settings › Agents › Computer use): the Cua
+# Driver version installed there, pinned, and where its app lives.
+# OMAC_CUA_DRIVER_VERSION=0.76.7
+# OMAC_CUA_DRIVER_APP=/Applications/CuaDriver.app
+# OMAC_QA_CMD="my-qa-agent"
+# A loop started with QA on (`omac loop start --qa on`, or PROJECT_QA=1) runs it between review and ship,
+# one run at a time across loops and the cockpit's Run QA (a run already going on the task is followed, never
+# started twice).
+
+# Where an anomaly of omac itself is filed, and what a new worker clones: by default the GitHub repository this clone
+# comes from (omac update follows the clone's origin, whatever this says).
+# OMAC_REPO="getomac/omac"
+
+# Read by install.sh from its environment only, not from this file: the branch and the
+# folder it installs (main, ~/.local/share/omac).
+# OMAC_BRANCH=main
+# OMAC_DIR="$HOME/.local/share/omac"

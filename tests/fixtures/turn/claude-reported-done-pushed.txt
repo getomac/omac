@@ -1,0 +1,9 @@
+# Claude Code reported its work done and pushed its branch whole, its PR not read from
+# GitHub yet: in review at once.
+agent: done
+turn: 1760900600
+since: 1760901300
+seen: -
+report: {"at": 1760901290, "status": "done", "summary": "Stopped-without-a-report state on the board", "tests": {"command": "tests/run.sh", "ok": true}}
+ahead: 2
+upstream: 0

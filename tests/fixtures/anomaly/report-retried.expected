@@ -1,0 +1,27 @@
+== refused then reported before the tick
+-- omac anomalies
+-- omac anomalies --all
+-- status 0
+== refused, not reported yet
+kind	key	project	first	last	count	evidence	status
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	200	1	<home>/next-tick.jsonl at 2026-10-22T12:00:00Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	open
+-- omac anomalies
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	200	1	<home>/next-tick.jsonl at 2026-10-22T12:00:00Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	open
+-- omac anomalies --all
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	200	1	<home>/next-tick.jsonl at 2026-10-22T12:00:00Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	open
+-- status 0
+== reported at the next tick
+kind	key	project	first	last	count	evidence	status
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	200	1	<home>/next-tick.jsonl at 2026-10-22T12:00:00Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	cleared
+-- omac anomalies
+-- omac anomalies --all
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	200	1	<home>/next-tick.jsonl at 2026-10-22T12:00:00Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	cleared
+-- status 0
+== refused after the report
+kind	key	project	first	last	count	evidence	status
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	400	2	<home>/next-tick.jsonl at 2026-10-22T12:02:10Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	open
+-- omac anomalies
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	400	2	<home>/next-tick.jsonl at 2026-10-22T12:02:10Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	open
+-- omac anomalies --all
+agent-error	omac report: .env.local is not ignored by git: a secret written there would be committed.	shop	200	400	2	<home>/next-tick.jsonl at 2026-10-22T12:02:10Z: omac report: .env.local is not ignored by git: a secret written there would be committed.	open
+-- status 0

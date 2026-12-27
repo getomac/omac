@@ -1,0 +1,11 @@
+# The machine is full: the agent starts at once all the same and nothing comes up (stack-wait off), the card starts the front later (#1320).
+DOCKER_STATE=up
+OMAC_MAX_STACKS=2 RUNNING=2
+project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+held
+tick
+held
+RUNNING=1
+tick
+held
+started

@@ -1,0 +1,2 @@
+{"command":"npm test","exit_code":0,"failed":0,"timed":1,"output":"ok 12 tests"}
+{"command":"node build.js","exit_code":1,"failed":1,"timed":1,"output":"Exit code 1\nError: cannot find module x"}

@@ -1,0 +1,12 @@
+linked back
+~/.config/
+~/.local/
+~/.local/state/
+~/.local/state/omac/
+~/.local/state/omac/serve.token:
+  new-token
+~/.local/state/omac/watch.beat:
+  beat
+~/.local/state/omarchy-mac -> ~/.local/state/omac
+~/clone/
+~/clone/packages/

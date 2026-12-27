@@ -1,0 +1,9 @@
+--- status
+state	absent
+--- address
+state	absent
+--- status after
+state	absent
+--- calls
+--- serve.url: http://127.0.0.1:7685/
+--- a paired phone gets: http://127.0.0.1:7685/#token

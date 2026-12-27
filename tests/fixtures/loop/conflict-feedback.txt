@@ -1,0 +1,6 @@
+# A conflict with origin's base goes back to the agent, never resolved by the loop.
+start 1 --parallel 1
+row 1 step=shipped pr=7
+time +100
+task 1 stage=review agent_status=done pr=7 ci=pass mergeable=conflicting since=1100
+tick

@@ -1,0 +1,62 @@
+/* The / menu of the Composer (Composer.tsx, #1296): the agent's skills and commands the text names, above the field, as the
+   start box's / menu lists the backlog (.dash-slash, Dashboard.css): a row each, its name in mono, its description on one line. */
+.slash-menu {
+  display: flex; flex-direction: column; gap: 1px; max-height: min(280px, 40vh); overflow-y: auto; padding: var(--space-4);
+  background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--float); overscroll-behavior: contain;
+}
+.slash-row {
+  display: flex; align-items: baseline; gap: var(--space-10); flex: none; min-height: 32px; height: auto; padding: var(--space-6) var(--space-8);
+  border: 0; border-radius: var(--radius); background: none; color: var(--ink); font: var(--regular) 13px/var(--leading-title) var(--text); text-align: left;
+}
+.slash-row:hover, .slash-row[aria-selected="true"] { background: var(--hover); }
+.slash-row[aria-selected="true"] .slash-name { color: var(--accent-text); }
+.slash-name { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); }
+.slash-about { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--regular) 12px var(--meta); color: var(--dim); }
+@media (pointer: coarse) { .slash-row { min-height: 44px; align-items: center; } }
+
+/* Mentions (#1634): the text drawn again under the field, the field's own text over it; a known @name is a pill of its
+   member's color, an unknown one underlined as an error. The pill grows by a shadow, never by a padding: the two texts
+   stay letter for letter one over the other. */
+.composer .row.mentions .mention-mirror {
+  grid-area: field; align-self: stretch; overflow: hidden; pointer-events: none; color: transparent;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; border: 0 solid transparent;
+}
+.composer .row.mentions textarea { position: relative; z-index: 1; background: none; }
+.mention-mirror mark.mention {
+  color: transparent; border-radius: var(--radius-tag);
+  background: color-mix(in srgb, var(--mention) 18%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--mention) 18%, transparent);
+}
+.mention-mirror mark.mention.unknown { background: none; box-shadow: none; text-decoration: underline wavy var(--bad); text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.mention-row { align-items: center; }
+.mention-name { flex: none; font: 600 13px var(--text); color: color-mix(in srgb, var(--mention) 70%, var(--ink)); }
+
+/* The host's buttons beside the field (attach, a task's machine and model): in the row as they are when wide; narrow, one
+   line aligned at its bottom, a + at the left opening them in a panel over the field, the field, then Send (or Stop). */
+.composer .opts { display: none; }
+.composer .row-opts { display: contents; }
+@media (max-width: 899px) {
+  .composer .row { position: relative; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "opts field send"; align-items: end; }
+  /* Its ground is a layer of its own, which grows as the field takes its two rows (viewport.ts). */
+  .composer .row { isolation: isolate; background: none; box-shadow: none; }
+  .composer .row::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--row-ground, var(--surface)); box-shadow: var(--raised); pointer-events: none; }
+  .composer .opts { grid-area: opts; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--secondary); font-size: 20px; transition: transform var(--motion-pop); }
+  .composer .row.opts-open .opts { transform: rotate(45deg); color: var(--ink); }
+  /* Past one line, or as the keyboard opens for it (ChatDock.css), the text across the box and the + and Send under it, as ChatGPT's (Composer.tsx, multi). */
+  .composer .row:is(.multi, .chat-dock[data-typing] .row, .chat-dock[data-typed] .row:not(:has(textarea:placeholder-shown))) { grid-template-areas: "field field field" "opts . send"; row-gap: var(--space-4); }
+  .composer .row:is(.multi, .chat-dock[data-typing] .row, .chat-dock[data-typed] .row:not(:has(textarea:placeholder-shown))) :is(textarea, .mention-mirror) { padding-left: var(--space-8); padding-right: var(--space-8); }
+  .composer .row-opts {
+    position: absolute; z-index: 20; left: 0; bottom: calc(100% + var(--space-8)); display: none; flex-direction: column; align-items: stretch; gap: var(--space-4);
+    min-width: 220px; padding: var(--space-6); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--float);
+  }
+  .composer .row.opts-open .row-opts { display: flex; }
+  .composer .row-opts > *, .composer .row-opts .tk-chips, .composer .row-opts .channel-to { grid-area: auto; }
+  .composer .row .row-opts .tk-chips { flex-direction: column; align-items: stretch; align-self: stretch; gap: var(--space-4); overflow: visible; }
+  /* Each row's icon in the paperclip's 16 px, its name at the same left edge. */
+  .composer .row-opts .machine-face, .composer .row-opts .prov { width: 16px; }
+  .composer .row-opts .tk-chips > *, .composer .row-opts .tk-chips > * > button { display: flex; width: 100%; }
+  .composer .row-opts .tk-chips button { height: 40px; justify-content: flex-start; gap: var(--space-10); padding: 0 var(--space-10); border-radius: var(--radius); background: none; box-shadow: none; color: var(--ink); font-size: 15px; }
+  /* One round button at the right: "after its turn" stays Alt+Enter's, on a wide screen. */
+  .composer .row-end .later { display: none; }
+  .composer .row-opts .attach { width: auto; height: 40px; margin: 0; padding: 0 var(--space-10); justify-content: flex-start; gap: var(--space-10); border-radius: var(--radius); }
+  .composer .row-opts .attach::after { content: attr(aria-label); font: var(--regular) 15px var(--text); color: var(--ink); }
+}

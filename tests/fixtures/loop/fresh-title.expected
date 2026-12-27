@@ -1,0 +1,6 @@
+> start 4 --parallel 1
+Loop started on #4 (up to 1 at once, merge: you)
+> tick
+  start #4
+= Loop proj
+= #4 fourth: working

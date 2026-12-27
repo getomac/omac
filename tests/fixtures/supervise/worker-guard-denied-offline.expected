@@ -1,0 +1,3 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by omac supervise rule: outside-worktree: Write inside your worktree WORK/agent-wt, not in WORK/main/lib/x.sh"}}
+log: 
+request: {"task":"/w/shop#1","epoch":1,"event":"PreToolUse","tool":"Edit","cwd":"WORK/agent-wt","subject":"WORK/main/lib/x.sh","facts":{"guard":"Write inside your worktree WORK/agent-wt, not in WORK/main/lib/x.sh","tracked":false,"testsEdited":false,"packageEdited":false,"nocase":false,"home":"OMAC_HOME","homeReal":"OMAC_HOME","tmp":"TMP","qa":false},"seconds":10}

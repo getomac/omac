@@ -1,0 +1,6 @@
+# An issue closed outside the loop, its worktree removed, frees a row that waited on a question.
+start 1 --parallel 1
+row 1 step=needs need=question
+time +10
+close 1
+tick

@@ -1,0 +1,17 @@
+.git
+.omac
+.omac-checks
+.env
+config.sh
+agents.env
+projects/
+prompts.local/
+supervise.local
+.prebuilt
+**/node_modules
+web/dist
+web/dist.next
+web/dist.old
+.deps.next
+.deps.old
+__pycache__

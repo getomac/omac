@@ -1,0 +1,162 @@
+/* omac — the head of a project's page, its suggestions, its resource cards (ProjectSettings.tsx, #1484), its repos and what comes next (#1663). */
+
+.project-hero { display: flex; align-items: center; gap: var(--space-14); padding: var(--space-12) var(--space-16) var(--space-8); }
+.project-hero > .back { flex: none; display: inline-flex; }
+.project-hero-text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; flex: 1; }
+.project-hero-name {
+  width: 100%; max-width: 32ch; padding: var(--space-2) var(--space-6); margin-left: calc(-1 * var(--space-6));
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: none;
+  font: 600 24px/var(--leading-title) var(--display); color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) { .project-hero-name:hover { border-color: var(--line-strong); } }
+.project-hero-name:focus { border-color: rgba(var(--accent-rgb), .7); background: var(--surface-alt); }
+.project-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); font: var(--meta); color: var(--secondary); min-width: 0; }
+.project-hero-meta code { font: 12px var(--mono); color: var(--secondary); overflow-wrap: anywhere; }
+
+.project-badge {
+  display: inline-flex; align-items: center; padding: 1px var(--space-6); border-radius: var(--radius-tag);
+  font: 600 11px var(--text); background: var(--surface-alt); color: var(--secondary); white-space: nowrap;
+}
+.project-badge.repo { background: var(--accent-tint); color: var(--accent-text); }
+.project-badge.warn { background: var(--warn-tint); color: var(--warn-text); }
+
+.project-suggestions {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: start;
+  margin: var(--space-4) 0 var(--space-16); padding: var(--space-14) var(--space-16); border-radius: var(--radius-card);
+  background: var(--warn-tint); box-shadow: inset 0 0 0 1px rgba(var(--warn-rgb), .35);
+}
+.project-suggestions-mark { font-size: 18px; line-height: var(--leading-title); color: var(--warn-text); }
+.project-suggestions-body > b { display: block; margin-bottom: var(--space-6); font: 600 14px var(--text); color: var(--ink); }
+.project-suggestions-body ul { margin: 0; padding: 0; list-style: none; }
+.project-suggestions-body li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-10); padding: var(--space-6) 0;
+  border-top: 1px solid rgba(var(--warn-rgb), .2); font: 13px var(--text); color: var(--ink);
+}
+.project-suggestions-body li:first-child { border-top: 0; }
+.project-suggestion-what { flex: 1 1 260px; min-width: 0; }
+.project-suggestion-what code { font: 11px var(--mono); color: var(--secondary); }
+.project-suggestions-body em { font: var(--meta); font-style: normal; color: var(--secondary); }
+.project-suggestions-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-6); }
+.project-suggestions-actions > * { justify-content: center; margin: 0; }
+
+.project-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: 0 0 var(--space-8); }
+.project-card-remove { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius); background: transparent; box-shadow: none; color: var(--dim); font-size: 16px; line-height: 1; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .project-card-remove:hover { background: var(--hover); color: var(--bad-text); } }
+.project-card-add { align-self: flex-start; padding: var(--space-4) 0; border: 0; background: transparent; box-shadow: none; font: 500 12px var(--text); color: var(--accent-text); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .project-card-add:hover { text-decoration: underline; } }
+.project-picker { display: flex; flex-direction: column; gap: var(--space-4); }
+.project-picker input { width: 100%; }
+.project-picker-list { display: flex; flex-direction: column; max-height: 220px; overflow: auto; border-radius: var(--radius); background: var(--surface-alt); }
+.project-picker-list:empty { display: none; }
+.project-picker-list button {
+  display: flex; justify-content: space-between; gap: var(--space-8); padding: var(--space-6) var(--space-10); border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; text-align: left; font: 13px var(--text); color: var(--ink); cursor: pointer;
+}
+.project-picker-list button:focus-visible { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { .project-picker-list button:hover { background: var(--hover); } }
+.project-picker-list small { font: var(--meta); color: var(--dim); white-space: nowrap; }
+.project-picker-list .none { margin: 0; padding: var(--space-6) var(--space-10); }
+
+.project-section-note { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--dim); }
+details.setting-group > summary { margin: 24px var(--space-4) var(--space-8); font: var(--label); color: var(--dim); cursor: pointer; }
+
+@media (max-width: 699px) {
+  .project-hero { padding: var(--space-8) var(--space-8) var(--space-4); gap: var(--space-10); }
+  .project-hero-name { font-size: 20px; }
+  .project-suggestions { grid-template-columns: minmax(0, 1fr); }
+  .project-suggestions-mark { display: none; }
+  .project-suggestions-actions { flex-direction: row; }
+  .project-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The repos of a project (RepoSection, #1663): one line each, the GitHub mark, its role over owner/repo and folder. */
+.repo-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-10); margin-bottom: var(--space-8); }
+.repo-section-head h3 { margin: 0; }
+.repo-section-head .hint { flex: 1 1 240px; min-width: 0; margin: 0; }
+.repo-section-head > button { margin-left: auto; }
+.repo-list-rows { list-style: none; margin: 0 0 var(--space-10); padding: 0; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--outline-card); }
+.repo-list-rows > li { display: flex; align-items: center; gap: var(--space-10); min-height: var(--row-comfy); padding: var(--space-8) var(--space-14); }
+.repo-list-rows > li + li { border-top: 1px solid var(--line); }
+.repo-list-rows > li.missing { opacity: .7; }
+.repo-list-rows > li.added { background: rgba(var(--good-rgb), .07); }
+.repo-list-rows > li > .icon, .repo-mark { flex: none; color: var(--ink); }
+.repo-list-rows > li > .icon { color: var(--dim); }
+.repo-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.repo-text b { font: 500 14px var(--text); color: var(--ink); }
+.repo-where { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); min-width: 0; font-size: 12px; }
+.repo-where a { color: var(--accent-text); text-decoration: none; }
+.repo-where a:hover { text-decoration: underline; }
+.repo-where code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--mono); color: var(--dim); }
+
+/* Add a repo (RepoAddForm): its three ways, the source with the account's repos, the role, then what it does. */
+.repo-add {
+  display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-14) var(--space-16);
+  border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card);
+}
+.repo-add .seg.repo-add-modes { margin-left: 0; align-self: flex-start; flex-wrap: wrap; background: var(--surface-alt); }
+.repo-add-field { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.repo-add-field.grow { flex: 1 1 200px; }
+.repo-add-field .hint { margin: 0; }
+.repo-add-row { display: flex; flex-wrap: wrap; gap: var(--space-10); }
+.repo-add-source { display: flex; align-items: center; gap: var(--space-8); }
+.repo-add-source input { flex: 1; min-width: 0; }
+.repo-add-search { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-8); }
+.repo-add-search select { flex: none; }
+.repo-add-names { display: flex; flex-wrap: wrap; gap: var(--space-6); flex: 1; min-width: 0; }
+.repo-add-names button { height: auto; padding: var(--space-4) var(--space-10); border-radius: var(--radius-pill); font: 12px var(--mono); }
+.repo-add-names button[aria-selected="true"] { background: var(--accent-tint); color: var(--accent-text); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .5); }
+.repo-add-names .none { font-size: 12px; }
+.repo-add-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+
+/* What comes after a project is created (NextSteps): three numbered steps, the companion's ticked once it is there. */
+.next-steps {
+  margin: var(--space-4) 0 var(--space-16); padding: var(--space-14) var(--space-16); border-radius: var(--radius-card);
+  background: var(--accent-tint); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .3);
+}
+.next-steps-title { display: block; margin-bottom: var(--space-8); font: 600 14px var(--text); color: var(--ink); }
+.next-steps ol { margin: 0; padding: 0; list-style: none; }
+.next-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); padding: var(--space-8) 0; border-top: 1px solid rgba(var(--accent-rgb), .18); }
+.next-steps li:first-child { border-top: 0; }
+.next-step-mark {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--surface); box-shadow: var(--outline-card); font: 600 12px var(--text); color: var(--secondary);
+}
+.next-step-mark.done { background: var(--good); color: var(--void); box-shadow: none; }
+.next-step-text { display: flex; flex-direction: column; gap: var(--space-2); flex: 1 1 220px; min-width: 0; }
+.next-step-text b { font: 500 14px var(--text); color: var(--ink); }
+.next-step-text small { font: var(--meta); color: var(--secondary); }
+.next-steps li > button { margin-left: auto; }
+.save-mark.check-mark { margin: calc(-1 * var(--space-4)) 0 var(--space-4); }
+@media (max-width: 599px) {
+  .repo-list-rows > li { flex-wrap: wrap; padding: var(--space-10) var(--space-12); }
+  .next-steps li > button { margin-left: 0; width: 100%; justify-content: center; }
+}
+
+/* The settings whole, one page in the project's home page (#1752): the name, then each
+   section under its title; no tabs. */
+.project-settings.project-body { flex: none; display: flex; flex-direction: column; gap: var(--space-32); max-width: none; margin: 0; padding: 0 0 var(--space-32); }
+
+.project-section { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.project-section, .project-section .setting-group[id] { scroll-margin-top: 60px; }
+.project-section-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-8); padding-bottom: var(--space-10); border-bottom: 1px solid var(--line); }
+
+@media (max-width: 599px) {
+  .project-settings.project-body { gap: var(--space-24); }
+}
+
+/* The pickers that read a service (#1915): its logo on each choice, the read under way, why nothing came. */
+.project-picker-label { display: inline-flex; align-items: center; gap: var(--space-6); min-width: 0; }
+.project-picker-logo { display: inline-flex; flex: none; }
+.project-picker-reading { display: flex; align-items: center; gap: var(--space-6); margin: 0; padding: var(--space-6) var(--space-10); font: var(--meta); color: var(--dim); }
+.project-picker-spinner { width: 12px; height: 12px; border: 2px solid rgba(var(--dim-rgb), .3); border-top-color: var(--accent); border-radius: 50%; animation: project-picker-spin 0.8s linear infinite; }
+@keyframes project-picker-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .project-picker-spinner { animation: none; } }
+.project-picker-note { margin: 0; font: var(--meta); color: var(--dim); }
+.project-picker-unread { display: flex; align-items: flex-start; gap: var(--space-6); }
+.project-picker-unread > svg { flex: none; margin-top: 2px; }
+.project-picker-unread > span { min-width: 0; }
+.project-picker-unread .project-picker-connect {
+  display: inline; height: auto; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+  font: inherit; line-height: inherit; white-space: normal; text-align: left; color: var(--accent-text); cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .project-picker-unread .project-picker-connect:hover { text-decoration: underline; } }

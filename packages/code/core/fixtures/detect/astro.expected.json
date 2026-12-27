@@ -1,0 +1,34 @@
+{
+  "environment": {
+    "version": 1,
+    "processes": {
+      "web": {
+        "command": "npm run dev",
+        "port": {
+          "arg": "--port {port}",
+          "main": 4321
+        },
+        "url_path": "/"
+      }
+    }
+  },
+  "notes": {
+    "install": {
+      "source": "package-lock.json",
+      "confidence": "sure"
+    },
+    "processes.web": {
+      "source": "package.json",
+      "confidence": "sure"
+    }
+  },
+  "install": {
+    "manager": "npm",
+    "command": "npm install"
+  },
+  "unknowns": [],
+  "missingVariables": [],
+  "blockers": [],
+  "valid": true,
+  "errors": []
+}

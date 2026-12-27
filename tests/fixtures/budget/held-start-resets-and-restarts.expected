@@ -1,0 +1,21 @@
+> SHOW_OPTIONS=1
+> budget wait 1 on
+#1: starts only with enough budget
+> budget estimate 1 --session 10-20 --weekly 2-4 --uncertainty low
+#1: estimate recorded (manual, uncertainty low)
+> usage claude 90 30 30 1760003600
+> board_issue start "$ROOT"$'\t'1$'\tlocal\tclaude\t-\tplan-code'
+  start #1
+  notify: proj #1: Not enough quota on claude: Session (5-hour) at 90 %, 0 points kept for other tasks, up to 20 points needed (10 short). It is tried again at the reset, 2025-10-09T09:53:20Z
+Held #1: Not enough quota on claude: Session (5-hour) at 90 %, 0 points kept for other tasks, up to 20 points needed (10 short). It is tried again at the reset, 2025-10-09T09:53:20Z
+> tick
+> tick
+> NOW=1760003700
+> usage claude 3 3 30
+> tick
+> ( tick )
+> tick
+> cat "$home/worktrees" | sed "s|$ROOT|<root>|"
+1 <root>/wt-1
+> cat "$home/started-options"
+env=local agent=claude base= mode=plan-code chrome= auto=

@@ -1,0 +1,9 @@
+budget wait 1 on
+budget wait 2 on
+budget estimate 1 --session 10-30 --weekly 2-6 --uncertainty low
+budget estimate 2 --session 10-30 --weekly 2-6 --uncertainty low
+usage claude 60 20 30
+board_issue start "$ROOT"$'\t'1
+NOW=1760000400
+usage claude 60 20 30
+shown 2

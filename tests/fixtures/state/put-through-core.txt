@@ -1,0 +1,9 @@
+put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t1\t2\t-\t\t-\t-\t-\n
+show queue.tsv
+db
+put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t1\t2\t-\t\t-\t-\t-\n
+put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t2\t2\t-\t\t-\t-\t-\n
+show queue.tsv
+set PUT_HOME /nowhere
+put queue project\troot\trunning\tlimit\tnumber\ttitle\tnext_project\tnext_root\tblocked\nshop\t/w/shop\t0\t2\t-\t\t-\t-\t-\n
+show queue.tsv

@@ -1,0 +1,15 @@
+# omac supervise: the task guard (#1262, supervise_task_guard). Always on, the Supervisor off
+# included: it warns the agent of a task (launched in a linked worktree of a project; never the
+# QA run nor the companion, on the main checkout) when it does what omac does for it. The command
+# runs; the agent gets the reason with the command to use instead (#1321). Not a setting: your own
+# rules go in supervise.local (omac supervise rules add).
+# Tab-separated: the rule (its type in supervise.tsv, logged as warn), the tool, a glob on each
+# command of a Bash line as the deny rules see it (supervise_deny_segments: VAR=, env, git -C,
+# quotes, rm -r -f as -rf), and the reason given to the agent.
+# Built in, not a line: outside-worktree, supervise_worktree_guard (rules.default says what), the
+# guard's one refusal.
+# A compose run from a worktree can reach the main checkout's containers and volumes (a down -v deletes its data).
+task-compose	Bash	docker compose	the back is the main checkout's; run omac check
+task-compose	Bash	docker compose *	the back is the main checkout's; run omac check
+task-compose	Bash	docker-compose	the back is the main checkout's; run omac check
+task-compose	Bash	docker-compose *	the back is the main checkout's; run omac check

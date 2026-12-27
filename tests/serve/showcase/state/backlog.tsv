@@ -1,0 +1,5 @@
+project	root	number	title	assignees	labels	mine	started	next
+Acme Shop	@WORK@/home/acme-shop	137	Remember the last delivery address	-	enhancement	1	0	1
+Acme Shop	@WORK@/home/acme-shop	139	Send the invoice with the shipping email	-	enhancement	1	0	0
+Acme Mobile	@WORK@/home/acme-mobile	48	Track a parcel from the order screen	-	enhancement	1	0	0
+Acme Docs	@WORK@/home/acme-docs	26	Document the webhook signatures	-	docs	0	0	0

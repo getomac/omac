@@ -1,0 +1,25 @@
+{
+  "name": "@omac/workers",
+  "private": true,
+  "type": "module",
+  "description": "OMAC's workers brick: a machine of the tailnet that runs tasks under a lease, the orders it is sent, its daemon and the relay of its facts",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./*.ts": "./core/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@omac/agents": "*",
+    "@omac/base": "*",
+    "@omac/conversation": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

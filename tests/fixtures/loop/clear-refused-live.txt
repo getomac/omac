@@ -1,0 +1,5 @@
+# A live loop is not cleared: it refuses and the rows stay.
+start 1 2 --parallel 1
+tick
+clear
+tick

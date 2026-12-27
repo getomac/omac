@@ -1,0 +1,162 @@
+{
+  "window": {
+    "from": "2026-10-14",
+    "to": "2026-10-15",
+    "days": 2
+  },
+  "uncovered": [
+    "claude -p calls with --no-session-persistence (routines, OMAC_DRAFT_CMD: issue drafts, setup) leave no transcript",
+    "tokens a task spent before the window",
+    "prompts typed while an agent works (queued) and prompts with images",
+    "merged PRs of other: gh could not list them"
+  ],
+  "roles": [
+    {
+      "project": "shop",
+      "role": "orchestrator",
+      "model": "claude-opus-5-5",
+      "calls": 3,
+      "sessions": 1,
+      "mean_context": 80669,
+      "uncached": 7,
+      "cache_write": 2000,
+      "cache_read": 240000,
+      "output": 170,
+      "costUsd": 0,
+      "tokens": 242177
+    },
+    {
+      "project": "shop",
+      "role": "task",
+      "model": "claude-sonnet-5-5",
+      "calls": 3,
+      "sessions": 2,
+      "mean_context": 56001,
+      "uncached": 4,
+      "cache_write": 3000,
+      "cache_read": 165000,
+      "output": 390,
+      "costUsd": 0,
+      "tokens": 168394
+    },
+    {
+      "project": "shop",
+      "role": "task/subagent",
+      "model": "claude-opus-5-5",
+      "calls": 1,
+      "sessions": 1,
+      "mean_context": 40003,
+      "uncached": 3,
+      "cache_write": 0,
+      "cache_read": 40000,
+      "output": 40,
+      "costUsd": 0,
+      "tokens": 40043
+    }
+  ],
+  "tasks": [
+    {
+      "project": "shop",
+      "task": "12",
+      "calls": 3,
+      "sessions": 1,
+      "tokens": 153426,
+      "costUsd": 0,
+      "opus_calls": 1,
+      "person_prompts": 1,
+      "omac_prompts": {
+        "PR #N's CI failed. Here is the end of th": 1
+      },
+      "blocked": 1,
+      "merged": true,
+      "title": "Cart",
+      "additions": 30,
+      "deletions": 5,
+      "files": 3
+    },
+    {
+      "project": "shop",
+      "task": "13",
+      "calls": 1,
+      "sessions": 1,
+      "tokens": 55011,
+      "costUsd": 0,
+      "opus_calls": 0,
+      "person_prompts": 0,
+      "omac_prompts": {},
+      "blocked": 0,
+      "merged": false,
+      "title": "Pay",
+      "additions": 1,
+      "deletions": 1,
+      "files": 1
+    }
+  ],
+  "starts": [
+    {
+      "project": "shop",
+      "role": "orchestrator",
+      "sessions": 1,
+      "start_context_median": 72005,
+      "start_context_max": 72005,
+      "connector_tools_median": 3,
+      "connector_tokens_median": 62,
+      "connector_percent": 0
+    },
+    {
+      "project": "shop",
+      "role": "task",
+      "sessions": 2,
+      "start_context_median": 55001,
+      "start_context_max": 55001,
+      "connector_tools_median": 0,
+      "connector_tokens_median": 0,
+      "connector_percent": 0
+    }
+  ],
+  "totals": [
+    {
+      "project": "shop",
+      "calls": 7,
+      "costUsd": 0,
+      "tokens": 450614,
+      "orchestrator_tokens": 242177,
+      "tasks": 2,
+      "merged_tasks": 1,
+      "merged_task_tokens_median": 153426,
+      "tokens_per_merged_task": 450614,
+      "orchestrator_per_merged_task": 242177,
+      "lines_merged": 35,
+      "person_prompts": 2,
+      "omac_prompts": 2,
+      "task_sessions_beyond_first": 0,
+      "blocked": 2
+    }
+  ]
+}
+Window: 2026-10-14 to 2026-10-15 (2 days)
+Not counted:
+  - claude -p calls with --no-session-persistence (routines, OMAC_DRAFT_CMD: issue drafts, setup) leave no transcript
+  - tokens a task spent before the window
+  - prompts typed while an agent works (queued) and prompts with images
+  - merged PRs of other: gh could not list them
+
+By project, role and model
+project  role           model              calls  sessions  mean_ctx  uncached  cache_write  cache_read  output  tokens  cost_usd
+shop     orchestrator   claude-opus-5-5    3      1         80669     7         2000         240000      170     242177  0
+shop     task           claude-sonnet-5-5  3      2         56001     4         3000         165000      390     168394  0
+shop     task/subagent  claude-opus-5-5    1      1         40003     3         0            40000       40      40043   0
+
+By project
+project  calls  tokens  orchestrator  tasks  merged  median/merged  tokens/merged  orch/merged  lines_merged  person  omac  more_sessions  blocked
+shop     7      450614  242177        2      1       153426         450614         242177       35            2       2     0              2
+
+Starting context by project and role (first call of each session; connectors: claude.ai tools and instructions, estimated)
+project  role          sessions  start_median  start_max  connector_tools  connector_tokens  connector_%
+shop     orchestrator  1         72005         72005      3                62                0
+shop     task          2         55001         55001      0                0                 0
+
+By task
+project  task  merged  tokens  calls  sessions  opus_calls  person  omac  blocked  +/-     title
+shop     #12   yes     153426  3      1         1           1       1     1        +30/-5  Cart
+shop     #13   no      55011   1      1         0           0       0     0        +1/-1   Pay

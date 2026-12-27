@@ -1,0 +1,4 @@
+exit 0 
+{"shared":"service:db","setup":"pnpm run db:migrate"}
+{"shared":"remote:DATABASE_URL"}
+a value said: 0

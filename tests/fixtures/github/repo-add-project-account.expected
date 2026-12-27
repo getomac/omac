@@ -1,0 +1,7 @@
+--- prints
+Cloned octo-dev/city-tour into ~/Dev/initech/dev/city-tour: the repo city-tour of initech.
+--- repos of initech
+repo	~/Dev/initech/dev/city-tour	city-tour
+exit: 0
+--- gh
+gh (in ~/Dev/initech) [as token-of-octo-dev] repo clone https://github.com/octo-dev/city-tour ~/Dev/initech/dev/city-tour -- -q

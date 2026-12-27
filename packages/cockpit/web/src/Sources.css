@@ -1,0 +1,49 @@
+/* Settings › Sources (#1581): the credentials' lines (Credentials.css) per project, each source with the credential it
+   reads with, what it has read up to and its last read; a webhook with its address, its token and a curl to paste. */
+.source-project h3 { display: flex; align-items: center; gap: var(--space-8); margin: 0; padding: var(--space-14) 0 var(--space-6); font: var(--regular) 13px var(--text); letter-spacing: 0; text-transform: none; color: var(--dim); }
+
+.source-main { grid-template-columns: 30px minmax(0, 1fr) 140px 90px 160px auto; }
+.source-credential { display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
+.source-credential-name { min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source-read { min-width: 0; }
+.source-read b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source-read small { display: block; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source-row.state-never .source-read b { color: var(--dim); font-weight: 400; }
+
+.source-link { padding: 0; height: auto; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 12px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .source-link:hover { text-decoration: underline; } }
+
+.source-hook-fields {
+  display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--space-8) var(--space-12); align-items: center;
+  margin: 0 0 var(--space-14) 42px; padding: var(--space-12); border-radius: var(--radius); background: var(--surface-alt); font-size: 12px;
+}
+.source-hook-fields dt { color: var(--dim); }
+.source-hook-fields dd { display: flex; align-items: center; gap: var(--space-6); min-width: 0; margin: 0; }
+.source-hook-fields code { flex: 1; min-width: 0; padding: var(--space-4) var(--space-8); border-radius: var(--radius); background: var(--surface); box-shadow: var(--outline-card); font-family: var(--mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source-hook-fields code.masked { color: var(--dim); letter-spacing: var(--label-tracking); }
+.source-curl { align-items: flex-start !important; }
+.source-curl pre { flex: 1; min-width: 0; margin: 0; padding: var(--space-8) var(--space-10); border-radius: var(--radius); background: var(--surface); box-shadow: var(--outline-card); font-family: var(--mono); font-size: 11px; line-height: var(--leading-text); color: var(--secondary); overflow-x: auto; }
+
+@container (max-width: 760px) {
+  .credential-main.source-main {
+    grid-template-columns: 30px minmax(0, 1fr) auto auto; grid-template-areas: 'logo name state actions' 'logo credential read read'; row-gap: var(--space-8);
+  }
+  .source-main > .credential-logo { grid-area: logo; align-self: start; }
+  .source-main > .credential-name { grid-area: name; }
+  .source-main > .credential-state { grid-area: state; justify-self: end; }
+  .source-main > .source-credential { grid-area: credential; }
+  .source-main > .source-read { grid-area: read; text-align: right; }
+  .source-main > .credential-actions { grid-area: actions; }
+  .source-main > span:empty { display: none; }
+  .source-hook .source-main > .source-credential { grid-area: state; justify-self: end; }
+  .source-hook-fields { margin-left: 0; }
+}
+
+@container (max-width: 520px) {
+  .credential-main.source-main { grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: 'logo name state' 'logo credential credential' 'logo read read' 'actions actions actions'; }
+  .source-main > .source-read { text-align: left; }
+  .source-main > .credential-actions { justify-content: flex-start; }
+  .source-hook-fields { grid-template-columns: minmax(0, 1fr); }
+  .source-hook-fields dd { flex-wrap: wrap; }
+  .source-hook-fields code { flex-basis: 100%; }
+}

@@ -1,0 +1,32 @@
+== push fails: origin unreachable
+rc 1 {"ok":false,"error":"…"}
+== pull fails: main went apart from origin
+rc 1 {"ok":false,"error":"…"}
+== pull busy: another pull holds the lock
+rc 3 {"ok":false,"error":"another pull of ~/repo is running"}
+== branch-delete fails: the branch is checked out in a worktree
+rc 1 {"ok":false,"error":"…"}
+== agent-send fails: the stream inbox did not take it
+rc 1 {"ok":false,"error":"the stream inbox did not take the text"}
+== agent-answer fails: the agent did not take the keys
+rc 1 {"ok":false,"error":"the agent did not take the keys"}
+== agent-stop fails: the pane cannot be read
+rc 1 {"ok":false,"error":"Could not read what runs in alive's pane"}
+== GitHub refuses
+rc 1 {"ok":false,"error":"could not ask GitHub about 9-codes's PR"}
+rc 1 {"ok":false,"error":"HTTP 502"}
+== next busy: Next is being written
+rc 3 {"ok":false,"error":"Next is busy, try again"}
+== the agent did not take the prompt
+rc 1 {"ok":false,"error":"the agent of ~/repo did not take it"}
+== takeover
+rc 1 {"ok":false,"error":"PR #12 comes from a fork: not supported yet"}
+rc 2 {"ok":false,"error":"not a PR number: twelve"}
+== the actions run whole fail
+rc 1 {"ok":false,"error":"Could not do ship"}
+rc 1 {"ok":false,"error":"Could not do start"}
+rc 1 {"ok":false,"error":"Could not do restart-front"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"Could not do orchestrator-fresh"}
+rc 1 {"ok":false,"error":"Could not do stack-hold"}
+rc 0 {"ok":true,"result":{"said":"Updated claude"}}

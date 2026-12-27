@@ -1,0 +1,35 @@
+== the facts of three checkouts
+served	
+fronthost	
+project	proj	<home>/proj	tester	1							development	1
+checkout	proj	<home>/proj	development	origin/development	-	-	0	-	-	-
+wtpath	<home>/.omac/worktrees/proj/1-task
+wtpath	<home>/.omac/worktrees/proj/2-task
+wtpath	<home>/.omac/worktrees/proj/3-task
+wt	proj	<home>/proj	<home>/proj	development	0	0	0	0	0	0	main	-	-	-	-		<oid>
+fact	<home>/.omac/worktrees/proj/1-task	<home>/proj	-	-
+wt	proj	<home>/proj	<home>/.omac/worktrees/proj/1-task	1-task	1	0	0	0	0	-	-	-	-	-	-		<oid>
+fact	<home>/.omac/worktrees/proj/2-task	<home>/proj	-	-
+wt	proj	<home>/proj	<home>/.omac/worktrees/proj/2-task	2-task	1	0	0	0	0	-	-	-	-	-	-		<oid>
+fact	<home>/.omac/worktrees/proj/3-task	<home>/proj	-	-
+wt	proj	<home>/proj	<home>/.omac/worktrees/proj/3-task	3-task	1	0	0	0	0	-	-	-	-	-	-		<oid>
+== again, nothing changed
+same as a fresh read: yes
+== an agent's git refreshed its index
+the project read again: no
+same as a fresh read: yes
+== a file edited in a checkout
+same as a fresh read: yes
+dirty: 1
+== a commit in a checkout
+same as a fresh read: yes
+ahead: 2, added: 1
+== a report written
+same as a fresh read: yes
+summary: fixed it
+== the commands of a pass where one checkout changed, 3 checkouts then 9 (each with its report), their git status apart
+grows with the checkouts: no
+== the read again every 300 s, spread over the projects (each its own offset, not all in one pass)
+offsets apart: 5 of 5
+within 0-149: yes
+same each pass: yes

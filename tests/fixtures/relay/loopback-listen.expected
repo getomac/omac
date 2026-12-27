@@ -1,0 +1,3 @@
+base: https://vps.ts.net:8443
+entry: https://vps.ts.net:8443	http://127.0.0.1:7685
+door: 

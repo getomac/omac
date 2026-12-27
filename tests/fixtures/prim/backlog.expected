@@ -1,0 +1,36 @@
+== issue-assign
+rc 0 {"ok":true,"result":{"number":61}}
+rc 0 {"ok":true,"result":{"number":61}}
+rc 2 {"ok":false,"error":"add or remove"}
+gh issue edit 61 --add-assignee @me
+gh issue edit 61 --remove-assignee @me
+== issue-edit
+rc 0 {"ok":true,"result":{"number":61}}
+rc 2 {"ok":false,"error":"edit: a title and a body file"}
+rc 2 {"ok":false,"error":"edit: a title and a body file"}
+rc 2 {"ok":false,"error":"not an issue number: x"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"GitHub refused the edit of #61"}
+gh issue edit 61 --title New title --body-file ~/body.md
+gh issue edit 61 --title New title --body-file ~/body.md
+== backlog-sync
+rc 0 {"ok":true,"result":{}}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"could not read the issues of ~/repo from GitHub"}
+issue_list ~/repo --fresh
+state_backlog
+issue_list ~/repo --fresh
+== next
+rc 0 {"ok":true,"result":{"next":true}}
+rc 0 {"ok":true,"result":{"next":true}}
+61
+62
+rc 0 {"ok":true,"result":{"next":true}}
+62
+61
+rc 0 {"ok":true,"result":{"next":false}}
+rc 0 {"ok":true,"result":{"next":false}}
+rc 0 {"ok":true,"result":{"next":false}}
+rc 2 {"ok":false,"error":"#70 is closed on GitHub: not pinned"}
+rc 2 {"ok":false,"error":"direction: -1 or 1"}
+rc 2 {"ok":false,"error":"add, drop, toggle or swap"}

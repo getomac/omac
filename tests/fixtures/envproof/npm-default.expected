@@ -1,0 +1,11 @@
+exit 0 
+{
+  "http": 200,
+  "ok": true,
+  "page": "/",
+  "shot": "a capture"
+}
+timed: true
+ran: npm install,npm run
+left: 0 checkout, 0 file, 0 process, 0 port
+repo: 0 change

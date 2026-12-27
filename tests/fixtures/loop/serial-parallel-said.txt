@@ -1,0 +1,2 @@
+# --parallel 2 on a serial profile is brought back to 1, and the start message says so.
+start 1 --profile serial --parallel 2

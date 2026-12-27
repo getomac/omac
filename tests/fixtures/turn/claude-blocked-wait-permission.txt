@@ -1,0 +1,6 @@
+# A blocked agent whose hook saw a permission (#1357): attention says so, from the tool or event of Claude Code.
+agent: blocked
+turn: 1760900600
+since: 1760900600
+wait: permission
+ahead: 1

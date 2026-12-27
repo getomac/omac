@@ -1,0 +1,12 @@
+# --agent, --mode, --env: every issue of the loop starts with them, not with what Start would preselect.
+# Without them the start keeps its own defaults.
+# An agent or an environment the project does not have is refused before anything is queued.
+start 1 --parallel 1 --agent claude --mode code --env local
+tick
+stop
+clear
+start 2 --parallel 1
+tick
+start 3 --agent nobody
+start 3 --env staging
+start 3 --agent "two words"

@@ -1,0 +1,35 @@
+> worktree 1-fix
+> observe
+rc 0
+> observe
+rc 0
+> gitcalls
+git status: yes, other git: yes
+> observe
+rc 0
+> gitcalls
+git status: yes, other git: no
+> run git -C WORK/1-fix -c user.name=T -c user.email=t@example.invalid commit -q --allow-empty -m next
+rc 0
+> observe
+rc 0
+> gitcalls
+git status: yes, other git: yes
+> run touch WORK/1-fix/new.txt
+rc 0
+> observe
+rc 0
+> gitcalls
+git status: yes, other git: yes
+> file proof/HOME-.omac-worktrees-proj-1-fix/report.json {"status": "done", "summary": "fixed"}
+> observe
+rc 0
+> gitcalls
+git status: yes, other git: yes
+> hold observe.lock
+> run state_tasks
+omac: the state is being observed already; it is read again at the next pass
+rc 1
+> gitcalls
+git status: no, other git: no
+> release observe.lock

@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by omac supervise rule: cat *.env*"}}
+log: permission	deny	Bash	docker compose up -d && cat .env	cat *.env*

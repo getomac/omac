@@ -1,0 +1,10 @@
+install: 0 {"computerUse":{"macos":"27.0","installed":true,"version":"0.76.7","signed":true,"accessibility":true,"screen":false,"daemon":"down"}}
+verified: yes
+calls:
+  curl -fsSL --max-time 60 https://cua.ai/driver/install.sh
+  codesign --verify --deep --strict ROOT/CuaDriver.app
+  spctl --assess --type execute ROOT/CuaDriver.app
+  cua-driver telemetry disable
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status

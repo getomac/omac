@@ -1,0 +1,16 @@
+{
+  "files": [
+    "package.json",
+    "package-lock.json",
+    "astro.config.mjs",
+    "src/pages/index.astro"
+  ],
+  "manifests": {
+    "package.json": "{\"name\": \"site\", \"scripts\": {\"dev\": \"astro dev\", \"build\": \"astro build\"}, \"dependencies\": {\"astro\": \"^5.0.0\"}}"
+  },
+  "compose": null,
+  "composeFiles": [],
+  "composeSource": null,
+  "envFiles": [],
+  "envPorts": {}
+}

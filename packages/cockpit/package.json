@@ -1,0 +1,44 @@
+{
+  "name": "@omac/cockpit",
+  "private": true,
+  "type": "module",
+  "description": "OMAC's cockpit brick: the HTTP server (omac serve), its routes for the bricks below, Web Push, the React front and the extension point where a product mounts its routes and views",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./*.ts": "./core/*.ts",
+    "./web/*": "./web/src/*"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && tsc --noEmit -p web",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.9",
+    "@omac/agents": "*",
+    "@omac/base": "*",
+    "@omac/conversation": "*",
+    "@omac/workers": "*",
+    "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-router": "^1.170.46",
+    "diff": "^9.0.0",
+    "hono": "^4.13.19",
+    "phonon-tts": "0.9.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "uqr": "^0.1.3",
+    "use-sync-external-store": "^1.7.0",
+    "web-push": "^3.6.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/use-sync-external-store": "^1.7.0",
+    "@types/web-push": "^3.6.4",
+    "typescript": "^5.9.0",
+    "vite": "^7.2.0"
+  }
+}

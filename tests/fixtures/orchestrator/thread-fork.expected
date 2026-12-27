@@ -1,0 +1,26 @@
+== a new thread
+brought main-conv
+session project-t3fa9c at project/.omac/threads/3fa9c01b2d4e fork=3fa9c01b2d4e new=1 resume=main-conv companion=1 brief=/tmp/system.md
+its folder is there
+project-t3fa9c
+status 0
+== the thread back after a rest, on its own conversation
+brought fork-conv
+session project-t3fa9c at project/.omac/threads/3fa9c01b2d4e fork=3fa9c01b2d4e new= resume=fork-conv companion=1 brief=/tmp/system.md
+its folder is there
+project-t3fa9c
+status 0
+== no conversation to fork yet
+project's companion has no conversation to fork yet
+status 1
+== not a thread id
+Invalid thread: ../x
+status 1
+== Claude's arguments and environment for a new fork
+--resume main-conv --fork-session
+OMAC_AGENT_FORK=3fa9c01b2d4e
+== its omac tools, and the companion's own
+["mcp","--role","orchestrator","--thread","3fa9c01b2d4e"]
+["mcp","--role","orchestrator"]
+== and for a fork taken back
+--resume fork-conv --model

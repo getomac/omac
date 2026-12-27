@@ -1,0 +1,5 @@
+--- prints
+gh: Bad credentials (HTTP 401)
+exit: 1
+--- gh
+gh api --paginate user/repos?sort=pushed&per_page=100 [token none]

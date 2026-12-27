@@ -1,0 +1,8 @@
+# A delivery refused (#1182): omac writes "Not delivered: why" as a report set aside, its reason kept for the card,
+# without a question: the task asks you nothing, nor does a "Not on GitHub yet" question take its place; like any
+# agent that stopped, it is finished for you until you look at it.
+agent: done
+turn: 1760900600
+since: 1760901000
+report: {"at": 1760901100, "status": "dismissed", "summary": "Not delivered: your work list has unfinished steps: - Add tests", "reason": "Not delivered: your work list has unfinished steps: - Add tests", "undelivered": "gate", "by": "omac"}
+ahead: 1

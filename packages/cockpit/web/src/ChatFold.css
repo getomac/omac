@@ -1,0 +1,5 @@
+/* The fold of an exchange of the chat (Chat.tsx, #1745): a quiet button in the exchange's line, and « Unfold all » on top. */
+.j-fold { display: inline-flex; align-items: center; gap: var(--space-4); height: auto; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-tag); background: none; color: var(--dim); font: var(--regular) 12px/16px var(--meta); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .j-fold:hover { color: var(--ink); background: var(--hover); } }
+.j-fold:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.j-unfold { display: flex; justify-content: center; }

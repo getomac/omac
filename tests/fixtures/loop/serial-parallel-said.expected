@@ -1,0 +1,2 @@
+> start 1 --profile serial --parallel 2
+Loop started on #1 (up to 1 at once, merge: you, parallel 1 (profil serial), profile: serial)

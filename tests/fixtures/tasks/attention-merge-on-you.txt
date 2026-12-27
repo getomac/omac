@@ -1,0 +1,7 @@
+me alice
+worktree 32-merge
+issue 32 Merge it
+commit 32-merge 1
+push 32-merge
+pr 32-merge number=95 ci=pass review=approved mergeable=mergeable draft=false author=alice checks=3/3 head=32-merge
+loop 32-merge shipped 0

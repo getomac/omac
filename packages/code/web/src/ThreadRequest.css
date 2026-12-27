@@ -1,0 +1,25 @@
+/* A thread opened by another project's request (ThreadRequest.tsx): on the left, as what comes to you, in a card
+   rather than your bubble, its project's tile and name above its line. */
+.th-journal > .th.asked { align-self: flex-start; }
+.th.asked .th-when { align-self: flex-start; }
+.th-req-q { display: flex; flex-direction: column; gap: var(--space-6); background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-tag); }
+.th.asked.has-sum .th-req-q { border-bottom-right-radius: var(--radius-bubble); border-bottom-left-radius: var(--radius-tag); }
+.th.asked.sel .th-req-q { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 1.5px rgba(var(--accent-rgb), .55); }
+.th-req-from { display: inline-flex; align-items: center; gap: var(--space-6); min-width: 0; color: var(--dim); font: var(--label); }
+.th-req-from > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-req-line { min-width: 0; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+
+/* At the head of the panel: the whole request. */
+.th-req { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-14); border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.th-req-fold summary { list-style: none; display: flex; align-items: baseline; gap: var(--space-10); cursor: pointer; }
+.th-req-fold summary::-webkit-details-marker { display: none; }
+.th-req-fold summary .th-req-line { flex: 1; font-size: 14px; }
+.th-req-more { flex: none; font: 500 12px var(--meta); color: var(--accent-text); }
+.th-req-fold[open] .th-req-more { display: none; }
+.th-req-fold[open] summary { display: none; }
+.th-req-body { color: var(--ink); font-size: 14px; line-height: var(--leading-long); overflow-wrap: anywhere; }
+.th-req-body > :first-child { margin-top: 0; }
+.th-req-body > :last-child { margin-bottom: 0; }
+
+/* The threads list: its row named by where it comes from. */
+.thi-t .th-req-from { vertical-align: -3px; margin-right: var(--space-6); }

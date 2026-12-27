@@ -1,0 +1,1 @@
+First: this PR conflicts with {base}. Start with git fetch origin then git merge origin/{base}, resolve the conflicts keeping the intent of both sides, run the tests, commit the merge and push it. Only then do the review below (its rule of changing nothing applies to the review, not to this merge); your plan covers both.

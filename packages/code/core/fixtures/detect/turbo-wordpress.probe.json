@@ -1,0 +1,118 @@
+{
+  "root": "/home/me/acme",
+  "files": [
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "docker-compose.dev.yml",
+    "apps/webapp/package.json",
+    "apps/webapp-astro/package.json",
+    "apps/wordpress/composer.json",
+    "packages/blocks/package.json",
+    "packages/config/package.json"
+  ],
+  "manifests": {
+    "package.json": "{\"name\": \"acme\", \"private\": true, \"scripts\": {\"dev\": \"turbo run dev\", \"build\": \"turbo run build\", \"test\": \"turbo run test\"}}",
+    "pnpm-workspace.yaml": "packages:\n  - apps/*\n  - packages/*\n",
+    "turbo.json": "{\"tasks\": {\"dev\": {\"dependsOn\": [\"^build\"], \"persistent\": true, \"cache\": false}, \"build\": {\"dependsOn\": [\"^build\"]}}}",
+    "apps/webapp/package.json": "{\"name\": \"@acme/webapp\", \"scripts\": {\"dev\": \"vite dev\", \"build\": \"vite build\"}, \"dependencies\": {\"@tanstack/react-start\": \"^1.0.0\"}}",
+    "apps/webapp-astro/package.json": "{\"name\": \"@acme/webapp-astro\", \"scripts\": {\"dev\": \"astro dev --port 3001\", \"build\": \"vite build\"}, \"dependencies\": {}}",
+    "packages/blocks/package.json": "{\"name\": \"@acme/blocks\", \"scripts\": {\"build\": \"tsc\"}}",
+    "packages/config/package.json": "{\"name\": \"@acme/config\"}",
+    "docker-compose.dev.yml": "services: {}\n"
+  },
+  "compose": {
+    "services": {
+      "db": {
+        "image": "mariadb:11",
+        "environment": {
+          "MARIADB_ROOT_PASSWORD": "${MYSQL_ROOT_PASSWORD}",
+          "MARIADB_DATABASE": "${WORDPRESS_DB_NAME}",
+          "MARIADB_USER": "${WORDPRESS_DB_USER}"
+        },
+        "ports": [
+          {
+            "mode": "ingress",
+            "target": 3306,
+            "published": "3306",
+            "protocol": "tcp"
+          }
+        ],
+        "volumes": [
+          {
+            "type": "volume",
+            "source": "db_data",
+            "target": "/var/lib/mysql"
+          }
+        ],
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "healthcheck.sh",
+            "--connect"
+          ]
+        }
+      },
+      "redis": {
+        "image": "redis:7-alpine",
+        "ports": [
+          {
+            "target": 6379,
+            "published": "6379"
+          }
+        ]
+      },
+      "wordpress": {
+        "image": "ghcr.io/acme/wordpress:6.8",
+        "depends_on": {
+          "db": {
+            "condition": "service_healthy"
+          }
+        },
+        "environment": {
+          "WORDPRESS_DB_HOST": "db",
+          "WORDPRESS_DB_NAME": "${WORDPRESS_DB_NAME}",
+          "WORDPRESS_DB_USER": "${WORDPRESS_DB_USER}",
+          "WORDPRESS_DB_PASSWORD": "${WORDPRESS_DB_PASSWORD}",
+          "WP_REDIS_HOST": "redis"
+        },
+        "ports": [
+          {
+            "target": 80,
+            "published": "8080"
+          }
+        ],
+        "volumes": [
+          {
+            "type": "volume",
+            "source": "wp_data",
+            "target": "/var/www/html"
+          },
+          {
+            "type": "bind",
+            "source": "/home/me/acme/apps/wordpress/wp-content/themes/acme",
+            "target": "/var/www/html/wp-content/themes/acme"
+          }
+        ]
+      }
+    },
+    "volumes": {
+      "db_data": {},
+      "wp_data": {}
+    }
+  },
+  "composeFiles": [
+    "docker-compose.dev.yml"
+  ],
+  "composeSource": "docker",
+  "composeWarnings": [
+    "time=\"2026-11-21T10:00:00Z\" level=warning msg=\"The \\\"MYSQL_ROOT_PASSWORD\\\" variable is not set. Defaulting to a blank string.\""
+  ],
+  "envFiles": [
+    ".env",
+    "apps/webapp/.env",
+    ".env.production"
+  ],
+  "envPorts": {}
+}

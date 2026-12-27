@@ -1,0 +1,9 @@
+# A question asked before the PR was merged: the merge, confirmed, ends that generation. The task is in cleanup,
+# whatever the old report still says (#1010).
+agent: idle
+turn: 1760899500
+since: 1760901000
+seen: -
+gone: 1
+merged: 1760900000
+report: {"at": 1760899900, "status": "blocked", "summary": "Two ways to store the report", "question": "Keep the report in tasks.tsv or read report.json from the page?", "options": ["tasks.tsv", "report.json"]}

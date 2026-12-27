@@ -1,0 +1,8 @@
+# A repo with no CI workflow (#1496): a PR with no check is merged, never held on needs: nochecks.
+world ORCH=1
+start 1 --merge
+row 1 step=shipped pr=7
+time +300
+task 1 stage=review agent_status=done pr=7 ci=not_observed mergeable=mergeable since=1100
+tick
+tick

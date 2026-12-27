@@ -1,0 +1,13 @@
+#!/command/with-contenv bash
+set -eu
+
+exec s6-setuidgid omac env HOME=/home/omac USER=omac bash -c '
+  if [ "${OMAC_TAILSCALE:-on}" != off ]; then
+    for _ in $(seq 90); do
+      tailscale ip -4 >/dev/null 2>&1 && exec omac serve --tailscale
+      sleep 1
+    done
+    echo "omac-serve: Tailscale is not connected, the cockpit answers inside the container only" >&2
+  fi
+  exec omac serve --host 127.0.0.1
+'

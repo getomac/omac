@@ -1,0 +1,12 @@
+/* Underlined tabs (Tabs.tsx): the picked one in ink on a 2 px rule, the others secondary; a long row scrolls sideways. */
+.tabs { display: flex; flex: 0 1 auto; align-self: stretch; gap: var(--space-16); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; display: inline-flex; align-items: center; gap: var(--space-6); height: auto; min-height: 40px; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--secondary); font: 500 13px var(--text); white-space: nowrap; transition: color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .tabs button:hover { color: var(--ink); background: none; } }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabs-count { font: 500 11px var(--mono); font-variant-numeric: tabular-nums; color: var(--dim); }
+.tabs-count.warn { color: var(--warn-text); }
+/* In a view's bar, the tabs run down to its hairline. */
+.view-bar .tabs { margin: calc(-1 * var(--space-8)) 0 calc(-1 * var(--space-8) - 1px); }
+.view-bar .tabs button { min-height: var(--bar); }
+@media (max-width: 899px) { .view-bar .tabs { margin: 0; } .view-bar .tabs button { min-height: 40px; } }

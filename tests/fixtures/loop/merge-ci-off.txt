@@ -1,0 +1,7 @@
+# A project without CI (OMAC_CI=off, project_ci): its red CI is neither sent back nor waited for, the PR is merged.
+world ORCH=1 OMAC_CI=off
+start 1 --merge
+row 1 step=ready pr=7
+time +100
+task 1 stage=review agent_status=done pr=7 ci=fail mergeable=mergeable since=1100
+tick

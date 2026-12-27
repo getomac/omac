@@ -1,0 +1,67 @@
+/* PlanReview (PlanReview.tsx): an agent's plan, read first (its synthesis, then its steps folded as cards), edited on demand, then launched. */
+.plan-review { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; min-height: 0; }
+.plan-review > * { flex: none; }
+/* Between the head and the answers, the plan scrolls on its own: the answers and the comment stay in reach however long it is; on a short screen the question scrolls too. */
+.plan-review > .plan-scroll { flex: 0 1 auto; min-height: min(6rem, 25dvh); display: flex; flex-direction: column; gap: var(--space-10); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.plan-review-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.plan-review-head b { font: 600 13px var(--text); color: var(--ink); }
+.plan-estimate { padding: 1px var(--space-6); border-radius: var(--radius-tag); background: var(--hover); font-family: var(--mono); color: var(--secondary); }
+.plan-head-actions { margin-left: auto; display: flex; gap: var(--space-6); }
+.plan-synthesis { display: flex; flex-direction: column; gap: var(--space-6); }
+.plan-section-head { font: var(--label); color: var(--dim); }
+.plan-synthesis ul, .plan-decide ul, .plan-facts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.plan-synthesis li { font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.plan-synthesis li.plan-goal { font: 500 15px/var(--leading-text) var(--text); color: var(--ink); }
+.plan-decision { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.plan-proposal { font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); overflow-wrap: anywhere; }
+.plan-facts { margin: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.plan-facts > div { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; }
+.plan-facts dt { flex: none; width: 4.5rem; font: var(--label); color: var(--dim); }
+.plan-facts dd { margin: 0; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-8); font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); }
+.plan-facts dd ul { gap: var(--space-2); }
+.plan-areas { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4); font: 11px var(--mono); color: var(--dim); }
+.plan-areas code { padding: 0 var(--space-4); border-radius: var(--radius-tag); background: var(--hover); color: var(--secondary); overflow-wrap: anywhere; }
+.plan-fold { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-6); background: none; box-shadow: none; padding: var(--space-4) 0; min-height: var(--control); font: 500 13px var(--text); color: var(--ink); }
+.plan-fold svg.plan-chevron { margin-top: 0; }
+.plan-decide { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-10) var(--space-12); border-radius: var(--radius-card); background: var(--warn-tint); }
+.plan-decide-head { font: var(--label); color: var(--warn-text); }
+.plan-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.plan-step { display: flex; align-items: center; gap: var(--space-8); min-width: 0; padding: var(--space-4) var(--space-6); border-radius: var(--radius-tag); background: var(--hover); }
+.plan-step.reading { flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: var(--surface-alt); box-shadow: var(--outline-card); }
+.plan-step.added { background: var(--accent-tint); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .35); }
+.plan-step-head { display: flex; align-items: flex-start; gap: var(--space-8); width: 100%; min-width: 0; padding: var(--space-8) var(--space-10); background: none; box-shadow: none; border-radius: inherit; text-align: left; color: inherit; font: var(--regular) 13px/var(--leading-text) var(--text); white-space: normal; height: auto; border: 0; }
+.plan-step-head:active { opacity: 1; }
+.plan-launch .choice { white-space: normal; height: auto; min-height: var(--control); padding-block: var(--space-6); line-height: var(--leading-title); text-align: left; }
+.plan-step-head[aria-expanded] { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .plan-step-head[aria-expanded]:hover { background: var(--quiet); } }
+.plan-step-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.plan-step-head .plan-no { padding-top: 2px; }
+svg.plan-chevron { color: var(--dim); font-size: 14px; margin-top: 2px; }
+.plan-summary { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.plan-files { display: flex; flex-wrap: wrap; gap: var(--space-4); font: 11px var(--mono); color: var(--dim); }
+.plan-files code { padding: 0 var(--space-4); border-radius: var(--radius-tag); background: var(--hover); color: var(--secondary); overflow-wrap: anywhere; }
+.plan-summary-text { font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--secondary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.plan-step-body { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; padding: 0 var(--space-12) var(--space-10) calc(var(--space-10) + 30px); font: var(--regular) 13px/var(--leading-long) var(--text); color: var(--ink); word-break: break-word; overflow-wrap: anywhere; }
+.plan-step-body .md { font: inherit; }
+.plan-step:focus-within { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.plan-grip { flex: none; display: inline-grid; place-items: center; cursor: grab; color: var(--dim); user-select: none; touch-action: none; }
+.plan-grip svg.icon { font-size: 14px; stroke-width: 3; }
+.plan-no { flex: none; min-width: 22px; font: 500 11px var(--mono); color: var(--accent-text); text-align: center; }
+.plan-step input { flex: 1; min-width: 0; background: transparent; box-shadow: none; }
+.plan-title-text { flex: 1; min-width: 0; font: 500 13px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.plan-step-actions { flex: none; display: flex; gap: var(--space-2); }
+.plan-step-actions button { min-width: 36px; min-height: 36px; }
+.plan-add { align-self: flex-start; }
+.plan-note { margin: 0; font: var(--regular) 12px/var(--leading-text) var(--meta); color: var(--dim); }
+.plan-whole { align-self: flex-start; background: none; box-shadow: none; padding: 0; font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.plan-text { max-height: 40vh; overflow: auto; padding: var(--space-8) var(--space-12); border-radius: var(--radius-tag); background: var(--hover); }
+.plan-keep { display: flex; align-items: stretch; gap: var(--space-8); }
+.plan-keep textarea { flex: 1; min-width: 0; resize: none; font-size: 14px; min-height: 38px; }
+@media (pointer: coarse) { .plan-keep textarea, .plan-step input { font-size: 16px; } .plan-grip { display: none; } }
+@media (max-width: 520px) { .plan-keep { flex-direction: column; } }
+/* A plan the agent asked to approve without sending it (#1722, PlanUnreadable in AskMenu.tsx): an alert that reads at a glance, before the answers. */
+.plan-unreadable { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-8) var(--space-10); padding: var(--space-10) var(--space-12); border-radius: var(--radius-card); background: var(--warn-tint); box-shadow: inset 0 0 0 1px rgba(var(--warn-rgb), .35); }
+.plan-unreadable-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--warn); color: var(--on-warn); font-size: 16px; }
+.plan-unreadable-body { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.plan-unreadable-body strong { font: 600 14px/var(--leading-title) var(--text); color: var(--warn-text); }
+.plan-unreadable-open { grid-column: 2; justify-self: start; }

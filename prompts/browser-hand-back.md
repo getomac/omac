@@ -1,0 +1,1 @@
+The user took this browser over and has just given it back. The page, its address and its session may have changed: rely on what you see now, not on what you saw before. What they typed is hidden from you on purpose; never look for it.

@@ -1,0 +1,43 @@
+{
+  "recentDays": [
+    {
+      "date": "2026-10-13",
+      "messageCount": 0
+    },
+    {
+      "date": "2026-10-14",
+      "messageCount": 0
+    },
+    {
+      "date": "2026-10-15",
+      "messageCount": 123836
+    },
+    {
+      "date": "2026-10-16",
+      "messageCount": 0
+    },
+    {
+      "date": "2026-10-17",
+      "messageCount": 0
+    },
+    {
+      "date": "2026-10-18",
+      "messageCount": 0
+    },
+    {
+      "date": "2026-10-19",
+      "messageCount": 102023
+    }
+  ],
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 3863,
+      "cacheReadInputTokens": 220138,
+      "cacheCreationInputTokens": 1854
+    }
+  },
+  "todayPrompts": 1,
+  "todaySessions": 1,
+  "todayTotalTokens": 102023
+}

@@ -1,0 +1,9 @@
+before #1834: 0
+on, no token: 0
+on, token: 1
+held update: 0
+webpush send: {"live":"start","title":"blog › #3 · Fix the build","body":"working minutes=0 · tool.edit_file file=app.ts"}
+webpush send: {"live":"update","title":"blog › #3 · Fix the build","body":"working minutes=0 · tool.run"}
+app: {"live":"start","agent":"w-12","line":"tool.edit_file file=app.ts","project":"blog","title":"#3 · Fix the build","card":"agent|w-12|/w/blog","words":{"working":"state.working","waiting":"state.waiting","done":"state.done","stopped":"state.stopped"}}
+app: {"live":"update","agent":"w-12","line":"tool.run","project":"blog","title":"#3 · Fix the build","card":"agent|w-12|/w/blog","words":{"working":"state.working","waiting":"state.waiting","done":"state.done","stopped":"state.stopped"}}
+app: {"live":"blocked","agent":"w-12","line":"","project":"blog","title":"#3 · Fix the build","card":"agent|w-12|/w/blog","words":{"working":"state.working","waiting":"state.waiting","done":"state.done","stopped":"state.stopped"}}

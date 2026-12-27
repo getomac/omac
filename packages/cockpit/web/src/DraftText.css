@@ -1,0 +1,9 @@
+/* The text an agent gets, in a raised field on a decision's card (DraftText.tsx): its label, and that it can be changed. */
+.draft-text { display: flex; flex-direction: column; gap: var(--space-4); }
+.decision-details > .draft-text { margin-top: var(--space-6); }
+.draft-text > span { display: flex; justify-content: space-between; font: 12px var(--meta); color: var(--secondary); }
+.draft-text textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; border: 0; border-radius: var(--radius); padding: var(--space-8) var(--space-10);
+  background: var(--surface-high); box-shadow: var(--raised); color: var(--ink); font: var(--regular) 13px/var(--leading-text) var(--text);
+}
+@media (pointer: coarse) { .draft-text textarea { font-size: 16px; } }

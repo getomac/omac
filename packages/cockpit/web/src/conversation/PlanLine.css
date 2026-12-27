@@ -1,0 +1,16 @@
+/* A plan in the conversation (View.tsx, Plan): one line on a card, as the brief's (TaskBrief.css): what it is, its title,
+   when it came or that it waits on you, and the way into it. */
+.plan-line { min-width: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.plan-line.waiting { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .35); }
+.plan-line > button {
+  display: flex; align-items: center; gap: var(--space-10); width: 100%; min-width: 0; height: auto; padding: var(--space-10) var(--space-14); border: 0; border-radius: inherit;
+  background: none; box-shadow: none; color: var(--secondary); font: var(--regular) 13px/var(--leading-text) var(--text); text-align: left; white-space: nowrap; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .plan-line > button:hover { background: var(--quiet); } }
+.plan-line > button:active { opacity: 1; background: var(--hover); }
+.plan-line > button:focus-visible { outline: var(--focus-outline); outline-offset: -2px; }
+.plan-line-label { flex: none; font: var(--label); color: var(--dim); }
+.plan-line-title { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); text-overflow: ellipsis; }
+.plan-line time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.plan-line .chev { flex: none; font-size: 14px; color: var(--dim); }
+@media (max-width: 899px) { .plan-line > button { min-height: 44px; } }

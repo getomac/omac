@@ -1,0 +1,8 @@
+{
+  "name": "omac",
+  "version": "1.0.0",
+  "description": "omac's hooks and skill for Claude Code: the agent's status, its questions read from their payload, a stop refused once until it reports, and the Supervisor's rules.",
+  "author": { "name": "matalbodev" },
+  "homepage": "https://github.com/getomac/omac",
+  "license": "AGPL-3.0-only"
+}

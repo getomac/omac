@@ -1,0 +1,44 @@
+== checkpoint-restore
+snapshots: 1
+same files, a second later: kept one
+-- turn-diff
+── From your message to now
+ added.txt  | 1 +
+ edited.txt | 2 +-
+ kept.txt   | 1 -
+ 3 files changed, 2 insertions(+), 2 deletions(-)
++new
+-v1
++v2
+-one
+-- turn-files
+1	0	added.txt
+1	1	edited.txt
+0	1	kept.txt
+No snapshot of the files before this message
+-- git-read: the cockpit's reads, as text
+rc 0 {"ok":true,"result":{"text":"1\t0\tadded.txt\n1\t1\tedited.txt\n0\t1\tkept.txt"}}
+rc 0 {"ok":true,"result":{"text":"EPOCH"}}
+rc 1 {"ok":false,"error":"No snapshot of the files before this message"}
+rc 0 {"ok":true,"result":{"text":"── SHA agent work\n\n---\n kept.txt | 1 -\
+rc 1 {"ok":false,"error":"No commit 0000000 in ~/repo"}
+rc 0 {"ok":true,"result":{"text":"commit\tSHA\tEPOCH\tagent work\ncommit\tSHA\tEPOCH\tfiles\ndirty\t?? added.txt\ndirty\t?? edited.txt"}}
+rc 2 {"ok":false,"error":"turn-diff: PATH and its argument"}
+rc 2 {"ok":false,"error":"no read blame"}
+rc 2 {"ok":false,"error":"diff: a path"}
+rc 2 {"ok":false,"error":"its agent is working: wait for its turn to end, or interrupt it"}
+rc 0 {"ok":true,"result":{"files":3,"saved":EPOCH,"snapshot":EPOCH}}
+edited: v1; kept: one; added: gone
+HEAD kept: agent work
+-- undone
+rc 0 {"ok":true,"result":{"files":3,"saved":EPOCH,"snapshot":EPOCH}}
+edited: v2; added: new
+-- refused or failed
+rc 2 {"ok":false,"error":"no snapshot of the files before that message"}
+rc 2 {"ok":false,"error":"not an epoch: soon"}
+rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
+rc 1 {"ok":false,"error":"could not keep the files as they are now"}
+-- off
+snapshots: 3
+-- kept at most
+snapshots: 2

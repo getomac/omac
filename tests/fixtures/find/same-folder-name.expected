@@ -1,0 +1,4 @@
+pin omac-a: ~/.claude/projects/-work-project/a.jsonl
+pin omac-b: ~/.claude/projects/-work-project/b.jsonl
+/work/project: claude	~/.claude/projects/-work-project/a.jsonl
+/work.project: claude	~/.claude/projects/-work-project/b.jsonl

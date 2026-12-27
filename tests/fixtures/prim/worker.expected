@@ -1,0 +1,233 @@
+== issue-branch: not an issue number
+rc 2 {"ok":false,"error":"not an issue number: abc"}
+== issue-branch: unsupported agent
+rc 2 {"ok":false,"error":"unsupported worker agent: aider"}
+== task-start: not a task key
+rc 2 {"ok":false,"error":"not a task: shop"}
+== task-start: not a repository
+rc 2 {"ok":false,"error":"not a GitHub repository: ../shop"}
+== task-start: not an omac branch
+rc 2 {"ok":false,"error":"not an omac branch: ../main"}
+== task-start: unsupported agent
+rc 2 {"ok":false,"error":"unsupported worker agent: aider"}
+== task-start: no brief
+rc 2 {"ok":false,"error":"an empty brief"}
+== task-start: the Start's mode, effort, model and stack are checked before anything is made
+rc 2 {"ok":false,"error":"not a mode of claude: yolo"}
+rc 2 {"ok":false,"error":"not an effort: huge"}
+rc 2 {"ok":false,"error":"not a model: opus;rm"}
+rc 2 {"ok":false,"error":"not an environment: ../env"}
+rc 2 {"ok":false,"error":"not a stack choice: maybe"}
+== issue-branch: not a mode of claude
+rc 2 {"ok":false,"error":"not a mode of claude: yolo"}
+== task-start: no project of that repository here, and gh signed in to no account to clone it
+rc 2 {"ok":false,"error":"Sign in to GitHub first: Settings › GitHub."}
+== resume-brief: not an issue number
+rc 2 {"ok":false,"error":"not an issue number: abc"}
+== resume-brief: not the issue's branch
+rc 2 {"ok":false,"error":"not the branch of #12: 13-other"}
+== resume-brief: not an omac branch
+rc 2 {"ok":false,"error":"not an omac branch: 12-a..b"}
+== resume-brief: the branch is not on origin
+rc 1 {"ok":false,"error":"12-gone is not on origin"}
+== task-start: the account of the VPS's pool by its id only, and the order's epoch to ask its token by
+rc 2 {"ok":false,"error":"not an account of the pool: ../x"}
+== a task on the VPS's setup-token: no account folder, its own or its projects/ file's, and its lease for with-token
+dir '' lease '3 ~/repo#12'
+without a lease: dir '~/.claude-work' lease ''
+== with-token: the agent gets the VPS's token for its lease in its environment only, what would win over it unset; nothing written
+CLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-fixture
+rc 1 (the lease of another epoch: no agent)
+omac worker with-token: no lease (OMAC_WORKER_LEASE)
+rc 1 (no lease)
+files holding the token: 0
+== issue-branch: the issue's branch already on origin and not merged is taken again, never a suffixed one
+kept '12-fix-cart', none for #1 ''
+merged ''
+== worker front: a dev server on IPv6 localhost only ([::1], Vite on macOS) is found
+{"port":18001,"dev":"up"}
+{"dev":"down"}
+== worker front: without a package.json (omac's own front, from .omac), the lowest port listening from inside the worktree
+{"port":3001,"dev":"up"}
+-- a project without a front: no dev window
+{"dev":"none"}
+== worker front: Tailscale refuses to serve it (no operator, no helper): the port, the dev window and why it is not published (#1290)
+{"port":3000,"dev":"up","unpublished":"tailscale serve --http=13000: Access denied: serve config denied"}
+kept for omac doctor: tailscale serve --http=13000: Access denied: serve config denied
+-- served once Tailscale takes it: the address, the error cleared
+{"port":3000,"dev":"up","url":"http://mac.tailnet.ts.net:13000"}
+error kept: ''
+== task-start: the worktree's .env files copied and its front port kept before the front starts (a turbo front reads PORT)
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/24-menu","session":"s1","branch":"24-menu"}}
+export PORT=18000
+FRONTEND_URL=http://localhost:18000
+PORT=18000
+-- env none: started with no environment brought up (the stack off), as a Start on the VPS
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/24-menu","session":"s1","branch":"24-menu"}}
+stack off
+launched on local
+-- on a worker (#1191): the project's memory on the VPS laid for this task and given to its agent; no account's memory of this machine read
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/24-menu","session":"s1","branch":"24-menu"}}
+asked for ROOT#24 at epoch 3
+env asked for ROOT#24 at epoch 3 into repo and 24-menu
+the worktree's .env files from the VPS (#1208): MYSQL_ROOT_PASSWORD=from-vps
+autoMemoryDirectory: the task's own folder
+MEMORY.md
+ports.md
+merged from this machine's accounts: 0 folder(s), 0 file(s)
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/24-menu","session":"s1","branch":"24-menu"}}
+codex .codex-work 3
+-- no epoch: not an order of the Core, refused; the VPS gave nothing: the Start fails with the reason
+rc 2 {"ok":false,"error":"no epoch to ask the project's memory by: an order of the Core only"}
+rc 1 {"ok":false,"error":"omac worker: no memory of the project from the server: the server answered 502"}
+-- the VPS gave no .env files: the Start fails with the reason (#1208)
+rc 1 {"ok":false,"error":"omac worker: no .env files of the project from the server: the server answered 502"}
+== update: refused on a machine that is not a worker
+rc 2 {"ok":false,"error":"not a worker: omac update on this machine"}
+== update: omac update's reason when it fails
+rc 1 {"ok":false,"error":"omac: git pull failed: local changes in lib/x.sh"}
+== update: the version it pulled, the daemon left to restart once it answered
+rc 0 {"ok":true,"result":{"commit":"COMMIT","date":"DATE"}}
+== update COMMIT: the worker goes to the VPS's commit exactly, not to its upstream's tip
+rc 0 {"ok":true,"result":{"commit":"TARGET","date":"DATE"}}
+on the VPS's commit, not origin's tip
+-- already there: done again, nothing moved
+rc 0 {"ok":true,"result":{"commit":"TARGET","date":"DATE"}}
+-- a commit origin does not have: refused with the reason, the clone left where it is
+rc 1 {"ok":false,"error":"omac: COMMIT is not on origin"}
+still on the VPS's commit
+-- local changes in the way: refused with the files
+rc 1 {"ok":false,"error":"omac: git pull failed: local changes in lib.sh"}
+-- not a commit: refused before anything
+rc 2 {"ok":false,"error":"not a commit: main;rm"}
+== inventory: the omac the worker runs, its commit and its date
+{"protocol":3,"omac":{"commit":true,"date":true}}
+== inventory: the GitHub account, empty when GitHub refuses, never its answer (#1949)
+{"gh":"octo-dev","load":{}}
+{"gh":"","load":{}}
+== inventory: the load, Linux then macOS, the same full rule as a stack: memory, total, task agents and why it is full
+-- Linux, room
+{"sessions":3,"agents":2,"memoryMb":20480,"totalMb":32094,"full":false,"slice":"ActiveState=active\nMemoryCurrent=1048576"}
+-- Linux, MemAvailable under STACK_MARGIN_MB (no cgroup limit)
+{"sessions":3,"agents":2,"memoryMb":500,"totalMb":32094,"full":true,"slice":"ActiveState=active\nMemoryCurrent=1048576","why":"only 500 MB of memory available (margin 1024 MB)"}
+-- Linux, the agents' memory pressure and their sessions (#1870)
+{"full":58.4,"sessions":[{"session":"shop-1","path":"/w/shop-1","mb":3100}]}
+-- Linux, PSI over STACK_PSI
+{"sessions":3,"agents":2,"memoryMb":20480,"totalMb":32094,"full":true,"slice":"ActiveState=active\nMemoryCurrent=1048576","why":"memory pressure is 42.50% (threshold 10%)"}
+-- macOS, room: vm_stat and hw.memsize
+{"sessions":3,"agents":2,"memoryMb":2016,"totalMb":16384,"full":false,"slice":"ActiveState=active\nMemoryCurrent=1048576"}
+-- macOS, memory pressure at STACK_PRESSURE
+{"sessions":3,"agents":2,"memoryMb":2016,"totalMb":16384,"full":true,"slice":"ActiveState=active\nMemoryCurrent=1048576","why":"macOS is under memory pressure (level 2)"}
+== omac dashboard --act board start with a worker as its machine: refused, never started on this machine
+#12 starts on mac-atelier from the cockpit only (omac serve): this command starts a task on this machine
+rc 1
+started here
+rc 0
+== front-logs: refused without a checkout or with lines that are not a number
+rc 2 {"ok":false,"error":"no checkout at ~/repo/gone"}
+rc 2 {"ok":false,"error":"lines: a number"}
+== front-logs: the front's dev pane read on the machine that runs it, what front_logs says when it has none
+rc 0 {"ok":true,"result":{"text":"VITE ready\n  Local: http://localhost:18001/"}}
+rc 0 {"ok":true,"result":{"text":"No tmux session for ~/repo: no front running."}}
+== worker install on macOS: the old service waited gone before its bootstrap, the new one seen loaded
+on
+rc 0
+loaded
+prints before the bootstrap and after: 4
+launchctl bootout gui/501/dev.omac.worker
+launchctl bootstrap gui/501
+-- a bootstrap that fails once more after the bootout is tried again
+on
+rc 0
+loaded
+launchctl bootout gui/501/dev.omac.worker
+launchctl bootstrap gui/501
+launchctl bootstrap gui/501
+-- the bootstrap fails for good: the reason and not on
+omac worker: the worker's service did not load: Bootstrap failed: 5: Input/output error
+rc 1
+-- omac update's restart: a service launchd no longer has is bootstrapped, not kickstarted
+omac worker restarts now
+rc 0
+launchctl bootout gui/501/dev.omac.worker
+launchctl bootstrap gui/501
+-- a loaded one is kickstarted
+omac worker restarts now
+rc 0
+launchctl kickstart -k
+== worker restart on Linux: the restart queued (--no-block), never waited from inside the unit it stops
+omac worker restarts now
+rc 0
+systemctl --user --no-block restart omac-worker.service
+omac: the worker did not restart: omac worker install
+rc 1 (systemctl refused)
+== the agent of a task on the VPS's token starts through with-token, its lease in its environment, no account folder
+OMAC_WORKER_LEASE=3\ ~/repo#12 OMAC/bin/omac worker with-token node stream.ts run shop-12 -- claude
+== task-start on a worktree that exists (the next item of a batch, #1256): the agent started again there, the worktree never made again
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/40-batch","session":"s1","branch":"40-batch"}}
+gh api user --jq .login
+gh api user --jq .login
+worktree made for 40-batch
+worktree_prepare 40-batch
+launched on repo-40.md: Do #40
+rc 0 {"ok":true,"result":{"path":"~/.omac/worktrees/repo/40-batch","session":"s1","branch":"40-batch"}}
+worktree_prepare 40-batch
+launched on repo-40.md: Do #41
+the work of #40 is still there: kept
+-- launched but no session of the agent shows (#1350): the Start fails, never done with an empty session
+rc 1 {"ok":false,"error":"the agent did not start in ~/.omac/worktrees/repo/40-batch"}
+waited 150 times
+-- a failed launch says its error, then what it notified, else the plain sentence (#1949); no token, no home
+notified: Could not open shop in tmux
+rc 1 {"ok":false,"error":"open terminal failed: ~/x TOKEN=<secret>"}
+notified: tmux is not installed
+rc 1 {"ok":false,"error":"tmux is not installed"}
+rc 1 {"ok":false,"error":"the agent did not start in ~/.omac/worktrees/repo/40-batch"}
+-- launched, no session, and the launch had said why; Docker missing is not why
+notified: shop: Claude Code is signed out
+rc 1 {"ok":false,"error":"shop: Claude Code is signed out"}
+notified: Docker is not installed
+rc 1 {"ok":false,"error":"the agent did not start in ~/.omac/worktrees/repo/40-batch"}
+-- a worktree git refuses says git's reason
+rc 1 {"ok":false,"error":"fatal: '~/.omac/worktrees/repo/41-taken' already exists"}
+rc 1 {"ok":false,"error":"~/.omac/worktrees/repo/free-taken already exists"}
+== a worker's brief (#1529): the project folder's rules and how to ask for one of its files, computed here; omac files gives one, never out of files/
+
+This project's rules, from its AGENTS.md (~/Projets/shop/AGENTS.md): follow them as you would the instructions of a repo.
+Speak French.
+
+The project's files (its `files/` folder: 2 files, such as `brand/logo.svg`, `brief.md`) stay on the server, out of this worktree. Ask for one only when the task needs it: `omac files list` lists them with their size, `omac files get NAME` lays that one file on this machine and prints its path. Never copy them into the repo unless the issue says so.
+brand/logo.svg	7
+brief.md	6
+HOME/Projets/shop/files/brand/logo.svg
+omac files: not a file name of files/: ../AGENTS.md
+rc 1
+omac files: not a file name of files/: .cache/hidden
+rc 1
+-- a project that is its repo: no files/ to tell
+block ''
+-- on a worker, the file asked from the VPS for the task's lease and laid beside the task
+core_node worker.ts files HOME/repo#12 3 brand/logo.svg HOME/state/omac/worker-files/WORKTREE
+core_node worker.ts files HOME/repo#12 3
+== the place of a worker's clone (#1529): a repo of a project folder goes to ~/Projets/<project>/dev/<role> there too, another as before
+{"project":"acme","role":"repo"}
+{"project":"","role":""}
+rc 2 {"ok":false,"error":"not the place of a clone: ../shop"}
+rc 2 {"ok":false,"error":"not the place of a clone: acme/"}
+rc 2 {"ok":false,"error":"clone acme/shop into HOME/Projets/acme/dev/shop"}
+already there: HOME/Projets/acme/dev/shop
+== two projects' repos of the same role on a worker are declared side by side, named by project and role
+mobile declared
+hooli declared
+mobile-site-web	HOME/Projets/mobile/dev/site-web
+hooli-site-web	HOME/Projets/hooli/dev/site-web
+== the repository of omac (#2106): this clone's own on GitHub, a deploy key's alias included, else the public one; a worker clones its Core's
+https://github.com/acme/omac.git: acme/omac
+git@github.com:acme/omac.git: acme/omac
+git@github-omac:acme/omac.git: acme/omac
+ssh://git@github.com/acme/omac: acme/omac
+https://github.com/getomac/omac.git: getomac/omac
+/home/me/github/omac-app/omac.bundle: getomac/omac
+On a machine without omac: curl -fsSL https://raw.githubusercontent.com/getomac/omac/main/install.sh | OMAC_REPO=acme/omac bash -s -- --worker https://vps.example.ts.net 0123abcd
+On a machine without omac: curl -fsSL https://raw.githubusercontent.com/getomac/omac/main/install.sh | bash -s -- --worker https://vps.example.ts.net 0123abcd
+me/fork

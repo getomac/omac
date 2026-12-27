@@ -1,0 +1,3 @@
+apply resume: 2 ~/Library/LaunchAgents/com.trycua.cua-driver.plist is not omac's: remove it first
+LaunchAgent: <plist>mine</plist>
+calls:

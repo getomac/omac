@@ -1,0 +1,10 @@
+
+First steps
+  1. GitHub's CLI is not installed: brew install gh, then gh auth login
+first steps: status 1
+
+GitHub and agents
+  ✗ gh is not installed
+      brew install gh && gh auth login
+  ✓ Agents: claude
+problems: 1

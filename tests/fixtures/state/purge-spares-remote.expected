@@ -1,0 +1,13 @@
+> worktree 1-issue
+> proof 1-issue
+> file proof/HOME-mac-7-fix/report.json {}
+> file proof/HOME-.omac-worktrees-proj-gone/report.json {}
+> age proof/HOME-mac-7-fix 2000
+> age proof/HOME-.omac-worktrees-proj-gone 2000
+> age proof/HOME-.omac-worktrees-proj-1-issue 2000
+> remote mac/7-fix
+> purge-proof
+rc 0
+> ls proof
+HOME-.omac-worktrees-proj-1-issue/front.png
+HOME-mac-7-fix/report.json

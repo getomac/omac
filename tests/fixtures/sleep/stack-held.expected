@@ -1,0 +1,18 @@
+> main; maintask
+> wt a
+> task a toi 100 - a-a
+> stack
+> stacklog 100
+> clock 200000
+> tick
+  asleep: 
+> stage a review
+> loop a working
+> tick
+  asleep: 
+> noloop
+> tick
+  agent stopped: a-a
+  front stopped: s-a
+  docker: stop acme
+  asleep: task(<home>/a) stack(<home>/acme) 

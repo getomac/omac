@@ -1,0 +1,11 @@
+> start 1 --parallel 1
+Loop started on #1 (up to 1 at once, merge: you)
+> row 1 step=needs need=question
+> time +10
+> close 1
+> tick
+  notify: proj | Loop over: 1 merged, 0 waiting on you
+  inbox from omac omac: Loop over: 1 merged, 0 waiting on you
+  #1 first: merged
+= Loop proj
+= #1 first: done

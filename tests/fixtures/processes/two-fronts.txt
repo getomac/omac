@@ -1,0 +1,33 @@
+# Two fronts of a turbo monorepo (demo #33, case 2), each on its own port: both up; one that slid to the next port is
+# KO; a port held by another checkout is KO and settled; the copied .env files follow the ports, PORT only for the main.
+yml 'version: 1
+processes:
+  webapp:
+    command: pnpm --filter @acme/webapp run dev
+    port: { env: PORT, arg: "--port {port} --strictPort", main: 3000 }
+    url_path: /
+  astro:
+    command: pnpm --filter @acme/webapp-astro run dev
+    port: { env: PORT, arg: "--port {port}", main: 3001 }
+    url_path: /
+  api:
+    command: node server.js
+    port: { env: API_PORT, main: 4000 }
+    ready: /health
+'
+printf 'PORT=3000\nPUBLIC_URL=http://localhost:3000\nASTRO_URL=http://127.0.0.1:3001/\nAPI=http://localhost:4000/v1\nDB_PORT=3306\n' > "$PROJECT_PATH/.env"
+mkdir -p "$PROJECT_PATH/apps/astro"; printf 'PORT=3001\n' > "$PROJECT_PATH/apps/astro/.env"
+echo "== claim"
+claim
+echo "== all three up"
+LISTENERS=$'18010\t101\tnode vite\n18011\t102\tnode astro\n18012\t103\tnode server.js'
+CODES=$'18010 200\n18011 200\n18012 204'
+check
+echo "== astro slid to the next port"
+LISTENERS=$'18010\t101\tnode vite\n18013\t102\tnode astro\n18012\t103\tnode server.js'
+check
+echo "== the api's port held by another checkout, the webapp erroring"
+LISTENERS=$'18010\t101\tnode vite\n18011\t102\tnode astro'
+RIVALS='18012 127.0.0.1:18012 999 /m/other'
+CODES=$'18010 500\n18011 200'
+check

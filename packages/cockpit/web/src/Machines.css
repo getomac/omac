@@ -1,0 +1,148 @@
+/* The Machines view (#1772, #2022, Machines.tsx), as docs/mockups/cockpit-iso-vues.html draws it: the machines as a table on
+   hairlines and the server's memory by workspace; the machine picked beside them, past a hairline. Phone: the table as a
+   list, the machine picked in its place, full screen. */
+.m-view { container-type: inline-size; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.m-sum { min-width: 0; overflow: hidden; font-size: 14px; color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
+.m-spacer { flex: 1; }
+.m-view code { font: 13px var(--mono); color: var(--dim); }
+.m-view button.m-btn { height: 30px; padding: 0 var(--space-10); }
+
+.m-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 368px; overflow: hidden; }
+.m-main { min-width: 0; overflow-y: auto; padding: 0 20px 40px; }
+
+.m-alert, .m-note { display: flex; align-items: center; gap: var(--space-10); min-height: 44px; padding: var(--space-6) var(--space-8) var(--space-6) var(--space-12); border-radius: var(--radius-row); background: var(--warn-tint); font-size: 14px; }
+.m-alert { margin-top: var(--space-16); }
+.m-alert b { color: var(--warn-text); font-weight: 500; white-space: nowrap; }
+.m-at { flex: 1; min-width: 0; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-ni { display: grid; font-size: 16px; color: var(--warn-text); }
+
+/* The table: a dot, the machine, its agents, how full it is, its omac. */
+.m-row {
+  position: relative; display: grid; grid-template-columns: 10px minmax(110px, 1.4fr) 60px minmax(210px, 1.8fr) 76px; align-items: center; justify-content: stretch; gap: 14px; box-sizing: border-box;
+  width: calc(100% + 20px); height: auto; min-height: 68px; margin: 0 -10px; padding: var(--space-8) var(--space-10); border: 0; border-radius: var(--radius-switch); background: none; box-shadow: none;
+  color: inherit; font: var(--regular) 14px/var(--leading-text) var(--text); text-align: left; white-space: normal; transition: background var(--motion-pop);
+}
+.m-row::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 1px; background: var(--line); }
+.m-row.m-heads { min-height: 44px; font-size: 13px; color: var(--dim); }
+.m-row.on { background: rgba(var(--ink-rgb), .06); }
+@media (hover: hover) and (pointer: fine) { button.m-row:hover { background: var(--surface); } button.m-row.on:hover { background: rgba(var(--ink-rgb), .06); } }
+button.m-row:active { opacity: 1; }
+button.m-row:focus-visible { outline-offset: -2px; }
+.m-row .dot { width: 7px; height: 7px; }
+.m-name { min-width: 0; }
+.m-name :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-name b { font-weight: 500; }
+.m-name small { font-size: 13px; color: var(--dim); }
+.m-name small.m-pool-mark { display: inline; margin-left: var(--space-8); font-weight: var(--regular); color: var(--warn-text); }
+.m-row.off .m-name b { color: var(--dim); }
+.m-num { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.m-away::first-letter { text-transform: uppercase; }
+.m-ver { min-width: 0; }
+.m-ver :is(code, small) { display: block; }
+.m-ver small { font-size: 13px; color: var(--quoted); }
+.m-gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.m-gauge { min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.m-gauge b { display: block; font: 600 18px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); }
+.m-bar { display: block; height: 3px; margin-top: var(--space-6); border-radius: var(--radius-mark); background: var(--line-strong); overflow: hidden; }
+.m-bar i { display: block; height: 100%; border-radius: var(--radius-mark); background: var(--quoted); transition: width var(--motion) var(--ease-out); }
+.m-bar i.warn { background: var(--warn-text); }
+.m-bar i.bad { background: var(--bad); }
+
+/* The server's memory by workspace: one bar, its legend. */
+.m-ws { margin-top: 28px; }
+.m-wsbar { display: flex; gap: 2px; height: 8px; margin: var(--space-16) 0 var(--space-14); border-radius: var(--radius-tag); overflow: hidden; background: var(--surface-alt); }
+.m-wsbar i { display: block; height: 100%; background: var(--c); }
+.m-wsbar i.rest, .m-wsleg i.rest { background: var(--dim); opacity: .55; }
+.m-wsleg { display: flex; flex-wrap: wrap; gap: var(--space-8) 26px; font-size: 13px; color: var(--dim); }
+.m-wsleg span { display: flex; align-items: center; gap: var(--space-8); }
+.m-wsleg i { width: 8px; height: 8px; border-radius: var(--radius-bar); background: var(--c); }
+.m-wsleg b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--quoted); }
+.m-wsleg small { font-size: 13px; }
+
+/* The machine picked. */
+.m-detail { min-width: 0; overflow-y: auto; padding: 20px 24px 40px; border-left: 1px solid var(--line); }
+.m-dh { padding-bottom: var(--space-16); }
+.m-view .m-dh h2 { margin: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); text-transform: none; color: var(--ink); overflow-wrap: anywhere; }
+.m-dh p { margin: var(--space-2) 0 0; font-size: 13px; color: var(--dim); }
+.m-view button.m-back { display: none; }
+.m-detail > .m-gauges { padding: var(--space-16) 0 var(--space-8); border-top: 1px solid var(--line); }
+.m-note { margin-bottom: var(--space-12); padding-top: var(--space-8); padding-bottom: var(--space-8); }
+.m-note.bad { background: var(--bad-tint); }
+.m-note.bad .m-ni { color: var(--bad-text); }
+.m-note div { flex: 1; min-width: 0; }
+.m-note b { display: block; font-weight: 500; color: var(--ink); }
+.m-note small { font-size: 13px; color: var(--secondary); }
+.m-sec { margin-top: var(--space-8); }
+.m-sec .ln-head { min-height: 44px; }
+.m-view button.m-asleep { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-12); width: 100%; height: 46px; padding: 0 var(--space-2); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; font: var(--regular) 14px var(--text); color: var(--dim); }
+.m-asleep .icon { font-size: 16px; }
+.m-asleep .icon:last-child { margin-left: auto; font-size: 14px; transform: rotate(-90deg); transition: transform var(--motion-fast); }
+.m-asleep.open .icon:last-child { transform: none; }
+@media (hover: hover) and (pointer: fine) { .m-view button.m-asleep:hover { background: none; color: var(--ink); } }
+.m-slice { padding: var(--space-10) 0 var(--space-12); border-bottom: 1px solid var(--line); }
+.m-slice-h { display: flex; justify-content: space-between; gap: var(--space-12); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.m-slice-h b { font-weight: 500; color: var(--quoted); }
+.m-step { display: inline-flex; align-items: center; gap: var(--space-4); }
+.m-step button { width: 26px; height: 26px; padding: 0; justify-content: center; border: 0; border-radius: var(--radius); background: none; color: var(--dim); font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .m-step button:hover:not(:disabled) { background: var(--surface-alt); color: var(--ink); } }
+.m-step b { min-width: 20px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: center; }
+.m-upd { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; font-size: 14px; }
+.m-upd div { flex: 1; min-width: 0; }
+.m-upd b { display: block; font-weight: 500; }
+.m-upd small { display: block; font-size: 13px; color: var(--dim); }
+/* The pool block (#1813): its state mark, what failed (red) or is missing (orange), each with its reason. */
+.m-pool-st { flex: none; display: grid; font-size: 16px; color: var(--dim); }
+.m-pool-st.good { color: var(--good-text); } .m-pool-st.warn { color: var(--warn-text); } .m-pool-st.bad { color: var(--bad-text); } .m-pool-st.accent { color: var(--accent-text); }
+.m-pool-list { list-style: none; margin: 0; padding: 0; }
+.m-pool-list li { padding: var(--space-8) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.m-pool-list li code { display: block; color: var(--warn-text); }
+.m-pool-list li.bad code { color: var(--bad-text); }
+.m-pool-list small { font-size: 13px; color: var(--dim); }
+.m-busy { display: inline-flex; align-items: center; gap: var(--space-6); color: var(--accent-text); }
+.m-bad { color: var(--bad-text); }
+.m-more { display: flex; gap: var(--space-14); }
+.m-view button.m-link { height: auto; padding: 0; border: 0; background: none; font: var(--regular) 13px var(--text); color: var(--dim); }
+.m-view button.m-link:hover { color: var(--ink); background: none; }
+.m-detail .console { margin: var(--space-8) 0 0; max-height: 240px; overflow: auto; }
+
+/* Wide: the view on the pane, its bar across. */
+@media (min-width: 900px) {
+  #list[data-view="machines"] { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; background: var(--pane); }
+}
+@container (max-width: 1000px) {
+  .m-body { grid-template-columns: minmax(0, 1fr) 320px; }
+  .m-row { grid-template-columns: 10px minmax(90px, 1fr) 44px minmax(170px, 1.6fr) 72px; gap: var(--space-10); }
+}
+
+/* Phone: a list of machines, each its gauges under its name; a tap opens one in their place, with a way back. */
+@media (max-width: 899px) {
+  .m-view .view-bar { flex-wrap: wrap; }
+  .m-add { display: none; }
+  .m-body { display: block; overflow: visible; }
+  .m-main { padding: 0 0 var(--space-32); overflow: visible; }
+  .m-alert { flex-wrap: wrap; row-gap: 2px; }
+  .m-alert .m-btn { margin-left: auto; }
+  .m-at { order: 3; flex-basis: 100%; padding-left: 26px; white-space: normal; color: var(--secondary); }
+  .m-row { grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--space-10) var(--space-12); padding: var(--space-14) var(--space-10); }
+  .m-row.on { background: none; }
+  .m-row.m-heads, .m-row .m-ver { display: none; }
+  .m-row > :is(.m-gauges, .m-away) { grid-column: 2 / 4; }
+  .m-detail { display: none; }
+  .m-opened .m-detail { display: block; position: fixed; inset: 0; z-index: 30; border-left: 0; padding: calc(var(--space-12) + env(safe-area-inset-top)) var(--gutter) calc(var(--space-32) + env(safe-area-inset-bottom)); background: var(--pane); }
+  .m-view button.m-back { display: inline-flex; align-items: center; gap: var(--space-4); height: 36px; margin: 0 0 var(--space-6) -6px; padding: 0 var(--space-6); background: none; font: var(--regular) 15px var(--text); color: var(--secondary); }
+  .m-step button { width: 40px; height: 40px; }
+}
+
+/* The design system's page (Machines.demo.tsx): the view at a window's height; opened alone, over the whole window. */
+.m-demo { display: flex; flex-direction: column; height: 820px; margin: calc(-1 * var(--space-16)); background: var(--pane); overflow: hidden; }
+.m-demo.alone { position: fixed; inset: 0; z-index: 40; height: auto; margin: 0; }
+@media (max-width: 899px) { .m-demo:not(.alone) { height: auto; } .m-demo.alone { overflow-y: auto; } }
+
+/* A phone, sized as the Agents view (AgentsTower.css): a large title, bigger words. */
+@media (max-width: 599px) {
+  .m-view .view-bar { row-gap: var(--space-12); padding-top: var(--space-16); padding-bottom: var(--space-12); border-bottom: 0; background: none; }
+  .m-view .view-bar h1 { font-size: 28px; font-weight: 600; letter-spacing: var(--tracking-tight); }
+  .m-sum { align-self: flex-end; padding-bottom: var(--space-4); font-size: 15px; white-space: normal; }
+  .m-name b { font-size: 16px; }
+  .m-name small, .m-num, .m-wsleg, .m-wsleg small { font-size: 14px; }
+}

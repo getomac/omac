@@ -1,0 +1,6 @@
+# A stopped loop's card is cleared: its rows leave, the status says there is no loop.
+start 1 2 --parallel 1
+tick
+stop
+clear
+tick

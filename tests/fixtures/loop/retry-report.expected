@@ -1,0 +1,23 @@
+> start 1
+Loop started on #1 (up to 2 at once, merge: you)
+> row 1 step=working
+> time +100
+> task 1 stage=toi agent_status=done report=none since=1100 ahead=0 dirty=0
+> time +60
+> tick
+  card: proj #1 needs you | its agent stopped and omac could not report its work | proj #1
+  notify: proj | Loop over: 0 merged, 1 waiting on you
+  inbox from omac omac: Loop over: 0 merged, 1 waiting on you
+  #1 first: waiting on you
+= Loop proj
+= #1 first: needs you (its agent stopped and omac could not report its work)
+> retry 1
+  feedback 1-issue: You stopped without your work being delivered or r
+> tick
+= Loop proj
+= #1 first: working
+> time +400
+> task 1 agent_status=done report=needs_review since=1500 ahead=1
+> tick
+= Loop proj
+= #1 first: review

@@ -1,0 +1,10 @@
+prompt: notify: project: The Claude sign-in of ~/.claude-perso has expired and cannot be renewed: CLAUDE_CONFIG_DIR=~/.claude-perso claude, then /login
+told: claude-perso
+returned 1
+resume: returned 1
+ready: no
+pool ready: ["claude"]
+next: {"state":"none","id":null}
+folder: ~/.claude-perso
+keychain: Claude Code-credentials-5166aeea
+default keychain: Claude Code-credentials

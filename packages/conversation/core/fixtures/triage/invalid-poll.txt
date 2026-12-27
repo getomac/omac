@@ -1,0 +1,7 @@
+{
+  "sources": [{ "source": "gmail", "cursor": "2026/12/02", "error": "" }],
+  "items": [
+    { "source": "gmail", "id": "thread-new", "last_id": "msg-new-1", "subject": "Nouveau fil", "at": "2026-12-01T10:00:00Z",
+      "verdict": "urgent", "confidence": 0.9 }
+  ]
+}

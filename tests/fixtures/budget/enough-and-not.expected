@@ -1,0 +1,20 @@
+> shown 1
+{"state":"off","vars":{},"retryAt":null,"margins":[]}
+> budget wait 1 on
+#1: starts only with enough budget
+> budget estimate 1 --session 5-10 --weekly 2-4 --uncertainty low --source orchestrator --agent claude --mode plan-code
+#1: estimate recorded (orchestrator, uncertainty low)
+> usage claude 50 30 60 1760003600
+> shown 1
+{"state":"ok","vars":{"margin":"40"},"retryAt":null,"margins":[{"kind":"session","percent":50,"reserved":0,"margin":40},{"kind":"weekly","percent":30,"reserved":0,"margin":66}]}
+> usage claude 92 30 60 1760003600
+> shown 1
+{"state":"insufficient","vars":{"account":"claude","label":"Session (5-hour)","percent":"92","reserved":"0","need":"10","short":"2","when":"2025-10-09T09:53:20Z"},"retryAt":1760003600,"margins":[{"kind":"session","percent":92,"reserved":0,"margin":-2},{"kind":"weekly","percent":30,"reserved":0,"margin":66}]}
+> budget show 1
+#1: Not enough quota on claude: Session (5-hour) at 92 %, 0 points kept for other tasks, up to 10 points needed (2 short). It is tried again at the reset, 2025-10-09T09:53:20Z
+> usage claude 92 30 60
+> budget show 1
+#1: Not enough quota on claude: Session (5-hour) at 92 %, 0 points kept for other tasks, up to 10 points needed (2 short). No date: the reset does not make one computable
+> usage claude 50 30 60
+> shown 1
+{"state":"ok","vars":{"margin":"40"},"retryAt":null,"margins":[{"kind":"session","percent":50,"reserved":0,"margin":40},{"kind":"weekly","percent":30,"reserved":0,"margin":66}]}

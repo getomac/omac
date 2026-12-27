@@ -1,0 +1,25 @@
+== expired-pro
+kind	key	project	first	last	count	evidence	status
+account-signed-out	claude-pro	-	100	100	1	The Claude sign-in of <home>/.claude-pro has expired and cannot be renewed: CLAUDE_CONFIG_DIR=<home>/.claude-pro claude, then /login	open
+-- omac anomalies
+account-signed-out	claude-pro	-	100	100	1	The Claude sign-in of <home>/.claude-pro has expired and cannot be renewed: CLAUDE_CONFIG_DIR=<home>/.claude-pro claude, then /login	open
+-- omac anomalies --all
+account-signed-out	claude-pro	-	100	100	1	The Claude sign-in of <home>/.claude-pro has expired and cannot be renewed: CLAUDE_CONFIG_DIR=<home>/.claude-pro claude, then /login	open
+-- status 0
+== signed-in-again
+kind	key	project	first	last	count	evidence	status
+account-signed-out	claude-pro	-	100	100	1	The Claude sign-in of <home>/.claude-pro has expired and cannot be renewed: CLAUDE_CONFIG_DIR=<home>/.claude-pro claude, then /login	cleared
+-- omac anomalies
+-- omac anomalies --all
+account-signed-out	claude-pro	-	100	100	1	The Claude sign-in of <home>/.claude-pro has expired and cannot be renewed: CLAUDE_CONFIG_DIR=<home>/.claude-pro claude, then /login	cleared
+-- status 0
+== token-refused
+kind	key	project	first	last	count	evidence	status
+account-signed-out	claude-pro	-	100	100	1	The Claude sign-in of <home>/.claude-pro has expired and cannot be renewed: CLAUDE_CONFIG_DIR=<home>/.claude-pro claude, then /login	cleared
+account-signed-out	claude-perso	-	300	300	1	Anthropic refused the Claude token of <home>/.claude-perso at the last read of its limits: CLAUDE_CONFIG_DIR=<home>/.claude-perso claude, then /login	open
+-- omac anomalies
+account-signed-out	claude-perso	-	300	300	1	Anthropic refused the Claude token of <home>/.claude-perso at the last read of its limits: CLAUDE_CONFIG_DIR=<home>/.claude-perso claude, then /login	open
+-- omac anomalies --all
+account-signed-out	claude-pro	-	100	100	1	The Claude sign-in of <home>/.claude-pro has expired and cannot be renewed: CLAUDE_CONFIG_DIR=<home>/.claude-pro claude, then /login	cleared
+account-signed-out	claude-perso	-	300	300	1	Anthropic refused the Claude token of <home>/.claude-perso at the last read of its limits: CLAUDE_CONFIG_DIR=<home>/.claude-perso claude, then /login	open
+-- status 0

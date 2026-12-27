@@ -1,0 +1,13 @@
+> STACK_WAIT_SECONDS=10 DB_DELAY=1000
+> stack_hold "$home/wt-1" 1 "issue 1" "1-issue" local claude plan-code "" "" "" held "the environment is coming up" 0
+> tick
+> decide 1 cancel
+Start cancelled: the issue stays in the backlog
+  decide rc 0
+> held
+  held:
+> started
+> notes
+> decide 1 cancel
+No agent held for its environment in <home>/wt-1
+  decide rc 1

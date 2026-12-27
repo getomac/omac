@@ -1,0 +1,30 @@
+{
+  "appId": "com.omasuite.omac",
+  "appName": "omac",
+  "webDir": "www",
+  "backgroundColor": "#191a1e",
+  "server": {
+    "allowNavigation": [
+      "*.*.ts.net"
+    ],
+    "errorPath": "unreachable.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#191a1e",
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "none",
+      "style": "DARK",
+      "resizeOnFullScreen": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#191a1e"
+    }
+  }
+}

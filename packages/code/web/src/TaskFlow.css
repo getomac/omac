@@ -1,0 +1,49 @@
+/* A task's way to main (TaskFlow.tsx) as the lines of its panel (Lines.css): the merge's commits and files under its line,
+   its button at the end. */
+.task-flow { display: flex; flex-direction: column; min-width: 0; }
+.flow-lines { font-size: 12px; font-variant-numeric: tabular-nums; }
+.flow-meter { width: 44px; height: 3px; border-radius: var(--radius-mark); background: var(--line-strong); overflow: hidden; }
+.flow-meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--motion-travel) var(--ease-travel); }
+.ln-value > .flow-fold { font-size: 14px; rotate: -90deg; transition: rotate var(--motion) var(--ease-out); }
+.ln-value > .flow-fold.open { rotate: 0deg; }
+/* The merge's commits come in turn, its files after them. */
+.flow-commits { margin: 0; padding: var(--space-6) 0; list-style: none; border-bottom: 1px solid var(--line); }
+.flow-commits li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-height: 28px; font-size: 13px; color: var(--secondary); }
+.flow-commits span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-commits code { flex: none; font: 12px var(--mono); color: var(--dim); }
+.flow-commits li, .flow-files { animation: flow-in var(--motion) var(--ease-out) both; }
+.flow-files { display: flex; flex-wrap: wrap; gap: var(--space-6); padding: var(--space-10) 0; }
+.flow-file { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 11px var(--mono); }
+@keyframes flow-in { from { opacity: 0; translate: 0 4px; } }
+.flow-act { display: flex; padding: var(--space-14) 0 var(--space-2); }
+
+/* The same way as one line (a board card, the Agents list): five dots on a thread, the step that needs a look after. */
+.task-flow-line { display: flex; align-items: center; gap: var(--space-8); min-width: 0; font: 500 12px var(--meta); color: var(--secondary); }
+.flow-nodes { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; }
+.flow-nodes::before { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 1px; background: var(--line-strong); }
+.flow-node { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.flow-node.done { background: color-mix(in srgb, var(--accent) 55%, var(--ground)); box-shadow: none; }
+.flow-node.now { background: var(--accent); box-shadow: none; }
+.flow-node.wait { box-shadow: inset 0 0 0 1.5px var(--warn-text); }
+.flow-node.bad { background: var(--bad); box-shadow: none; }
+.flow-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-now.now { color: var(--accent-text); }
+.flow-now.bad { color: var(--bad-text); }
+.flow-now.wait { color: var(--warn-text); }
+/* Its spark: 12 × 2 px looping from the dot before the step at work to it (#1671). */
+.flow-spark { --node-step: 14px; position: absolute; left: 0; top: calc(50% - 1px); width: 12px; height: 2px; border-radius: var(--radius-mark); background: linear-gradient(to right, transparent, var(--accent)); opacity: 0; pointer-events: none; animation: flow-spark 1100ms var(--ease-travel) infinite; }
+@keyframes flow-spark {
+  from { translate: calc((var(--at) - 1) * var(--node-step)) 0; opacity: 0; }
+  30% { opacity: 1; }
+  to { translate: calc(var(--at) * var(--node-step) - 8px) 0; opacity: 0; }
+}
+.task-flow-line.bare { gap: 0; }
+.task-flow-line.bare .flow-nodes { gap: 4px; }
+.task-flow-line.bare .flow-node { width: 5px; height: 5px; }
+.task-flow-line.bare .flow-spark { --node-step: 9px; width: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-commits li, .flow-files { animation: none; }
+  .flow-spark { display: none; }
+  .flow-fold, .flow-meter i { transition: none; }
+}

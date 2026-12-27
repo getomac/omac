@@ -1,0 +1,6 @@
+/* HandbackCard (Chat.tsx): a background sub-agent's report handed back, in the family of the sub-agent card. */
+.handback { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; max-width: 100%; padding: var(--space-10) var(--space-14); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.handback-head { display: flex; align-items: center; gap: var(--space-8); font: var(--regular) 12px var(--meta); color: var(--secondary); }
+.handback-head b { font: 600 12px var(--text); color: var(--ink); }
+.handback-head .sub-mark { color: var(--good-text); }
+.handback-from { margin-left: auto; font: 11px var(--mono); color: var(--dim); }

@@ -1,0 +1,8 @@
+# A batch's single PR just opened with batch-review on (#1255): its primary issue is adopted without any start, gets the loop's review, then ships.
+task 1 stage=review agent_status=done report=done since=900 pr=7 ci=pending mergeable=mergeable
+batch 1
+batch 1
+tick
+tick
+approve 1
+tick

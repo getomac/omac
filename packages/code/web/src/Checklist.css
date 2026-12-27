@@ -1,0 +1,130 @@
+/* The page « À faire » of a project (Checklist.tsx, #2108): lines on the pane, no card around them; the one open is a quiet
+   fill. Citron only for what waits on you. */
+.ck { max-width: 820px; margin: 0 auto; padding: var(--space-20) 0 0; }
+.ck :is(ul, h2, p) { margin: 0; padding: 0; list-style: none; }
+.ck-group > h2 { padding: var(--space-24) 0 var(--space-6); font: var(--label); color: var(--dim); }
+.ck-group > h2 button { height: auto; min-height: 24px; gap: var(--space-6); margin-left: -4px; padding: 0 var(--space-4); background: none; color: inherit; font: inherit; }
+.ck-group > h2 svg { width: 16px; height: 16px; transform: rotate(-90deg); transition: transform var(--motion-fast) var(--ease-out); }
+.ck-group > h2 [aria-expanded="true"] svg { transform: none; }
+
+.ck-add { display: flex; align-items: center; gap: var(--space-12); height: 48px; padding: 0 var(--space-6) 0 var(--space-14); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--raised); }
+.ck-add:focus-within { box-shadow: var(--raised), var(--ring-focus); }
+.ck-add > svg { flex: none; width: 16px; height: 16px; color: var(--icon); }
+.ck-add input[type="text"] { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; font: var(--regular) 14px var(--text); }
+button.ck-said { flex: none; height: 28px; gap: var(--space-4); padding: 0 var(--space-8); background: none; color: var(--accent-text); font: var(--regular) 13px var(--text); }
+.ck-said svg { width: 12px; height: 12px; }
+button.ck-send { flex: none; width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: var(--radius-switch); background: none; }
+.ck-send svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .ck-send:hover:not(:disabled), .ck-said:hover { background: var(--hover); } }
+
+.ck-line { position: relative; margin: 0 -10px; border-radius: var(--radius-row); }
+.ck-line.open { margin-block: var(--space-4); background: var(--surface); }
+@media (hover: hover) and (pointer: fine) { .ck-line:hover { background: var(--surface); } }
+.ck-top { display: flex; align-items: center; gap: var(--space-12); min-height: 52px; padding: 0 var(--space-10); }
+.ck-title { flex: 1; min-width: 0; line-height: var(--leading-text); }
+button.ck-title { display: block; height: auto; padding: var(--space-8) 0; background: none; text-align: left; font: 500 14px/var(--leading-text) var(--text); color: var(--ink); white-space: normal; }
+.ck-title > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-title > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
+.ck-title > small.warn { color: var(--warn-text); }
+.ck-title > small.bad { color: var(--bad-text); }
+.ck-line.open .ck-title > small { white-space: normal; padding-bottom: var(--space-8); overflow-wrap: anywhere; }
+.ck-line.done .ck-title > span { color: var(--dim); }
+.ck-line textarea { width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; field-sizing: content; color: var(--ink); font: 500 14px/var(--leading-text) var(--text); overflow-wrap: anywhere; }
+.ck-line .ck-title textarea { padding: var(--space-8) 0; }
+.ck-line textarea.ck-note { min-height: 42px; max-height: 40vh; overflow: auto; color: var(--secondary); font-weight: var(--regular); }
+
+button.ck-box { position: relative; }
+.ck-box, .ck-run { flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; }
+.ck-box { background: none; box-shadow: inset 0 0 0 1.6px var(--dim); }
+.ck-box::after { content: ""; position: absolute; inset: -12px; }
+.ck-box svg { width: 14px; height: 14px; stroke-width: 2.6; color: var(--on-accent); opacity: 0; }
+.ck-box.on { background: var(--good); box-shadow: none; }
+.ck-box.on svg { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { button.ck-box:hover { background: none; box-shadow: inset 0 0 0 1.6px var(--accent); } button.ck-box.on:hover { background: var(--good); } }
+.ck-run { border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: ck-turn .9s linear infinite; }
+.ck-run.waits { border: 0; background: var(--warn); animation: none; }
+.ck-run.waits::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-warn); }
+@keyframes ck-turn { to { transform: rotate(1turn); } }
+
+.ck-day { flex: none; font: var(--regular) 13px var(--text); color: var(--dim); white-space: nowrap; }
+.ck-day.late, .ck-part .late { color: var(--bad-text); }
+.ck-top > button:not(.ck-title, .ck-box), button.ck-hand { flex: none; height: var(--control); padding: 0 var(--space-12); border-radius: var(--radius-switch); background: var(--surface-alt); color: var(--secondary); font: 500 13px var(--text); white-space: nowrap; }
+.ck-top > button.ck-doc { flex: 0 1 auto; min-width: 0; max-width: 200px; gap: var(--space-6); }
+.ck-doc span { overflow: hidden; text-overflow: ellipsis; }
+.ck-doc svg, .ck-act svg { flex: none; width: 14px; height: 14px; }
+.ck-top > button.ck-answer { background: var(--warn); color: var(--on-warn); font-weight: 600; }
+.ck-top > button.ck-close { width: 32px; padding: 0; justify-content: center; background: none; color: var(--dim); }
+.ck-close svg { width: 16px; height: 16px; transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .ck-top > button:not(.ck-title, .ck-box, .ck-answer):hover, button.ck-hand:not(.whole):hover, .ck-hand[aria-expanded="true"]:not(.whole) { background: var(--hover); color: var(--ink); } }
+.ck-more { display: grid; gap: var(--space-10); padding: 0 var(--space-10) var(--space-12) 42px; }
+.ck-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+button.ck-act { height: var(--control); gap: var(--space-6); padding: 0 var(--space-10); border-radius: var(--radius-switch); background: var(--surface-alt); color: var(--secondary); font: var(--regular) 13px var(--text); }
+button.ck-act.ck-remove { margin-left: auto; background: none; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { button.ck-act:hover { background: var(--hover); color: var(--ink); } }
+.ck-date { position: relative; display: inline-flex; gap: var(--space-2); }
+.ck-date input[type="date"] { position: absolute; inset: 0 auto 0 0; width: 100%; opacity: 0; pointer-events: none; }
+.ck-date:has(input:focus-visible) > .ck-act:first-child { outline: var(--focus-outline); outline-offset: 2px; }
+.ck-date > .ck-clear { position: relative; padding: 0 var(--space-8); }
+.ck-hand-phone { display: none; }
+
+.more-menu.ck-menu { width: 300px; }
+.ck-menu .pick-label { line-height: var(--leading-text); }
+.more-menu.ck-menu button { align-items: flex-start; padding: var(--space-8) var(--space-10); }
+.ck-menu svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--icon); }
+
+.ck-empty { max-width: 480px; padding: 9vh 0 0; }
+.ck-empty h2 { margin-bottom: var(--space-10); font: 600 24px/1.2 var(--display); letter-spacing: var(--tracking-tight); color: var(--ink); text-wrap: balance; }
+.ck-empty p { margin-bottom: var(--space-20); font: var(--regular) 15px/var(--leading-text) var(--text); color: var(--secondary); }
+.ck-empty > button { width: 100%; height: auto; min-height: 44px; justify-content: flex-start; gap: var(--space-10); padding: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--secondary); text-align: left; white-space: normal; font: var(--regular) 14px var(--text); }
+.ck-empty > button svg { flex: none; width: 16px; height: 16px; color: var(--icon); }
+@media (hover: hover) and (pointer: fine) { .ck-empty > button:hover { background: none; color: var(--ink); } }
+.ck-loading { display: grid; }
+.ck-loading i { height: 52px; background: linear-gradient(var(--surface-alt), var(--surface-alt)) 0 center / var(--width) 14px no-repeat; animation: pt-pulse 1.2s ease-in-out infinite; }
+
+.ck-part { margin: 0; padding: 0; list-style: none; }
+.ck-part button { width: 100%; height: auto; min-height: 38px; gap: var(--space-10); padding: 0 var(--space-8); justify-content: flex-start; border-radius: var(--radius-switch); background: none; color: var(--ink); text-align: left; font: var(--regular) 13px var(--text); }
+.ck-part button > span:not(.ck-box, .ck-run) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-part small { flex: none; font-size: 12px; color: var(--dim); }
+.ck-part :is(.ck-box, .ck-run) { width: 16px; height: 16px; }
+.ck-part .ck-run.waits::after { width: 6px; height: 6px; }
+@media (hover: hover) and (pointer: fine) { .ck-part button:hover { background: var(--hover); } }
+
+@media (pointer: coarse) {
+  .ck-top > button:not(.ck-title, .ck-box), button.ck-act, button.ck-said, .ck-part button { min-height: 44px; }
+  .ck-top > button.ck-close, button.ck-send { width: 44px; height: 44px; }
+  .ck-group > h2 button { min-height: 44px; }
+}
+
+/* A phone: the field is under the thumb, a line keeps its title whole and is handed from the line open. */
+@media (max-width: 899px) {
+  .pt-page.tab-checklist { padding-bottom: 0; }
+  .ck { display: flex; flex-direction: column; min-height: 100%; box-sizing: border-box; padding-bottom: var(--space-12); padding-top: var(--space-4); }
+  .ck-add { order: 9; position: sticky; bottom: var(--space-12); z-index: 3; height: 54px; margin-top: auto; background: var(--surface-alt); box-shadow: var(--float); }
+  .ck-add input[type="text"] { font-size: 16px; }
+  .ck-group:last-of-type { padding-bottom: var(--space-24); }
+  .ck-top { min-height: 60px; }
+  .ck-title > span { white-space: normal; overflow-wrap: anywhere; font-size: 15px; }
+  .ck-title > small.warn, .ck-title > small.bad { white-space: normal; overflow-wrap: anywhere; }
+  .ck-line textarea { font-size: 16px; }
+  .ck-hand-wide { display: none; }
+  .ck-hand-phone { display: block; }
+  .ck-hand-phone button.whole { width: 100%; height: 46px; justify-content: center; background: var(--accent-fill); color: var(--on-accent); font: 600 15px var(--text); }
+  .ck-more { padding-left: var(--space-10); }
+  .ck-top > button.ck-doc { width: 44px; padding: 0; justify-content: center; }
+  .ck-doc span { display: none; }
+  .ck-empty { padding-top: 5vh; }
+  .more-menu.pick-menu.ck-menu { inset: auto 0 0 !important; width: auto; max-width: none; max-height: 80vh !important; padding: var(--space-14) var(--space-10) calc(var(--space-24) + env(safe-area-inset-bottom)); border-radius: var(--radius-bubble) var(--radius-bubble) 0 0; box-shadow: 0 0 0 100vmax var(--scrim); }
+  .more-menu.ck-menu button { min-height: 52px; font-size: 15px; }
+  .ck-menu .pick-label small { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .ck-run, .ck-loading i { animation: none; } .ck-group > h2 svg { transition: none; } }
+
+/* In the chat, the line the companion wrote. */
+.ck-written { display: flex; align-items: center; gap: var(--space-12); min-height: 52px; margin: var(--space-8) 0; padding: 0 var(--space-6) 0 var(--space-14); border-radius: var(--radius-card); background: var(--surface); }
+.ck-written > svg { flex: none; width: 16px; height: 16px; color: var(--good-text); }
+.ck-written > span { flex: 1; min-width: 0; padding: var(--space-8) 0; }
+.ck-written b { display: block; overflow-wrap: anywhere; font: 500 14px/var(--leading-text) var(--text); color: var(--ink); }
+.ck-written small { font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
+.ck-written.gone b { color: var(--dim); }
+.ck-written.gone > svg { color: var(--dim); }
+@media (pointer: coarse) { .ck-written button { min-height: 44px; } }

@@ -1,0 +1,12 @@
+# The environment brought up behind a started agent does not come up (#1320): its cause is a warning on the card
+# (stack-failed:, never a held agent) and a notification; a bring-up that succeeds clears it.
+DOCKER_STATE=up SERVICES=1 SERVICES_UP_RC=1
+project_stack_wait_set bg
+gate 1
+stack_background_up envstack_ready stack_environment_up; echo "  rc $?"
+held
+stack_down_list | sed "s|$home|<home>|"
+notes
+SERVICES_UP_RC=0
+stack_background_up envstack_ready stack_environment_up; echo "  rc $?"
+stack_down_list | sed "s|$home|<home>|"

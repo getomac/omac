@@ -1,0 +1,4 @@
+ts	path	number	kind	action	tool	subject	rule
+@AGO600@	@WORK@/shop	12	permission	allow	Bash	git status	git status*
+@AGO5400@	@WORK@/project	-	permission	deny	Bash	rm -rf /	rm -rf *
+@AGO90000@	@WORK@/project	7	loop	retry	-	#7	-

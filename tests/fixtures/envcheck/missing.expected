@@ -1,0 +1,18 @@
+== on a fresh worker
+KO   env        MYSQL_ROOT_PASSWORD is not set for the compose of ~/shop-7
+                → add MYSQL_ROOT_PASSWORD= to ~/shop/.env (a worktree copies it)
+KO   system     composer is not installed on this machine
+                → install composer (the .omac.yml system.bins)
+KO   system     libatomic.so.1 is missing on this machine
+                → install the package that has libatomic.so.1 (the .omac.yml system.libs)
+KO   system     no docker login for ghcr.io
+                → docker login ghcr.io
+KO   stack-app  app of shop-7 is not running (log ~/state/omac/env/shop-7.log)
+                → omac check --fix
+KO   stack-worker worker of shop-7 runs but its healthcheck fails
+                → docker logs id-worker
+down: env system system system stack-app stack-worker (settled: env system system system)
+== everything in place
+OK   stack-app  app of shop-7 runs
+OK   stack-worker worker of shop-7 runs (healthy)
+down: none

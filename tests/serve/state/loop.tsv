@@ -1,0 +1,6 @@
+project	root	number	title	step	need	path	pr	fixes	since	parallel	merge	stopped	notified	back	name	profile	review	wait
+cockpit	@WORK@/project	42	Follow the pull request checks without covering the bottom navigation	shipped	-	@WORK@/review	42	0	1792300000	2	0	0	-	-	cockpit loop	auto	ai	ci
+cockpit	@WORK@/project	191	Keep the cockpit readable on a narrow phone screen	needs	prompt	@WORK@/asking	-	0	1792300000	2	0	0	-	-	cockpit loop	auto	ai	-
+cockpit	@WORK@/project	46	A third issue waits for a slot	queued	-	-	-	0	1792300000	2	0	0	-	-	cockpit loop	auto	ai	slot
+docs	@WORK@/docs	77	Reword the install steps in the README	done	-	-	51	0	1792300000	2	0	0	-	-	docs pass	auto	ai	-
+docs	@WORK@/docs	78	Add the keyboard shortcuts page	done	-	-	52	0	1792300000	2	0	0	-	-	docs pass	auto	ai	-

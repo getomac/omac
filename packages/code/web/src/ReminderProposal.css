@@ -1,0 +1,12 @@
+/* The card of a reminder that fired (#1923, ReminderProposal.tsx); its dates are « Remind me… »'s (Watches.css). */
+.reminder-due { display: inline-flex; align-items: center; gap: var(--space-4); font-variant-numeric: tabular-nums; color: var(--accent-text); font-weight: 500; }
+.reminder-due svg { width: 14px; height: 14px; }
+.ending-meta .reminder-task { min-height: 0; height: auto; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent-text); cursor: pointer; }
+.ending-meta .reminder-task:focus-visible { outline: var(--focus-outline); outline-offset: 1px; border-radius: var(--radius-pill); }
+@media (hover: hover) and (pointer: fine) { .ending-meta .reminder-task:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.ending-meta .reminder-link { display: inline-flex; align-items: center; gap: var(--space-4); }
+.reminder-woken { margin: 0; font: 12px var(--meta); color: var(--secondary); }
+.reminder-companion { display: flex; align-items: flex-start; gap: var(--space-6); margin: 0; padding: var(--space-6) var(--space-10); border-radius: var(--radius); background: var(--accent-tint); font-size: 13px; color: var(--ink); }
+.reminder-companion > :first-child { flex: none; margin-top: 2px; }
+.reminder-later { align-items: center; }
+.reminder-later .watch-input { width: auto; }

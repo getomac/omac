@@ -1,0 +1,12 @@
+> world DIFF=src/app.ts,core/conversation/secrets.ts,tests/fixtures/x-secrets.txt,db/migrations/001_users.php,config/prod.sql,.env.production
+> begin 1 on
+> row 1 step=ready pr=7
+> time +100
+> task 1 stage=review agent_status=done pr=7 ci=pass mergeable=mergeable since=1100
+> tick
+  card: proj #1 needs you | its diff touches a sensitive path: db/migrations/001_users.php, config/prod.sql, .env.production | proj #1
+  notify: proj | Loop over: 0 merged, 1 waiting on you
+  inbox from omac omac: Loop over: 0 merged, 1 waiting on you
+  #1 started by hand: waiting on you
+= Loop proj
+= #1 started by hand: needs you (its diff touches a sensitive path: db/migrations/001_users.php, config/prod.sql, .env.production)

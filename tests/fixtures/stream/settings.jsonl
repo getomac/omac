@@ -1,0 +1,30 @@
+{"type": "system", "subtype": "init", "session_id": "id-1", "model": "claude-haiku-5-5", "permissionMode": "default"}
+{"inbox": {"kind": "set", "setting": "mode", "value": "acceptEdits"}}
+{"inbox": {"kind": "set", "setting": "model", "value": "sonnet"}}
+{"inbox": {"kind": "set", "setting": "mode", "value": "nonsense"}}
+{"type": "control_response", "response": {"subtype": "success", "request_id": "omac-0", "response": {"mode": "acceptEdits"}}}
+{"type": "system", "subtype": "status", "status": null, "permissionMode": "acceptEdits", "session_id": "id-1"}
+{"type": "control_response", "response": {"subtype": "error", "request_id": "omac-2", "error": "Cannot set permission mode: must be one of acceptEdits, auto, bypassPermissions, default, dontAsk, plan", "error_code": "invalid_mode"}}
+{"type": "user", "message": {"role": "user", "content": "<local-command-stdout>Set model to `sonnet (claude-sonnet-5-5)`</local-command-stdout>"}, "session_id": "id-1", "timestamp": "2026-10-21T18:50:44.969Z", "isReplay": true}
+{"type": "control_response", "response": {"subtype": "success", "request_id": "omac-1"}}
+{"type": "user", "message": {"role": "user", "content": "say ok"}, "session_id": "id-1", "timestamp": "2026-10-21T18:50:44.774Z", "isReplay": true}
+{"type": "stream_event", "event": {"type": "message_start", "message": {"model": "claude-haiku-5-5", "id": "msg-1", "type": "message", "role": "assistant", "content": [], "container": null, "stop_reason": null, "stop_sequence": null, "stop_details": null}}, "session_id": "id-1", "ttft_ms": 635, "thinking_display": "updates", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}}, "session_id": "id-1", "thinking_display": "updates", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "", "estimated_tokens": 50}}, "session_id": "id-1", "thinking_display": "updates", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "", "estimated_tokens": null}}, "session_id": "id-1", "thinking_display": "updates", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": ""}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "assistant", "message": {"model": "claude-haiku-5-5", "id": "msg-1", "type": "message", "role": "assistant", "content": [{"type": "thinking", "thinking": "", "signature": ""}], "container": null, "stop_reason": null, "stop_sequence": null, "stop_details": null}, "session_id": "id-1", "timestamp": "2026-10-21T18:50:46.623Z", "request_id": "id-1", "thinking_duration_ms": 1027, "thinking_display": "updates"}
+{"type": "stream_event", "event": {"type": "content_block_stop", "index": 0}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "OK."}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " Don"}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "ne-moi la tâche"}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " su"}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "ivante, et je la"}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": " lance"}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "."}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "assistant", "message": {"model": "claude-haiku-5-5", "id": "msg-1", "type": "message", "role": "assistant", "content": [{"type": "text", "text": "OK. Donne-moi la tâche suivante, et je la lance."}], "container": null, "stop_reason": null, "stop_sequence": null, "stop_details": null}, "session_id": "id-1", "timestamp": "2026-10-21T18:50:46.753Z", "request_id": "id-1"}
+{"type": "stream_event", "event": {"type": "content_block_stop", "index": 1}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null, "stop_details": null, "container": null}}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "stream_event", "event": {"type": "message_stop"}, "session_id": "id-1", "api_message_id": "msg-1"}
+{"type": "result", "subtype": "success", "is_error": false, "num_turns": 1, "duration_ms": 2261, "total_cost_usd": 0.005525990000000001, "result": "OK. Donne-moi la tâche suivante, et je la lance.", "session_id": "id-1"}

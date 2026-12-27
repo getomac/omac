@@ -1,0 +1,24 @@
+{
+  "_comment": "A worker's state dir for one task, anonymized from a real one (#1190): what its hooks, its stream bridge and omac report wrote. tests/run/workerevents.sh prints the events the worker's daemon sends of it; packages/code/core/relay.test.ts checks that the Core writes the same files from them.",
+  "watched": {
+    "task": "/vps/shop#7",
+    "path": "/w/shop/7-fix",
+    "session": "shop-7",
+    "epoch": 1
+  },
+  "files": {
+    "agents/shop-7": "blocked 1795202947 c6e3158c-84b7-4799-ac9d-b9499385c6b0 4 37 hook\n",
+    "agents/shop-7.session": "c6e3158c-84b7-4799-ac9d-b9499385c6b0\n",
+    "agents/shop-7.prompt": "1795202945\n",
+    "agents/shop-7.ask": "question\tWhich total should the cart show with a coupon?\nchoice\t1\tBefore tax\t1\nchoice\t2\tAfter tax\t2\n",
+    "activity/shop-7": "{\"since\":1795203425.637,\"kind\":\"tool\",\"tool\":\"Bash\",\"detail\":\"npm test -- cart\",\"text\":\"The coupon is applied twice; I check the cart's tests.\",\"textSince\":1795203415.448}",
+    "stream/shop-7/settings": "auto\tclaude-opus-5-5\n",
+    "stream/shop-7/suggestion": "{\"text\":\"c'est poussé et mis à jour\",\"at\":1795192152}",
+    "stream/shop-7/ask": "context\tBash rm -rf node_modules/.cache\nquestion\tDo you want to allow Bash?\nchoice\t1\tYes\t1\nchoice\t2\tYes, and don't ask again for rm commands\t2\nchoice\t3\tNo\t3\n",
+    "proof/w-shop-7-fix/report.json": "{\n   \"at\" : 1795202088,\n   \"files\" : [\n      {\n         \"file\" : \"file-1795202088-0-readers.md\",\n         \"name\" : \"readers.md\",\n         \"size\" : 61,\n         \"type\" : \"text/markdown\"\n      }\n   ],\n   \"options\" : [\n      \"A (recommended, one PR): the Core keeps the events in omac.db and writes the local files itself\",\n      \"B (one path, 4 sub-issues): every reader reads omac.db\",\n      \"C (two paths): omac.db for a remote task, the files for a local one\"\n   ],\n   \"pages\" : [\n      \"/cart\"\n   ],\n   \"question\" : \"Where does the Core write the state it draws from a worker's events?\",\n   \"status\" : \"blocked\",\n   \"summary\" : \"Read the relay and its readers: about 15 files read agents/<s>, activity, stream/*, report.json and the delivery requests. Nothing coded yet.\"\n}\n",
+    "proof/w-shop-7-fix/file-1795202088-0-readers.md": "# Readers\n\n- core/chat.ts\n- core/lane.ts\n- lib/state.sh\n",
+    "deliver/2264563093.request": "/w/shop/7-fix\t1795202945\n",
+    "transcripts/shop-7": "@STATE@/claude.jsonl\n",
+    "claude.jsonl": "{\"parentUuid\":null,\"isSidechain\":false,\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"Fix the cart total when a coupon is applied\"},\"uuid\":\"8c0e5a52-1f3e-4f43-9b1f-2a7d33a1c001\",\"timestamp\":\"2026-11-20T09:42:25.120Z\",\"cwd\":\"/w/shop/7-fix\",\"sessionId\":\"c6e3158c-84b7-4799-ac9d-b9499385c6b0\"}\n{\"parentUuid\":\"8c0e5a52-1f3e-4f43-9b1f-2a7d33a1c001\",\"isSidechain\":false,\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"model\":\"claude-opus-5-5\",\"content\":[{\"type\":\"text\",\"text\":\"The coupon is applied twice: once in the cart, once at checkout.\"}]},\"uuid\":\"8c0e5a52-1f3e-4f43-9b1f-2a7d33a1c002\",\"timestamp\":\"2026-11-20T09:42:31.804Z\",\"cwd\":\"/w/shop/7-fix\",\"sessionId\":\"c6e3158c-84b7-4799-ac9d-b9499385c6b0\"}\n"
+  }
+}

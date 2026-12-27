@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# omac — `browser-server [--view DIR] CLI ARGS…`: the agents' browser (the MCP server CLI, qa_browser_config) on a TMPDIR of
+# its own, short and removed when it stops (agent_browser_tmpdir says why). With --view, the cockpit can see it and take the
+# hand (packages/code/core/browserGate.ts, in the same process); DIR, in the task's proof folder, says where it is.
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../../agents/lib/browser.sh"
+if [ "$1" = --view ]; then
+  view="$2" cli="$3"; shift 3
+  # Node keeps the gate compiled: reading its TypeScript again would cost each agent some 30 MB for its whole session.
+  export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-$HOME/.omac/node-cache}"
+  # The gate closes it at rest itself and keeps its sessions (browserRest.ts); Playwright's own hour would lose them.
+  set -- "$here/../core/browserGate.ts" "$view" "$cli" "$@" --idle-timeout 0 --init-page "$here/../core/browserPage.ts"
+fi
+dir=$(agent_browser_tmpdir) || exit 1
+trap 'rm -rf "$dir"' EXIT
+TMPDIR="$dir" node "$@" <&0 &
+server=$!
+echo "$server" > "$dir/pid"
+trap 'kill "$server" 2>/dev/null' TERM INT HUP
+wait "$server"
+wait "$server" 2>/dev/null

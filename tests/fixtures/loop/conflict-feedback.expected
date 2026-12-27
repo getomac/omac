@@ -1,0 +1,9 @@
+> start 1 --parallel 1
+Loop started on #1 (up to 1 at once, merge: you)
+> row 1 step=shipped pr=7
+> time +100
+> task 1 stage=review agent_status=done pr=7 ci=pass mergeable=conflicting since=1100
+> tick
+  feedback 1-issue: origin's base conflicts with your branch. Run git 
+= Loop proj
+= #1 first: fixing

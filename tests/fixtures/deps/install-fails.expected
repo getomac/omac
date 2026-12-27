@@ -1,0 +1,12 @@
+--- deps
+no setup setting: none
+new: missing
+installed (1): stale
+lockfile changed: stale
+reinstalled (1): stale
+node_modules deleted: missing
+--- port
+main front: 3000
+kept: <port1>
+dev: export TURBO_ENV_MODE=loose; export PORT=<port1>; omac deps; pnpm run dev --port <port1>
+other worktree: <port2>

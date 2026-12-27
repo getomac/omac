@@ -1,0 +1,28 @@
+/* ChoiceList (ChoiceList.tsx): a question's answers, one row each under its letter, the choice then its detail, wrapped in
+   full; the row that leads has its letter filled with the accent. */
+.choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.choice-row {
+  display: flex; align-items: flex-start; gap: var(--space-10); width: 100%; height: auto; min-height: var(--control);
+  padding: var(--space-8) var(--space-10); border: 0; border-radius: var(--radius-card); background: var(--surface-alt);
+  color: var(--ink); text-align: left; white-space: normal; font: var(--regular) 14px/var(--leading-text) var(--text);
+}
+@media (hover: hover) and (pointer: fine) { .choice-row:hover { background: var(--hover); } }
+.choice-row:active { opacity: 1; background: var(--picked); }
+.choice-row.sending:disabled { opacity: 1; background: var(--picked); }
+.choice-row.sending .choice-letter { animation: breathe .9s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .choice-row.sending .choice-letter { animation: none; } }
+.choice-letter {
+  flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-top: -1px;
+  border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 600 11px/1 var(--mono); color: var(--secondary);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+.choice-row:hover .choice-letter, .choice-row:focus-visible .choice-letter { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .7); color: var(--ink); }
+.choice-row.lead .choice-letter { background: var(--accent-fill); box-shadow: var(--shadow-button); color: var(--void); }
+.choice-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); overflow-wrap: anywhere; }
+.choice-label { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-8); font-weight: 600; }
+.choice-mark { font: var(--regular) 12px/1 var(--meta); color: var(--accent-text); white-space: nowrap; }
+.choice-detail { font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--secondary); }
+@media (max-width: 599px) {
+  .choice-row { min-height: var(--control-touch); padding: var(--space-10) var(--space-12); border-radius: var(--radius-touch); }
+}

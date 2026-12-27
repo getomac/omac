@@ -1,0 +1,11 @@
+notify: Pushed and updated the PR: Mine
+status 0
+push attempts:
+push
+sleep 5
+push
+pushed: their second
+gh calls:
+gh pr edit https://github.com/o/proj/pull/7 --title Mine --body Closes #7
+
+Body 

@@ -1,0 +1,17 @@
+/* AttachedFiles (AttachedFiles.tsx): the files joined to a draft, as chips above its field. */
+.attached-files { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.attached-file {
+  display: inline-flex; align-items: center; gap: var(--space-6); max-width: 100%; height: 32px; padding: 0 var(--space-2) 0 var(--space-6);
+  border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--outline-card); color: var(--ink); font: var(--regular) 12px var(--meta);
+}
+.attached-file .attached-thumb { flex: none; width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.attached-file .attached-icon { flex: none; font-size: 15px; color: var(--secondary); }
+.attached-file .work-dots { flex: none; }
+.attached-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attached-file.sending { color: var(--secondary); }
+.attached-file.failed { background: var(--bad-tint); box-shadow: none; color: var(--bad-text); }
+.attached-file.failed .attached-icon { color: inherit; }
+.attached-remove { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; color: var(--dim); }
+@media (hover: hover) and (pointer: fine) { .attached-remove:hover { color: var(--ink); background: var(--hover); } }
+.attached-remove .icon { font-size: 14px; }
+@media (pointer: coarse) { .attached-remove { width: 32px; height: 32px; } }

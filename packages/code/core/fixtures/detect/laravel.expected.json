@@ -1,0 +1,88 @@
+{
+  "environment": {
+    "version": 1,
+    "compose": {
+      "services": {
+        "mysql": {
+          "mode": "data-copy",
+          "database": {
+            "engine": "mysql",
+            "name": "{env:DB_DATABASE}",
+            "env": [
+              "DB_DATABASE"
+            ]
+          }
+        },
+        "redis": {
+          "mode": "shared"
+        }
+      }
+    },
+    "processes": {
+      "app": {
+        "command": "php artisan serve --host=127.0.0.1 --port={port}",
+        "port": {
+          "env": "SERVER_PORT",
+          "main": 8000
+        },
+        "url_path": "/"
+      },
+      "vite": {
+        "command": "npm run dev",
+        "port": {
+          "arg": "--port {port} --strictPort",
+          "main": 5173
+        },
+        "url_path": "/"
+      }
+    },
+    "copy": [
+      ".env"
+    ],
+    "system": {
+      "bins": [
+        "php",
+        "composer"
+      ]
+    }
+  },
+  "notes": {
+    "install": {
+      "source": "package-lock.json",
+      "confidence": "sure"
+    },
+    "processes.app": {
+      "source": "artisan",
+      "confidence": "sure"
+    },
+    "processes.vite": {
+      "source": "package.json",
+      "confidence": "sure"
+    },
+    "compose.services.mysql": {
+      "source": "compose (read without Docker)",
+      "confidence": "inferred"
+    },
+    "compose.services.redis": {
+      "source": "compose (read without Docker)",
+      "confidence": "inferred"
+    },
+    "copy": {
+      "source": "untracked .env files of the main checkout",
+      "confidence": "sure"
+    },
+    "system.bins": {
+      "source": "lockfiles and scripts",
+      "confidence": "sure"
+    }
+  },
+  "install": {
+    "manager": "npm",
+    "command": "npm install"
+  },
+  "unknowns": [],
+  "missingVariables": [],
+  "blockers": [],
+  "valid": true,
+  "errors": []
+}

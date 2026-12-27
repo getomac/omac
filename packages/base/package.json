@@ -1,0 +1,25 @@
+{
+  "name": "@omac/base",
+  "private": true,
+  "type": "module",
+  "description": "OMAC's core brick: omac.db, the bus, the jobs, the scheduler, the primitives and the registries the other bricks fill",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./*.ts": "./core/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "croner": "^11.2.0",
+    "p-queue": "^10.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

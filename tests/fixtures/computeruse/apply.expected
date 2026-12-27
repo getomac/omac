@@ -1,0 +1,33 @@
+apply resume: 0 {"computerUse":{"macos":"27.0","installed":true,"version":"0.76.7","signed":true,"accessibility":true,"screen":false,"daemon":"running"}}
+manifest:
+  version: 3
+  resources:
+    apps:
+      - bundle_id: com.apple.TextEdit
+modes: 700 600 600 
+LaunchAgent:
+  <key>Label</key><string>com.trycua.cua-driver</string>
+  <key>ProgramArguments</key>
+  <string>ROOT/CuaDriver.app/Contents/MacOS/cua-driver</string>
+  <string>serve</string>
+  <string>--permission-mode</string><string>bounded</string>
+  <string>--capability-manifest</string><string>ROOT/state/omac/computer-use/manifest.yaml</string>
+  <string>--approve-capability-manifest</string>
+  <key>EnvironmentVariables</key>
+  <key>CUA_DRIVER_POLICY_FILE</key><string>ROOT/state/omac/computer-use/policy.yaml</string>
+  <key>CUA_DRIVER_RS_TELEMETRY_ENABLED</key><string>0</string>
+  <key>CUA_TELEMETRY_ENABLED</key><string>0</string>
+  <key>DO_NOT_TRACK</key><string>1</string>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardErrorPath</key><string>ROOT/mac/Library/Logs/omac/cua-driver.log</string>
+  <key>StandardOutPath</key><string>ROOT/mac/Library/Logs/omac/cua-driver.log</string>
+calls:
+  launchctl bootout gui/UID/com.trycua.cua-driver
+  cua-driver stop
+  launchctl enable gui/UID/com.trycua.cua-driver
+  launchctl bootstrap gui/UID ROOT/mac/Library/LaunchAgents/com.trycua.cua-driver.plist
+  cua-driver --version
+  cua-driver permissions status --json
+  cua-driver status

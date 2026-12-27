@@ -1,0 +1,87 @@
+lines read: 13 of 13
+{
+  "source": "claude",
+  "messages": [
+    {
+      "detail": "",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "role": "user",
+      "text": "Fix the parser",
+      "time": 1794301200
+    },
+    {
+      "detail": "src/parser.ts",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000002.0",
+      "role": "tool",
+      "text": "Edit",
+      "time": 1794301205,
+      "args": "{\"file_path\":\"/work/project/src/parser.ts\",\"old_string\":\"a\",\"new_string\":\"b\"}",
+      "status": "ok",
+      "ended": 1794301206,
+      "result": "ok"
+    },
+    {
+      "detail": "npm test",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000004.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301210,
+      "args": "{\"command\":\"npm test\"}",
+      "status": "ok",
+      "ended": 1794301220,
+      "result": "Tests 12 passed"
+    },
+    {
+      "detail": "npx eslint src",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000006.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301225,
+      "args": "{\"command\":\"npx eslint src\"}",
+      "status": "ok",
+      "ended": 1794301230,
+      "result": "clean"
+    },
+    {
+      "detail": "src/parser.ts",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000008.0",
+      "role": "tool",
+      "text": "Edit",
+      "time": 1794301235,
+      "args": "{\"file_path\":\"/work/project/src/parser.ts\",\"old_string\":\"b\",\"new_string\":\"c\"}",
+      "status": "ok",
+      "ended": 1794301236,
+      "result": "ok"
+    },
+    {
+      "detail": "pnpm test -- parser",
+      "failed": true,
+      "id": "00000000-0000-4000-8000-000000000010.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301240,
+      "args": "{\"command\":\"pnpm test -- parser\"}",
+      "output": "Exit code 1\n FAIL src/parser.test.ts\n  expected 3, received 4",
+      "status": "failed",
+      "ended": 1794301250,
+      "result": "Exit code 1\n FAIL src/parser.test.ts\n  expected 3, received 4"
+    },
+    {
+      "detail": "src/parser.ts",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000012.0",
+      "role": "tool",
+      "text": "Edit",
+      "time": 1794301255,
+      "args": "{\"file_path\":\"/work/project/src/parser.ts\",\"old_string\":\"c\",\"new_string\":\"d\"}",
+      "status": "ok",
+      "ended": 1794301256,
+      "result": "ok"
+    }
+  ]
+}

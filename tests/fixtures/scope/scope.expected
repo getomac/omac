@@ -1,0 +1,15 @@
+> cores 4
+  2
+> GITHUB_ACTIONS=true
+> cores 4
+  4
+> unset GITHUB_ACTIONS; CI=true
+> cores 4
+  4
+> unset CI
+> cores 8
+  4
+> cores 3
+  1
+> cores 1
+  1

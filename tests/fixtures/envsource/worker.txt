@@ -1,0 +1,11 @@
+# A task on a worker gets the environment omac keeps with its settings and runs it, its clone without any .omac.yml.
+setting PROJECT_DEV="npm run dev" PROJECT_URL_PATH=/settings
+keep 'version: 1
+processes:
+  web:
+    command: pnpm start
+    url_path: /admin
+  api:
+    command: pnpm api
+'
+on_worker

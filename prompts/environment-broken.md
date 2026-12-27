@@ -1,0 +1,2 @@
+The site does not run for an agent on this machine: on {date} omac started this project's base branch here from nothing, and it failed. {why} (The user's to do, not yours: {fix})
+Do not look for the cause again and do not build a demo server of your own. Check your work with what runs without the page, and say in your report that the page was not seen, with this reason. If `omac check --wait 180` is green all the same, the site runs again: use it.

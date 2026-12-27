@@ -1,0 +1,8 @@
+#!/bin/sh
+# omac's hooks for Claude Code run through here: the omac of the checkout this plugin is part
+# of, else the one on the PATH (a plugin installed from elsewhere). Outside a session omac
+# started (no OMAC_AGENT_NAME), agent-hook does nothing.
+checkout=$(cd "$(dirname "$0")/../../../.." 2>/dev/null && pwd)
+if [ -x "$checkout/bin/omac" ]; then exec "$checkout/bin/omac" "$@"; fi
+command -v omac >/dev/null 2>&1 && exec omac "$@"
+exit 0

@@ -1,0 +1,28 @@
+> repos landing
+> ids
+proj: acme, label proj, agent proj, companion 0
+acme/dev/landing: acme-landing, label proj, agent proj-landing, companion 0
+> start 1 --parallel 1
+Loop started on #1 (up to 1 at once, merge: you)
+> in landing
+> start 1 --parallel 1
+Loop started on #1 (up to 1 at once, merge: you)
+> pin 2
+{"ok":true,"result":{"next":true}}
+rc 0
+> next
+2
+> in main
+> next
+> backlog
+> issues
+proj proj #1 next=- role=proj
+proj proj #2 next=- role=proj
+proj proj #3 next=- role=proj
+proj acme/dev/landing #1 next=- role=landing
+proj acme/dev/landing #2 next=1 role=landing
+> tick
+  start #1
+  start #1 in landing
+= Loop proj
+= #1 first: working

@@ -1,0 +1,31 @@
+services:
+  omac:
+    build:
+      context: .
+    image: ${COMPOSE_PROJECT_NAME:-omac}:${IMAGE_TAG:-local}
+    hostname: ${TS_HOSTNAME:-omac}
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ${TS_HOSTNAME:-omac}
+      TS_ADVERTISE_TAGS: ${TS_ADVERTISE_TAGS:-}
+      OMAC_TAILSCALE: ${OMAC_TAILSCALE:-on}
+    volumes:
+      - omac-home:/home/omac
+      - tailscale-state:/var/lib/tailscale
+    mem_limit: ${OMAC_MEMORY:-4g}
+    cpus: ${OMAC_CPUS:-2}
+    pids_limit: ${OMAC_PIDS:-2048}
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "s6-setuidgid omac env HOME=/home/omac omac serve --status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  omac-home:
+  tailscale-state:

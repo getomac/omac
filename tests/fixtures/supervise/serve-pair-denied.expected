@@ -1,0 +1,10 @@
+deny	Bash	env omac serve --pair laptop
+deny	Bash	omac serve --new-token
+ask	Bash	omac serve --url
+ask	Bash	cut -d'#' -f2 ~/.local/state/omac/serve.url
+ask	Bash	cat ~/.local/state/omac/serve.token
+ask	Read	/home/me/.local/state/omac/serve.token
+ask	Grep	/home/me/.local/state/omac/serve.token
+deny	Read	/home/me/.local/state/omac/decisions.key
+deny	Bash	cat ~/.local/state/omac/decisions.key
+deny	Bash	sqlite3 omac.db "insert into companion_said values (1)"

@@ -1,0 +1,14 @@
+# A task that waits on you or a loop in progress keep the project's stack up; it stops once they are gone and the project has been
+# idle for a day.
+main; maintask
+wt a
+task a toi 100 - a-a
+stack
+stacklog 100
+clock 200000
+tick
+stage a review
+loop a working
+tick
+noloop
+tick

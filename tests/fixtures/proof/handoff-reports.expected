@@ -1,0 +1,111 @@
+after line 3:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": false,
+      "time": 1794301205
+    }
+  ],
+  "reports": [],
+  "missing": [],
+  "declared": null
+}
+after line 5:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": false,
+      "time": 1794301205
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": false,
+      "stale": false,
+      "time": 1794301220
+    }
+  ],
+  "reports": [],
+  "missing": [
+    "the last lint failed"
+  ],
+  "declared": null
+}
+after line 7:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": false,
+      "time": 1794301205
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": false,
+      "stale": false,
+      "time": 1794301220
+    }
+  ],
+  "reports": [],
+  "missing": [
+    "the last lint failed"
+  ],
+  "declared": null
+}
+after line 9:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": false,
+      "time": 1794301205
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": false,
+      "stale": false,
+      "time": 1794301220
+    }
+  ],
+  "reports": [],
+  "missing": [
+    "the last lint failed"
+  ],
+  "declared": null
+}
+after line 11:
+{
+  "runs": [
+    {
+      "kind": "tests",
+      "command": "npm test",
+      "ok": true,
+      "stale": false,
+      "time": 1794301205
+    },
+    {
+      "kind": "lint",
+      "command": "npx eslint src",
+      "ok": false,
+      "stale": false,
+      "time": 1794301220
+    }
+  ],
+  "reports": [],
+  "missing": [
+    "the last lint failed"
+  ],
+  "declared": null
+}

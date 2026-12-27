@@ -1,0 +1,21 @@
+== projects and their companion
+found	Projets/lbe	companion
+found	Projets/lbe/dev/site-web	covered
+== the old session alone is the folder's companion
+lbe	idle
+
+== three-sessions
+kind	key	project	first	last	count	evidence	status
+orchestrator-twice	<home>/Projets/lbe	lbe	100	100	1	3 orchestrators on the main checkout: lbe lbe-2 lbe-3	open
+-- omac anomalies
+orchestrator-twice	<home>/Projets/lbe	lbe	100	100	1	3 orchestrators on the main checkout: lbe lbe-2 lbe-3	open
+-- omac anomalies --all
+orchestrator-twice	<home>/Projets/lbe	lbe	100	100	1	3 orchestrators on the main checkout: lbe lbe-2 lbe-3	open
+-- status 0
+== the-old-one-alone
+kind	key	project	first	last	count	evidence	status
+orchestrator-twice	<home>/Projets/lbe	lbe	100	100	1	3 orchestrators on the main checkout: lbe lbe-2 lbe-3	cleared
+-- omac anomalies
+-- omac anomalies --all
+orchestrator-twice	<home>/Projets/lbe	lbe	100	100	1	3 orchestrators on the main checkout: lbe lbe-2 lbe-3	cleared
+-- status 0

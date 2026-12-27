@@ -1,0 +1,14 @@
+--- status
+account	camille@example.com
+machine	mac-de-camille
+state	address
+--- address
+account	camille@example.com
+machine	mac-de-camille
+state	failed
+reason	tailscale serve already uses ports 443, 8443 and 10443
+--- status after
+state	address
+--- calls
+--- serve.url: http://127.0.0.1:7685/
+--- a paired phone gets: http://127.0.0.1:7685/#token

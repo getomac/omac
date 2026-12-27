@@ -1,0 +1,29 @@
+> budget wait 1 on
+#1: starts only with enough budget
+> budget wait 2 on
+#2: starts only with enough budget
+> budget estimate 1 --session 10-30 --weekly 2-6 --uncertainty low
+#1: estimate recorded (manual, uncertainty low)
+> budget estimate 2 --session 10-30 --weekly 2-6 --uncertainty low
+#2: estimate recorded (manual, uncertainty low)
+> usage claude 60 20 30
+> board_issue start "$ROOT"$'\t'1
+  start #1
+  started #1
+> board_issue start "$ROOT"$'\t'2
+  start #2
+  notify: proj #2: Not enough quota on claude: Session (5-hour) at 60 %, 30 points kept for other tasks, up to 30 points needed (20 short). No date: the reset does not make one computable
+Held #2: Not enough quota on claude: Session (5-hour) at 60 %, 30 points kept for other tasks, up to 30 points needed (20 short). No date: the reset does not make one computable
+> shown 2
+{"state":"insufficient","vars":{"account":"claude","label":"Session (5-hour)","percent":"60","reserved":"30","need":"30","short":"20","when":""},"retryAt":null,"margins":[{"kind":"session","percent":60,"reserved":30,"margin":-20},{"kind":"weekly","percent":20,"reserved":6,"margin":68}]}
+> usage claude 70 22 30
+> shown 2
+{"state":"insufficient","vars":{"account":"claude","label":"Session (5-hour)","percent":"70","reserved":"30","need":"30","short":"30","when":""},"retryAt":null,"margins":[{"kind":"session","percent":70,"reserved":30,"margin":-30},{"kind":"weekly","percent":22,"reserved":6,"margin":66}]}
+> stopped
+> running 9 claude
+> budget wait 3 on
+#3: starts only with enough budget
+> budget estimate 3 --session 10-20 --weekly 2-6 --uncertainty low
+#3: estimate recorded (manual, uncertainty low)
+> shown 3
+{"state":"insufficient","vars":{"account":"claude","label":"Session (5-hour)","percent":"70","reserved":"130","need":"20","short":"120","when":""},"retryAt":null,"margins":[{"kind":"session","percent":70,"reserved":130,"margin":-120},{"kind":"weekly","percent":22,"reserved":106,"margin":-34}]}

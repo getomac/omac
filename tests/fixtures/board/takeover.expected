@@ -1,0 +1,8 @@
+> takeover\t/r\t12
+core takeover /r|12
+> takeover\t/r\t12\tlocal\tclaude
+core takeover /r|12||local|claude
+> takeover\t/r\t12\tlocal\tclaude\tFinish the tests
+core takeover /r|12|Finish the tests|local|claude
+> takeover\t/r\t12\t\t\tFinish the tests
+core takeover /r|12|Finish the tests|-|-

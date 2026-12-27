@@ -1,0 +1,1 @@
+omac has not proved yet that this project's site starts on this machine. When you need to see a page, run `omac check --fix --wait 180`: it starts this worktree's front and gives the address to test on. If it does not come up, do not build a demo server of your own: say in your report that the page was not seen, with the line `omac check` left KO.

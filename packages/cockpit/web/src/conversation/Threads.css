@@ -1,0 +1,184 @@
+/* The companion's chat in threads (#1767, #1788), as docs/mockups/cockpit-redesign.html draws it (its th-* and thp-*
+   classes): each message of yours opens a thread, folded in the chat to one line under it; open, in a panel beside the
+   chat (thp): its replies, the agents it launched in live cards, their return in them, its own field. */
+.journal.th-journal { gap: 18px; font: 400 13px/var(--leading-text) var(--text); }
+/* Your message stays a bubble on the chat's right edge, as your others (app.css .j-row.you), its time above it; its
+   line attaches under it, as wide as the wider of the two. */
+.th { display: flex; flex-direction: column; }
+.th-journal > .th { align-self: flex-end; width: fit-content; max-width: calc(100% - 160px); }
+.th button { height: auto; border: 0; background: none; font: inherit; color: inherit; white-space: normal; cursor: pointer; }
+.th button:active { opacity: 1; }
+.th-root { display: flex !important; flex-direction: column; align-items: stretch; gap: var(--space-6); width: 100%; text-align: left; padding: 0 !important; border-radius: 0; }
+@media (hover: hover) and (pointer: fine) { .th .th-root:hover { background: none; } }
+.th-q { min-width: 0; padding: var(--space-10) var(--space-14); border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-tag) var(--radius-bubble); background: var(--bubble-you); color: var(--bubble-you-ink); font: var(--regular) 14px/var(--leading-long) var(--text); white-space: pre-wrap; overflow-wrap: anywhere; transition: box-shadow var(--motion-pop); }
+.th.has-sum .th-q { border-bottom-right-radius: var(--radius); }
+.th-when { align-self: flex-end; font: 400 11px var(--mono); font-variant-numeric: tabular-nums; color: var(--dim); flex: none; }
+/* Your message while it is sent (#1795): already the thread's root, its state where its time will be; held or lost, its
+   actions under it. */
+.th-pending.lost .th-when { color: var(--bad-text); }
+.th-pend-acts { display: flex; justify-content: flex-end; gap: var(--space-8); margin-top: var(--space-6); }
+.th-pend-acts button { height: 22px; padding: 0 var(--space-8); border-radius: var(--radius); font-size: 11px; color: var(--accent-text); }
+.th .th-sum { display: flex; align-items: center; gap: 10px; margin-top: 3px; height: 32px; padding: 0 12px; border-radius: var(--radius) var(--radius) var(--radius-card) var(--radius-card); background: var(--surface); text-align: left; transition: background var(--motion-pop), box-shadow var(--motion-pop); min-width: 0; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .th .th-sum:hover { background: var(--hover); } }
+.th .th-sum.attach { transform-origin: top; animation: th-attach 320ms cubic-bezier(.23, 1, .32, 1); }
+@keyframes th-attach { from { opacity: 0; transform: translateY(-10px) scaleY(.4); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+.th-sum > .ico { width: 13px; height: 13px; color: var(--dim); transform: rotate(-90deg); flex: none; }
+.th-who { display: flex; flex: none; }
+.th-who > * { box-shadow: 0 0 0 2px var(--pane); }
+.th-who > * + * { margin-left: -4px; }
+.th-who .th-agent { width: 18px; height: 18px; font-size: 8px; border-radius: var(--radius-tag); }
+.th-last { flex: 1; min-width: 0; font-size: 13px; color: var(--secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-last code, .th-c code, .th-now code { font: 12px var(--mono); background: var(--surface-alt); padding: 1px var(--space-4); border-radius: var(--radius-tag); }
+.th-n { font-size: 12px; font-weight: 500; color: var(--accent-text); white-space: nowrap; flex: none; }
+.th-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; flex: none; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.th-state .ico { width: 13px; height: 13px; }
+.th-state i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.th-state.good { color: var(--good-text); }
+.th-state.warn { color: var(--warn-text); }
+.th-state.accent { color: var(--accent-text); }
+.th-state.bad { color: var(--bad-text); }
+.th-state.accent i { animation: th-pulse 1.6s ease-in-out infinite; }
+.th-state.rest i { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+@keyframes th-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .5); } 50% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0); } }
+/* The thread open in the panel, lit in the chat; its line glows a moment when its count grows. */
+.th.sel .th-q { box-shadow: 0 0 0 1.5px rgba(var(--accent-rgb), .55); }
+.th.sel .th-sum { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .55); background: rgba(var(--accent-rgb), .06); }
+.th .th-sum.bump { animation: th-bump 700ms ease; }
+@keyframes th-bump { 0% { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .8); background: rgba(var(--accent-rgb), .1); } }
+@keyframes th-in { from { opacity: 0; transform: translateY(-4px); } }
+.th-it { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
+.th-it > .th-agent { width: 22px; height: 22px; font-size: 10px; border-radius: var(--radius); }
+.th-agent { display: grid; place-items: center; background: var(--surface-alt); color: var(--secondary); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--radius); }
+.th-agent .ico { width: 12px; height: 12px; }
+.th-c { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.th-c p { margin: 0; line-height: var(--leading-long); color: var(--ink); padding-top: 2px; }
+.th-c > p { font-size: 14px; }
+.th-card { border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--outline-card); padding: 12px 14px; }
+.th-ch { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.th-ch b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.th-ch .th-state { margin-left: auto; }
+/* In the panel's narrow column the agent's state takes its own line under its name. */
+.thp-b .th-ch { flex-wrap: wrap; row-gap: 4px; }
+.thp-b .th-ch .th-x { margin-left: auto; }
+.thp-b .th-ch .th-state { order: 1; flex-basis: 100%; margin-left: 0; }
+.th-chip { font: 500 12px var(--text); padding: 2px 8px; border-radius: var(--radius-pill); background: var(--hover); color: var(--secondary); white-space: nowrap; font-variant-numeric: tabular-nums; flex: none; }
+.th .th-x { width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--radius); color: var(--dim); flex: none; padding: 0; }
+@media (hover: hover) and (pointer: fine) { .th .th-x:hover { background: var(--hover); color: var(--ink); } }
+.th-x .ico { width: 13px; height: 13px; }
+.th-bar { height: 3px; margin: 10px 0 2px; border-radius: var(--radius-mark); background: var(--hover); overflow: hidden; }
+.th-bar em { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--motion-travel) ease; }
+.th-steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--dim); }
+.th-steps li { display: grid; grid-template-columns: 14px auto 1fr; column-gap: 8px; align-items: center; }
+.th-steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); justify-self: center; }
+.th-steps li.ok { color: var(--secondary); }
+.th-steps li.ok::before { background: var(--good); box-shadow: none; }
+.th-steps li.now { color: var(--ink); font-weight: 500; }
+.th-steps li.now::before { background: var(--accent); box-shadow: none; animation: th-pulse 1.6s ease-in-out infinite; }
+.th-steps small { font: 400 12px var(--mono); font-variant-numeric: tabular-nums; color: var(--dim); margin-left: 6px; justify-self: start; white-space: nowrap; }
+.th-now { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: var(--space-4) var(--space-8); border-radius: var(--radius); background: var(--surface-alt); font-weight: 400; font-size: 12px; color: var(--secondary); min-width: 0; white-space: nowrap; }
+.th-now .ico { width: 12px; height: 12px; flex: none; color: var(--dim); }
+.th-now code { background: none; padding: 0; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.th-card > .th-now { margin-top: 10px; }
+.th-sec { margin-left: auto; color: var(--dim); font: 400 12px var(--mono); font-variant-numeric: tabular-nums; flex: none; }
+.th-cf { display: flex; justify-content: flex-end; gap: 4px; margin-top: 10px; }
+.th .th-cf button { height: 28px; padding: 0 10px; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 12px; color: var(--secondary); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .th .th-cf button:hover { background: var(--hover); color: var(--ink); } }
+.th-cf .ico { width: 13px; height: 13px; }
+.th-ret { margin-top: 12px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--line); display: flex; flex-direction: column; gap: 8px; }
+.th-ret p, .th-ret .md { margin: 0; color: var(--ink); line-height: var(--leading-text); }
+.th-ret.bad .th-lbl { color: var(--bad-text); }
+.th-lbl { font: var(--label); color: var(--dim); }
+.th .th-art { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-switch); background: var(--surface-alt); box-shadow: inset 0 0 0 1px var(--line); text-align: left; max-width: 360px; }
+@media (hover: hover) and (pointer: fine) { .th .th-art:hover { background: var(--surface-alt); box-shadow: inset 0 0 0 1px var(--line-strong); } }
+.th-art > .ico { width: 15px; height: 15px; color: var(--secondary); flex: none; }
+.th-art > .ico:last-child { width: 13px; height: 13px; color: var(--dim); margin-left: auto; }
+.th-art span { display: flex; flex-direction: column; min-width: 0; }
+.th-art b { font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-art small { font-size: 12px; color: var(--dim); }
+.th-more { align-self: flex-start; font-size: 12px; color: var(--accent-text); padding: 0 !important; }
+.th .th-pointer { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: var(--radius); background: var(--warn-tint); color: var(--warn-text); font-size: 12px; font-weight: 500; }
+.th .th-pointer.quiet { background: var(--surface-alt); color: var(--secondary); }
+.th-pointer .dot { width: 6px; height: 6px; }
+.th .ico { flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .th-state.accent i, .th-steps li.now::before, .th .th-sum.bump, .th .th-sum.attach { animation: none; }
+}
+@media (max-width: 700px) {
+  .th-journal > .th { max-width: calc(100% - 48px); }
+  .th-sum .th-last { display: none; }
+  .th-sum .th-n { margin-left: auto; }
+}
+.th-it.th-pt { margin-top: -14px; }
+
+/* A message answering no request of yours (the morning's): its time above it, its actions beside. */
+.th-journal > .j-row.agent { display: flex; flex-direction: column; }
+.th-journal > .j-row.agent > .j-acts { order: -1; height: 16px; margin: 0 0 4px; }
+/* The actions come after the time, their height outside the line. */
+.th-journal > .j-row.agent > .j-acts .j-act { order: 1; width: 22px; height: 22px; margin: -3px 0; }
+.th-journal > .j-row.agent .j-act-when { font: 400 11px var(--mono); font-variant-numeric: tabular-nums; color: var(--dim); }
+
+/* The thread panel (#1788): filling its host (ProjectHome.css: the centre of the page), in place at once. */
+.thp { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--pane); font: 400 13px/var(--leading-text) var(--text); }
+.thi-row .dot.rest { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dim); }
+.thp-s { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+/* The same rows as a task. Keep the agent cards and their status outside the bubbles. */
+.thp-in, .thp-b { display: flex; flex-direction: column; gap: var(--space-14); }
+.thp-in { padding: var(--space-20) var(--space-24) var(--space-16); }
+.thp-b:empty { display: none; }
+.thp-b .th-it { grid-template-columns: minmax(0, 1fr); }
+.thp-b .th-it > :not(.th-c) { display: none; }
+.thp-b .th-card { padding: 12px; }
+.thp-b > .th-it:last-child { animation: th-in 220ms cubic-bezier(.23, 1, .32, 1); }
+/* Its field: the main composer's look (app.css .composer), without its line above. */
+.composer.thp-c { border-top: 0; padding: 0 14px calc(env(safe-area-inset-bottom) + 16px); }
+.composer.thp-c .row textarea { max-height: 140px; }
+@media (prefers-reduced-motion: reduce) {
+  .thp-b > .th-it:last-child { animation: none; }
+}
+.thp { background: var(--console); }
+@media (min-width: 900px) {
+  .thp-in .j-row.you { margin-left: min(12%, 48px); }
+}
+.thp-s { overflow-x: hidden; }
+.th-launched { display: flex; flex-flow: row wrap; gap: 6px; }
+.th-launched:empty { display: none; }
+.th-launched > .th-it { flex-basis: 100%; }
+.th-launched > .th-it.th-pt { flex-basis: auto; margin-top: 0; }
+.th-launched > .th-it.th-pt .th-pointer { margin-top: 0; }
+/* A launched thing done or under way (a draft, a card, a commit): a card like an agent's, its title then its state. */
+.th-launched > .th-it.th-pt:has(.th-pt-card) { flex-basis: 100%; }
+.th-pt-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; height: auto; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .th-pt-card:hover { background: var(--hover); } }
+.th-pt-t { font-weight: 500; font-size: 13px; line-height: var(--leading-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.th-pt-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary); }
+.th-pt-st .ico { width: 13px; height: 13px; }
+.th-pt-st.good { color: var(--good-text); } .th-pt-st.warn { color: var(--warn-text); } .th-pt-st.bad { color: var(--bad-text); } .th-pt-st.accent { color: var(--accent-text); }
+/* Its field and quick replies on the thread's own edges (24 px), as wide as its words. */
+@media (min-width: 900px) {
+  .thp .composer { padding-left: 24px; padding-right: 24px; }
+  .thp .composer > * { max-width: none; }
+}
+@media (max-width: 899px) {
+  .th-q, .thp .th-c > p { font-size: 16px; line-height: var(--leading-long); }
+  .thp .th-ret .md, .thp .th-ret p { font-size: 15px; line-height: var(--leading-long); }
+  .thp-in, .thp-b { gap: var(--space-16); }
+  #conversation > .journal > .msg-anchor, .thp-b > .msg-anchor { margin-top: calc(-1 * var(--space-16)); }
+  .thp { background: var(--void); }
+}
+
+/* While the thread's agent works (Threads.tsx, ThreadSky.tsx): faint lights behind it. */
+.thp { isolation: isolate; }
+.thp > .thp-sky {
+  position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity var(--motion-travel) ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 70%, transparent 100%);
+}
+.thp > .thp-sky.on { opacity: 1; }
+.thp > :not(.thp-sky) { position: relative; z-index: 1; }
+
+/* The same in a task's chat (Detail.tsx): the lights under everything of the task's main column. */
+.task-main { position: relative; isolation: isolate; }
+.task-main > .thp-sky {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity var(--motion-travel) ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 70%, transparent 100%);
+}
+.task-main > .thp-sky.on { opacity: 1; }

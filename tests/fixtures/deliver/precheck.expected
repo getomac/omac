@@ -1,0 +1,26 @@
+== no fast checks set for the project: delivered as before
+{"outcome":"ready","message":"Work on 7-feature"}
+card: needs_review by=omac undelivered=- Work delivered
+ship 7-feature stay=
+== the fast checks fail on a broken shell file: not pushed, Not delivered with their output, the loop's agent told once
+{"outcome":"refused","kind":"precheck","reason":"fast checks failed before the push (PROJECT_PRECHECK):\nbase=origin/main max=120\nb.sh: line 1: syntax error near unexpected token `then'\nb.sh: line 1: `if then'"}
+told: resend	Not delivered: fast checks failed before the push (PROJECT_PRECHECK):
+base=origin/main max=120
+b.sh: line 1: syntax error near unexpected token `then'
+b.sh: line 1: `if then' Fix what failed.
+card: dismissed by=omac undelivered=precheck Not delivered: fast checks failed before the push (PROJECT_PRECHECK):
+base=origin/main max=120
+b.sh: line 1: syntax error near unexpected token `then'
+b.sh: line 1: `if then' Fix what failed.
+Work on 7-feature
+Work on 7-feature
+== refused again: on the card, not told twice
+{"outcome":"refused","kind":"precheck","reason":"fast checks failed before the push (PROJECT_PRECHECK):\nbase=origin/main max=120\nb.sh: line 1: syntax error near unexpected token `then'\nb.sh: line 1: `if then'"}
+card: dismissed by=omac undelivered=precheck Not delivered: fast checks failed before the push (PROJECT_PRECHECK):
+base=origin/main max=120
+b.sh: line 1: syntax error near unexpected token `then'
+b.sh: line 1: `if then' Fix what failed.
+== fixed: the checks pass, delivered, the result kept for the job
+{"outcome":"ready","precheck":{"status":"passed","output":"base=origin/main max=120"}}
+== the checks stopped past PRECHECK_MAX_SECONDS: neither passed nor failed, the delivery goes on
+{"outcome":"ready","status":"timeout"}

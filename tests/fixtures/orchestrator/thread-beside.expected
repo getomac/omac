@@ -1,0 +1,18 @@
+== companion stopped, a thread alive, marked []
+no companion
+companion started, session main-conv, thread mark []
+== companion stopped, a thread alive, marked [1]
+no companion
+companion started, session main-conv, thread mark []
+== the thread after a compaction
+in project, its notebook: true
+in project/dev/shop, its notebook: true
+== an unmarked companion beside it
+project	idle
+companion mark [1]
+session project-conv
+== a fresh start, then a pause
+stopped: project thread
+Paused project's orchestrator
+stopped: project thread
+session project-conv

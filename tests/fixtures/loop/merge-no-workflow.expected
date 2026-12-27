@@ -1,0 +1,14 @@
+> world ORCH=1
+> start 1 --merge
+Loop started on #1 (up to 2 at once, merge: when green)
+> row 1 step=shipped pr=7
+> time +300
+> task 1 stage=review agent_status=done pr=7 ci=not_observed mergeable=mergeable since=1100
+> tick
+= Loop proj
+= #1 first: ready
+> tick
+  merge PR #7
+  notify: OMAC | PR #7 merged
+= Loop proj
+= #1 first: merged

@@ -1,0 +1,3 @@
+{"schemaVersion":1,"id":"claude","name":"Claude Code","hasLocalStats":true,"ready":true,"tierLabel":"Max 5x","limits":[{"label":"Session (5-hour)","percent":0.42,"resetsAt":"2099-01-01T00:00:00Z"}],
+ "recentDays":[{"date":"2026-10-16","messageCount":3200000},{"date":"2026-10-17","messageCount":9100000},{"date":"2026-10-18","messageCount":1200000},{"date":"2026-10-19","messageCount":22000000},{"date":"2026-10-20","messageCount":18400000},{"date":"2026-10-21","messageCount":30100000},{"date":"2026-10-22","messageCount":8700000}],
+ "modelUsage":{"claude-opus-5-5":{"inputTokens":120000,"outputTokens":410000,"cacheReadInputTokens":88000000,"cacheCreationInputTokens":4000000}}}

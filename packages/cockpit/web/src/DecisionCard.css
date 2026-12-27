@@ -1,0 +1,70 @@
+/* A decision on a card (#1513, DecisionCard.tsx): on the surface under its hairline, the state a dot and a word, never a
+   coloured edge.
+   One title, one strong line, one quiet detail (#2015); the same words and gestures as its row in a list (DecisionList.css).
+   In three bands (#1743): the label and the sentence stay at the top, the buttons and the footer at the bottom, what lies
+   between scrolls in itself and fades at its foot while more follows. A chat gives the card at most --decision-height.
+   In large, DecisionLarge.css. */
+.decision-card {
+  display: flex; flex-direction: column; gap: var(--space-12); width: 100%; max-width: 560px; max-height: var(--decision-height); min-height: 0;
+  box-sizing: border-box; margin: var(--space-4) 0;
+  padding: var(--space-16); border-radius: var(--radius-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+}
+.decision-top, .decision-bottom { flex: none; display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; }
+.decision-top { gap: var(--space-6); }
+.decision-top .decision-title, .decision-top .decision-said { max-height: calc(5 * 1lh); overflow-y: auto; }
+.decision-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--space-10);
+  margin: 0 calc(-1 * var(--space-4)); padding: 0 var(--space-4);
+}
+.decision-scroll.more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-32)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-32)), transparent);
+}
+.decision-bottom:not(:first-child) { padding-top: var(--space-2); }
+/* Inside the band that scrolls, a long block scrolls with it rather than in a frame of its own. */
+.decision-scroll .decision-details pre, .decision-scroll .decision-pre { max-height: none; }
+.decision-head { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+/* What a card is, in words. */
+.decision-label { min-width: 0; font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.decision-label::first-letter { text-transform: uppercase; }
+.decision-state { margin-left: auto; flex: none; font: 500 12px var(--meta); color: var(--secondary); }
+.decision-card.done .decision-state { color: var(--good-text); }
+.decision-card.running .decision-state { color: var(--accent-text); }
+.decision-card.refused .decision-state, .decision-card.failed .decision-state { color: var(--bad-text); }
+/* One title, then, when it is not the title itself, what is asked or the verdict; the opinion under them, quieter. */
+.decision-title { margin: 0; font: 600 15px/var(--leading-title) var(--text); color: var(--ink); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+.decision-said { font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--ink); overflow-wrap: anywhere; }
+:is(.decision-title, .decision-said) p { margin: 0; }
+:is(.decision-title, .decision-said) q { quotes: "“" "”"; font-weight: 600; }
+:is(.decision-title, .decision-said) code { font: 13px var(--mono); }
+.decision-card:not(.pending) :is(.decision-title, .decision-said) { color: var(--secondary); }
+.decision-opinion { margin: 0; font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--secondary); overflow-wrap: anywhere; }
+.decision-opinion b { color: var(--ink); font-weight: 600; }
+.decision-details summary { cursor: pointer; width: fit-content; list-style: none; font: var(--regular) 13px var(--meta); color: var(--dim); }
+.decision-details summary::-webkit-details-marker { display: none; }
+.decision-details summary::before { content: "›"; display: inline-block; width: 10px; transition: transform var(--fade); }
+.decision-details[open] summary::before { transform: rotate(90deg); }
+.decision-details pre, .decision-card .decision-pre {
+  margin: var(--space-6) 0 0; max-height: 260px; overflow: auto; padding: var(--space-8) var(--space-10); border-radius: var(--radius);
+  font: 12px/var(--leading-text) var(--mono); color: var(--ink); background: var(--surface-alt); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* The gestures of every card: 34 px, the one that moves things on in the accent. */
+.decision-buttons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.decision-buttons > button { height: max(34px, var(--control)); border-radius: var(--radius-switch); font-weight: 500; }
+.decision-buttons > button.primary { font-weight: 600; }
+:is(.decision-buttons, .ld-bar) > button.secondary { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.decision-buttons .decision-aside { margin-left: auto; }
+.decision-note { margin: 0; font: 12px/var(--leading-text) var(--meta); color: var(--dim); overflow-wrap: anywhere; }
+.decision-note.bad { color: var(--bad-text); }
+/* What a place adds under the decision (the To-do feed's Later, Dismiss and thumbs): its own row under a hairline, the
+   ghost buttons' words lined up with the card's; the thumbs on the right. */
+.decision-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding-top: var(--space-8); border-top: 1px solid var(--line); }
+.decision-foot > button.ghost:first-child { margin-left: calc(-1 * var(--space-8)); }
+/* A link in what a card says, named by its app (Gmail ↗) rather than its address. */
+.decision-link { display: inline-flex; align-items: baseline; gap: var(--space-2); color: var(--accent-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .decision-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.decision-link .icon { align-self: center; font-size: .8em; }
+/* A plan's synthesis on its card (its « Summary »), the whole plan folded under it. */
+.decision-plan-summary { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding-left: var(--space-16); font: var(--regular) 14px/var(--leading-text) var(--text); color: var(--secondary); }
+/* Facts and a form inside a card lie on its own ground. */
+.decision-card .facts { background: none; }

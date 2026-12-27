@@ -1,0 +1,9 @@
+# The review flags a risk with hold: needs you with its reason, never merged by itself.
+world ORCH=1
+begin 1 on
+row 1 step=review
+time +100
+task 1 stage=toi agent_status=done report=needs_review since=1100
+tick
+hold 1 drops the users table in a migration
+tick

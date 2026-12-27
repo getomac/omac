@@ -1,0 +1,14 @@
+> start 1 --parallel 1 --name old
+Loop started on #1 (up to 1 at once, merge: you)
+> tick
+  start #1
+= Loop old
+= #1 first: working
+> stop
+Loop stopped: nothing new starts, agents in flight keep running
+> start 2 --parallel 1 --name fresh
+Loop started on #2 (up to 1 at once, merge: you)
+> tick
+  start #2
+= Loop fresh
+= #2 second: working

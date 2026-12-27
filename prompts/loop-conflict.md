@@ -1,0 +1,1 @@
+origin's base conflicts with your branch. Run git fetch origin then git merge origin/<base>, resolve the conflicts keeping the intent of both sides, run the tests and commit the merge. omac pushes the branch when you stop.

@@ -1,0 +1,6 @@
+# A start on a stopped loop drops its old rows: the card shows only the new loop, with its new name.
+start 1 --parallel 1 --name old
+tick
+stop
+start 2 --parallel 1 --name fresh
+tick

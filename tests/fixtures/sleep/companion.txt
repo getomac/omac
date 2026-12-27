@@ -1,0 +1,23 @@
+# A companion without a turn for OMAC_COMPANION_SLEEP_HOURS (24 by default, 0 never) sleeps on its conversation (#1689):
+# never in a turn, never while it waits on the user, or while a watch is to wake it or a thread's fork runs, which its
+# sleep would quit (#2000).
+# A message wakes it on the same conversation and is delivered.
+main; maintask
+orchagent
+transcript acme 100
+clock 100000
+live acme working
+orchestrator
+live acme blocked
+orchestrator
+live acme idle
+kept watch
+orchestrator
+kept ""
+OMAC_COMPANION_SLEEP_HOURS=0 orchestrator
+OMAC_COMPANION_SLEEP_HOURS=48 orchestrator
+thread t1 working
+orchestrator
+threadgone t1
+orchestrator
+send acme "hello"

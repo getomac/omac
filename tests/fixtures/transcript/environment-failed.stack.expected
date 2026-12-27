@@ -1,0 +1,69 @@
+{
+  "source": "stack",
+  "messages": [
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.0",
+      "role": "note",
+      "text": "Bringing the environment of shop #676 up · 0 s",
+      "time": 1793095200
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.1",
+      "role": "note",
+      "text": "Docker is not running: opening Docker Desktop · 2 s",
+      "time": 1793095202
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.2",
+      "role": "note",
+      "text": "Docker answers · 31 s",
+      "time": 1793095231
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.3",
+      "role": "note",
+      "text": "Starting the stack of shop: docker compose up -d · 32 s",
+      "time": 1793095232
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.4",
+      "role": "agent",
+      "text": "```\nContainer shop-db-1  Started\nContainer shop-wordpress-1  Started\n```",
+      "time": 1793095240
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.5",
+      "role": "note",
+      "text": "Waiting for the database: the database of shop does not answer yet · 50 s",
+      "time": 1793095250
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.6",
+      "role": "agent",
+      "text": "The environment did not come up: the database of shop does not answer yet: see stack-shop.log",
+      "time": 1793095412
+    },
+    {
+      "detail": "",
+      "failed": false,
+      "id": "stack.7",
+      "role": "agent",
+      "text": "```\nERROR 2002 (HY000): Can't connect to local server through socket\n```",
+      "time": 1793095412
+    }
+  ]
+}

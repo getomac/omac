@@ -1,0 +1,10 @@
+rc 0 {"ok":true,"result":{"code":0}}
+out
+err
+rc 0 {"ok":true,"result":{"code":1}}
+rc 2 {"ok":false,"error":"this shell command has already been submitted"}
+rc 2 {"ok":false,"error":"invalid shell run id"}
+rc 2 {"ok":false,"error":"empty shell command"}
+rc 1 {"ok":false,"error":"could not start the shell"}
+rc 3 {"ok":false,"error":"the shell is busy"}
+shell-341a565017a42a2bc0aa17d7

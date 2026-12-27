@@ -1,0 +1,17 @@
+> world ORCH=1
+> begin 1 on
+> row 1 step=review
+> time +100
+> task 1 stage=toi agent_status=done report=needs_review since=1100
+> tick
+  review dossier: review ~/w/1-issue
+= Loop proj
+= #1 started by hand: review
+> hold 1 drops the users table in a migration
+> tick
+  card: proj #1 needs you | the review flagged a risk: drops the users table in a migration | proj #1
+  notify: proj | Loop over: 0 merged, 1 waiting on you
+  inbox from omac omac: Loop over: 0 merged, 1 waiting on you
+  #1 started by hand: waiting on you
+= Loop proj
+= #1 started by hand: needs you (the review flagged a risk: drops the users table in a migration)

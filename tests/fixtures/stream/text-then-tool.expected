@@ -1,0 +1,15 @@
+journal session id-1
+status working
+journal › Look at the README, then say what it is about.
+activity {"kind":"text","text":"I read the README first."}
+journal I read the README first.
+activity {"kind":"tool","tool":"Read","detail":"","text":"I read the README first.","textSince":0}
+journal ⚙ Read README.md
+activity {"kind":"tool","tool":"Read","detail":"README.md","text":"I read the README first.","textSince":0}
+activity {"kind":"thinking","text":"I read the README first.","textSince":0}
+activity {"kind":"text","text":"A demo."}
+journal A demo.
+activity null
+status done
+journal ✓ 2 turns 1s
+finished

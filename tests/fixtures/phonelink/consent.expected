@@ -1,0 +1,15 @@
+--- status
+account	camille@example.com
+machine	mac-de-camille
+state	consent
+--- address
+account	camille@example.com
+machine	mac-de-camille
+state	consent
+page	https://login.tailscale.com/f/serve?node=nABC
+--- status after
+state	consent
+--- calls
+tailscale serve --bg --https=443 http://127.0.0.1:7685
+--- serve.url: http://127.0.0.1:7685/
+--- a paired phone gets: http://127.0.0.1:7685/#token

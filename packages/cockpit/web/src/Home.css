@@ -1,0 +1,105 @@
+/* The Home (Home.tsx, #1866, #2022), as docs/mockups/cockpit-iso-vues.html draws it: the greeting and the day's figures, the
+   agents at work on one line, then four lists on hairlines (Lines.css) in two columns. One column under 720 px of its own width. */
+#list[data-view="home"][data-pane="fill"] { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.acc { display: flex; flex-direction: column; height: 100%; min-height: 0; container-type: inline-size; background: var(--pane); }
+.acc-clock { margin-left: auto; font-size: 13px; color: var(--dim); }
+.acc-body { flex: 1; min-height: 0; overflow-y: auto; }
+.acc-wrap { padding: 0 20px 48px; }
+
+/* The head: the day, the greeting, the figures parted by hairlines. */
+.acc-hero { display: flex; align-items: flex-end; gap: var(--space-32); padding: var(--space-32) 0 28px; }
+.acc-hero > div:first-child { min-width: 0; }
+.acc-day { font-size: 13px; color: var(--dim); }
+.acc .acc-hero h2 { margin: var(--space-4) 0 0; font: 600 28px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); text-transform: none; color: var(--ink); }
+.acc-hero p { max-width: 640px; margin: var(--space-6) 0 0; font-size: 14px; line-height: var(--leading-long); color: var(--dim); }
+.acc button.acc-hl { display: inline; height: auto; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; white-space: normal; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.acc button.acc-hl.warn { color: var(--warn-text); } .acc button.acc-hl.bad { color: var(--bad-text); } .acc button.acc-hl.accent { color: var(--accent-text); }
+.acc-stats { display: flex; flex: none; margin-left: auto; }
+.acc-stats button { display: block; height: auto; padding: 0 var(--space-24); border: 0; border-left: 1px solid var(--line-strong); border-radius: 0; background: none; text-align: left; font: var(--regular) 13px/var(--leading-text) var(--text); }
+.acc-stats button:last-child { padding-right: 0; }
+.acc-stats b { display: block; font: 600 24px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums; color: var(--ink); }
+.acc-stats b i { font-style: normal; font-size: 16px; color: var(--dim); }
+.acc-stats b.warn { color: var(--warn-text); }
+.acc-stats small { font-size: 13px; color: var(--dim); }
+
+/* At work: one line between two hairlines, each task a button, on more lines when they do not fit. */
+.acc-live { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-8) 0; border-top: 1px solid var(--line); font: var(--regular) 13px var(--text); }
+.acc-lead { flex: none; display: flex; align-items: center; gap: var(--space-8); height: max(36px, var(--control)); color: var(--accent-text); font-weight: 500; }
+.acc-lvs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.acc button:is(.acc-lv, .acc-to) { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-8); height: max(36px, var(--control)); padding: 0 var(--space-8); border: 0; border-radius: var(--radius-switch); background: none; font: inherit; color: var(--dim); }
+.acc button.acc-lv { min-width: 0; max-width: min(320px, 100%); }
+.acc-lv > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-none { padding: 0 var(--space-8); line-height: max(36px, var(--control)); color: var(--dim); }
+.acc button.acc-to { flex: none; margin-right: calc(-1 * var(--space-8)); }
+.acc-live button:focus-visible { outline: var(--focus-outline); outline-offset: -2px; }
+.acc-to .icon { font-size: 14px; transform: rotate(-90deg); }
+.acc-wait { color: var(--warn-text); }
+
+/* The four parts, each beside the next past a hairline. */
+.acc-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.acc-parts.loading { border-top: 0; }
+.acc-part { min-width: 0; padding: var(--space-14) var(--space-24) var(--space-24) 0; }
+.acc-part:nth-child(even) { padding-right: 0; padding-left: var(--space-24); border-left: 1px solid var(--line); }
+.acc-part:nth-child(n+3) { border-top: 1px solid var(--line); }
+.acc-absent { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; padding: var(--space-14) 0; font-size: 14px; color: var(--dim); }
+.acc-absent > span { flex: 1; min-width: 180px; }
+.acc .acc-absent .ln-more { color: var(--accent-text); }
+
+/* Agenda: the day as a strip, the next meeting under it. */
+.acc-fr { padding: var(--space-20) 0 var(--space-6); }
+.acc-fr-track { position: relative; height: 26px; border-radius: var(--radius); background: var(--surface); }
+.acc-fr-b { position: absolute; top: 5px; bottom: 5px; min-width: 6px; border-radius: var(--radius-tag); background: var(--c); opacity: .75; }
+.acc-fr-b.lane { top: 14px; }
+.acc-fr-b.past { opacity: .28; }
+.acc-fr-b.next { opacity: 1; }
+.acc-fr-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+.acc-fr-ticks { position: relative; height: 20px; margin-top: 5px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dim); }
+.acc-fr-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.acc-fr-ticks span:first-child { transform: none; } .acc-fr-ticks span:last-child { transform: translateX(-100%); }
+.acc-next { display: flex; align-items: center; gap: var(--space-14); padding: var(--space-12) 0 var(--space-14); }
+.acc-next + .ln { border-top: 0; }
+.acc-next + .ln::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--line); }
+.acc-next .ln-text b { font-size: 15px; font-weight: 600; }
+.acc-next > button { height: max(34px, var(--control)); }
+.acc-aside { display: flex; align-items: center; gap: var(--space-10); margin: var(--space-6) 0 0; padding-top: var(--space-10); border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.ln-head + .acc-aside, .acc-aside + .acc-aside { margin-top: 0; padding: var(--space-10) 0 0; border-top: 0; }
+.acc-aside b { flex: none; font-weight: 500; color: var(--quoted); }
+.acc-aside > span:not(.project-icon) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Asana: a due date, then its tasks, their ring. */
+.acc-due summary { display: flex; align-items: center; gap: var(--space-8); height: 34px; margin-top: var(--space-6); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dim); list-style: none; cursor: pointer; }
+.acc-due summary::-webkit-details-marker { display: none; }
+.acc-due summary b { font-weight: 500; color: var(--quoted); }
+.acc-due.late summary b { color: var(--bad-text); }
+.acc-due summary .icon { font-size: 14px; opacity: 0; transition: transform var(--motion-fast), opacity var(--motion-pop); }
+.acc-due:not([open]) summary .icon { opacity: 1; transform: rotate(-90deg); }
+.acc-due summary:is(:hover, :focus-visible) .icon { opacity: 1; }
+.acc-ring { flex: none; width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--dim); }
+.acc-where { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+
+@media (hover: hover) and (pointer: fine) {
+  .acc-stats button:hover { background: none; } .acc-stats button:hover small { color: var(--ink); }
+  .acc button:is(.acc-lv, .acc-to):hover { background: var(--quiet); color: var(--ink); }
+  .acc button.acc-hl:hover { background: none; text-decoration-color: currentColor; }
+}
+@container (max-width: 1040px) { .acc-stats button { padding: 0 var(--space-16); } .acc-where { max-width: 110px; } }
+
+/* A phone, or any narrow pane: the figures under the greeting, one column. */
+@container (max-width: 720px) {
+  .acc-wrap { padding: 0 var(--gutter) var(--space-32); }
+  .acc-hero { display: block; padding: var(--space-20) 0; }
+  .acc .acc-hero h2 { font-size: 24px; }
+  .acc-stats { margin-top: var(--space-20); }
+  .acc-stats button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 0 0 0 var(--space-12); white-space: normal; }
+  .acc-stats button:first-child { padding-left: 0; border-left: 0; }
+  .acc-stats b { font-size: 22px; }
+  .acc-stats small { display: block; line-height: var(--leading-title); }
+  .acc-live { flex-wrap: wrap; justify-content: space-between; gap: 0; }
+  .acc-lvs { order: 1; flex: none; width: calc(100% + 2 * var(--space-8)); flex-direction: column; flex-wrap: nowrap; margin: 0 calc(-1 * var(--space-8)); }
+  .acc button.acc-lv { width: 100%; max-width: none; height: 44px; }
+  .acc-lead, .acc button.acc-to { height: 44px; }
+  .acc-parts { grid-template-columns: minmax(0, 1fr); }
+  .acc-part, .acc-part:nth-child(even) { padding: var(--space-8) 0 var(--space-20); border-left: 0; }
+  .acc-part + .acc-part { border-top: 1px solid var(--line); }
+  .acc-where { display: none; }
+}

@@ -1,0 +1,8 @@
+--- prints
+~/Dev/test-to-drop
+1
+exit: 0
+--- gh
+gh repo view account/test-to-drop --json viewerPermission --jq .viewerPermission
+gh repo clone https://github.com/account/test-to-drop ~/Dev/test-to-drop -- -q
+gh issue create --title Bootstrap test-to-drop --body Set up a blog.

@@ -1,0 +1,2 @@
+git -C ~/repo fetch origin GH_TOKEN=token-of-acct
+git fetch origin GH_TOKEN=token-of-acct

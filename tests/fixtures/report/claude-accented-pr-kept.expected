@@ -1,0 +1,27 @@
+Reported (done).
+Reported (needs_review).
+title: Réglages en français
+body: Le corps de la PR garde ses accents : é, è, à, ç, « guillemets ».
+logged: 2
+last logged is report.json: yes
+summary reports: ["done"]
+Reported (needs_review).
+view: view-N-0-omac-chart-page.html <p>chart</p>
+omac report: --view takes an .html file: FILE
+code: 2
+Reported (needs_review).
+file: file-N-0-omac-export.csv name=omac-export.csv size=8 type=text/csv
+file: file-N-1-omac-rapport-final.pdf name=omac-rapport final.pdf size=11 type=application/pdf
+csv copied: same bytes
+pdf copied: same bytes
+omac report: --file takes csv tsv txt md json xml html htm pdf zip gz png jpg jpeg gif webp svg xlsx docx pptx ods odt: FILE
+code: 2
+omac report: FILE is over 3 bytes
+code: 2
+omac report: no such file: FILE
+code: 2
+test link: ["To test: https://omac-worker.tail1.ts.net:13130/dashboard",{"url":"https://omac-worker.tail1.ts.net:13130/dashboard"}]
+foreign port: ["On http://localhost:5173/x (address not published by omac)",{"url":"https://omac-worker.tail1.ts.net:13130"}]
+no front: ["On http://localhost:3130/x (address not published by omac)\nEnvironment not declared: `omac env detect` proposes an .omac.yml to validate.",{"reason":"undeclared"}]
+no front, one line: On http://localhost:3130/x (address not published by omac) Environment not declared: `omac env detect` proposes an .omac.yml to validate.
+long, one line: Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long Long L https://omac-worker.tail1.ts.net:13130/page

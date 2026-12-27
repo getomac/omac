@@ -1,0 +1,49 @@
+== npm down: nothing restarted, the packages and the front stay
+npm error: registry unreachable
+omac: OMAC Core's packages did not install: cd ~/omac && npm ci says why
+npm error: registry unreachable
+omac: the cockpit's front did not build: ~/omac/web/build.sh --force says why
+omac: nothing restarted: omac serve keeps running the version it runs; omac update --rollback goes back to 0123456
+update: 1
+old
+before-the-monorepo
+<html>old</html>
+0
+== omac serve starts on what is there
+npm error: registry unreachable
+omac: OMAC Core's packages did not install: cd ~/omac && npm ci says why
+omac serve: starting on the packages installed before
+npm error: registry unreachable
+omac: the cockpit's front did not build: ~/omac/web/build.sh --force says why
+omac serve: serving the front built before
+serve: 0 omac/packages/cockpit/core/server.ts
+== a preview restarts its Core only on a change under packages/
+npm error: registry unreachable
+omac: OMAC Core's packages did not install: cd ~/omac && npm ci says why
+omac serve: starting on the packages installed before
+dev: 0 --disable-warning=ExperimentalWarning --watch-path=omac/packages --watch-preserve-output --import omac/packages/code/core/routes.ts omac/packages/cockpit/core/server.ts
+== without a front built before, it does not
+npm error: registry unreachable
+omac: OMAC Core's packages did not install: cd ~/omac && npm ci says why
+omac serve: starting on the packages installed before
+npm error: registry unreachable
+omac: the cockpit's front did not build: ~/omac/web/build.sh --force says why
+serve: 1
+== npm back: installed, built and restarted
+restarted
+update: 0
+new
+<html>new</html>
+core/node_modules of before the code brick gone
+lock noted
+== rollback
+omac: 0123456789abcdef0123456789abcdef01234567 is not in ~/omac
+rollback: 1
+Back on c50bd03 before
+child: update --restart
+rollback: 0
+before
+Already on c50bd03
+rollback: 0
+== omac serve --stop waits for a server that lets its action end (30 s, #1950)
+stop: 0

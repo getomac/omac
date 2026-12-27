@@ -1,0 +1,3 @@
+project	root	number	title	author	branch	draft	ci	review	mergeable	url	requested	worktree	checks	reviewed
+shop	/w/shop	30	Asked	ana	a	false	pass	-	mergeable	u	1	-	-	0
+shop	/w/shop	31	Not asked	ana	b	false	pass	-	mergeable	u	0	-	-	0

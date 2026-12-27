@@ -1,0 +1,18 @@
+journal session id-1
+claude {"type":"user","message":{"role":"user","content":"! echo ok\n\n[omac] Run the command above with your Bash tool, exactly as typed, in the current directory, and show its output."}}
+status working
+activity {"kind":"thinking"}
+activity {"kind":"tool","tool":"Bash","detail":""}
+journal ⚙ Bash echo hi
+activity {"kind":"tool","tool":"Bash","detail":"echo hi"}
+activity {"kind":"text","text":"Comm"}
+journal Commande exécutée : `echo hi` → sortie `hi`.
+
+Done.
+activity {"kind":"text","text":"Commande exécutée : `echo hi` → sortie `hi`.\n\nDone."}
+activity null
+status done
+journal ✓ 2 turns 3.8s $0.0075
+finished
+commands stopped
+claude {"type":"control_request","request_id":"omac-0","request":{"subtype":"interrupt"}}

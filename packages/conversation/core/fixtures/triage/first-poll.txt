@@ -1,0 +1,40 @@
+Here is the envelope.
+
+```json
+{
+  "sources": [
+    { "source": "gmail", "cursor": "2026/11/30", "error": "" },
+    { "source": "calendar", "cursor": "2026-11-30T15:40:00Z", "error": "" },
+    { "source": "asana", "cursor": "2026-11-30T17:02:00Z", "error": "" }
+  ],
+  "items": [
+    { "source": "gmail", "id": "thread-urgent", "last_id": "msg-urgent-3", "link": "https://mail.google.com/mail/u/0/#inbox/thread-urgent",
+      "subject": "URGENT : mise en ligne du formulaire", "last_from": "chef.projet@client.example", "addressed": "to",
+      "at": "2026-11-30T09:12:00Z", "verdict": "inform", "confidence": 0.9, "category": "mise en ligne", "importance": 1,
+      "summary": "Le client confirme que le formulaire est en ligne et remercie : le fil est clos.",
+      "reason": "le dernier message clôt le fil ; « Urgent » ne vaut que pour le premier" },
+    { "source": "gmail", "id": "thread-cc", "last_id": "msg-cc-2", "link": "https://mail.google.com/mail/u/0/#inbox/thread-cc",
+      "subject": "Devis hébergement", "last_from": "associe@agence.example", "addressed": "cc",
+      "at": "2026-11-30T10:02:00Z", "verdict": "inform", "confidence": 0.85, "category": "devis", "importance": 1,
+      "summary": "L'associé répond au prestataire sur le devis d'hébergement ; vous êtes en copie.",
+      "reason": "fil mené par l'associé, en copie" },
+    { "source": "gmail", "id": "thread-spec", "last_id": "msg-spec-1", "link": "https://mail.google.com/mail/u/0/#inbox/thread-spec",
+      "subject": "Spécifications du flux", "last_from": "dg@client.example", "addressed": "to",
+      "at": "2026-11-30T11:30:00Z", "verdict": "decide", "confidence": 0.6, "category": "flux", "importance": 3, "due": "2026-12-01",
+      "summary": "Le client transfère les informations à renvoyer au portail, sans consigne.",
+      "reason": "un transfert sans texte : la consigne est implicite" },
+    { "source": "calendar", "id": "event-weekly", "last_id": "2026-11-30T15:40:00Z", "link": "https://calendar.google.com/event?eid=event-weekly",
+      "subject": "Point hebdo client", "last_from": "chef.projet@client.example", "addressed": "to",
+      "at": "2026-11-30T15:40:00Z", "verdict": "decide", "confidence": 0.9, "category": "invitation", "importance": 2, "due": "2026-12-02T09:00:00Z",
+      "summary": "Invitation au point hebdo de mercredi, à accepter ou décliner.", "reason": "responseStatus needsAction" },
+    { "source": "asana", "id": "1200000000000001", "last_id": "2026-11-30T17:02:00Z", "link": "https://app.asana.com/0/0/1200000000000001",
+      "subject": "Recette du portail", "last_from": "me", "addressed": "none",
+      "at": "2026-11-30T17:02:00Z", "verdict": "inform", "confidence": 1, "category": "échéance", "importance": 1,
+      "summary": "Vous avez déplacé l'échéance de la recette au 3 décembre.", "reason": "changement fait par l'utilisateur" }
+  ],
+  "context": {
+    "deadlines": [{ "task": "1200000000000001", "name": "Recette du portail", "due": "2026-12-03", "project": "Portail" }],
+    "events": [{ "event": "event-weekly", "name": "Point hebdo client", "start": "2026-12-02T09:00:00Z" }]
+  }
+}
+```

@@ -1,0 +1,5 @@
+# A fork's PR with the same branch name, merged, says nothing of our worktree's branch (#1010).
+worktree 42-homonym
+commit 42-homonym 1
+push 42-homonym
+prsstate 42-homonym merged head=42-homonym fork=true at=1760900000

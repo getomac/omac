@@ -1,0 +1,27 @@
+# Linux, the same rule as the Core's (#1202): a machine without a cgroup limit brings nothing up (the agent starts all the same, #1320) while MemAvailable is under
+# STACK_MARGIN_MB, as it does under PSI or under the cgroup's margin (#883). It is never a failure.
+# The macOS pressure level is not read under Linux.
+DOCKER_STATE=up
+LINUX=1
+PRESSURE=4
+psi 0.00
+meminfo 600
+project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+held
+# PSI over STACK_PSI holds it even with memory available.
+meminfo 4096
+psi 25.00
+project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+# Under a cgroup limit, its margin holds it though the host has memory.
+psi 0.00
+cgroup 4294967296 3500
+project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+# The margin is a setting.
+cgroup 4294967296 1000
+STACK_MARGIN_MB=2048
+meminfo 1500
+project_stack_wait_set bg; gate 1; echo "  stack-wait $(project_stack_wait_get)"
+STACK_MARGIN_MB=
+tick
+held
+started

@@ -1,0 +1,15 @@
+== cleared
+kind	key	project	first	last	count	evidence	status
+front-tailnet	3000	shop	100	160	1	403 on the tailnet name	cleared
+-- omac anomalies
+-- omac anomalies --all
+front-tailnet	3000	shop	100	160	1	403 on the tailnet name	cleared
+-- status 0
+== reopened
+kind	key	project	first	last	count	evidence	status
+front-tailnet	3000	shop	100	400	2	port not served	open
+-- omac anomalies
+front-tailnet	3000	shop	100	400	2	port not served	open
+-- omac anomalies --all
+front-tailnet	3000	shop	100	400	2	port not served	open
+-- status 0

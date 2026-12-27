@@ -1,0 +1,7 @@
+worktree 12-done
+commit 12-done 1
+issue 12 Finish the change
+agent helper 12-done done
+since helper done 120 100
+seen helper 200
+report 12-done {"at":130,"status":"done","summary":"Done"}

@@ -1,0 +1,12 @@
+name: shop, compose config run 1 time(s)
+name: shop, compose config run 1 time(s)
+changed: compose.yaml
+name: shop, compose config run 2 time(s)
+name: shop, compose config run 2 time(s)
+changed: .env
+name: shop, compose config run 3 time(s)
+changed: compose.override.yaml
+name: shop, compose config run 4 time(s)
+env: COMPOSE_PROJECT_NAME=other
+name: other, compose config run 5 time(s)
+name: other, compose config run 5 time(s)

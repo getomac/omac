@@ -1,0 +1,45 @@
+== base-ci-_work_shop.tsv
+== github.tsv
+project	root	repo	user	updated	error	issues_at	attempt
+blog	/work/blog	acme/blog	-	-	Could not resolve to a Repository with the name 'acme/blog'.	-	NOW
+shop	/work/shop	acme/shop	-	NOW	-	NOW	NOW
+== issue-versions-_work_shop.tsv
+30	-
+29	-
+28	-
+== issues-_work_shop.tsv
+30	Cart rounds wrongly	alice	bug,p1
+29	Export to CSV	-	-
+28	Tab in title	bob,alice	idea
+== prs-_work_shop.tsv
+91	Fix the cart total	fix-cart	fail	approved	mergeable	false	https://example.invalid/pull/91	alice
+90	Add the export	add-export	pending	-	unknown	false	https://example.invalid/pull/90	bob
+89	Draft: new header	new-header	not_observed	review_required	conflicting	true	https://example.invalid/pull/89	alice
+88	From a fork	from-fork	pass	changes_requested	mergeable	false	https://example.invalid/pull/88	-
+87	Status only red	status-red	fail	-	mergeable	false	https://example.invalid/pull/87	alice
+== prs-closed-_work_shop.txt
+abandoned
+== prs-full-_work_shop.tsv
+91	Fix the cart total	fix-cart	fail	approved	mergeable	false	https://example.invalid/pull/91	alice	false	-	4/5	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	-	ci_fail
+90	Add the export	add-export	pending	-	unknown	false	https://example.invalid/pull/90	bob	false	alice,core-team	2/5	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	carol	mergeable_unknown
+89	Draft: new header	new-header	not_observed	review_required	conflicting	true	https://example.invalid/pull/89	alice	false	-	-	cccccccccccccccccccccccccccccccccccccccc	-	draft
+88	From a fork	from-fork	pass	changes_requested	mergeable	false	https://example.invalid/pull/88	-	true	-	7/7	dddddddddddddddddddddddddddddddddddddddd	-	changes_requested
+87	Status only red	status-red	fail	-	mergeable	false	https://example.invalid/pull/87	alice	false	-	3/3	eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee	-	ci_fail
+== prs-merged-_work_shop.txt
+old-merged
+== prs-merged-at-_work_shop.tsv
+old-merged	2026-10-20T10:00:00Z
+== prs-state-_work_shop.tsv
+91	Fix the cart total	fix-cart	fail	approved	mergeable	false	https://example.invalid/pull/91	alice	false	-	4/5	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	-	ci_fail	open	-	fix-cart	-
+90	Add the export	add-export	pending	-	unknown	false	https://example.invalid/pull/90	bob	false	alice,core-team	2/5	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	carol	mergeable_unknown	open	-	add-export	-
+89	Draft: new header	new-header	not_observed	review_required	conflicting	true	https://example.invalid/pull/89	alice	false	-	-	cccccccccccccccccccccccccccccccccccccccc	-	draft	open	-	new-header	-
+88	From a fork	from-fork	pass	changes_requested	mergeable	false	https://example.invalid/pull/88	-	true	-	7/7	dddddddddddddddddddddddddddddddddddddddd	-	changes_requested	open	-	from-fork	-
+87	Status only red	status-red	fail	-	mergeable	false	https://example.invalid/pull/87	alice	false	-	3/3	eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee	-	ci_fail	open	-	status-red	-
+86	-	old-merged	-	-	-	false	-	-	false	-	-	-	-	-	merged	-	old-merged	1792490400
+85	-	abandoned	-	-	-	false	-	-	false	-	-	-	-	-	closed	-	abandoned	-
+== reviews-_work_shop.tsv
+91	Fix the cart total	fix-cart	alice	false	false	-	fail	approved	mergeable	4/5
+90	Add the export	add-export	bob	false	false	alice,core-team	pending	-	unknown	2/5
+89	Draft: new header	new-header	alice	true	false	-	not_observed	review_required	conflicting	-
+88	From a fork	from-fork	-	false	true	-	pass	changes_requested	mergeable	7/7
+87	Status only red	status-red	alice	false	false	-	fail	-	mergeable	3/3

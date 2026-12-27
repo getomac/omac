@@ -1,0 +1,5 @@
+--- prints
+gh: Bad credentials (HTTP 401)
+exit: 1
+--- gh
+gh api repos/acme/shop --jq [token another]

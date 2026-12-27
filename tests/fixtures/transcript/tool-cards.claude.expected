@@ -1,0 +1,83 @@
+lines read: 8 of 12
+{
+  "source": "claude",
+  "messages": [
+    {
+      "detail": "",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "role": "user",
+      "text": "Run the checks",
+      "time": 1794301200
+    },
+    {
+      "detail": "npm test",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000002.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301205,
+      "args": "{\"command\":\"npm test\"}",
+      "status": "ok",
+      "ended": 1794301217,
+      "result": "Tests 12 passed"
+    },
+    {
+      "detail": "npx eslint src",
+      "failed": true,
+      "id": "00000000-0000-4000-8000-000000000004.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301220,
+      "args": "{\"command\":\"npx eslint src\"}",
+      "output": "Exit code 1\nsrc/a.ts:3 error no-unused-vars",
+      "status": "failed",
+      "ended": 1794301222,
+      "result": "Exit code 1\nsrc/a.ts:3 error no-unused-vars"
+    },
+    {
+      "detail": "cat build.log",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000006.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301225,
+      "args": "{\"command\":\"cat build.log\"}",
+      "status": "ok",
+      "ended": 1794301226,
+      "result": "line 0: lorem ipsum dolor sit amet\nline 1: lorem ipsum dolor sit amet\nline 2: lorem ipsum dolor sit amet\nline 3: lorem ipsum dolor sit amet\nline 4: lorem ipsum dolor sit amet\nline 5: lorem ipsum dolor sit amet\nline 6: lorem ipsum dolor sit amet\nline 7: lorem ipsum dolor sit amet\nline 8: lorem ipsum dolor sit amet\nline 9: lorem ipsum dolor sit amet\nline 10: lorem ipsum dolor sit amet\nline 11: lorem ipsum dolor sit amet\nline 12: lorem ipsum dolor sit amet\nline 13: lorem ipsum dolor sit amet\nline 14: lorem ipsum dolor sit amet\nline 15: lorem ipsum dolor sit amet\nline 16: lorem ipsum dolor sit amet\nline 17: lorem ipsum dolor sit amet\nline 18: lorem ipsum dolor sit amet\nline 19: lorem ipsum dolor sit amet\nline 20: lorem ipsum dolor sit amet\nline 21: lorem ipsum dolor sit amet\nline 22: lorem ips\n[…]\nt\nline 157: lorem ipsum dolor sit amet\nline 158: lorem ipsum dolor sit amet\nline 159: lorem ipsum dolor sit amet\nline 160: lorem ipsum dolor sit amet\nline 161: lorem ipsum dolor sit amet\nline 162: lorem ipsum dolor sit amet\nline 163: lorem ipsum dolor sit amet\nline 164: lorem ipsum dolor sit amet\nline 165: lorem ipsum dolor sit amet\nline 166: lorem ipsum dolor sit amet\nline 167: lorem ipsum dolor sit amet\nline 168: lorem ipsum dolor sit amet\nline 169: lorem ipsum dolor sit amet\nline 170: lorem ipsum dolor sit amet\nline 171: lorem ipsum dolor sit amet\nline 172: lorem ipsum dolor sit amet\nline 173: lorem ipsum dolor sit amet\nline 174: lorem ipsum dolor sit amet\nline 175: lorem ipsum dolor sit amet\nline 176: lorem ipsum dolor sit amet\nline 177: lorem ipsum dolor sit amet\nline 178: lorem ipsum dolor sit amet\nline 179: lorem ipsum dolor sit amet\nline 180: lorem ipsum dolor sit amet\nline 181: lorem ipsum dolor sit amet\nline 182: lorem ipsum dolor sit amet\nline 183: lorem ipsum dolor sit amet\nline 184: lorem ipsum dolor sit amet\nline 185: lorem ipsum dolor sit amet\nline 186: lorem ipsum dolor sit amet\nline 187: lorem ipsum dolor sit amet\nline 188: lorem ipsum dolor sit amet\nline 189: lorem ipsum dolor sit amet\nline 190: lorem ipsum dolor sit amet\nline 191: lorem ipsum dolor sit amet\nline 192: lorem ipsum dolor sit amet\nline 193: lorem ipsum dolor sit amet\nline 194: lorem ipsum dolor sit amet\nline 195: lorem ipsum dolor sit amet\nline 196: lorem ipsum dolor sit amet\nline 197: lorem ipsum dolor sit amet\nline 198: lorem ipsum dolor sit amet\nline 199: lorem ipsum dolor sit amet\n[image]"
+    },
+    {
+      "detail": "curl -H 'Authorization: Bearer •••• https://api.example.test --token=••••",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000008.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301230,
+      "args": "{\"command\":\"curl -H 'Authorization: Bearer •••• https://api.example.test --token=••••\"}",
+      "status": "ok",
+      "ended": 1794301231,
+      "result": "API_TOKEN=•••• ok"
+    },
+    {
+      "detail": ".env.local",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000010.0",
+      "role": "tool",
+      "text": "Read",
+      "time": 1794301235,
+      "args": "{\"file_path\":\"/work/project/.env.local\"}",
+      "status": "ok",
+      "ended": 1794301235.5
+    },
+    {
+      "detail": "npm run build",
+      "failed": false,
+      "id": "00000000-0000-4000-8000-000000000012.0",
+      "role": "tool",
+      "text": "Bash",
+      "time": 1794301240,
+      "args": "{\"command\":\"npm run build\"}"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+== loop-killed-with-its-step-observe-without
+kind	key	project	first	last	count	evidence	status
+worker-timeout	loop	-	5000	5000	1	killed after 120 s at 4000, memory pressure -, last step: /w/shop #3: pull	open
+worker-timeout	observe	-	5000	5000	1	killed after 120 s at 4900, memory pressure -	open
+-- omac anomalies
+worker-timeout	loop	-	5000	5000	1	killed after 120 s at 4000, memory pressure -, last step: /w/shop #3: pull	open
+worker-timeout	observe	-	5000	5000	1	killed after 120 s at 4900, memory pressure -	open
+-- omac anomalies --all
+worker-timeout	loop	-	5000	5000	1	killed after 120 s at 4000, memory pressure -, last step: /w/shop #3: pull	open
+worker-timeout	observe	-	5000	5000	1	killed after 120 s at 4900, memory pressure -	open
+-- status 0
+== linux-saturated-and-calm
+kind	key	project	first	last	count	evidence	status
+worker-timeout	loop	-	5000	5000	1	killed after 120 s at 4100, memory pressure 1 (some 0.00/0.12 full 0.00/0.00 swap 0/s), load 0.80, last step: /w/shop #3: pull	open
+worker-timeout	observe	-	5000	5000	1	killed after 120 s at 4000, memory pressure 4 (some 31.52/24.07 full 18.40/12.11 swap 1851/s), load 26.45, last step: observe: +31s git shop	open
+worker-timeout	quotas	-	5000	5000	1	killed after 120 s at 4200, memory pressure 4, load 3.10	open
+-- omac anomalies
+worker-timeout	loop	-	5000	5000	1	killed after 120 s at 4100, memory pressure 1 (some 0.00/0.12 full 0.00/0.00 swap 0/s), load 0.80, last step: /w/shop #3: pull	open
+worker-timeout	observe	-	5000	5000	1	killed after 120 s at 4000, memory pressure 4 (some 31.52/24.07 full 18.40/12.11 swap 1851/s), load 26.45, last step: observe: +31s git shop	open
+worker-timeout	quotas	-	5000	5000	1	killed after 120 s at 4200, memory pressure 4, load 3.10	open
+-- omac anomalies --all
+worker-timeout	loop	-	5000	5000	1	killed after 120 s at 4100, memory pressure 1 (some 0.00/0.12 full 0.00/0.00 swap 0/s), load 0.80, last step: /w/shop #3: pull	open
+worker-timeout	observe	-	5000	5000	1	killed after 120 s at 4000, memory pressure 4 (some 31.52/24.07 full 18.40/12.11 swap 1851/s), load 26.45, last step: observe: +31s git shop	open
+worker-timeout	quotas	-	5000	5000	1	killed after 120 s at 4200, memory pressure 4, load 3.10	open
+-- status 0
+== relayed
+loop	relayed
+observe	open
+quotas	open

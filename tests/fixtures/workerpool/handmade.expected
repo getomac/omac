@@ -1,0 +1,14 @@
+core's pool: {"plugins":["broken@official","frontend-design@official"],"repos":["acme-skill-hub https://github.com/Acme-Agency/acme-skill-hub.git"],"folders":["impeccable"],"omac":["omac"]}
+> omac worker pool
+pool: ok, kept as found: skill impeccable
+calls:
+  gh repo clone Acme-Agency/acme-skill-hub ~/.local/share/acme-skill-hub -- -q
+  claude plugin marketplace add anthropics/claude-plugins-official --scope user (.claude)
+  claude plugin install broken@official --scope user (.claude)
+  claude plugin install frontend-design@official --scope user (.claude)
+skills:
+  audit-tracking -> ~/.local/share/acme-skill-hub/audit-tracking
+  impeccable: mine, by hand
+  omac -> OMAC_HOME/skills/omac
+pool.json: {"state":"ok","missing":[],"failed":[],"kept":[{"item":"skill impeccable","path":"~/.claude/skills/impeccable"}]}
+inventory pool: "ok"

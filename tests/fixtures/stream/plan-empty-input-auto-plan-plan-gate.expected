@@ -1,0 +1,5 @@
+status working
+journal ⚙ Write /home/user/.claude/plans/p.md
+activity {"kind":"tool","tool":"Write","detail":"/home/user/.claude/plans/p.md"}
+claude {"type":"control_response","response":{"subtype":"success","request_id":"id-3","response":{"behavior":"allow","updatedInput":{},"updatedPermissions":[{"type":"setMode","mode":"auto","destination":"session"}]}}}
+journal ✓ plan approved

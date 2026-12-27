@@ -1,0 +1,21 @@
+== serve-restarted
+kind	key	project	first	last	count	evidence	status
+-- omac anomalies
+-- omac anomalies --all
+-- status 0
+== frozen
+kind	key	project	first	last	count	evidence	status
+watch-gap	watch	-	9000	9000	1	scheduler.beat was 1000 s old when a pass began (limit 120 s)	open
+-- omac anomalies
+watch-gap	watch	-	9000	9000	1	scheduler.beat was 1000 s old when a pass began (limit 120 s)	open
+-- omac anomalies --all
+watch-gap	watch	-	9000	9000	1	scheduler.beat was 1000 s old when a pass began (limit 120 s)	open
+-- status 0
+== never-beaten
+kind	key	project	first	last	count	evidence	status
+watch-gap	watch	-	9100	9100	1	scheduler.beat was 200 s old when a pass began (limit 120 s)	open
+-- omac anomalies
+watch-gap	watch	-	9100	9100	1	scheduler.beat was 200 s old when a pass began (limit 120 s)	open
+-- omac anomalies --all
+watch-gap	watch	-	9100	9100	1	scheduler.beat was 200 s old when a pass began (limit 120 s)	open
+-- status 0

@@ -1,0 +1,12 @@
+/* What an action of a settings page did, where it was asked (SaveMark.tsx, #1663). */
+.save-mark { display: inline-flex; align-items: center; gap: var(--space-6); min-width: 0; font: var(--regular) 12px var(--meta); color: var(--dim); }
+.save-mark .icon { flex: none; font-size: 14px; }
+.save-mark.saved { color: var(--good-text); }
+.save-mark.dirty { color: var(--warn-text); }
+.save-mark.failed { align-items: flex-start; color: var(--bad-text); white-space: normal; overflow-wrap: anywhere; }
+.save-mark.failed .icon { margin-top: 1px; }
+.save-mark.saved .icon { animation: save-pop var(--motion) var(--ease-out); }
+@keyframes save-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .save-mark.saved .icon { animation: none; } }
+/* A field's mark, under it: the reason of a failure stays there. */
+.field-mark { display: flex; margin-top: var(--space-4); }

@@ -1,0 +1,6 @@
+notify: Could not push 7-feat: remote: error: GH013: Repository rule violations found for refs/heads/feat.
+status 1
+push attempts:
+push
+pushed: their second
+gh calls:

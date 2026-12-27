@@ -1,0 +1,17 @@
+== an agent in its scope: TERM to its group, then the scope killed whole
+kill -TERM -- -500
+1
+== an agent outside the slice: TERM, then KILL to its group as before
+kill -TERM -- -700
+kill -KILL -- -700
+== an agent of an omac an agent tries (#2108), in the scope of the one that tries it: that scope is left alone
+kill -TERM -- -600
+the scope is left
+== the scope read: only a scope of the slice
+HOME/cgroup/user.slice/user-1000.slice/user@1000.service/omac.slice/omac-agents.slice/run-r1.scope
+not in the slice
+gone
+== an agent named by its session omac path (a thread fork of the companion, #1862), exactly
+kill -TERM -- -700
+gone
+gone

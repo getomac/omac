@@ -1,0 +1,1 @@
+The project's files (its `files/` folder: {count} files, such as {sample}) stay on the server, out of this worktree. Ask for one only when the task needs it: `omac files list` lists them with their size, `omac files get NAME` lays that one file on this machine and prints its path. Never copy them into the repo unless the issue says so.

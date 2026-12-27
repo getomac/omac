@@ -1,0 +1,23 @@
+state: claude	missing
+code 0
+
+skill --install: claude: skill installed in ~/.claude/skills/omac
+code 0
+
+state: claude	installed
+code 0
+
+skill --uninstall: claude: skill removed
+code 0
+
+update claude: $ true
+Claude Code ? → 0.165.0. Agents already running keep their version until restarted.
+missing
+skill --uninstall: code 0
+
+foreign claude: 
+skill --install: claude: ~/.claude/skills/omac exists and is not OMAC's link, left alone
+code 1
+
+state: claude	foreign
+code 0

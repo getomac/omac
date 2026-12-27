@@ -1,0 +1,27 @@
+/* The Agents' History (History.tsx, #1560, #2045): its list, its bar and what is picked are ListDetail.css's and
+   AgentsTower.css's; here how a recap or a message lies flat on the page. */
+.history-result { white-space: pre-wrap; }
+.history-failed button { height: auto; min-height: 0; padding: 0 var(--space-4); border: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; text-decoration: underline; }
+/* A message: its words, its files, what can be done with it, then the reply in a field as the composer's. */
+.mail-open .message-body { padding: 0; border: 0; font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--ink); }
+.mail-open .message-files { display: flex; flex-wrap: wrap; gap: var(--space-6); padding: var(--space-16) 0 0; }
+.mail-open .message-files a { display: inline-flex; padding: var(--space-4) var(--space-10); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); text-decoration: none; }
+.mail-open .message-actions { display: flex; flex-wrap: wrap; gap: var(--space-6); padding: var(--space-16) 0 0; }
+.mail-open .message-actions button, .mail-open .recap.bare .recap-actions button { border: 1px solid var(--line); }
+.mail-open .message-reply {
+  display: flex; align-items: flex-end; gap: var(--space-8); margin-top: var(--space-16); padding: var(--space-10) var(--space-10) var(--space-10) var(--space-14);
+  border: 1px solid var(--line); border-radius: var(--radius-bubble); background: var(--surface); box-shadow: var(--raised);
+}
+.mail-open .message-reply textarea { flex: 1; min-width: 0; min-height: 44px; padding: var(--space-6) 0; border: 0; box-shadow: none; background: none; resize: none; outline: none; color: var(--ink); font: var(--regular) 14px/var(--leading-text) var(--text); }
+.mail-open .message-reply textarea:disabled { opacity: .6; }
+
+/* A finished task: its outcome and where it went, then its rows of facts, flat on the reader. */
+.mail-open .recap.bare { margin: 0; border: 0; background: none; }
+.mail-open .recap.bare .recap-rows { padding: var(--space-16) 0 0; border-top: 0; }
+.mail-open .recap.bare .recap-actions, .mail-open .recap.bare .recap-shots { padding-left: 0; padding-right: 0; padding-top: var(--space-16); }
+.mail-open .recap.bare .recap-chat { padding-left: 0; padding-right: 0; margin-top: var(--space-16); }
+
+@media (max-width: 899px) {
+  .mail-open .message-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mail-open .message-actions button { min-height: 44px; justify-content: center; }
+}
