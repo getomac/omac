@@ -24,7 +24,7 @@ import './Sources.css';
 
 export type SourceFilters = { query?: string; channels?: string[]; projects?: string[]; calendars?: string[] };
 export type SourceCard = {
-  name: string; credentialType: string; credential: Credential | null; filters: SourceFilters; cursor: string;
+  name: string; credentialType: string; credential: Credential | null; connector?: { account: string; tokens: number } | null; filters: SourceFilters; cursor: string;
   readAt: number | null; readUntil: number | null; count: number; error: string; waiting: number;
 };
 export type SourceHook = { id: number; root: string; name: string; source: string; createdAt: number; lastAt: number | null; count: number; waiting: number };
@@ -50,7 +50,7 @@ const CREDENTIAL_LABELS: Record<Credential['status'], () => string> = {
   ok: () => t('credentials.state.ok'), error: () => t('credentials.state.error'), expired: () => t('credentials.state.expired'), untested: () => t('credentials.state.untested'),
 };
 
-const stateOf = (card: SourceCard): State => (!card.credential ? 'nocred' : card.error ? 'error' : card.readAt ? 'ok' : 'never');
+const stateOf = (card: SourceCard): State => (!card.credential && !card.connector ? 'nocred' : card.error ? 'error' : card.readAt ? 'ok' : 'never');
 
 const exactMoment = (at: number) => new Date(at * 1000).toLocaleString(language() || [], { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -82,7 +82,8 @@ function SourceRow({ card, now, busy, onRead }: { card: SourceCard; now: number;
               <span className="source-credential-name" title={credential.account}>{t('sources.via', { name: credential.name })}</span>
               <Pill tone={CREDENTIAL_TONES[credential.status]}>{CREDENTIAL_LABELS[credential.status]()}</Pill>
             </>
-          ) : <button type="button" className="source-link" onClick={openCredentials}>{t('sources.add_credential')}</button>}
+          ) : card.connector ? <span className="source-credential-name" title={card.connector.account}>{t('sources.via_claude')}{card.connector.tokens ? ` · ${card.connector.tokens.toLocaleString(language())} tokens` : ''}</span>
+            : <button type="button" className="source-link" onClick={openCredentials}>{t('sources.add_credential')}</button>}
         </span>
         <span className="credential-state">
           <Pill tone={busy ? 'accent' : STATE_TONES[state]} working={busy}>{busy ? t('sources.reading') : STATE_LABELS[state]()}</Pill>
@@ -92,7 +93,7 @@ function SourceRow({ card, now, busy, onRead }: { card: SourceCard; now: number;
           <small>{card.readAt ? t('sources.last_count', { n: card.count, when: spokenMomentInSentence(card.readAt, now, language()) }) : t('sources.first_read')}</small>
         </span>
         <span className="credential-actions">
-          <Button tone={state === 'never' ? 'primary' : 'ghost'} disabled={busy || !credential} onClick={onRead}>{t('sources.read_now')}</Button>
+          <Button tone={state === 'never' ? 'primary' : 'ghost'} disabled={busy || (!credential && !card.connector)} onClick={onRead}>{t('sources.read_now')}</Button>
         </span>
       </div>
       {card.error ? (
@@ -101,7 +102,7 @@ function SourceRow({ card, now, busy, onRead }: { card: SourceCard; now: number;
           <span>{refused(card.error) ? t('sources.fix.credential') : t('sources.fix.retry')}</span>
           {refused(card.error) ? <button type="button" className="source-link" onClick={openCredentials}>{t('sources.open_credentials')}</button> : null}
         </div>
-      ) : !credential ? (
+      ) : !credential && !card.connector ? (
         <div className="credential-hint">{t('sources.fix.nocred', { service: card.credentialType === 'google' ? 'Google' : serviceName(card.credentialType as Service) })}</div>
       ) : null}
     </li>

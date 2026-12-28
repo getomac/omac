@@ -1,6 +1,6 @@
 import { DEMO_AT } from './ds/sample.ts';
 import type { Demo } from './ds/demos.ts';
-import { CredentialsView, type Credential, type CredentialHandlers, type CredentialProject, type SlackBotState, type TelegramBotState } from './Credentials.tsx';
+import { CredentialsView, type ClaudeAccess, type Credential, type CredentialHandlers, type CredentialProject, type SlackBotState, type TelegramBotState } from './Credentials.tsx';
 
 const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 600));
 const handlers: CredentialHandlers = {
@@ -11,6 +11,7 @@ const handlers: CredentialHandlers = {
   googleClient: () => later({ ok: true }),
   googleStart: () => later({ ok: false, output: 'demo' }),
   googleFinish: () => later({ ok: true }),
+  claudeCheck: () => later({ gmail: 'connected', calendar: 'absent' }),
 };
 const projects: CredentialProject[] = [{ path: '/omac-demo/agency', label: 'agency' }, { path: '/omac-demo/shop', label: 'shop' }];
 const HOUR = 3600;
@@ -41,6 +42,10 @@ const telegramStates: TelegramBotState[] = [
   { id: 9, root: '/omac-demo/shop', name: 'Old bot', account: '', connected: false, error: 'Telegram: Unauthorized', username: '', user: '', pairing: '' },
   { id: 10, root: '/omac-demo/agency', name: 'Spare', account: '@spare_omac_bot', connected: false, error: '', username: 'spare_omac_bot', user: '', pairing: '' },
 ];
+const claude: ClaudeAccess[] = [
+  { root: '/omac-demo/agency', gmail: 'connected', calendar: 'connected', account: 'team@agency.example' }, { root: '/omac-demo/shop', gmail: 'connected', calendar: '', account: 'shop@agency.example' },
+  { root: '/omac-demo/lost', gmail: 'claude_refused', calendar: 'claude_refused', account: 'sam@initech.example' }, { root: '/omac-demo/new', gmail: '', calendar: '', account: '' },
+];
 const google = { client: true, redirect: 'http://127.0.0.1:8787/api/credentials/google/callback' };
 
 export const credentialsDemos: Demo[] = [
@@ -51,6 +56,10 @@ export const credentialsDemos: Demo[] = [
   {
     id: 'credentials-empty', title: 'Credentials, none yet', note: 'No credential: the marks of the services it can hold and one call to add the first.',
     render: () => <CredentialsView credentials={[]} projects={projects} google={google} handlers={handlers} now={DEMO_AT} />,
+  },
+  {
+    id: 'credentials-claude', title: 'Gmail and the calendar by Claude', note: "Without a Google account in the vault, a project's mail and calendar are read by Claude's own connectors (#2130): both connected, one missing, the access gone, none yet; Check asks Claude again, and its page opens to give the access.",
+    render: () => <CredentialsView credentials={[credentials[1]]} projects={projects} google={{ client: false, redirect: '' }} handlers={handlers} now={DEMO_AT} claude={claude} />,
   },
   {
     id: 'credentials-loading', title: 'Credentials, loading', note: 'While the list loads: the skeleton of its lines.',

@@ -7,7 +7,9 @@
 #                     connectors: the claude.ai connectors an orchestrator, a task's agent and a routine are given by
 #                     the project's metier code and its bot's metier, #1490; routine: what `omac routine run` gives claude -p,
 #                     its handler's brief, its MCP role, the only tools the product names, #1501; its script's output, a failing script
-#                     ending the run without calling the agent, #1721) in a throwaway HOME with
+#                     ending the run without calling the agent, #1721; google: each tool of the Gmail and Google Calendar
+#                     connectors, whether an agent with the user in front asks before it, and whether a routine has it,
+#                     #2130; read: what `omac routine read` gives claude -p, #2130) in a throwaway HOME with
 #                     ~/.claude and ~/.claude-perso
 # shellcheck disable=SC1090,SC2016,SC2034
 
@@ -24,6 +26,14 @@ memory_fixture_tree() {
 
 memory_fixture_connectors() {
   jq -r 'if .disableClaudeAiConnectors then "none" elif has("deniedMcpServers") then "denied " + ([.deniedMcpServers[].serverName] | join(",")) else "all" end' "$1"
+}
+
+# memory_fixture_fits TOOL RULES: TOOL is one of the permission RULES, one a line (a whole server, a glob, a name).
+memory_fixture_fits() {
+  local rule
+  # shellcheck disable=SC2254
+  while IFS= read -r rule; do case "$1" in $rule|"$rule"__*) return 0 ;; esac; done <<< "$2"
+  return 1
 }
 
 memory_fixture_setting() {
@@ -107,6 +117,30 @@ Notion||.claude-perso
 Docs|Gmail Slack|
 Gmail|Gmail Slack|.claude-neuve
 CASES
+        ;;
+      google)
+        # The tools Google publishes (tools/list of gmailmcp and calendarmcp.googleapis.com, 2026-12-28), and one tool of each
+        # family its connectors may add.
+        PROJECT_ROOT=/work/shop PROJECT_PATH=/work/shop
+        ask=$(jq -c '.permissions.ask // []' "$(sess_claude_hooks)")
+        [ "$ask" = "$(jq -c '.permissions.ask // []' "$(sess_claude_hooks stream)")" ] || echo "the two starts differ"
+        echo "rules kept beside: allow $(jq -c .permissions.allow "$(sess_claude_hooks stream)"), deny with the Supervisor $(OMAC_SUPERVISOR=on; jq '.permissions.deny | length' "$(sess_claude_hooks stream)")"
+        allowed=$(claude_connector_tools "Gmail Google_Calendar" $'claude.ai Gmail\nclaude.ai Google Calendar')
+        echo "tool / with the user in front / in a routine:"
+        while read -r server names; do
+          for label in $names; do
+            printf '  %s %s: %s / %s\n' "$server" "$label" \
+              "$(if memory_fixture_fits "mcp__claude_ai_${server}__$label" "$(jq -r '.[]' <<< "$ask")"; then echo ask; else echo free; fi)" \
+              "$(if memory_fixture_fits "mcp__claude_ai_${server}__$label" "$(tr ',' '\n' <<< "$allowed")"; then echo yes; else echo no; fi)"
+          done
+        done <<'TOOLS'
+Gmail send_message reply forward trash_thread trash_message mark_thread_spam mark_message_spam apply_sensitive_thread_label apply_sensitive_message_label create_filter
+Gmail label_thread label_message unlabel_thread unlabel_message update_message_labels create_label update_label untrash_thread untrash_message unmark_thread_spam unmark_message_spam create_draft update_draft
+Gmail search_threads get_thread get_message get_draft list_drafts list_labels list_filters
+Google_Calendar create_event update_event delete_event respond_to_event
+Google_Calendar list_events search_events get_event list_calendars suggest_time
+Gmail delete_draft delete_label update_filter
+TOOLS
         ;;
       merge)
         memory_fixture_account .claude -work-shop \
@@ -193,6 +227,41 @@ triage||
 |||echo "debug: $BILAN_SECRET" >&2; exit 4|BILAN_SECRET=s3cret v4lue
 |||echo never run|refuse
 |||echo "signed with $BILAN_SECRET"; echo "BILAN_SECRET is $BILAN_SECRET" >&2|BILAN_SECRET=s3cret v4lue|broken
+CASES
+        ;;
+      read)
+        mkdir -p "$home/bin" "$home/shop"
+        printf '#!/bin/sh\nfor a in "$@"; do printf "%%s\\n" "$a"; done > "$HOME/args"\nprintf "%%s" "$CLAUDE_CONFIG_DIR" > "$HOME/account"\ncat > "$HOME/prompt"\necho streamed\nexit 1\n' > "$home/bin/claude"
+        chmod +x "$home/bin/claude"
+        PATH="$home/bin:$PATH"
+        OMAC_HOME=$(cd "$FIXTURES/../.." && pwd)
+        claude_connectors_refresh() { :; }
+        project_declared_claude_dir() { printf '%s' "$home/.claude-pro"; }
+        mkdir -p "$(dirname "$(claude_connectors_file "$home/.claude-pro")")"; printf 'claude.ai Gmail\nclaude.ai Google Calendar\nclaude.ai Slack\n' > "$(claude_connectors_file "$home/.claude-pro")"
+        agent_tmpdir_make() { printf '%s' "$home"; }
+        agent_project_load() { [ "$1" = "$home/shop" ] || return 1; PROJECT_ROOT="$1"; PROJECT_LABEL=shop; }
+        usage_blocked() { printf '%s' "$BLOCKED"; }
+        read_arg() { grep -A1 -xe "$1" "$home/args" | tail -1; }
+        while IFS='|' read -r label root BLOCKED text; do
+          rm -f "$home/args" "$home/prompt"
+          echo "$label:"
+          rc=0; answer=$(printf '%s' "$text" | routine_read "$home/$root" 2>&1) || rc=$?
+          echo "  code $rc: $answer" | sed "s|$home|HOME|g"
+          [ -e "$home/args" ] || { echo "  agent: not called"; continue; }
+          echo "  allowed: $(read_arg --allowedTools)"
+          echo "  built in: [$(read_arg --tools)], turns $(read_arg --max-turns), mode $(read_arg --permission-mode), account $(sed "s|$home|HOME|g" "$home/account")"
+          echo "  connectors: $(read_arg --settings | memory_fixture_connectors /dev/stdin)"
+          for name in Gmail__send_message Gmail__get_thread Gmail__list_labels Google_Calendar__delete_event Google_Calendar__list_events; do
+            printf '  told of %s: ' "$name"; if memory_fixture_fits "mcp__claude_ai_$name" "$(read_arg --disallowedTools | tr ',' '\n')"; then echo no; else echo yes; fi
+          done
+          echo "  prompt: $(grep '^- ' "$home/prompt" | tr '\n' '|')"
+        done <<'CASES'
+both services|shop||[{"tool":"mcp__claude_ai_Gmail__search_threads","input":{"query":"(in:inbox) after:2026/12/28","pageSize":25}},{"tool":"mcp__claude_ai_Google_Calendar__list_events","input":{}}]
+a tool that sends beside|shop||[{"tool":"mcp__claude_ai_Gmail__send_message","input":{}},{"tool":"mcp__claude_ai_Gmail__list_labels","input":{}}]
+only a tool that sends|shop||[{"tool":"mcp__claude_ai_Gmail__send_message","input":{}}]
+the budget holds it|shop|the account is at 96 %|[{"tool":"mcp__claude_ai_Gmail__list_labels","input":{}}]
+an unknown project|elsewhere||[{"tool":"mcp__claude_ai_Gmail__list_labels","input":{}}]
+not a list|shop||nothing
 CASES
         ;;
       folder)

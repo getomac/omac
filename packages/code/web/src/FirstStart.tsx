@@ -1,14 +1,14 @@
 // omac — the guided first start, live (#1887, docs/COCKPIT.md § Premiers pas): the cockpit opens on it while the Core
 // says so (GET /api/first-start: a fresh install, or one she left unfinished), in place of the cockpit itself.
 // Claude connects as Settings › Claude accounts does (pool-reconnect, the code pasted), then her project and its
-// companion are made; Google signs in on a tab of its own; Slack and Asana take their key in a field, never in the
+// companion are made; Google signs in on a tab of its own, or Claude reads it by its connectors (#2130); Slack and Asana take their key in a field, never in the
 // conversation; GitHub signs in as in the settings, and the repositories she chooses are cloned by the Core (#2096). What
 // she hands to omac gives the steps (#2100, firstStartPath.ts): a step is left for the next one of her path. What she
-// follows is proposed a label each and kept once confirmed, her first triage read every two seconds until it ends (#1896),
-// or, for her code, a first task handed to an agent (useFirstTask.ts, #2102); then her phone (usePhoneLink.ts, #2096). FirstStartView.tsx draws it.
+// follows is proposed a label each and kept once confirmed, her first triage read every two seconds until it ends (#1896);
+// her code comes first, with a first task handed to an agent (useFirstTask.ts, #2102); at the end, her phone (usePhoneLink.ts, #2096). FirstStartView.tsx draws it.
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api, toast } from '@omac/cockpit/web/api.ts';
+import { api, toast, toasts } from '@omac/cockpit/web/api.ts';
 import { accountName, parseConnection, type Connection } from '@omac/cockpit/web/accountConnect.ts';
 import { useChat } from '@omac/cockpit/web/Chat.tsx';
 import { domains } from '@omac/cockpit/web/data.ts';
@@ -18,17 +18,19 @@ import { secretCall } from '@omac/cockpit/web/Secret.tsx';
 import { loadSettings, reloadSettings, settingCall, settings } from '@omac/cockpit/web/settings.ts';
 import { writeKey } from '@omac/cockpit/web/SettingsRows.tsx';
 import { createStore, useSelector } from '@omac/cockpit/web/store.ts';
-import { leaveFor } from '@omac/cockpit/web/ui.ts';
+import { closeToast } from '@omac/cockpit/web/toasts.ts';
+import { leaveFor, openAccountsSettings } from '@omac/cockpit/web/ui.ts';
 import { useGithubLogin } from '@omac/cockpit/web/GithubLogin.tsx';
 import type { Credential, GoogleClientState } from '@omac/cockpit/web/Credentials.tsx';
 import { sendChat } from './chatSend.ts';
-import { firstStartGate, owesAnswer } from './firstStartGate.ts';
-import { CONNECTORS, byClaude, pathOf, stepAfter, stepIn, toolsOf, type Connector as Tool, type PathStep, type Use } from './firstStartPath.ts';
+import { browserLanguage, firstStartGate, owesAnswer } from './firstStartGate.ts';
+import { CONNECTORS, byClaude, onFrom, pathOf, stepIn, toolsOf, type Connector as Tool, type PathStep, type Use } from './firstStartPath.ts';
 import { signInCause } from './firstStartSignIn.ts';
 import type { ClientRow, ClientsCard, LabelCount } from './FirstStartClients.tsx';
 import type { Drafts } from './FirstStartDrafts.tsx';
+import { LOOK_EVERY_MS, LOOK_FOR_MS, NOTHING_KNOWN, answered, looks, opened, screenOf, type Answer as ClaudeSays, type Known, type Service } from './firstStartGoogle.ts';
 import { parseIdentity, type ChosenRepo, type GithubCard, type GithubRepo } from './FirstStartGithub.tsx';
-import type { ServiceState } from './FirstStartParts.tsx';
+import { HELP, type ServiceState } from './FirstStartParts.tsx';
 import { usePhoneLink } from './usePhoneLink.ts';
 import { triageEnded, type TriageProgress } from './FirstStartTriage.tsx';
 import type { ToolCards, ToolState } from './FirstStartTools.tsx';
@@ -36,7 +38,8 @@ import { useFirstTask } from './useFirstTask.ts';
 import { FirstStartView, type AccountCard, type ClaudeCard, type Said, type TokenService } from './FirstStartView.tsx';
 
 type State = { step: PathStep; uses?: Use[]; name: string; root: string; skipped: string[]; repos?: ChosenRepo[]; clients?: { name: string; label: string }[]; triageAt?: number | null; doneAt: number | null };
-type Answer = { ok: boolean; show?: boolean; state?: State | null; output?: string };
+// read: what Claude reads for her already.
+type Answer = { ok: boolean; show?: boolean; state?: State | null; read?: Service[]; output?: string };
 
 const KEY = ['first-start'];
 const SEEN = 'omac.cockpit-seen';
@@ -47,8 +50,9 @@ const ROUNDS = 450;
 // She left it for now: the cockpit shows until the next opening, which takes her back to her step.
 const leftNow = createStore({ left: false });
 // Her first name as she types it, and whether she just chose another language: the whole cockpit is drawn again in it
-// (cockpit.tsx), and she finds the welcome as she left it.
-const welcome = createStore({ name: '', again: false });
+// (cockpit.tsx), and she finds the welcome as she left it. again: the id of the field to focus, or 'lang', her choice, or
+// 'none'; followed: her browser's language was looked at, once.
+const welcome = createStore({ name: '', again: '', followed: false });
 
 // The browser's storage, refused (even to read it) or full on some devices: never an error that takes the cockpit down, at worst nothing kept.
 function stored(storage: () => Storage, key: string): string {
@@ -112,7 +116,10 @@ export function useFirstStartShown(signedIn: boolean): boolean | null {
 // sentence of hers.
 function failed(what: string, said: string | undefined) {
   console.warn(`omac first start: ${what}: ${said ?? 'no answer'}`);
-  toast(t('first.failed'), true);
+  const text = t('first.failed');
+  // One with an action does not take the place of the same one before it (toasts.ts).
+  for (const before of toasts.get().list) if (before.text === text) closeToast(before.id);
+  toast(text, true, { label: t('first.help'), run: () => window.open(HELP, '_blank', 'noopener,noreferrer') });
 }
 
 async function move(route: string, body: object = {}): Promise<State | null> {
@@ -255,6 +262,67 @@ function useTools(asked: boolean, uses: Use[]) {
   };
 }
 
+// Gmail and her calendar by Claude's connectors (#2130): asked as the step opens (about ten seconds, no model), on her
+// « J'ai terminé », when she comes back to this tab from Claude's page, then every LOOK_EVERY_MS while she is there. One
+// check at a time, her click while one runs waiting for that one; a new step asks Claude again.
+function useClaudeGoogle(asked: boolean) {
+  const [known, setKnown] = useState<Known>(NOTHING_KNOWN);
+  const [asking, setAsking] = useState(false);
+  const busy = useRef(false);
+  const hand = useRef(false);
+  const since = useRef(0);
+  const check = async (byHand: boolean) => {
+    if (byHand) {
+      hand.current = true;
+      setAsking(true);
+    }
+    if (busy.current) return;
+    busy.current = true;
+    const answer = await api<{ ok: boolean; states?: ClaudeSays }>('/api/first-start/google').catch(() => null);
+    const waited = hand.current;
+    busy.current = false;
+    hand.current = false;
+    setAsking(false);
+    setKnown((current) => answered(current, answer?.ok ? answer.states ?? null : null, waited));
+  };
+  const ask = useRef(check);
+  ask.current = check;
+  useEffect(() => {
+    if (!asked) return;
+    setKnown((current) => ({ ...NOTHING_KNOWN, states: null, opened: current.opened }));
+    void ask.current(true);
+  }, [asked]);
+  const screen = screenOf(known, asking);
+  const looking = asked && looks(known, screen);
+  useEffect(() => {
+    if (!looking) return;
+    const look = () => {
+      if (document.visibilityState === 'visible') void ask.current(false);
+    };
+    const timer = setInterval(() => {
+      if (Date.now() - since.current < LOOK_FOR_MS) look();
+    }, LOOK_EVERY_MS);
+    window.addEventListener('focus', look);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', look);
+    };
+  }, [looking]);
+  return {
+    card: { screen, known, asking },
+    on: {
+      claudePage: () => {
+        since.current = Date.now();
+        setKnown(opened);
+      },
+      claudeCheck: () => {
+        since.current = Date.now();
+        void check(true);
+      },
+    },
+  };
+}
+
 // Her GitHub account and the repositories she chooses: the sign-in is the settings' own; done here, the choice opens at
 // once. The clones asked for are followed until the last one ends, her page reloaded or not.
 function useGithub(known: State | null, keep: (state: State) => void, keepRepos: (repos: ChosenRepo[]) => void) {
@@ -354,16 +422,26 @@ export function FirstStart() {
   // The language omac speaks, a setting as in Settings › General: shown chosen at once, put back when it was not written.
   const [lang, setLang] = useState(language());
   const [again] = useState(() => welcome.get().again);
-  useEffect(() => welcome.set({ again: false }), []);
-  const speak = async (next: string) => {
+  useEffect(() => welcome.set({ again: '' }), []);
+  const speak = async (next: string, chosen = true) => {
     if (next === lang || lang !== language()) return;
     setLang(next);
-    welcome.set({ again: true });
-    if (await writeKey('OMAC_LANG', next)) await loadCatalog();
+    const written = await writeKey('OMAC_LANG', next);
+    welcome.set({ again: chosen ? 'lang' : document.activeElement?.id || 'none' });
+    if (written) await loadCatalog();
     if (language() === next) return;
-    welcome.set({ again: false });
+    welcome.set({ again: '' });
     setLang(language());
   };
+  // On the welcome, her browser's language when none was chosen yet.
+  const written = useSelector(settings, (current) => (current.data?.settings as { key: string; value: string }[] | undefined)?.find((row) => row.key === 'OMAC_LANG')?.value);
+  useEffect(() => {
+    if (!data || known?.root || written === undefined || welcome.get().followed) return;
+    welcome.set({ followed: true });
+    const hers = browserLanguage(written, language(), navigator.languages);
+    if (hers) void speak(hers, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, known?.root, written]);
   const [ticked, setTicked] = useState<Use[] | null>(null);
   const uses = ticked ?? known?.uses ?? [];
   const root = known?.root ?? '';
@@ -515,7 +593,6 @@ export function FirstStart() {
     if (credential && credential.status !== 'error' && credential.status !== 'expired') return { state: 'ok', account: credential.account || credential.name, error: '' };
     if (run) return { state: 'run', account: '', error: credential?.lastError ?? '' };
     if (failed) return { state: 'ko', account: '', error: '' };
-    if (type === 'google' && vault && !vault.google.client) return { state: skipped.has('google') ? 'skip' : 'unready', account: '', error: '' };
     return { state: skipped.has(type) ? 'skip' : credential ? 'ko' : 'todo', account: '', error: credential?.lastError ?? '' };
   };
   const [tokenOpen, setTokenOpen] = useState<TokenService | null>(null);
@@ -526,9 +603,13 @@ export function FirstStart() {
     const from = current ?? data?.state;
     return from ? { ...from, repos } : current;
   }));
+  // Without a Google application nor account of her own, Claude reads her mails and her calendar.
+  const byClaudeNow = !!vault && !vault.google.client && !accountOf(list, 'google');
+  const claudeGoogle = useClaudeGoogle(byClaudeNow && (at === 'google' || (at === 'tools' && toolsOf(uses).includes('google'))));
+  const claudeReads = (service: Service) => byClaudeNow && (claudeGoogle.card.known.states?.[service] === 'connected' || !!data?.read?.includes(service));
   // Google left for later, nothing else that the triage reads: no step to name what to follow nor to sort. Google kept
   // without the calendar alone still gives her mails.
-  const read = [google, slack, asana].some((card) => card.state === 'ok') || missingOf(accountOf(list, 'google')).join() === 'calendar';
+  const read = [google, slack, asana].some((card) => card.state === 'ok') || claudeReads('gmail') || claudeReads('calendar') || missingOf(accountOf(list, 'google')).join() === 'calendar';
   const dryWith = (left: Set<string>) => !!vault && left.has('google') && !read;
   const dry = dryWith(skipped);
   const path = pathOf(uses, dry);
@@ -595,20 +676,41 @@ export function FirstStart() {
   };
 
   const phone = usePhoneLink(step === 'phone', false);
+  // The step she left to open her first task again, for this page's life; leaving from it, the next opening takes her there.
+  const [cameFrom, setCameFrom] = useState<PathStep | null>(null);
   const leave = async () => {
     if (step === 'phone') phone.close();
+    if (step === 'task' && cameFrom) await move('/api/first-start/step', { step: cameFrom });
     await move('/api/first-start/leave');
     leftNow.set({ left: true });
+  };
+  // Her own Google application is given in the settings: she comes back to her step at the next opening.
+  const ownGoogle = async () => {
+    await leave();
+    openAccountsSettings();
   };
   // Past her accounts again, after the triage began (she came back to connect Google): it starts again, unless what she
   // follows was kept without any label, proposed now.
   const further = (list: PathStep[]) => {
-    const to = stepAfter(list, step);
-    const unlabelled = google.state === 'ok' && keptClients.length > 0 && keptClients.every((client) => !client.label);
+    const to = onFrom(list, step, cameFrom);
+    if (to === cameFrom) {
+      setCameFrom(null);
+      return goTo(to);
+    }
+    const unlabelled = (google.state === 'ok' || claudeReads('gmail')) && keptClients.length > 0 && keptClients.every((client) => !client.label);
     if (to === 'clients' && known?.triageAt && !unlabelled) return retryTriage();
     goTo(to);
   };
   const next = () => further(path);
+  const back = (to: PathStep) => {
+    setCameFrom(to === 'task' ? step : null);
+    goTo(to);
+  };
+  // Her home before the end, from her first task: the steps left wait for the next opening.
+  const look = async () => {
+    await leave();
+    leaveFor('home');
+  };
   // On without Google, kept so that her steps say so: the next one may not be the same any more.
   const without = async () => {
     setGoogleFlow(null);
@@ -639,7 +741,7 @@ export function FirstStart() {
     <>
     {root && task ? <CompanionFeed root={root} onChange={setFeed} /> : null}
     <FirstStartView
-      step={step} path={path} uses={uses} dry={dry} lang={lang} again={again} name={name} making={making || handing} claude={claude} google={google} slack={slack} asana={asana} github={github.card} drafts={drafts.drafts} clients={clients.card} triage={triage} tools={tools.tools} task={first.card} phone={phone}
+      step={step} path={path} uses={uses} dry={dry} lang={lang} again={again} name={name} making={making || handing} claude={claude} google={google} claudeGoogle={byClaudeNow ? claudeGoogle.card : vault ? null : undefined} slack={slack} asana={asana} github={github.card} drafts={byClaudeNow ? 'connected' : drafts.drafts} clients={clients.card} triage={triage} tools={tools.tools} task={first.card} phone={phone}
         messages={feed.messages} working={feed.working} stalled={stalled} canSend={!!task}
       on={{
         name: setName,
@@ -649,6 +751,8 @@ export function FirstStart() {
         claudeCode: (code) => void sendCode(code),
         meet: () => void meet(),
         google: () => void connectGoogle(),
+        ...claudeGoogle.on,
+        ownGoogle: () => void ownGoogle(),
         cancel: (service) => {
           if (service === 'google') setGoogleFlow(null);
           else setTokenOpen(null);
@@ -663,7 +767,7 @@ export function FirstStart() {
           if (!left) failed('its message', 'not sent');
           return left;
         },
-        next, back: goTo, ...github.on,
+        next, back, look: () => void look(), ...github.on,
         named: clients.named, rows: clients.rows, label: clients.label, add: clients.add, confirm: clients.confirm, none: clients.none,
         ...tools.on, ...first.on, toCode: () => goTo('code'),
         clonesAgain: () => github.on.addRepos((known?.repos ?? []).filter((one) => one.state === 'failed').map((one) => one.repo)),

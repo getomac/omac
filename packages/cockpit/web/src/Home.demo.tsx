@@ -55,6 +55,8 @@ const EVENING: HomeData = {
 const ABSENT: HomeData = { mode: mode('morning'), mails: { toHandle: [], info: [], ignored: 0, total: 0 }, agenda: { state: 'absent' } };
 
 const FAILED: HomeData = { ...MORNING, agenda: { state: 'error', error: 'HTTP 503', cause: 'unreachable' } };
+// Read through Claude (#2130), whose access is gone.
+const LOST: HomeData = { ...MORNING, mails: { ...MAILS, unread: { error: 'Needs authentication', cause: 'claude_refused' } }, agenda: { state: 'error', error: 'Needs authentication', cause: 'claude_refused' } };
 
 const page = (data: HomeData, now: number, tasks: HomeTasks, entries = ENTRIES, pending = 11, atWork: AtWork[] = ATWORK, waiting = 1) => (
   <div className="acc-demo"><Home data={data} tasks={tasks} entries={entries} pending={pending} atWork={atWork} waiting={waiting} name="Camille" now={now} /></div>
@@ -82,5 +84,10 @@ export const homeDemosWith = (tasks: { usual: HomeTasks; alone: HomeTasks; refus
     id: 'accueil-panne', title: 'Home with a key that stopped working',
     note: 'Asana refuses its key and Google does not answer (#1896): each part says it in the user\'s words, with what to do; the last tasks read stay, with their hour.',
     render: () => page(FAILED, at(14, 30), tasks.refused),
+  },
+  {
+    id: 'accueil-claude-perdu', title: 'Home, Claude\'s access gone',
+    note: 'Without a Google application, Claude reads the mails and the calendar (#2130). Its access gone, both parts say it and lead to Settings › Accounts: what is shown never passes for the day\'s.',
+    render: () => page(LOST, at(14, 30), tasks.usual),
   },
 ];

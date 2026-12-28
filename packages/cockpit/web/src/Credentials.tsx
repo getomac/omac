@@ -24,6 +24,10 @@ export type Credential = {
   createdAt: number; lastUsedAt: number | null; lastTestedAt: number | null; usedBy: { id: number; name: string }[];
 };
 export type CredentialProject = { path: string; label: string };
+// Gmail and the calendar through Claude's own connectors (#2130), for a project no Google account reads for: '' for what
+// Claude never said it has, else how its last read went.
+type ClaudeState = '' | 'connected' | 'claude_refused' | 'claude_limit' | 'claude_silent';
+export type ClaudeAccess = { root: string; gmail: ClaudeState; calendar: ClaudeState; account: string };
 export type GoogleClientState = { client: boolean; redirect: string };
 // A companion's Slack bot as the server runs it (packages/conversation/core/slackBot.ts): connected, or why not.
 export type SlackBotState = { id: number; root: string; name: string; account: string; connected: boolean; error: string };
@@ -41,6 +45,8 @@ export type CredentialHandlers = {
   googleClient: (clientId: string, clientSecret: string) => Promise<Saved>;
   googleStart: (input: { name: string; root: string; replace: number | null }) => Promise<{ ok: boolean; output?: string; url?: string }>;
   googleFinish: (address: string) => Promise<Saved>;
+  // Claude asked now: what it has, null when it did not say.
+  claudeCheck: (root: string) => Promise<{ gmail: string; calendar: string } | null>;
 };
 
 const TYPES: CredentialType[] = ['google', 'slack', 'asana', 'slack-bot', 'telegram-bot'];
@@ -121,6 +127,55 @@ function botReach(credential: Credential, bot: SlackBotState | TelegramBotState 
   if (credential.type === 'slack-bot') return t('credentials.bot.reaches');
   if (bot && 'user' in bot && bot.user) return t('credentials.telegram.paired_with', { user: bot.user });
   return t('credentials.telegram.reaches');
+}
+
+const CLAUDE_PAGE = 'https://claude.ai/settings/connectors';
+const claudeLabel = (access: ClaudeAccess) => {
+  const states = [access.gmail, access.calendar];
+  if (states.every((state) => !state)) return { tone: 'dim' as const, label: t('credentials.claude.off') };
+  if (states.includes('claude_refused')) return { tone: 'warn' as const, label: t('credentials.claude.refused') };
+  if (states.some((state) => state === 'claude_limit' || state === 'claude_silent')) return { tone: 'warn' as const, label: t('credentials.claude.silent') };
+  if (!access.calendar) return { tone: 'good' as const, label: t('credentials.claude.mails') };
+  return { tone: 'good' as const, label: access.gmail ? t('credentials.claude.on') : t('credentials.claude.agenda') };
+};
+
+// What to do about it, under its line: nothing while both are read.
+function claudeNote({ gmail, calendar }: ClaudeAccess): string {
+  if (gmail === 'claude_refused' || calendar === 'claude_refused') return t('credentials.claude.fix_refused');
+  if (gmail === 'claude_limit' || calendar === 'claude_limit') return t('credentials.claude.fix_limit');
+  if (gmail === 'claude_silent' || calendar === 'claude_silent') return t('credentials.claude.fix_silent');
+  return gmail && calendar ? '' : t('credentials.claude.how');
+}
+
+function ClaudeRow({ access, project, onCheck }: { access: ClaudeAccess; project?: CredentialProject; onCheck: CredentialHandlers['claudeCheck'] }) {
+  const [busy, setBusy] = useState(false);
+  const { tone, label } = claudeLabel(access);
+  const whole = access.gmail === 'connected' && access.calendar === 'connected';
+  const note = claudeNote(access);
+  const check = async () => {
+    setBusy(true);
+    const said = await onCheck(access.root);
+    setBusy(false);
+    const known = said && said.gmail !== 'unknown' && said.calendar !== 'unknown';
+    const both = said?.gmail === 'connected' && said.calendar === 'connected';
+    toast(!known ? t('credentials.claude.unknown') : both ? t('credentials.claude.checked') : said.gmail === 'connected' ? t('credentials.claude.no_agenda') : said.calendar === 'connected' ? t('credentials.claude.no_mail') : t('credentials.claude.none'), !both);
+  };
+  return (
+    <li className="credential-row credential-claude">
+      <div className="credential-main">
+        <span className="credential-logo"><ServiceLogo service="claude" size={22} /></span>
+        <div className="credential-name"><b>{t('credentials.claude.name')}</b><small>{access.account || t('credentials.claude.services')}</small></div>
+        <span className="credential-scope"><ProjectIcon name={project?.label ?? access.root} size={14} />{project?.label ?? access.root.split('/').pop()}</span>
+        <span className="credential-state"><Pill tone={busy ? 'accent' : tone} working={busy}>{busy ? t('credentials.testing') : label}</Pill></span>
+        <span className="credential-used">{t('credentials.claude.plan')}</span>
+        <span className="credential-actions">
+          <Button tone="ghost" disabled={busy} onClick={() => void check()}>{t('credentials.claude.check')}</Button>
+          <Button tone={whole || !note ? 'ghost' : 'primary'} onClick={() => window.open(CLAUDE_PAGE, '_blank', 'noopener')}>{t('credentials.claude.open')}</Button>
+        </span>
+      </div>
+      {note ? <div className={tone === 'warn' ? 'credential-trouble' : 'credential-hint'} role={tone === 'warn' ? 'alert' : undefined}>{note}</div> : null}
+    </li>
+  );
 }
 
 function CredentialRow({ credential, project, now, busy, bot, onTest, onReconnect, onRemove }: {
@@ -383,9 +438,9 @@ function CredentialForm({ adding, projects, google, handlers, onClose, onPick }:
 
 // HEAD, when given, draws the list's head in place of its own (the Settings' section head, #1765), with ADD to open the
 // form while the list has a credential and none is being added.
-export function CredentialsView({ credentials, projects, google, handlers, loading = false, now = Date.now() / 1000, initialAdding = null, slackBots = [], telegramBots = [], head }: {
+export function CredentialsView({ credentials, projects, google, handlers, loading = false, now = Date.now() / 1000, initialAdding = null, slackBots = [], telegramBots = [], claude = [], head }: {
   credentials: Credential[]; projects: CredentialProject[]; google: GoogleClientState; handlers: CredentialHandlers; loading?: boolean; now?: number; initialAdding?: Adding | null;
-  slackBots?: SlackBotState[]; telegramBots?: TelegramBotState[];
+  slackBots?: SlackBotState[]; telegramBots?: TelegramBotState[]; claude?: ClaudeAccess[];
   head?: (add: (() => void) | null) => ReactNode;
 }) {
   const [adding, setAdding] = useState<Adding | null>(initialAdding);
@@ -413,6 +468,11 @@ export function CredentialsView({ credentials, projects, google, handlers, loadi
         </div>
       )}
       {form}
+      {claude.length && !loading ? (
+        <ul className="credential-list">
+          {claude.map((access) => <ClaudeRow key={access.root} access={access} project={projects.find((project) => project.path === access.root)} onCheck={handlers.claudeCheck} />)}
+        </ul>
+      ) : null}
       {loading ? (
         <ul className="credential-list" aria-busy="true">
           {[0, 1, 2].map((index) => <li key={index} className="credential-skeleton"><i /><span /><span /></li>)}
@@ -462,6 +522,7 @@ export const credentialHandlers: CredentialHandlers = {
   googleClient: (clientId, clientSecret) => post('/api/credentials/google/client', { clientId, clientSecret }),
   googleStart: (input) => post('/api/credentials/google/start', input),
   googleFinish: (address) => post('/api/credentials/google/finish', { address }),
+  claudeCheck: async (root) => (await post<{ ok: boolean; states?: { gmail: string; calendar: string } }>('/api/credentials/claude', { root })).states ?? null,
   remove: async (credential) => {
     const routines = credential.usedBy.map((routine) => routine.name).join(', ');
     const text = routines ? t('credentials.delete_used', { routines }) : t('credentials.delete_text');
@@ -475,13 +536,13 @@ export function CredentialsBody({ head }: { head?: (add: (() => void) | null) =>
   const projects = (useSelector(settings, (state) => state.projects) ?? []).map((project): CredentialProject => ({ path: String(project.path), label: String(project.label) }));
   const { data, isPending } = useQuery({
     queryKey: ['credentials'],
-    queryFn: () => api<{ ok: boolean; credentials: Credential[]; google: GoogleClientState; slackBots?: SlackBotState[]; telegramBots?: TelegramBotState[] }>('/api/credentials'),
+    queryFn: () => api<{ ok: boolean; credentials: Credential[]; google: GoogleClientState; slackBots?: SlackBotState[]; telegramBots?: TelegramBotState[]; claude?: ClaudeAccess[] }>('/api/credentials'),
     refetchInterval: 30000,
   });
   return (
     <CredentialsView
       credentials={(data?.credentials ?? []).filter((one) => (one.type as string) !== 'secret')} projects={projects} google={data?.google ?? { client: false, redirect: '' }}
-      handlers={credentialHandlers} loading={isPending} slackBots={data?.slackBots ?? []} telegramBots={data?.telegramBots ?? []} head={head}
+      handlers={credentialHandlers} loading={isPending} slackBots={data?.slackBots ?? []} telegramBots={data?.telegramBots ?? []} claude={data?.claude ?? []} head={head}
     />
   );
 }

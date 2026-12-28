@@ -7,6 +7,9 @@
 // With omac's tools (its MCP server, really called), for the checklist of a project (#2108):
 //   trial:add       the companion writes a line               trial:done   a line handed to it is done, an agent's with
 //   trial:cannot    a line handed to it cannot be done                     its document
+// Its claude.ai connectors (#2130) are what ~/connectors.json says, none without it: {"gmail": "connected", "calendar":
+// "absent", "read": "refused"} (read: what a read answers, the mails and events below unless refused or silent); `claude mcp
+// list` lists them, `omac routine read` reads them, and the triage sorts what it read.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -23,9 +26,50 @@ if (args.includes('--version')) {
   console.log('2.1.999 (Claude Code)');
   process.exit(0);
 }
+const connectors = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(os.homedir(), 'connectors.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+})();
+if (args.join(' ') === 'mcp list') {
+  if (connectors.silent) process.exit(1);
+  const line = (name, state) => (state === 'connected' ? `claude.ai ${name}: https://example.invalid/mcp - ✔ Connected` : state ? `claude.ai ${name}: https://example.invalid/mcp - ! Needs authentication` : '');
+  console.log(['Checking MCP server health…', '', line('Gmail', connectors.gmail), line('Google Calendar', connectors.calendar)].filter((text, at) => at < 2 || text).join('\n'));
+  process.exit(0);
+}
 if (!args.includes('-p') && !args.includes('--print')) {
   console.error(`claude ${args.join(' ')}: not in an isolated cockpit, this is a stand-in`);
   process.exit(1);
+}
+if (valueOf('--max-turns') === '1' && valueOf('--output-format') === 'stream-json') {
+  const ago = (hours) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const mail = (at, sender, subject, snippet, label) => ({ id: `t${at}`, viewUrl: `https://mail.google.com/mail/?authuser=camille%40initech.example#all/t${at}`, messages: [{ id: `m${at}`, sender, subject, snippet, toRecipients: ['camille@initech.example'], date: ago(at), labelIds: ['INBOX', ...(label ? [label] : [])] }] });
+  const event = (id, summary, hours) => ({ id, summary, status: 'confirmed', updated: ago(1), start: { dateTime: ago(-hours) }, end: { dateTime: ago(-hours - 1) }, organizer: { email: 'sam@acme.example' }, htmlLink: 'https://calendar.google.com/' });
+  const google = {
+    search_threads: () => ({ threads: [mail(1, 'sam@acme.example', 'Go-live date to confirm', 'Can you confirm Thursday?', 'Label_1'), mail(3, 'news@retail.example', 'Newsletter', 'This week…'), mail(30, 'lea@acme.example', 'Mockups received', 'Thanks!', 'Label_1')] }),
+    list_labels: () => ({ labels: [{ labelId: 'INBOX', name: 'INBOX' }, { labelId: 'Label_1', name: 'Clients/Acme Mobile' }, { labelId: 'Label_2', name: 'Interne' }] }),
+    list_events: () => ({ events: [event('e1', 'Kickoff with Acme Mobile', 1), event('e2', 'Review', 26)] }),
+  };
+  const has = (tool) => (tool.includes('Gmail') ? connectors.gmail : connectors.calendar) === 'connected';
+  const calls = [...fs.readFileSync(0, 'utf8').matchAll(/^- `(\S+)` with `(.*)`$/gm)].map(([, name, input], at) => ({ id: `toolu_${at}`, name, input: JSON.parse(input) })).filter(({ name }) => has(name));
+  print({ type: 'system', subtype: 'init', tools: calls.map(({ name }) => name), mcp_servers: [['Gmail', connectors.gmail], ['Google Calendar', connectors.calendar]].filter(([, state]) => state === 'connected').map(([name]) => ({ name: `claude.ai ${name}`, status: 'connected' })) });
+  print({ type: 'assistant', message: { content: calls.map((call) => ({ type: 'tool_use', ...call })) } });
+  for (const { id, name, input } of calls) {
+    const bad = connectors.read === 'refused' ? 'Needs authentication' : connectors.read === 'silent' ? 'Internal error' : '';
+    const content = bad || JSON.stringify(google[name.split('__').at(-1)](input));
+    print({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: !!bad, content }] } });
+  }
+  print({ type: 'result', subtype: 'error_max_turns', is_error: true, usage: { input_tokens: 3900, output_tokens: 120 } });
+  process.exit(1);
+}
+if (valueOf('--output-format') === 'json') {
+  const items = [...fs.readFileSync(0, 'utf8').matchAll(/^- source: (\S+)\n  id: (\S+)/gm)];
+  const verdict = (at) => ['decide', 'ignore', 'inform'][at % 3];
+  const result = items.length ? JSON.stringify({ items: items.map(([, source, id], at) => ({ source, id, verdict: verdict(at), confidence: 1, summary: 'Sorted by the stand-in claude.' })) }) : 'An answer of the stand-in claude.';
+  console.log(JSON.stringify({ type: 'result', is_error: false, result, usage: { input_tokens: 1, output_tokens: 1 } }));
+  process.exit(0);
 }
 if (valueOf('--output-format') !== 'stream-json' || valueOf('--input-format') !== 'stream-json') {
   console.log('An answer of the stand-in claude.');

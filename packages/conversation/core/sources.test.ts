@@ -5,16 +5,18 @@ import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { migrate } from '@omac/base/db.ts';
-import { addTokenCredential, type Vault } from './credentials.ts';
+import { TOOLS, type Call } from './connectorCards.ts';
+import { addTokenCredential, credentialFor, seal, type Vault } from './credentials.ts';
+import { listMessages } from './inbox.ts';
 import {
-  HookRefused, Refused, createWebhook, deleteWebhook, listReads, readSources, receiveHook, regenerateWebhook, registerSourceSpecs, revealWebhook, sourceItems, sourcesView,
+  HookRefused, Refused, TOLD_AFTER_SECONDS, checkConnectors, claudeAccesses, confirmConnectors, connectorOf, createWebhook, deleteWebhook, listReads, readConfirmed, readSources, receiveHook, regenerateWebhook, registerSourceSpecs, revealWebhook, sourceItems, sourcesView,
 } from './sources.ts';
 
 const ROOT = '/agency';
 const PERSO = '/perso';
 const T0 = Date.parse('2026-12-02T18:26:40Z') / 1000;
 
-registerSourceSpecs(() => [{ root: ROOT, sources: [{ name: 'asana' }, { name: 'slack', channels: ['C0CHAN001'] }, { name: 'connector-only' }] }, { root: PERSO, sources: [{ name: 'slack' }] }]);
+registerSourceSpecs(() => [{ root: ROOT, sources: [{ name: 'asana' }, { name: 'slack', channels: ['C0CHAN001'] }, { name: 'connector-only' }] }, { root: PERSO, sources: [{ name: 'slack' }] }, { root: '/mails', sources: [{ name: 'gmail', query: 'in:inbox' }, { name: 'calendar' }] }]);
 
 function vault(t: TestContext, fetcher?: typeof fetch): Vault & { clock: { now: number } } {
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omac-sources-'));
@@ -141,4 +143,131 @@ test('a read from a given instant goes back before the cursor, and what the buff
   assert.deepEqual(await readSources(ROOT, { ...v, names: ['asana'], from: T0 - 3 * 86_400 }), [{ source: 'asana', count: 1, error: '' }]);
   assert.equal(asked[1], '2026-11-29T18:26:40Z');
   assert.equal(sourceItems(v.db, ROOT).length, 2);
+});
+
+// ---- Gmail and the calendar through Claude's connectors (#2130)
+
+const MAILS = '/mails';
+type Given = Record<string, object | string>;
+// The stand-in Claude: what it answers each tool (an object: Google's answer; a text: the connector's refusal), and what it was asked.
+function claude(given: Given, states: Record<string, string> = {}) {
+  const calls: Call[][] = [];
+  const checks: string[][] = [];
+  return {
+    calls, checks, given, states,
+    run: async (_root: string, asked: Call[]) => {
+      calls.push(asked);
+      const lines: object[] = [{ type: 'system', subtype: 'init', tools: Object.values(TOOLS), mcp_servers: [] }];
+      asked.forEach((call, at) => lines.push({ type: 'assistant', message: { content: [{ type: 'tool_use', id: `t${at}`, name: call.tool, input: call.input }] } }));
+      asked.forEach((call, at) => {
+        const answer = given[call.tool] ?? {};
+        lines.push({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: `t${at}`, is_error: typeof answer === 'string', content: typeof answer === 'string' ? answer : JSON.stringify(answer) }] } });
+      });
+      lines.push({ type: 'result', subtype: 'error_max_turns', is_error: true, usage: { input_tokens: 3900, output_tokens: 100 } });
+      return { code: 0, out: lines.map((line) => JSON.stringify(line)).join('\n') };
+    },
+    check: async (_root: string, names: string[]) => {
+      checks.push(names);
+      return new Map(names.map((name) => [name, states[name] ?? 'absent']));
+    },
+  };
+}
+const when = (at: number) => new Date(at * 1000).toISOString();
+const threads = (...list: [string, number][]) => ({ threads: list.map(([id, at]) => ({ id, viewUrl: `https://mail.google.com/mail/?authuser=me%40initech.example#all/${id}`, messages: [{ id: `m${id}`, subject: id, sender: 'sam@acme.example', toRecipients: ['me@initech.example'], date: when(at), labelIds: ['Label_1'] }] })) });
+const GOOD = (): Given => ({
+  [TOOLS.threads]: threads(['a', T0 - 60]), [TOOLS.labels]: { labels: [{ labelId: 'Label_1', name: 'Clients/Acme' }] },
+  [TOOLS.events]: { events: [{ id: 'e', summary: 'Kickoff', updated: when(T0 - 60), start: { dateTime: when(T0 + 3600) }, end: { dateTime: when(T0 + 7200) } }] },
+});
+
+test('with a Google account in the vault, Claude is never asked, the account expired included', async (t) => {
+  const urls: string[] = [];
+  const v = vault(t, (async (url: string | URL) => {
+    urls.push(new URL(String(url)).pathname);
+    return new Response(JSON.stringify(String(url).includes('/profile') ? { emailAddress: 'me@initech.example', historyId: '9' } : { nextSyncToken: 's1' }), { status: 200 });
+  }) as typeof fetch);
+  const secret = seal(v.stateDir, { access: 'token', refresh: 'r', expiresAt: T0 + 86_400 });
+  v.db.prepare("INSERT INTO credentials (name, type, root, secret, status, created_at) VALUES ('Google', 'google', '', ?, 'ok', ?)").run(secret, T0);
+  confirmConnectors(v.db, MAILS, ['gmail', 'calendar'], T0);
+  const stand = claude(GOOD());
+  assert.deepEqual(await readSources(MAILS, { ...v, claude: stand }), [{ source: 'gmail', count: 0, error: '' }, { source: 'calendar', count: 0, error: '' }]);
+  assert.deepEqual(urls, ['/gmail/v1/users/me/profile', '/gmail/v1/users/me/messages', '/calendar/v3/calendars/primary/events']);
+  assert.deepEqual(listReads(v.db, MAILS).map((row) => [row.source, row.cursor]), [['calendar', '{"primary":"s1"}'], ['gmail', '9']]);
+  v.db.exec("UPDATE credentials SET status = 'expired'");
+  assert.equal(credentialFor(v.db, MAILS, 'google')?.status, 'expired');
+  assert.equal(connectorOf(v.db, MAILS, 'gmail'), null);
+  await readSources(MAILS, { ...v, claude: stand });
+  assert.deepEqual([stand.calls, stand.checks], [[], []]);
+});
+
+test('without one, the connectors Claude confirmed are read in one run, and those it did not stay absent', async (t) => {
+  const v = vault(t);
+  const stand = claude(GOOD());
+  assert.match((await readSources(MAILS, { ...v, claude: stand }))[0].error, /no google credential/, 'nothing supposed');
+  confirmConnectors(v.db, MAILS, ['gmail'], T0);
+  const half = await readSources(MAILS, { ...v, claude: stand });
+  assert.deepEqual([half[0], half[1].cause], [{ source: 'gmail', count: 1, error: '' }, 'refused']);
+  confirmConnectors(v.db, MAILS, ['calendar'], T0);
+  assert.deepEqual(await readSources(MAILS, { ...v, claude: stand }), [{ source: 'gmail', count: 0, error: '' }, { source: 'calendar', count: 1, error: '' }]);
+  assert.equal(stand.calls.length, 2);
+  assert.deepEqual([connectorOf(v.db, MAILS, 'gmail')?.account, connectorOf(v.db, MAILS, 'gmail')?.labels, connectorOf(v.db, MAILS, 'calendar')?.events.map((event) => event.title)], ['me@initech.example', ['Clients/Acme'], ['Kickoff']]);
+  assert.deepEqual(sourcesView(v.db).projects.find((project) => project.root === MAILS)!.sources.map((source) => [source.name, source.credential, source.connector?.tokens]), [['gmail', null, 4000], ['calendar', null, 4000]]);
+});
+
+test('a connector taken away is told once, keeps what was read, and costs no model until Claude says it is back', async (t) => {
+  const v = vault(t);
+  const stand = claude(GOOD(), { Gmail: 'absent', 'Google Calendar': 'absent' });
+  confirmConnectors(v.db, MAILS, ['gmail', 'calendar'], T0);
+  await readSources(MAILS, { ...v, claude: stand });
+  Object.assign(stand.given, { [TOOLS.threads]: 'Needs authentication', [TOOLS.labels]: 'Needs authentication', [TOOLS.events]: 'Needs authentication' });
+  const titles = () => listMessages(v.db).map((message) => message.title);
+  for (const pass of [1, 2, 3]) {
+    v.clock.now = T0 + pass * 1800;
+    assert.deepEqual((await readSources(MAILS, { ...v, claude: stand })).map(({ count, cause }) => [count, cause]), [[0, 'claude_refused'], [0, 'claude_refused']]);
+  }
+  assert.deepEqual([stand.calls.length, stand.checks.length, titles().length], [2, 2, 1]);
+  assert.match(titles()[0], /Claude.*mail.*calendar/i);
+  const row = connectorOf(v.db, MAILS, 'calendar')!;
+  assert.deepEqual([row.readAt, row.cause, row.events.length], [T0, 'claude_refused', 1]);
+
+  Object.assign(stand.states, { Gmail: 'connected', 'Google Calendar': 'connected' });
+  Object.assign(stand.given, GOOD(), { [TOOLS.threads]: threads(['b', T0 + 600]) });
+  assert.deepEqual((await readSources(MAILS, { ...v, claude: stand })).map(({ count, error }) => [count, error]), [[1, ''], [0, '']], 'what came meanwhile is read');
+  stand.given[TOOLS.threads] = 'Needs authentication';
+  await readSources(MAILS, { ...v, claude: stand });
+  assert.equal(titles().length, 2, 'a new failure is told again');
+});
+
+test('a silence is told only once it lasts', async (t) => {
+  const v = vault(t);
+  const stand = claude(GOOD());
+  confirmConnectors(v.db, MAILS, ['gmail', 'calendar'], T0);
+  await readSources(MAILS, { ...v, claude: stand });
+  stand.given[TOOLS.events] = 'Internal error';
+  const told = async (after: number) => {
+    v.clock.now = T0 + after;
+    await readSources(MAILS, { ...v, claude: stand });
+    return listMessages(v.db).length;
+  };
+  assert.deepEqual([await told(1800), await told(TOLD_AFTER_SECONDS), await told(TOLD_AFTER_SECONDS + 1800)], [0, 1, 1]);
+});
+
+test('what Claude says is connected is kept, service by service; what it did not say is not known; two checks at once are one', async (t) => {
+  const v = vault(t);
+  let asked = 0;
+  const check = (said: Record<string, string> | null) => checkConnectors(v.db, MAILS, T0, async () => {
+    asked++;
+    return said && new Map(Object.entries(said));
+  });
+  assert.deepEqual(await check(null), { gmail: 'unknown', calendar: 'unknown' });
+  assert.deepEqual(await check({ Gmail: 'needs you', 'Google Calendar': 'absent' }), { gmail: 'unknown', calendar: 'absent' });
+  assert.deepEqual(claudeAccesses(v.db), [{ root: MAILS, gmail: '', calendar: '', account: '' }]);
+  asked = 0;
+  assert.deepEqual(await Promise.all([check({ Gmail: 'connected', 'Google Calendar': 'absent' }), check(null)]), [{ gmail: 'connected', calendar: 'absent' }, { gmail: 'connected', calendar: 'absent' }]);
+  assert.equal(asked, 1);
+  assert.deepEqual([connectorOf(v.db, MAILS, 'gmail')?.confirmedAt, connectorOf(v.db, MAILS, 'calendar')], [T0, null]);
+  const stand = claude(GOOD());
+  await readConfirmed({ ...v, claude: stand }, MAILS);
+  await readConfirmed({ ...v, claude: stand }, MAILS);
+  assert.equal(stand.calls.length, 1, 'read once, then by the passes');
+  assert.deepEqual(claudeAccesses(v.db), [{ root: MAILS, gmail: 'connected', calendar: '', account: 'me@initech.example' }]);
 });

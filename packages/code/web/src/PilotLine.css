@@ -1,6 +1,6 @@
 /* A task given to a thread, or gone from it (PilotLine.tsx, #2040): a quiet line closed by a hairline. */
 .pilot-line { display: flex; align-items: center; gap: var(--space-8); font: var(--regular) 13px/var(--leading-text) var(--text); color: var(--dim); }
-.pilot-line > .icon { flex: none; font-size: 15px; }
+.pilot-line > .icon { flex: none; font-size: 14px; }
 .pilot-line > span { min-width: 0; overflow-wrap: anywhere; }
 .pilot-line b { font-weight: 500; color: var(--quoted); }
 .pilot-line::after { content: ""; flex: 1; min-width: var(--space-16); height: 1px; background: var(--line); }

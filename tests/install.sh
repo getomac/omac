@@ -12,6 +12,9 @@
 #          Claude credentials file stands for /login)
 #   app    a bare Mac with --yes --no-browser (the Mac app, apps/mac): the cockpit
 #          is not opened
+#   brew   uname says a Mac without Homebrew (#2132), its installer a stand-in: accepted, installed after the password, found
+#          at once and by the clone's own script; brew-no: refused; brew-fails, brew-password, brew-offline, brew-user (no
+#          administrator): it stops and says why; brew-app: no terminal, so no password; brew-hidden-*: there but not on the PATH
 #   linux  uname says Linux: apt-get (a stub, as sudo) installs the missing tools, then on;
 #          linux-no: the answer is no, and it stops on the command to run
 #   screen Linux on a terminal (#2111): one question, the bar, the detail in the log, the cockpit's address at the end; run
@@ -187,6 +190,106 @@ grep -q "^    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq .*g
 [ -s "$root/linux-no/apt.log" ] && fail "linux-no: apt-get ran though the answer was no: $(cat "$root/linux-no/apt.log")"
 grep -q "OMAC is installed" "$root/linux-no/out" && fail "linux-no: install.sh says it is installed"
 
+# What a sandbox started stopped, its port free for the next.
+quiet() { pkill -f "$root/$1/"; while pgrep -f "$root/$1/" >/dev/null; do sleep 0.1; done; }
+
+# screen_run BOX ANSWER [NAME=VALUE…]: the installer on a terminal, its question answered; WIDTH, its columns.
+screen_run() {
+  local box="$1" answer="$2"; shift 2
+  printf '%s\n' "$answer" | run "$box" env TERM=xterm-256color LANG=C.UTF-8 DISPLAY=:9 "$@" python3 -c "$on_terminal" bash "$root/$box/omac/install.sh" > "$root/$box/out" 2>&1
+}
+screen_text() { sed $'s/\r/\\\n/g; s/\033\\[[0-9;?]*[A-Za-z]//g' "$root/$1/out"; }
+escape=$(printf '\033')
+
+# A Mac without Homebrew, on any machine: what is asked of the Mac is written in calls.log, in its order. Homebrew's
+# installer stands in a file; git clones the sandbox's omac. The real installer is never reached.
+brew_sandbox() {
+  local box="$root/$1" prefix="${2:-opt/homebrew}"
+  sandbox "$1"
+  mv "$box/stubs/brew" "$box/brew-stub"
+  rm -f "$box/sys/brew" "$box/sys/node" "$box/sys/npm" "$box/sys/gh" "$box/sys/claude"
+  stub "$box/stubs" uname 'case "${1:-}" in -s) echo Darwin ;; -m) echo arm64 ;; *) exec /usr/bin/uname "$@" ;; esac'
+  stub "$box/stubs" defaults 'exit 1'
+  stub "$box/stubs" dseditgroup '[ ! -e "$SANDBOX/no-admin" ]'
+  stub "$box/stubs" sudo 'echo "sudo $*" >> "$SANDBOX/calls.log"; case "$*" in "-n true") exit 1 ;; -v) [ ! -e "$SANDBOX/bad-password" ] ;; esac'
+  stub "$box/stubs" git 'echo "git $*" >> "$SANDBOX/calls.log"; case "$1" in clone) for last; do :; done; mkdir -p "$last" && cp -R "$SANDBOX/omac/." "$last/" ;; *) exit 1 ;; esac'
+  ln -s "$(command -v curl)" "$box/stubs/curl"
+  printf '%s\n' 'echo "homebrew NONINTERACTIVE=$NONINTERACTIVE" >> "$SANDBOX/calls.log"' \
+    '[ ! -e "$SANDBOX/brew-breaks" ] || { echo "Failed during: no space left"; exit 1; }' \
+    "mkdir -p \"\$SANDBOX/sysroot/$prefix/bin\" && cp \"\$SANDBOX/brew-stub\" \"\$SANDBOX/sysroot/$prefix/bin/brew\"" > "$box/homebrew.sh"
+}
+# brew_run BOX ANSWER [OPTION…]: the installer piped as the README's command does, on a terminal, its question answered.
+brew_run() {
+  local box="$1" answer="$2"; shift 2
+  printf '%s\n' "$answer" | run "$box" env TERM=xterm-256color LANG=C.UTF-8 SHELL=/bin/zsh OMAC_SYSROOT="$root/$box/sysroot" \
+    OMAC_BREW_INSTALL_URL="file://$root/$box/homebrew.sh" OMAC_DIR="$root/$box/dest" \
+    python3 -c "$on_terminal" bash -c 'bash -s -- "$@" < "$SANDBOX/omac/install.sh"' _ --no-browser "$@" > "$root/$box/out" 2>&1
+}
+nothing_installed() { grep -Eq '^(homebrew|git clone)' "$root/$1/calls.log" 2>/dev/null && fail "$1: something was installed: $(tr '\n' ',' < "$root/$1/calls.log")"; [ ! -e "$root/$1/brew.log" ] || fail "$1: brew ran"; }
+
+brew_sandbox brew
+brew_run brew "" || fail "brew: install.sh exits $?: $(screen_text brew | tail -n 12)"
+[ "$(screen_text brew | grep -c 'Go ahead?')" = 1 ] || fail "brew: not one question"
+screen_text brew | grep -q "^    - Homebrew, with Apple's command line tools (several minutes, your Mac's password will be asked)" || fail "brew: the question does not say Homebrew, its time and the password"
+[ "$(grep -xn 'sudo -v' "$root/brew/calls.log" | cut -d: -f1 | head -n 1)" -lt "$(grep -n '^homebrew NONINTERACTIVE=1' "$root/brew/calls.log" | cut -d: -f1)" ] || fail "brew: the password is not asked before Homebrew: $(cat "$root/brew/calls.log")"
+[ "$(screen_text brew | grep -n "needs your Mac's password" | head -n 1 | cut -d: -f1)" -lt "$(screen_text brew | grep -n '■\|□' | head -n 1 | cut -d: -f1)" ] || fail "brew: the bar is drawn before the password is asked"
+grep -qx 'sudo -k' "$root/brew/calls.log" || fail "brew: the password's hold is not given up"
+[ "$(grep -c '^homebrew' "$root/brew/calls.log")" = 1 ] || fail "brew: Homebrew is installed twice"
+[ "$(grep -n '^homebrew' "$root/brew/calls.log" | cut -d: -f1)" -lt "$(grep -n '^git clone' "$root/brew/calls.log" | cut -d: -f1)" ] || fail "brew: the clone does not wait for Homebrew, which brings git"
+for formula in jq tmux gh node; do grep -qx "install $formula" "$root/brew/brew.log" 2>/dev/null || fail "brew: the clone's script does not find brew: no brew install $formula"; done
+screen_text brew | grep -q "Homebrew (several minutes)" || fail "brew: the step does not say how long it takes"
+[ "$(grep -c "brew shellenv" "$root/brew/home/.zprofile" 2>/dev/null)" = 1 ] || fail "brew: brew is not on the PATH of the next terminals"
+quiet brew
+
+brew_sandbox brew-no
+brew_run brew-no n && fail "brew-no: install.sh goes on"
+nothing_installed brew-no
+grep -q 'sudo -v' "$root/brew-no/calls.log" 2>/dev/null && fail "brew-no: the password is asked"
+screen_text brew-no | grep -qF "    /bin/bash -c \"\$(curl -fsSL file://$root/brew-no/homebrew.sh)\"" || fail "brew-no: Homebrew's command is not given"
+screen_text brew-no | grep -q "^    brew install .*node" || fail "brew-no: the tools' command is not given"
+
+brew_sandbox brew-fails
+touch "$root/brew-fails/brew-breaks"
+brew_run brew-fails "" && fail "brew-fails: install.sh goes on"
+for said in "Homebrew did not install" "Failed during: no space left" "https://brew.sh"; do screen_text brew-fails | grep -q "$said" || fail "brew-fails: not said: $said"; done
+grep -q '^git clone' "$root/brew-fails/calls.log" && fail "brew-fails: omac is cloned"
+grep -qx 'sudo -k' "$root/brew-fails/calls.log" || fail "brew-fails: the password's hold is not given up"
+
+brew_sandbox brew-password
+touch "$root/brew-password/bad-password"
+brew_run brew-password "" && fail "brew-password: install.sh goes on"
+nothing_installed brew-password
+screen_text brew-password | grep -q "password was not accepted" || fail "brew-password: not said"
+
+brew_sandbox brew-offline
+rm "$root/brew-offline/homebrew.sh"
+brew_run brew-offline "" && fail "brew-offline: install.sh goes on"
+nothing_installed brew-offline
+screen_text brew-offline | grep -q "could not be downloaded" || fail "brew-offline: not said"
+
+brew_sandbox brew-user
+touch "$root/brew-user/no-admin"
+brew_run brew-user "" && fail "brew-user: install.sh goes on"
+nothing_installed brew-user
+screen_text brew-user | grep -q "only an administrator of this Mac can install" || fail "brew-user: not said"
+screen_text brew-user | grep -q 'Go ahead?' && fail "brew-user: asked though it cannot go on"
+
+brew_sandbox brew-app
+run brew-app env OMAC_SYSROOT="$root/brew-app/sysroot" OMAC_BREW_INSTALL_URL="file://$root/brew-app/homebrew.sh" \
+  python3 -c 'import subprocess, sys; sys.exit(subprocess.call(sys.argv[1:], stdin=subprocess.DEVNULL, start_new_session=True))' \
+  bash "$root/brew-app/omac/install.sh" --yes --no-browser > "$root/brew-app/out" 2>&1 && fail "brew-app: install.sh goes on without Homebrew"
+grep -q "Homebrew not found — install it from https://brew.sh, then re-run." "$root/brew-app/out" || fail "brew-app: its message changed"
+[ -s "$root/brew-app/calls.log" ] && grep -q '^sudo\|^homebrew' "$root/brew-app/calls.log" && fail "brew-app: a password or Homebrew without a terminal"
+
+for prefix in opt/homebrew usr/local; do
+  hidden="brew-hidden-${prefix##*/}"
+  brew_sandbox "$hidden"
+  mkdir -p "$root/$hidden/sysroot/$prefix/bin" && cp "$root/$hidden/brew-stub" "$root/$hidden/sysroot/$prefix/bin/brew"
+  brew_run "$hidden" n && fail "$hidden: install.sh goes on"
+  screen_text "$hidden" | grep -q "^    - .*node (Homebrew)" || fail "$hidden: brew is not found: $(screen_text "$hidden" | tail -n 5)"
+  screen_text "$hidden" | grep -q "command line tools" && fail "$hidden: Homebrew is offered though it is there"
+done
+
 fake_node_dist() {
   local dist="$1" arch="$2" bad="${3:-}" name="node-v24.0.0-linux-$2" sum
   mkdir -p "$dist/$name/bin"
@@ -214,17 +317,6 @@ done
 grep -qx "install -g pnpm --prefix $root/server-good/home/.local" "$root/server-good/npm.log" 2>/dev/null || fail "server: pnpm is not installed in ~/.local"
 [ -e "$root/server-bad/home/.local/bin/node" ] && fail "server: a node with a wrong checksum was installed"
 grep -q "OMAC needs node 24 or newer" "$root/server-bad/out" || fail "server: a wrong checksum is not warned about"
-
-# What a sandbox started stopped, its port free for the next.
-quiet() { pkill -f "$root/$1/"; while pgrep -f "$root/$1/" >/dev/null; do sleep 0.1; done; }
-
-# screen_run BOX ANSWER [NAME=VALUE…]: the installer on a terminal, its question answered; WIDTH, its columns.
-screen_run() {
-  local box="$1" answer="$2"; shift 2
-  printf '%s\n' "$answer" | run "$box" env TERM=xterm-256color LANG=C.UTF-8 DISPLAY=:9 "$@" python3 -c "$on_terminal" bash "$root/$box/omac/install.sh" > "$root/$box/out" 2>&1
-}
-screen_text() { sed $'s/\r/\\\n/g; s/\033\\[[0-9;?]*[A-Za-z]//g' "$root/$1/out"; }
-escape=$(printf '\033')
 
 linux_sandbox screen
 screen_run screen "" || fail "screen: install.sh exits $?: $(screen_text screen | tail -n 5)"
@@ -482,4 +574,4 @@ grep -q '^deluser' "$root/shared/cmd.log" && fail "shared: --yes deleted the use
 grep -q 'deluser --remove-home omac' "$root/shared/out3" || fail "shared: no way to delete the user is given"
 
 [ "$failures" -eq 0 ] || { echo "$failures failure(s); outputs in $root"; exit 1; }
-echo "install.sh: ${on_mac:+a bare Mac (asked, --yes, omac doctor), a Mac worker, }Linux, its screen, a server, a Linux worker and the shared VPS pass"
+echo "install.sh: ${on_mac:+a bare Mac (asked, --yes, omac doctor), a Mac worker, }a Mac without Homebrew, Linux, its screen, a server, a Linux worker and the shared VPS pass"

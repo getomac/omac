@@ -4296,9 +4296,9 @@ first.claude.send	Confirm
 first.claude.starting	Getting the connection ready…
 first.claude.checking	Checking the code…
 first.claude.ko	This code is no longer valid. Start again: Claude will give you a new one.
-first.claude.ko_open	The connection to Claude could not open. Try again; if it happens again, ask the person who gave you omac.
+first.claude.ko_open	The connection to Claude could not open. Check that the computer omac runs on is connected to the internet, then try again.
 first.claude.ko_timeout	The time to paste the code ran out. Start again: Claude will give you a new one.
-first.claude.ko_claude	Claude stopped the connection before the end. Try again; if it happens again, ask the person who gave you omac.
+first.claude.ko_claude	Claude stopped the connection before the end. Try again, and keep Claude's page open until it is done.
 first.claude.code_refused	Claude did not recognise this code.
 first.claude.restart	ask for a new one.
 first.claude.missing	Claude Code is not on the machine where omac runs. Run this command in its terminal, then reload this page.
@@ -4306,7 +4306,6 @@ first.claude.ok	Your Claude account
 first.google.desc	Read only, your mail and your calendar.
 first.google.run	Pick the account to follow in the Google page that just opened, then allow both accesses. This window updates by itself.
 first.google.ko	Google did not give access. Try again and allow both, mail and calendar.
-first.google.unready	Google is not ready on this computer yet. The person who installed omac has to finish it; you can go on without it.
 first.google.partial_mail	I am missing the access to your mail. Google shows one box per access: tick both, then confirm.
 first.google.partial_calendar	I am missing the access to your calendar. Google shows one box per access: tick both, then confirm.
 first.google.partial_both	I am missing the access to your mail and to your calendar. Google shows one box per access: tick both, then confirm.
@@ -4357,10 +4356,11 @@ first.token.ko_kept	The key saved no longer works. Paste a new one.
 first.chat.name	Your assistant
 first.chat.typing	Your assistant is writing…
 first.chat.stalled	I cannot answer you right now.
-first.failed	That did not work. Try again in a moment; if it happens again, ask the person who gave you omac.
+first.failed	That did not work. Try again in a moment.
 first.chat.placeholder	Ask a question any time
 first.chat.send	Send
 first.chat.field	Write to your assistant
+first.help	Ask for help
 first.next	Move on
 first.project	My assistant
 first.step.clients	What you follow
@@ -4540,7 +4540,7 @@ first.task.title	Title
 first.task.body	Description
 first.task.on_it	An agent is on it.
 first.task.on_it_how	It works in its own copy of {repo}. I tell you when its proposal is ready to review.
-first.task.no_wait	You need not wait here.
+first.task.no_wait	We go on without waiting for it. To see how far it is, open this step again.
 first.task.steps	The agent's steps
 first.task.copy	The agent is preparing its copy of {repo}…
 first.task.working	The agent is reading the task…
@@ -5292,3 +5292,61 @@ home.tasks_today	of the day
 home.stat.tasks_today	Tasks today
 home.stat.tasks_tomorrow	Tasks tomorrow
 proposal.field.reminder.line	Line of the checklist
+connectors.both	your mail and your calendar
+connectors.gmail	your mail
+connectors.calendar	your calendar
+connectors.refused.title	Claude can no longer read {what}
+connectors.refused.body	What arrives now escapes me. Give Claude its access back from Settings › Accounts, and I go on from where I stopped.
+connectors.unread.title	I can no longer read {what}
+connectors.unread.body	Claude has not answered for several hours. I keep trying, and I will go on from where I stopped. If it lasts, check the access in Settings › Accounts.
+connectors.limit.body	Claude has reached its usage limit. I will go on by myself as soon as I can, from where I stopped.
+first.claude_google.agenda	Google Calendar
+first.claude_google.mail_does	Read your mail and prepare your draft replies.
+first.claude_google.agenda_does	See your appointments.
+first.claude_google.not_yet	Not yet
+first.claude_google.how	You connect on Claude's page, with your own account: no key to create. What I read counts in your Claude plan.
+first.claude_google.own	Use my own Google application
+first.claude_google.connect	Connect with Claude
+first.claude_google.steps	On Claude's page, choose Gmail and accept the access.\nDo the same with Google Calendar.\nCome back here: I notice it by myself.
+first.claude_google.looking	Checking whether it is done…
+first.claude_google.reopen	Open the page again
+first.claude_google.reopen_claude	Open Claude's page again
+first.claude_google.again	Check again
+first.claude_google.agenda_missing	Your calendar is missing. On Claude's page, choose Google Calendar and accept the access.
+first.claude_google.mail_missing	Your mail is missing. On Claude's page, choose Gmail and accept the access.
+first.claude_google.connect_agenda	Connect my calendar
+first.claude_google.connect_mail	Connect my mail
+first.claude_google.agenda_alone	Go on with the calendar alone
+first.claude_google.none	Claude sees neither Gmail nor your calendar yet. Check that Claude's page is open with the same account as the one connected to omac.
+first.claude_google.unknown	I could not check. Claude did not answer. If you already accepted the accesses, nothing is lost.
+first.claude_google.ok	Google is connected.
+first.claude_google.ok_why	I can read your mail and your calendar, and prepare your replies.
+first.triage.ko_claude_refused	Claude no longer has access to your mail. Give it back, then I start the sort again.
+first.triage.ko_claude_limit	Claude has reached its usage limit. Try again a little later: your messages have not moved.
+first.triage.ko_claude_silent	Claude did not answer when I tried to read your mail. Try again in a moment.
+first.triage.give_back	Give Claude its access back
+home.failed.claude_refused	Claude no longer has access to your calendar.
+home.failed.claude_limit	Claude has reached its usage limit. I will read again by myself.
+home.agenda.read_at	Read by Claude at {time}
+credentials.claude.name	Google, by Claude
+credentials.claude.services	Gmail and Google Calendar
+credentials.claude.plan	Counts in your Claude plan
+credentials.claude.off	Not connected
+credentials.claude.on	Connected
+credentials.claude.mails	Mail alone
+credentials.claude.agenda	Calendar alone
+credentials.claude.refused	To reconnect
+credentials.claude.silent	No answer
+credentials.claude.check	Check
+credentials.claude.open	Open Claude's page
+credentials.claude.how	On Claude's page, choose Gmail and Google Calendar and accept the access, then come back and check. No key to create.
+credentials.claude.fix_refused	Claude no longer has access. Give it back on its page, then come back and check: I go on from where I stopped.
+credentials.claude.fix_limit	Claude has reached its usage limit: I will go on by myself.
+credentials.claude.fix_silent	The last read did not go through. I keep trying by myself.
+credentials.claude.unknown	I could not check: Claude did not answer.
+credentials.claude.checked	Claude sees your mail and your calendar.
+credentials.claude.no_agenda	Claude sees your mail, not your calendar yet.
+credentials.claude.no_mail	Claude sees your calendar, not your mail yet.
+credentials.claude.none	Claude sees neither Gmail nor your calendar.
+sources.via_claude	By Claude
+home.failed.claude_mails	Claude no longer has access to your mail: the latest is not sorted.

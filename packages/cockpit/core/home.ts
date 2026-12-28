@@ -4,7 +4,7 @@
 // triage sorted them (groupMails), the calendar's day (agendaOf) and the Asana tasks by due date (groupAsana: the page draws
 // « My tasks » since #2109, this field stays for whoever reads the route). The calendar is read live with the vault's
 // credential (sourceCards.ts readDayEvents, GET only), kept CACHE_SECONDS; Asana's tasks are those « My tasks » reads
-// (asanaTasks.ts). A service without a credential is `absent`, one that fails says its error and its cause (failureCause),
+// (asanaTasks.ts). A service without a credential is `absent`, one that fails says its error and its cause (readCause),
 // which the page puts in the user's words.
 // What is to handle and the agents at work come from the cockpit's own stores.
 //
@@ -16,7 +16,8 @@ import { declaredProjects } from '@omac/base/projectSettings.ts';
 import { CredentialUnavailable, credential, type Vault } from '@omac/conversation/credentials.ts';
 import { ASANA_TASKS } from '@omac/conversation/asanaTasks.ts';
 import { readDayEvents, type DayEvent, type DueTask } from '@omac/conversation/sourceCards.ts';
-import { failureCause, projectSources, type FailureCause } from '@omac/conversation/sources.ts';
+import { ConnectorError } from '@omac/conversation/connectorCards.ts';
+import { TOLD_AFTER_SECONDS, connectorOf, projectSources, readCause, type ConnectorRow, type ReadCause } from '@omac/conversation/sources.ts';
 import { triageView, type Item } from '@omac/conversation/triage.ts';
 
 export const EVENING_HOUR = 17;
@@ -162,10 +163,12 @@ export function groupAsana(tasks: DueTask[], mode: DayMode, tileOf: (gid: string
 
 // ---- The view
 
-export type Live<T> = ({ state: 'ok' } & T) | { state: 'absent' } | { state: 'error'; error: string; cause: FailureCause };
+export type Live<T> = ({ state: 'ok' } & T) | { state: 'absent' } | { state: 'error'; error: string; cause: ReadCause };
 export type HomeView = {
-  mode: DayMode; mails: Mails;
-  agenda: Live<Agenda>;
+  // unread: Claude reads the mails (#2130) and could not: what is shown is not the day's.
+  mode: DayMode; mails: Mails & { unread?: { error: string; cause: ReadCause } };
+  // readAt: read through Claude's connector (#2130), as its last read left it; else read live.
+  agenda: Live<Agenda & { readAt?: number }>;
   asana: Live<{ groups: AsanaGroup[]; late: number; today: number; week: number; tomorrow: number }>;
 };
 
@@ -184,12 +187,23 @@ function cached<T>(key: string, now: number, read: () => Promise<T>): Promise<T>
 const rootReading = (db: DatabaseSync, cards: string[]) => projectSources(db).find((project) => project.sources.some((source) => cards.includes(source.name)))?.root ?? '';
 const calendarsOf = (db: DatabaseSync, root: string) => projectSources(db).find((project) => project.root === root)?.sources.find((source) => source.name === 'calendar')?.calendars ?? [];
 
+// Why what Claude's connector gave is not to be shown as the day's: an access gone, or a silence that lasts; null while it is.
+export function behind({ cause, error, readAt }: Pick<ConnectorRow, 'cause' | 'error' | 'readAt'>, now: number): { error: string; cause: ReadCause } | null {
+  return cause && (cause === 'claude_refused' || now - (readAt ?? 0) >= TOLD_AFTER_SECONDS) ? { error, cause } : null;
+}
+
+// The days shown, as Claude's connector last gave them (#2130); null when it never did.
+export function keptEvents(connector: Pick<ConnectorRow, 'cause' | 'error' | 'readAt' | 'events'>, mode: DayMode, now: number): DayEvent[] | null {
+  if (connector.cause && behind(connector, now)) throw new ConnectorError(connector.cause, connector.error);
+  return connector.readAt === null ? null : connector.events.filter((event) => event.allDay || (event.end > mode.todayStart && event.start < mode.dayAfterStart));
+}
+
 export async function live<T>(read: () => Promise<T>): Promise<Live<T>> {
   try {
     return { state: 'ok', ...(await read()) };
   } catch (error) {
     if (error instanceof CredentialUnavailable) return { state: 'absent' };
-    return { state: 'error', error: error instanceof Error ? error.message : String(error), cause: failureCause(error) };
+    return { state: 'error', error: error instanceof Error ? error.message : String(error), cause: readCause(error) };
   }
 }
 
@@ -204,6 +218,9 @@ export async function homeView(vault: Vault & { fetcher?: typeof fetch }, now: n
   const until = mode.weekEnd > mode.tomorrow ? mode.weekEnd : mode.tomorrow;
   const [agenda, asana] = await Promise.all([
     live(async () => {
+      const connector = connectorOf(db, googleRoot, 'calendar');
+      const kept = connector && keptEvents(connector, mode, now);
+      if (kept) return { ...agendaOf(kept, mode, now, projectOf), readAt: connector.readAt! };
       const events = await cached(`calendar:${googleRoot}:${mode.todayStart}`, now, async () =>
         readDayEvents(await credential(googleRoot, 'google', vault), mode.todayStart, mode.dayAfterStart, calendarsOf(db, googleRoot), fetcher));
       return agendaOf(events, mode, now, projectOf);
@@ -216,5 +233,7 @@ export async function homeView(vault: Vault & { fetcher?: typeof fetch }, now: n
       return { state: 'ok', groups, late: count('late'), today: count('today'), week: count('week'), tomorrow: count('tomorrow') };
     }),
   ]);
-  return { mode, mails: groupMails(Object.values(triageView(db, '', now).items).flat(), mode), agenda, asana };
+  const gmail = connectorOf(db, googleRoot, 'gmail');
+  const unread = gmail && behind(gmail, now);
+  return { mode, mails: { ...groupMails(Object.values(triageView(db, '', now).items).flat(), mode), ...(unread ? { unread } : {}) }, agenda, asana };
 }

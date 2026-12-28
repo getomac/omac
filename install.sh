@@ -125,6 +125,13 @@ words() {
     fr:needs) echo "omac va installer sur cette machine :" ;;
     fr:with_sudo) echo "avec sudo" ;;
     fr:at_home) echo "dans ton dossier, sans sudo" ;;
+    fr:brew) echo "Homebrew (plusieurs minutes)" ;;
+    fr:brew_with) echo "Homebrew, avec les outils en ligne de commande d'Apple (plusieurs minutes, le mot de passe de ton Mac sera demandé)" ;;
+    fr:brew_password) echo "Homebrew a besoin du mot de passe de ton Mac. Rien ne s'affiche pendant que tu le tapes." ;;
+    fr:brew_refused) echo "Le mot de passe de ton Mac n'a pas été accepté, et Homebrew en a besoin. Relance l'installation pour le retaper." ;;
+    fr:brew_admin) echo "omac a besoin de Homebrew, que seul un administrateur de ce Mac peut installer, et $2 ne l'est pas. Demande à un administrateur de l'installer (https://brew.sh), ou de te donner ses droits dans Réglages Système › Utilisateurs et groupes." ;;
+    fr:brew_offline) echo "L'installeur de Homebrew n'a pas pu être téléchargé. Vérifie ta connexion à internet." ;;
+    fr:brew_failed) echo "Homebrew ne s'est pas installé, la raison est dans le journal ci-dessous. Si ça recommence, installe-le toi-même depuis https://brew.sh." ;;
     fr:session) echo "Il démarrera avec ta session." ;;
     fr:go) echo "On y va ? [O/n]" ;;
     fr:refused) echo "Rien n'a été installé. Pour le faire toi-même, puis relancer l'installation :" ;;
@@ -146,6 +153,13 @@ words() {
     *:needs) echo "omac will install on this machine:" ;;
     *:with_sudo) echo "with sudo" ;;
     *:at_home) echo "in your home folder, without sudo" ;;
+    *:brew) echo "Homebrew (several minutes)" ;;
+    *:brew_with) echo "Homebrew, with Apple's command line tools (several minutes, your Mac's password will be asked)" ;;
+    *:brew_password) echo "Homebrew needs your Mac's password. Nothing shows while you type it." ;;
+    *:brew_refused) echo "Your Mac's password was not accepted, and Homebrew needs it. Run the installer again to type it again." ;;
+    *:brew_admin) echo "omac needs Homebrew, which only an administrator of this Mac can install, and $2 is not one. Ask an administrator to install it (https://brew.sh), or to make you one in System Settings › Users & Groups." ;;
+    *:brew_offline) echo "Homebrew's installer could not be downloaded. Check your internet connection." ;;
+    *:brew_failed) echo "Homebrew did not install, the reason is in the log below. If it happens again, install it yourself from https://brew.sh." ;;
     *:session) echo "It will start with your session." ;;
     *:go) echo "Go ahead? [Y/n]" ;;
     *:refused) echo "Nothing was installed. To do it yourself, then run this again:" ;;
@@ -231,6 +245,7 @@ screen_title() {
 
 screen_leave() {
   ticker_stop
+  sudo_release
   [ "$SCREEN" != bar ] || printf '\033[?25h'
   # What stopped it without a word of its own (set -e): the log says it.
   if [ "$1" != 0 ] && [ "$1" != 130 ] && [ -z "$FAILED" ] && [ -n "$STEP" ]; then stop "exit $1"; fi
@@ -847,29 +862,91 @@ brew_tools() {
 }
 brew_missing() { local tool; while IFS=$'\t' read -r tool _; do command -v "$tool" >/dev/null 2>&1 || printf ' %s' "$tool"; done < <(brew_tools); }
 
+# Homebrew, on a Mac without it (#2132): one more line of the question, then its own installer, never without a terminal
+# to ask the Mac's password on. BREW_WANTED: it is to install. OMAC_BREW_INSTALL_URL: the tests' own installer.
+BREW_INSTALLER="${OMAC_BREW_INSTALL_URL:-https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh}"
+BREW_WANTED=""; SUDO_KEEPER=""
+
+# brew where it installs itself, Apple Silicon then Intel, when this terminal's PATH does not have it.
+brew_find() {
+  local prefix
+  command -v brew >/dev/null 2>&1 && return 0
+  for prefix in "$SV_SYSROOT/opt/homebrew" "$SV_SYSROOT/usr/local"; do
+    [ -x "$prefix/bin/brew" ] || continue
+    export PATH="$prefix/bin:$prefix/sbin:$PATH"
+    return 0
+  done
+  return 1
+}
+
+brew_there() {
+  [ "$(uname -s)" = Darwin ] || return 0
+  brew_find && return 0
+  { : </dev/tty; } 2>/dev/null || stop "Homebrew not found — install it from https://brew.sh, then re-run."
+  dseditgroup -o checkmember -m "$(id -un)" admin >/dev/null 2>&1 || stop "$(words brew_admin "$(id -un)")"
+  BREW_WANTED=yes
+}
+
+# The password given holds five minutes, Apple's tools take longer: kept while Homebrew installs, then given up.
+sudo_keep() { ( trap - EXIT INT TERM; while sleep 50; do sudo -n -v || exit 0; done ) >/dev/null 2>&1 & SUDO_KEEPER=$!; }
+sudo_release() {
+  [ -n "$SUDO_KEEPER" ] || return 0
+  kill "$SUDO_KEEPER" 2>/dev/null || true
+  wait "$SUDO_KEEPER" 2>/dev/null || true
+  SUDO_KEEPER=""
+  sudo -k 2>/dev/null || true
+}
+
+brew_install() {
+  local installer failed=""
+  [ -n "$BREW_WANTED" ] || return 0
+  step tools brew
+  say "Installing Homebrew, with Apple's command line tools: several minutes"
+  installer=$(curl -fsSL "$BREW_INSTALLER" 2>> "$LOG") && [ -n "$installer" ] || stop "$(words brew_offline)"
+  sudo_keep
+  run env -u INTERACTIVE NONINTERACTIVE=1 /bin/bash -c "$installer" || failed=yes
+  sudo_release
+  [ -z "$failed" ] && brew_find || stop "$(words brew_failed)"
+  BREW_WANTED=""
+  step tools
+}
+
+# brew in the user's next terminals too, as Homebrew says to do at the end of its install.
+brew_on_path() {
+  local brew line shell_rc
+  brew=$(command -v brew) || return 0
+  case ":$SHELL_PATH:" in *":${brew%/brew}:"*) return 0 ;; esac
+  case "$(basename "${SHELL:-}")" in zsh) shell_rc="$HOME/.zprofile" ;; bash) shell_rc="$HOME/.bash_profile" ;; *) return 0 ;; esac
+  line="eval \"\$($brew shellenv)\""
+  grep -qsF "$line" "$shell_rc" || printf '\n# Homebrew (omac)\n%s\n' "$line" >> "$shell_rc"
+  NEW_TERMINAL=yes
+}
+
 # The one question, before anything: what will be installed, where sudo serves, and that omac starts with the session.
 # Nothing to install over an omac already there: not asked. Refused: the commands, and nothing else. The answer is yes
 # with --yes, and without a terminal to ask. Read from the terminal, since the script itself may be coming down stdin.
 agree() {
-  local by="" system="" home="" answer="" session=yes listed
+  local by="" system="" home="" brew="" answer="" session=yes listed
   if [ "$(uname -s)" = Linux ]; then
     linux_missing; system="$NEEDED$EXTRA"; by="$MANAGER${SUDO:+, $(words with_sudo)}"
     node_ready || home="Node 24"
     if claude_wanted; then home="$home${home:+, }Claude Code"; fi
   else
     system=$(brew_missing); by=Homebrew
+    [ -z "$BREW_WANTED" ] || brew=$(words brew_with)
     node_ready || system="$system node"
     if claude_wanted; then home="Claude Code"; fi
   fi
   [ ! -e "$HOME/.config/omac" ] || session=""
   # shellcheck disable=SC2015
   [ "$(uname -s)" = Darwin ] || { command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; } || session=""
-  [ -n "$system$home$session" ] || return 0
+  [ -n "$brew$system$home$session" ] || return 0
   listed=$(printf '%s' "${system# }" | sed 's/ /, /g')
   if [ -z "$YES" ] && { : </dev/tty; } 2>/dev/null; then
     {
-      if [ -n "$system$home" ]; then
+      if [ -n "$brew$system$home" ]; then
         printf '  %s\n' "$(words needs)"
+        [ -z "$brew" ] || printf '    - %s\n' "$brew"
         [ -z "$system" ] || printf '    - %s (%s)\n' "$listed" "$by"
         [ -z "$home" ] || printf '    - %s (%s)\n' "$home" "$(words at_home)"
       fi
@@ -884,7 +961,10 @@ agree() {
         if [ "$(uname -s)" = Linux ]; then
           [ -z "$NEEDED$EXTRA" ] || printf '    %s\n' "${INSTALL:-install}$NEEDED$EXTRA"
           node_ready || printf '    Node 24: https://nodejs.org/en/download\n'
-        else [ -z "$system" ] || printf '    brew install%s\n' "$system"; fi
+        else
+          [ -z "$brew" ] || printf '    /bin/bash -c "$(curl -fsSL %s)"\n    eval "$(%s/bin/brew shellenv)"\n' "$BREW_INSTALLER" "$([ "$(uname -m)" = arm64 ] && echo /opt/homebrew || echo /usr/local)"
+          [ -z "$system" ] || printf '    brew install%s\n' "$system"
+        fi
         ! claude_wanted || printf '    curl -fsSL https://claude.ai/install.sh | bash\n'
         printf '\n'
         FAILED=yes; exit 1 ;;
@@ -895,15 +975,16 @@ agree() {
     sudo -v </dev/tty || { FAILED=yes; exit 1; }
     printf '\n'
   fi
+  [ -z "$brew" ] || sudo -n true 2>/dev/null || {
+    printf '  %s\n' "$(words brew_password)" > /dev/tty
+    sudo -v </dev/tty || stop "$(words brew_refused)"
+    printf '\n' > /dev/tty
+  }
 }
 
 # ── The clone ────────────────────────────────────────────────────────────────
 # Piped in: clone (or update) the repository, then run its own installer.
 SRC="${BASH_SOURCE[0]:-}"
-brew_there() {
-  [ "$(uname -s)" = Darwin ] || return 0
-  command -v brew >/dev/null 2>&1 || stop "Homebrew not found — install it from https://brew.sh, then re-run."
-}
 if [ -z "$SRC" ] || [ ! -f "$(dirname "$SRC")/bin/omac" ]; then
   DIR="${OMAC_DIR:-$HOME/.local/share/omac}"
   screen_open
@@ -911,6 +992,7 @@ if [ -z "$SRC" ] || [ ! -f "$(dirname "$SRC")/bin/omac" ]; then
   agree
   screen_title "$(words installing)"
   step tools
+  brew_install
   [ "$(uname -s)" != Linux ] || linux_packages
   step tools clone
   if [ -d "$DIR/.git" ]; then
@@ -942,7 +1024,8 @@ fi
 [ "$(uname -s)" = Darwin ] || [ "$(uname -s)" = Linux ] || { echo "OMAC runs on macOS and Linux."; exit 1; }
 FRESH=""; [ -e "$OMAC_HOME" ] || FRESH=yes
 screen_open
-[ -n "$HANDED" ] || { brew_there; agree; }
+brew_there
+[ -n "$HANDED" ] || agree
 # The published version; between two, in the private repository, the day of its last commit.
 OMAC_VERSION=$(git -C "$REPO" describe --tags --exact-match --match 'v*' 2>/dev/null || git -C "$REPO" log -1 --format=%cd --date=format:%Y.%m.%d 2>/dev/null) || OMAC_VERSION=""
 OMAC_VERSION="${OMAC_VERSION#v}"
@@ -986,6 +1069,7 @@ link_omac() {
         NEW_TERMINAL=yes
       fi ;;
   esac
+  [ "$(uname -s)" != Darwin ] || brew_on_path
 }
 
 sha256_of() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
@@ -1173,6 +1257,7 @@ fi
 
 # ── macOS: what brew brings ──────────────────────────────────────────────────
 step tools
+brew_install
 while IFS=$'\t' read -r tool what_for; do
   command -v "$tool" >/dev/null 2>&1 && continue
   say "Installing $tool: $what_for"

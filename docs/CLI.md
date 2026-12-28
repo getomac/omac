@@ -550,6 +550,7 @@ One line each; `omac help` and the command's own usage give the syntax in full.
 | `omac transcript PATH \| --find PATH \| --read FILE KIND [ROOT]` | The cockpit: the conversation of a worktree's agent, as JSON |
 | `omac routine run ID RUN` | OMAC Core: one routine, a read-only `claude -p` whose result goes to the inbox |
 | `omac routine act ROOT CONNECTOR TOOLS PROMPT` | OMAC Core: a To do card accepted, done on one claude.ai connector |
+| `omac routine read ROOT` | OMAC Core: Gmail and Google Calendar read through the project's Claude account, with three reading tools and no other; the calls as JSON on stdin, what the agent streams on stdout |
 | `omac qa run PATH` | The loop: the QA agent on a task's worktree, ending with its verdict |
 | `omac qa browser PATH` | The QA agent's headless browser (`--mcp-config` JSON) on the task's front |
 | `omac qa verdict PATH JSON` | The QA agent: its verdict, validated and routed by the Core |

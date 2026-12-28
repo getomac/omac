@@ -4,6 +4,8 @@ import { language, t } from '@omac/cockpit/web/i18n.ts';
 import type { ClientsCard } from './FirstStartClients.tsx';
 import type { GithubCard, GithubRepo } from './FirstStartGithub.tsx';
 import { PHONE_STATES, phoneState } from './PhoneLink.demo.tsx';
+import type { ClaudeGoogle } from './FirstStartGoogle.tsx';
+import { screenOf, type Known } from './firstStartGoogle.ts';
 import { pathOf, type PathStep, type Use } from './firstStartPath.ts';
 import type { HandedTask, IssuePick, TaskCard } from './FirstStartTask.tsx';
 import type { ToolCards } from './FirstStartTools.tsx';
@@ -14,9 +16,9 @@ const none = () => undefined;
 const on: FirstStartHandlers = {
   name: none, lang: none, claude: none, relaunch: none, claudeCode: none, meet: none, google: none, cancel: none, without: none, token: none, use: none, handed: none, back: none,
   saveToken: async () => '', send: async () => true, next: none, leave: none,
-  named: none, rows: none, label: none, add: none, confirm: none, none, check: none, skipDrafts: none, retryTriage: none, accounts: none, onward: none, home: none,
+  named: none, rows: none, label: none, add: none, confirm: none, none, check: none, skipDrafts: none, retryTriage: none, accounts: none, onward: none, home: none, look: none,
   github: none, githubCancel: none, githubCopy: none, githubInstalled: none, choose: none, readRepos: none, addRepos: none, sign: async () => true, signLater: none,
-  handIssue: none, handWritten: none, prepare: none, byHand: none, write: none, writeIn: none, taskAgain: none, readIssues: none, clonesAgain: none, toCode: none, openTool: none, checkTools: none,
+  handIssue: none, handWritten: none, prepare: none, byHand: none, write: none, writeIn: none, taskAgain: none, readIssues: none, clonesAgain: none, toCode: none, openTool: none, checkTools: none, claudePage: none, claudeCheck: none, ownGoogle: none,
   phone: { start: none, stop: none, address: none, copy: none, stuck: none, test: none, end: none },
 };
 const google: AccountCard = { state: 'ok', account: 'camille@exemple.fr', error: '' };
@@ -52,6 +54,11 @@ const daily: ClientsCard = {
   ...proposed, said: '', labels: ['Home/Works', 'School', 'Newsletters'], counts: { School: { count: 11, more: false }, 'Home/Works': { count: 8, more: false } },
   rows: [{ id: 1, name: 'Zoé’s school', label: 'School' }, { id: 2, name: 'Kitchen works', label: 'Home/Works' }, { id: 3, name: 'Trip to Lisbon', label: '' }],
 };
+const byClaude = (gmail: 'connected' | 'absent' | 'unknown' | null, calendar: 'connected' | 'absent' | 'unknown' = 'absent', opened = false, missed = false): State => {
+  const known: Known = { states: gmail && { gmail, calendar }, opened, missed };
+  const claudeGoogle: ClaudeGoogle = { screen: screenOf(known), known };
+  return { google: todo, claudeGoogle };
+};
 const tools: ToolCards = { states: { linear: 'absent', jira: 'absent', notion: 'absent' }, open: null, missed: false };
 const shop = { root: '/dev/acme-shop', repo: 'acme-shop' };
 const mobile = { root: '/dev/acme-mobile', repo: 'acme-mobile' };
@@ -75,7 +82,7 @@ const atWork: TaskCard = {
 };
 const base: Omit<FirstStartProps, 'path'> = {
   step: 'welcome', uses: ['projects'], dry: false, get lang() { return language(); }, name: 'Camille', making: false, claude: claudeOk,
-  google, slack: todo, asana: todo, github: noGithub, drafts: 'connected', clients: ask, triage: null, tools, task: first, phone: phoneState({ started: false, computer: null }), messages: [], working: false, stalled: false, canSend: true, on,
+  google, claudeGoogle: null, slack: todo, asana: todo, github: noGithub, drafts: 'connected', clients: ask, triage: null, tools, task: first, phone: phoneState({ started: false, computer: null }), messages: [], working: false, stalled: false, canSend: true, on,
 };
 const claudeTodo: ClaudeCard = { ...claudeOk, state: 'todo' };
 const claudeRun: ClaudeCard = { ...claudeOk, state: 'run', url: 'https://claude.ai/oauth/authorize?sample', prompt: true };
@@ -110,6 +117,7 @@ const STATES: [string, string, string, State, number?][] = [
   ['claude', 'Claude’s code', 'Claude’s page opened in a tab: the code it gives pasted here.', { claude: claudeRun }],
   ['claude-refused', 'Claude refuses the code', 'why, the same page to copy it from again, or a new code.', { claude: { ...claudeRun, cause: 'code' } }],
   ['claude-ko', 'Claude ran out of time', 'its real cause, and a fresh try.', { claude: { ...claudeOk, state: 'ko', cause: 'timeout' } }],
+  ['claude-ko-open', 'Claude’s page did not open', 'what to check, a fresh try, and where to ask for help.', { claude: { ...claudeOk, state: 'ko', cause: 'open' } }],
   ['claude-ok', 'Claude connected', 'on to the question.', {}],
   ['code', 'the code', 'GitHub to connect, a step of its own.', at('code', { uses: code })],
   ['github-code', 'GitHub’s code', 'the one-time code to copy and GitHub’s page; the screen follows the sign-in.', at('code', { uses: code, github: { ...noGithub, state: 'run', login: { state: 'running', code: '7F3K-92QD', url: 'https://github.com/login/device', output: '' } } })],
@@ -120,11 +128,20 @@ const STATES: [string, string, string, State, number?][] = [
   ['github-many', 'many repositories', 'more than ten: a search.', at('code', { uses: code, github: { ...githubOk, choosing: true, list: manyRepos } }), 1240],
   ['github-cloning', 'repositories being added', 'one added, one under way, one refused with git’s own reason.', at('code', { uses: code, github: { ...githubOk, repos: [cloned, { repo: 'initech/acme-docs', state: 'failed', root: '', error: 'Could not clone initech/acme-docs: ERROR: Repository not found.' }, { repo: 'camille-dev/acme-mobile', state: 'cloning', root: '', error: '' }] } })],
   ['github-ok', 'GitHub connected', 'the account and its repositories, on one line.', at('code', { uses: all, github: { ...githubOk, repos: [cloned, { ...cloned, repo: 'camille-dev/acme-mobile' }] } })],
-  ['google', 'Google', 'mail and calendar, read only.', at('google', { google: todo })],
+  ['claude-google', 'Google by Claude', 'no Google application here: Gmail and the calendar by Claude’s own connectors, what they are for and what they cost.', at('google', byClaude('absent'))],
+  ['claude-google-checking', 'Google by Claude, checked', 'Claude is asked what it has: about ten seconds.', at('google', byClaude(null))],
+  ['claude-google-waiting', 'Google by Claude, on its page', 'what to do there; the screen looks by itself.', at('google', byClaude('absent', 'absent', true))],
+  ['claude-google-mails', 'Google by Claude, the calendar missing', 'the mails connected: the calendar to go, or the mails alone.', at('google', byClaude('connected', 'absent', true))],
+  ['claude-google-agenda', 'Google by Claude, the mails missing', 'the calendar connected: the mails to go, or the calendar alone.', at('google', byClaude('absent', 'connected', true))],
+  ['claude-google-none', 'Google by Claude, nothing found', 'done, she says, and Claude sees neither: the account to check.', at('google', byClaude('absent', 'absent', true, true))],
+  ['claude-google-unknown', 'Google by Claude, not checked', 'Claude did not answer: never shown connected.', at('google', byClaude('unknown', 'unknown'))],
+  ['claude-google-ok', 'Google by Claude, connected', 'both on Claude’s word, and on.', at('google', { uses: all, ...byClaude('connected', 'connected') })],
+  ['tools-claude-google', 'the tools, code alone, Google by Claude', 'the same two rows among her tools.', at('tools', { uses: code, ...byClaude('absent') })],
+  ['tools-claude-google-waiting', 'the tools, Google by Claude, on its page', 'its own main action while it is open.', at('tools', { uses: code, ...byClaude('absent', 'absent', true) }), 1100],
+  ['google', 'Google', 'her own application: mail and calendar, read only.', at('google', { google: todo })],
   ['google-run', 'Google under way', 'its sign-in in a tab of its own.', at('google', { uses: all, google: { ...todo, state: 'run' } })],
   ['google-ko', 'Google refused', 'try again, or go on without it.', at('google', { google: { ...todo, state: 'ko' } })],
   ['google-partial', 'Google without one access', 'which one is missing, try again, or the mail alone.', at('google', { google: { state: 'ko', account: '', partial: 'calendar', get error() { return t('first.google.partial_calendar'); } } })],
-  ['google-unready', 'Google not ready', 'this computer has no Google app yet: on without it.', at('google', { uses: ['daily'], google: { ...todo, state: 'unready' } })],
   ['drafts', 'Claude’s access to the drafts', 'Google connected, Claude’s own access to Gmail missing: why, how, and the way on without it.', at('google', { drafts: 'absent' })],
   ['tools', 'the tools', 'Slack’s key asked in its own field, Asana connected.', at('tools', { slack: { ...todo, state: 'run' }, asana: { ...google, account: 'Camille' } })],
   ['tools-code', 'the tools, code alone', 'Google has no step of its own: it is one of the tools.', at('tools', { uses: code, google: todo })],
@@ -148,7 +165,9 @@ const STATES: [string, string, string, State, number?][] = [
   ['triage-empty', 'an empty mailbox', 'nothing new in three days.', at('triage', { triage: { ...sorting, phase: 'empty', total: 0, sorted: 0, latest: [], toPrepare: 0, unprepared: 0, decisions: 0 } })],
   ['triage-stopped', 'the first sort stopped', 'Claude stopped answering: what is sorted is kept, and it resumes.', at('triage', { triage: { ...sorting, phase: 'failed', cause: 'stopped', sorted: 33 } })],
   ['triage-ko', 'the first sort refused', 'Google refused the access: why, and what to do.', at('triage', { triage: { ...sorting, phase: 'failed', cause: 'refused' } })],
+  ['triage-claude-ko', 'the first sort, Claude’s access gone', 'Claude reads no mail any more: why, and the way to give it back.', at('triage', { claudeGoogle: byClaude('absent').claudeGoogle, triage: { ...sorting, phase: 'failed', cause: 'claude_refused', total: 0, sorted: 0 } })],
   ['task', 'the first task', 'three open issues, the reason of each, and nothing leaves before the click.', at('task', { uses: code })],
+  ['task-all', 'the first task, code and projects', 'right after the code; her mail and the rest come next.', at('task', { uses: all })],
   ['task-rules', 'the first task without Claude', 'it did not answer in time: the first three by omac’s rules, each with a fact.', at('task', { uses: code, task: { ...first, picks: { ...picks, by: 'rules', issues: [{ ...issues[0], why: { label: 'bug' } }, { ...issues[1], why: { opened: ago(150) } }, { ...issues[2], why: { opened: ago(500) } }] } } })],
   ['task-reading', 'the issues being read', 'the wait said, and Later always there.', at('task', { uses: code, task: { ...first, phase: 'reading', picks: null } })],
   ['task-write', 'no open issue', 'she says what she wants to change.', at('task', { uses: code, task: write })],

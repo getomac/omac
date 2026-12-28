@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { SourceError, type DayEvent, type DueTask } from '@omac/conversation/sourceCards.ts';
 import { CredentialUnavailable } from '@omac/conversation/credentials.ts';
 import type { Item } from '@omac/conversation/triage.ts';
-import { agendaOf, dayMode, groupAsana, groupMails, live, projectMatcher, senderName } from './home.ts';
+import { agendaOf, behind, dayMode, groupAsana, groupMails, keptEvents, live, projectMatcher, senderName } from './home.ts';
 
 const PARIS = 'Europe/Paris';
 const at = (iso: string) => Date.parse(iso) / 1000;
@@ -105,4 +105,22 @@ test('a service that fails says why in one word: its key refused, asked to wait,
   assert.equal(await cause(new SourceError('Asana: HTTP 503', 503)), 'unreachable');
   assert.equal(await cause(new TypeError('fetch failed')), 'unreachable');
   assert.equal(await cause(new CredentialUnavailable('none')), 'absent');
+});
+
+test('the agenda Claude gave is shown as its last read left it; an access gone, or a silence that lasts, says so (#2130)', async () => {
+  const now = at('2026-12-15T14:30:00+01:00');
+  const mode = dayMode(now, PARIS);
+  const events = [event('before', '2026-12-14T09:00:00+01:00', '2026-12-14T10:00:00+01:00'), ...EVENTS, event('later', '2026-12-20T09:00:00+01:00', '2026-12-20T10:00:00+01:00')];
+  const shown = async (cause: '' | 'claude_refused' | 'claude_silent', readAt: number | null) => {
+    const read = await live(async () => ({ ids: keptEvents({ cause, error: 'x', readAt, events }, mode, now)?.map((one) => one.id) ?? null }));
+    return read.state === 'ok' ? read.ids : read.state === 'error' ? read.cause : read.state;
+  };
+  assert.deepEqual(await shown('', now - 1800), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(await shown('claude_silent', now - 1800), ['a', 'b', 'c', 'd'], 'one pass missed');
+  assert.equal(await shown('claude_silent', now - 4 * 3600), 'claude_silent');
+  assert.equal(await shown('claude_refused', now - 1800), 'claude_refused');
+  assert.equal(await shown('claude_silent', null), 'claude_silent');
+  assert.equal(await shown('', null), null);
+  const mails = (cause: '' | 'claude_refused' | 'claude_silent', ago: number) => behind({ cause, error: 'x', readAt: now - ago }, now)?.cause ?? null;
+  assert.deepEqual([mails('', 9 * 3600), mails('claude_refused', 60), mails('claude_silent', 60), mails('claude_silent', 4 * 3600)], [null, 'claude_refused', null, 'claude_silent'], 'the mails say it too');
 });

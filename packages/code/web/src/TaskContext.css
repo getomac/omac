@@ -108,7 +108,7 @@
 .plan-sheet { display: flex; flex-direction: column; gap: var(--space-10); min-width: 0; font: var(--regular) 14px/var(--leading-long) var(--text); color: var(--quoted); overflow-wrap: anywhere; }
 .plan-sheet .md { font: inherit; }
 .plan-sheet-head { display: flex; align-items: baseline; gap: var(--space-10); padding-bottom: var(--space-14); border-bottom: 1px solid var(--line); }
-.plan-sheet-head b { flex: 1; min-width: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: -.015em; color: var(--ink); }
+.plan-sheet-head b { flex: 1; min-width: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); }
 .plan-sheet-head time, .plan-sheet-head .plan-state { flex: none; display: inline-flex; align-items: center; gap: var(--space-6); font: var(--regular) 13px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); }
 .plan-sheet-head .plan-state { color: var(--accent-text); }
 .plan-sheet .plan-open { padding: var(--space-10) var(--space-12); border-radius: var(--radius-switch); background: var(--surface-alt); }

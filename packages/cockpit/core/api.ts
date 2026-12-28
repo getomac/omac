@@ -80,7 +80,7 @@ import '@omac/conversation/cockpitActions.ts';
 import '@omac/conversation/rhythm.ts';
 import { closeHanded, reclassify, triageView } from '@omac/conversation/triage.ts';
 import { homeView } from './home.ts';
-import { HOOK_PATH, HookRefused, Refused as SourceRefused, createWebhook, deleteWebhook, readSources, receiveHook, regenerateWebhook, revealWebhook, sourcesView } from '@omac/conversation/sources.ts';
+import { HOOK_PATH, HookRefused, Refused as SourceRefused, checkConnectors, claudeAccesses, createWebhook, deleteWebhook, readConfirmed, readSources, receiveHook, regenerateWebhook, revealWebhook, sourcesView } from '@omac/conversation/sources.ts';
 import { Refused as ProposalRefused, acceptGroupSoon, answerProposalSoon, getProposal, isDirect, proposalKinds, quietAnswer, setProposalGate, settleInterrupted, stillRuns, tellAgent, type Proposal } from '@omac/conversation/agentProposals.ts';
 import { archive, attachmentPath, listMessages, markRead } from '@omac/conversation/inbox.ts';
 import { Refused as FeedRefused, markCard, wakeDue, wokenNotices } from '@omac/conversation/feed.ts';
@@ -1088,6 +1088,7 @@ const BODIES = {
   secretValue: z.object({ id: z.int({ error: 'id: a number' }), value: z.string() }, { error: 'not an object' }),
   listenToken: z.object({ value: z.string().trim().min(8).max(200) }),
   routineSecrets: z.object({ id: z.int({ error: 'id: a number' }), secrets: z.array(z.object({ credential: z.int(), env: z.string() })) }, { error: 'not an object' }),
+  projectRoot: z.object({ root: z.string().min(1) }, { error: 'root: a project' }),
   credentialId: z.object({ id: z.int({ error: 'id: a number' }), confirm: z.boolean().optional(), token: z.string().optional(), appToken: z.string().optional(), userId: z.string().optional() }, { error: 'not an object' }),
   googleStart: z.object({ name: z.string().optional(), root: z.string().optional(), replace: z.int().nullable().optional(), back: z.enum(['first-start'], { error: 'back: first-start' }).optional() }, { error: 'not an object' }),
   googleFinish: z.object({ address: z.string({ error: 'address: the address of the page Google opened' }).max(4000) }, { error: 'not an object' }),
@@ -2039,7 +2040,7 @@ const credentialRoot = (root: string | undefined) => {
 
 API.get('/api/credentials', route((req, res) => {
   const client = googleClient(STATE);
-  send(req, res, 200, { ok: true, credentials: listCredentials(db()), slackBots: channelStates('slack'), telegramBots: channelStates('telegram'), google: { client: Boolean(client.clientId && client.clientSecret), redirect: googleRedirect() } });
+  send(req, res, 200, { ok: true, credentials: listCredentials(db()), slackBots: channelStates('slack'), telegramBots: channelStates('telegram'), claude: claudeAccesses(db()), google: { client: Boolean(client.clientId && client.clientSecret), redirect: googleRedirect() } });
 }));
 
 API.post('/api/credentials', route((req, res, call) => {
@@ -2047,6 +2048,16 @@ API.post('/api/credentials', route((req, res, call) => {
   const id = addTokenCredential(vault(), { ...data, root: credentialRoot(data.root) });
   syncChannels();
   return send(req, res, 200, { ok: true, credential: getCredential(db(), id) });
+}));
+
+// Gmail and the calendar through Claude's connectors (#2130), for a project without a Google account: Claude asked again, then
+// what it gives back read at once.
+API.post('/api/credentials/claude', route(async (req, res, call) => {
+  const { root } = checked(call, BODIES.projectRoot);
+  if (!knownProject(db(), root)) throw new Refused('root: a known project');
+  const states = await checkConnectors(db(), root, now());
+  void readConfirmed(vault(), root).catch((error) => console.error(`omac serve: the mails of ${root}: ${error}`));
+  return send(req, res, 200, { ok: true, states });
 }));
 
 API.post('/api/credentials/token', route((req, res, call) => {

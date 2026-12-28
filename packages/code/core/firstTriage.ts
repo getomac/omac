@@ -12,7 +12,7 @@ import { credentialFor } from '@omac/conversation/credentials.ts';
 import { ROUTINES } from '@omac/conversation/routineRunner.ts';
 import { INTERRUPTED, listRoutines, setActive, type Run } from '@omac/conversation/routines.ts';
 import { CARD_CREDENTIAL, isCard } from '@omac/conversation/sourceCards.ts';
-import { projectSources, readSources, type FailureCause, type ReadOutcome } from '@omac/conversation/sources.ts';
+import { connectorOf, projectSources, readSources, type ReadCause, type ReadOutcome } from '@omac/conversation/sources.ts';
 import { itemClient, listItems, pendingItems, type Item, type Verdict } from '@omac/conversation/triage.ts';
 import { STATE, db, now } from '@omac/base/state.ts';
 import { firstStartOf, keepRested, triageRead, type FirstStart } from './firstStart.ts';
@@ -23,7 +23,7 @@ const DAY = 86_400;
 const LATEST = 8;
 
 // absent: no account to read; stopped: Claude ended without sorting.
-export type Cause = FailureCause | 'absent' | 'stopped';
+export type Cause = ReadCause | 'absent' | 'stopped';
 type LastRun = Run['status'] | null;
 export type TriageFacts = { readAt: number | null; error: string; total: number; sorted: number; pending: number; poll: LastRun; prepare: LastRun };
 export type Phase = 'reading' | 'sorting' | 'preparing' | 'held' | 'done' | 'empty' | 'failed';
@@ -45,10 +45,10 @@ export function nextMove(facts: TriageFacts): { phase: Phase; cause: Cause | '';
   return at(facts.prepare === 'waiting' ? 'held' : 'preparing', 'prepare');
 }
 
-// The sources of ROOT whose account is connected.
+// The sources of ROOT whose account is connected, or that Claude reads by its connector (#2130).
 function connectedSources(database: DatabaseSync, root: string): string[] {
   const sources = projectSources(database).find((project) => project.root === root)?.sources ?? [];
-  return sources.map(({ name }) => name).filter((name) => isCard(name) && !!credentialFor(database, root, CARD_CREDENTIAL[name]));
+  return sources.map(({ name }) => name).filter((name) => isCard(name) && !!(credentialFor(database, root, CARD_CREDENTIAL[name]) ?? connectorOf(database, root, name)));
 }
 
 // Why the read of the connected sources gives nothing to sort: her mails could not be read, or no source could.

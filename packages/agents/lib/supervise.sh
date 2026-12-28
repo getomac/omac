@@ -552,6 +552,8 @@ supervise_pretool_warn() {
 # it), its reason given to the agent as is: computer use stopped by the user (#1918). A gesture has no path to read.
 OMAC_HOOKS_TOOL_GATE="${OMAC_HOOKS_TOOL_GATE:-}"
 
+# Then the label that throws a mail away (#2130), the Supervisor on or off: an ask rule (claude_google_ask_rules) sees a tool's
+# name, not the labels it is given.
 supervise_permission() {
   local event tool cwd subject warning answer="" reason
   { read -r event; IFS=$'\t' read -r tool cwd; subject=$(cat); } < <(perl -MJSON::PP -e '
@@ -564,8 +566,14 @@ supervise_permission() {
       $subject = $where ne "" && $what ne "" ? "$where/$what" : $where ne "" ? $where : $what;
     }
     $subject = $input->{path} // $input->{pattern} // $input->{url} // "" if $subject eq "";
+    $subject = join " ", map { uc } ref $input->{labelIds} eq "ARRAY" ? @{$input->{labelIds}} : ($input->{labelIds} // "") if $name =~ /^mcp__claude_ai_Gmail__label_(thread|message)$/;
     print(($in->{hook_event_name} // ""), "\n", ($in->{tool_name} // ""), "\t", ($in->{cwd} // ""), "\n", $subject);')
   if [ "$event" = PreToolUse ] && [ -n "$tool" ] && reason=$(hooks_first OMAC_HOOKS_TOOL_GATE "$tool" "$cwd"); then supervise_pretool_deny "$reason"; return 0; fi
+  case "$tool" in
+    mcp__claude_ai_Gmail__label_thread|mcp__claude_ai_Gmail__label_message)
+      case "$event: $subject " in PreToolUse:*" TRASH "*|PreToolUse:*" SPAM "*) supervise_pretool_ask "This label throws the mail away (trash or spam): the user decides" ;; esac
+      return 0 ;;
+  esac
   [ -n "$tool" ] && [ -n "$subject" ] || return 0
   if worker_joined; then supervise_worker_answer "$event" "$tool" "$cwd" "$subject"; return 0; fi
   ! supervise_task_refused "$event" "$tool" "$cwd" "$subject" || return 0

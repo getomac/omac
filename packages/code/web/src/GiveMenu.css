@@ -24,7 +24,7 @@
 .give-scrim { display: none; }
 /* A phone: a sheet at the bottom, over a veil. */
 @media (max-width: 899px) {
-  .give-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .5); }
+  .give-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(var(--shade-rgb), .5); }
   .more-menu.give-menu { inset: auto var(--space-8) calc(var(--space-8) + env(safe-area-inset-bottom)) !important; width: auto; max-width: none; max-height: 70vh !important; padding: var(--space-8); border-radius: var(--radius-dialog); }
   .more-menu.give-menu button { min-height: 46px; font-size: 15px; }
 }

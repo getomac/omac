@@ -8,6 +8,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '@omac/base/db.ts';
 import { runAsCommand } from '@omac/base/main.ts';
 import { credentialFor, type CredentialType } from './credentials.ts';
+import { connectorOf } from './sources.ts';
 
 const SERVICES: [CredentialType, string, string][] = [
   ['google', 'Gmail and Google Calendar', '`propose` mail (a Gmail draft, never sent) and event; the triage reads the mails'],
@@ -15,10 +16,22 @@ const SERVICES: [CredentialType, string, string][] = [
   ['slack', 'Slack', '`propose` slack (a message or a reply)'],
 ];
 
+// Gmail and the calendar read through Claude's own connectors (#2130), without a Google account of omac's.
+function claudeLines(db: DatabaseSync, root: string): string[] {
+  const lines: [string, string, string][] = [['gmail', 'Gmail', '`propose` mail (a Gmail draft, never sent); the triage reads the mails'], ['calendar', 'Google Calendar', '`propose` event']];
+  return lines.flatMap(([source, service, does]) => {
+    const connector = connectorOf(db, root, source);
+    if (!connector) return [];
+    const account = connector.account ? ` (${connector.account})` : '';
+    return [`- ${service}, through your own claude.ai connector${account}${connector.cause !== 'claude_refused' ? `: ${does}` : ': no access any more, the user reconnects it in Settings › Accounts'}`];
+  });
+}
+
 // One line per service connected for ROOT, or one that says none is.
 export function accessLines(db: DatabaseSync, root: string): string {
   const lines = SERVICES.flatMap(([type, service, does]) => {
     const found = credentialFor(db, root, type);
+    if (!found && type === 'google') return claudeLines(db, root);
     if (!found) return [];
     const account = found.account ? ` (${found.account})` : '';
     const state = found.status === 'expired' ? ': expired, the user reconnects it in Settings › Accounts' : `: ${does}`;

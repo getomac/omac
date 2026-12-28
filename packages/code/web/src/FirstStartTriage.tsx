@@ -10,7 +10,7 @@ import { ServiceRow, clientColor } from './FirstStartParts.tsx';
 type Verdict = 'decide' | 'inform' | 'ignore';
 export type TriageProgress = {
   phase: 'reading' | 'sorting' | 'preparing' | 'held' | 'done' | 'empty' | 'failed';
-  cause: '' | 'refused' | 'quota' | 'unreachable' | 'absent' | 'stopped';
+  cause: '' | 'refused' | 'quota' | 'unreachable' | 'claude_refused' | 'claude_limit' | 'claude_silent' | 'absent' | 'stopped';
   mails: boolean; total: number; sorted: number; tally: Record<Verdict, number>;
   toPrepare: number; prepared: number; unprepared: number; decisions: number;
   latest: { id: number; client: number | null; title: string; verdict: Verdict }[];
@@ -80,6 +80,7 @@ function Failed({ triage, on }: { triage: TriageProgress; on: TriageHandlers }) 
       </div>
       <div className="fs-acts fs-foot">
         {cause === 'refused' ? <button type="button" className="primary" onClick={on.accounts}>{t('first.triage.reconnect')}</button>
+          : cause === 'claude_refused' ? <button type="button" className="primary" onClick={on.accounts}>{t('first.triage.give_back')}</button>
           : <button type="button" className="primary" onClick={on.retryTriage}>{cause === 'stopped' ? t('first.triage.resume') : t('first.svc.retry')}</button>}
         {further}
       </div>

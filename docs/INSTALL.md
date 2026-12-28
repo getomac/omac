@@ -6,9 +6,8 @@
 
 You need:
 
-- **macOS 15** (Sequoia) or later, and **Homebrew**
-  ([brew.sh](https://brew.sh)): its installer also brings the Xcode Command
-  Line Tools, so `git`. Or **Linux** with `curl` (the installer brings the rest, with `sudo`).
+- **macOS 15** (Sequoia) or later, with an administrator account if Homebrew is not there yet. Or **Linux** with `curl`.
+  The installer brings the rest ([Homebrew](#homebrew-on-a-mac) on a Mac, `sudo` on Linux).
 - **A Claude account**: the installer brings Claude Code, the cockpit connects it.
 
 In a terminal:
@@ -38,7 +37,7 @@ narrow one, it writes plain lines.
 projects need (Docker, lazygit, lazydocker, a Chrome for the QA browser) is listed apart, under **Optional**.
 
 The installer clones OMAC's `main` branch into `~/.local/share/omac`
-(`OMAC_DIR` to change it; [Updates](#updates)), or runs from a clone (`./install.sh`). On a Mac it needs Homebrew, which
+(`OMAC_DIR` to change it; [Updates](#updates)), or runs from a clone (`./install.sh`). On a Mac, Homebrew
 brings each missing tool: `git`, `jq`, `tmux`, `curl`, `gh`, `node` (24 or newer, for OMAC Core),
 `terminal-notifier`, and Claude Code when its own installer cannot. It links `omac`
 into `~/.local/bin` (added to the `PATH` in `~/.zshrc` if it is not there), and
@@ -49,9 +48,18 @@ Its options go after `bash -s --` (`curl -fsSL … | bash -s -- --yes`):
 
 | Option | Effect |
 | --- | --- |
-| `--yes` | Do not ask: install every missing tool |
+| `--yes` | Do not ask: install every missing tool (the Mac's password is still asked when Homebrew is missing) |
 | `--branch NAME` | Clone another branch than `main` (also `OMAC_BRANCH=NAME`) |
 | `--no-browser` | Neither wait for the cockpit nor give its address: the Mac app ([apps/mac](../apps/mac/README.md)) opens it in its own window |
+
+<a id="homebrew-on-a-mac"></a>
+**Homebrew, on a Mac.** When it is missing, the question says so and the installer brings it, with the official one of
+[brew.sh](https://brew.sh). It also brings Apple's command line tools, `git` among them: allow several minutes. Your Mac's
+password is asked right after your yes, by `sudo`; omac neither reads nor keeps it, and the permission is given back as soon
+as Homebrew is there. A Homebrew already installed but not on the `PATH` is found (`/opt/homebrew`, `/usr/local`) and added to
+`~/.zprofile`. Refused, nothing is installed and the commands to run are shown. The installer stops, and says what to do, when
+your account is not an administrator, the password is refused or Homebrew fails. Without a terminal no password can be asked:
+install Homebrew first.
 
 **On Linux**, the same `install.sh` installs the CLI, `omac watch` and
 `omac serve`: the cockpit as an app window (and on the iPad). It installs the missing tools (git, curl, tmux,

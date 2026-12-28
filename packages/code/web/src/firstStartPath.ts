@@ -4,16 +4,16 @@
 
 export const USES = ['code', 'projects', 'daily'] as const;
 export type Use = (typeof USES)[number];
-export const PATH = ['welcome', 'usage', 'code', 'google', 'tools', 'clients', 'triage', 'task', 'phone'] as const;
+export const PATH = ['welcome', 'usage', 'code', 'task', 'google', 'tools', 'clients', 'triage', 'phone'] as const;
 export type PathStep = (typeof PATH)[number];
 
-// DRY: Google left for later and no other account the triage reads: nothing to follow in the messages, nothing to sort. The
-// first task (#2102) stands where the first sort would, for her code.
+// DRY: Google left for later and no other account the triage reads: nothing to follow in the messages, nothing to sort. Her
+// code goes straight to its first task (#2102, #2132), whatever else she hands over.
 export function pathOf(uses: readonly Use[], dry = false): PathStep[] {
   const code = uses.includes('code');
   const messages = !code || uses.length > 1;
   const shown: Record<PathStep, boolean> = {
-    welcome: true, usage: true, code, google: messages, tools: code || uses.includes('projects'), clients: messages && !dry, triage: messages && !dry, task: code && (!messages || dry), phone: true,
+    welcome: true, usage: true, code, task: code, google: messages, tools: code || uses.includes('projects'), clients: messages && !dry, triage: messages && !dry, phone: true,
   };
   return PATH.filter((step) => shown[step]);
 }
@@ -22,6 +22,11 @@ export function pathOf(uses: readonly Use[], dry = false): PathStep[] {
 export const stepIn = (list: PathStep[], step: PathStep): PathStep => list.find((one) => PATH.indexOf(one) >= PATH.indexOf(step)) ?? 'phone';
 
 export const stepAfter = (list: PathStep[], step: PathStep): PathStep => list.find((one) => PATH.indexOf(one) > PATH.indexOf(step)) ?? 'phone';
+
+// On from STEP: the next one, or from her first task opened again, the step FROM she left to look at it (what follows was
+// done already, and passing her accounts again starts the sort over).
+export const onFrom = (list: PathStep[], step: PathStep, from: PathStep | null): PathStep =>
+  step === 'task' && from && PATH.indexOf(from) > PATH.indexOf(step) ? stepIn(list, from) : stepAfter(list, step);
 
 // The tools her step offers, in their order: those that speak to her. Google is one of them when it has no step of its own.
 // Those Claude reaches (CONNECTORS) are checked, and given to her assistant, when they are offered here only

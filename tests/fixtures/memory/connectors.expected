@@ -27,10 +27,10 @@ metier code "Docs", bot metier "Gmail Slack", account default:
   task: denied claude.ai Crm,claude.ai Gmail,claude.ai MCP Google agence,claude.ai Slack / stream denied claude.ai Crm,claude.ai Gmail,claude.ai MCP Google agence,claude.ai Slack
   task on a worker, none from the VPS: none
   main checkout, not the orchestrator: all
-  routine: denied claude.ai Crm,claude.ai Docs,claude.ai MCP Google agence, tools mcp__claude_ai_Gmail,mcp__claude_ai_Slack
+  routine: denied claude.ai Crm,claude.ai Docs,claude.ai MCP Google agence, tools mcp__claude_ai_Gmail__get_*,mcp__claude_ai_Gmail__list_*,mcp__claude_ai_Gmail__search_*,mcp__claude_ai_Slack
 metier code "Gmail", bot metier "Gmail Slack", account .claude-neuve:
   orchestrator: all / stream all
   task: all / stream all
   task on a worker, none from the VPS: none
   main checkout, not the orchestrator: all
-  routine: all, tools mcp__claude_ai_Gmail,mcp__claude_ai_Slack
+  routine: all, tools mcp__claude_ai_Gmail__get_*,mcp__claude_ai_Gmail__list_*,mcp__claude_ai_Gmail__search_*,mcp__claude_ai_Slack

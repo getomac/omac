@@ -12,6 +12,7 @@ import { Bands, Brand, SmallBands, stepName } from './FirstStartBands.tsx';
 import { Clients, type ClientsCard, type ClientsHandlers } from './FirstStartClients.tsx';
 import type { Drafts } from './FirstStartDrafts.tsx';
 import type { GithubCard, GithubHandlers } from './FirstStartGithub.tsx';
+import type { ClaudeGoogle, ClaudeGoogleHandlers } from './FirstStartGoogle.tsx';
 import type { ServiceState } from './FirstStartParts.tsx';
 import type { ToolCards, ToolHandlers } from './FirstStartTools.tsx';
 import type { PathStep, Use } from './firstStartPath.ts';
@@ -29,7 +30,7 @@ export type ClaudeCard = { state: ServiceState; url: string; prompt: boolean; se
 // partial: the access Google was kept without.
 export type AccountCard = { state: ServiceState; account: string; error: string; partial?: 'mail' | 'calendar' | 'both' };
 export type Said = { id: string; role: 'agent' | 'user'; text: string };
-export type FirstStartHandlers = ClientsHandlers & TriageHandlers & GithubHandlers & UsageHandlers & TaskHandlers & ToolHandlers & {
+export type FirstStartHandlers = ClientsHandlers & TriageHandlers & GithubHandlers & UsageHandlers & TaskHandlers & ToolHandlers & ClaudeGoogleHandlers & {
   name: (name: string) => void;
   lang: (lang: string) => void;
   claude: () => void;
@@ -49,18 +50,21 @@ export type FirstStartHandlers = ClientsHandlers & TriageHandlers & GithubHandle
   phone: PhoneLinkHandlers;
 };
 // path: the steps shown (firstStartPath.ts); dry: nothing connected that the triage reads; lang: the language chosen, on
-// the welcome; again: the page drawn again in it.
+// the welcome; again: the page drawn again in it, and what then takes the focus.
 export type FirstStartProps = {
   step: PathStep;
   path: PathStep[];
   uses: Use[];
   dry: boolean;
   lang: string;
-  again?: boolean;
+  again?: string;
   name: string;
   making: boolean;
   claude: ClaudeCard;
   google: AccountCard;
+  // Gmail and the calendar by Claude (#2130), null for whoever has a Google application or account of their own,
+  // undefined until it is known: neither shows, rather than the wrong way in for a moment.
+  claudeGoogle: ClaudeGoogle | null | undefined;
   slack: AccountCard;
   asana: AccountCard;
   github: GithubCard;

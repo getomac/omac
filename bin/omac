@@ -103,6 +103,7 @@ omac — OMAC command layer (Orchestrated Multi-Agent Coding)
                             The conversation of the agent in a worktree, as JSON
   omac routine run ID RUN   One routine (cockpit: Settings › Routines): an ephemeral read-only claude -p on its project, its result a message of the inbox
   omac routine act ROOT CONNECTOR TOOLS PROMPT   A card of To do accepted, done at once on one claude.ai connector with only TOOLS (fields as JSON on stdin)
+  omac routine read ROOT    Gmail and Google Calendar read through ROOT's Claude account (the calls as JSON on stdin), without a Google application
   omac shot URL [--wide] [--phone] [--out DIR] [--seconds N]
                             The wide and phone captures of a page, by a Chrome used once and stopped with its helpers
   omac qa run PATH          The QA agent: one ephemeral read-only claude -p on the task's worktree, ends with its verdict

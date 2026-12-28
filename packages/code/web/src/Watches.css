@@ -16,7 +16,7 @@
 .watch-panel { display: flex; flex-direction: column; min-height: 100%; box-sizing: border-box; padding: var(--space-16) var(--space-16) 0; }
 .ctx-body.watch { padding: 0; }
 .ctx-body.watch .watch-panel { padding: 22px var(--space-20) 0; }
-.watch-head h3 { margin: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: -.015em; color: var(--ink); }
+.watch-head h3 { margin: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); }
 .watch-head p { margin: var(--space-4) 0 var(--space-14); overflow: hidden; font-size: 13px; line-height: var(--leading-text); color: var(--dim); text-overflow: ellipsis; white-space: nowrap; }
 .watch-panel > .seg { align-self: flex-start; margin: 0 0 var(--space-8) -10px; }
 .watch-panel .watch-list { margin-bottom: var(--space-16); }

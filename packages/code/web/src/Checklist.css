@@ -80,7 +80,7 @@ button.ck-act.ck-remove { margin-left: auto; background: none; color: var(--dim)
 .ck-menu svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--icon); }
 
 .ck-empty { max-width: 480px; padding: 9vh 0 0; }
-.ck-empty h2 { margin-bottom: var(--space-10); font: 600 24px/1.2 var(--display); letter-spacing: var(--tracking-tight); color: var(--ink); text-wrap: balance; }
+.ck-empty h2 { margin-bottom: var(--space-10); font: 600 24px/var(--leading-title) var(--display); letter-spacing: var(--tracking-tight); color: var(--ink); text-wrap: balance; }
 .ck-empty p { margin-bottom: var(--space-20); font: var(--regular) 15px/var(--leading-text) var(--text); color: var(--secondary); }
 .ck-empty > button { width: 100%; height: auto; min-height: 44px; justify-content: flex-start; gap: var(--space-10); padding: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--secondary); text-align: left; white-space: normal; font: var(--regular) 14px var(--text); }
 .ck-empty > button svg { flex: none; width: 16px; height: 16px; color: var(--icon); }

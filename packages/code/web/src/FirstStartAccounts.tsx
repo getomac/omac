@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { t } from '@omac/cockpit/web/i18n.ts';
 import { Glyph } from '@omac/cockpit/web/icons.tsx';
 import { DraftsRow } from './FirstStartDrafts.tsx';
+import { ClaudeGoogleRows, ClaudeGoogleStep } from './FirstStartGoogle.tsx';
 import { GithubRow, githubOpen } from './FirstStartGithub.tsx';
 import { ServiceRow, type ServiceState } from './FirstStartParts.tsx';
 import { byClaude, toolsOf } from './firstStartPath.ts';
@@ -21,12 +22,12 @@ function GoogleRow({ google, main, on, without }: { google: AccountCard; main: b
       {google.state === 'run' ? (
         <div className="fs-more fs-in">{t('first.google.run')}<div className="fs-acts"><button type="button" className="ghost" onClick={() => on.cancel('google')}>{t('first.svc.cancel')}</button></div></div>
       ) : null}
-      {google.state === 'ko' || google.state === 'unready' ? (
-        <div className={`fs-more fs-in${google.state === 'ko' ? ' bad' : ''}`} role="alert">
-          {google.state === 'unready' ? t('first.google.unready') : google.error || t('first.google.ko')}
+      {google.state === 'ko' ? (
+        <div className="fs-more fs-in bad" role="alert">
+          {google.error || t('first.google.ko')}
           <div className="fs-acts">
-            {google.state === 'ko' ? <button type="button" className="primary" onClick={on.google}>{t('first.svc.retry')}</button> : null}
-            {main ? <button type="button" className={google.state === 'ko' ? 'ghost' : 'primary'} onClick={without}>{mailsAlone ? t('first.google.mails_alone') : t('first.google.without')}</button> : null}
+            <button type="button" className="primary" onClick={on.google}>{t('first.svc.retry')}</button>
+            {main ? <button type="button" className="ghost" onClick={without}>{mailsAlone ? t('first.google.mails_alone') : t('first.google.without')}</button> : null}
           </div>
         </div>
       ) : null}
@@ -77,10 +78,13 @@ function TokenRow({ service, card, on }: { service: TokenService; card: AccountC
   );
 }
 
-const settling = (state: ServiceState) => state === 'run' || state === 'ko' || state === 'unready';
+const settling = (state: ServiceState) => state === 'run' || state === 'ko';
 
-export function GoogleStep({ google, drafts, on }: FirstStartProps) {
+// Her own Google application, else Claude's connectors (#2130).
+export function GoogleStep({ google, claudeGoogle, drafts, on }: FirstStartProps) {
   const without = () => on.without('google');
+  if (claudeGoogle === undefined) return null;
+  if (claudeGoogle) return <ClaudeGoogleStep card={claudeGoogle} on={on} onNext={on.next} onWithout={without} />;
   const asked = drafts === 'absent' || drafts === 'unknown';
   return (
     <>
@@ -103,15 +107,18 @@ export function CodeStep({ github, on }: FirstStartProps) {
   );
 }
 
-export function ToolsStep({ uses, google, slack, asana, tools, onOther, on }: FirstStartProps & { onOther: () => void }) {
-  const rows = toolsOf(uses);
+export function ToolsStep({ uses, google, claudeGoogle, slack, asana, tools, onOther, on }: FirstStartProps & { onOther: () => void }) {
+  const rows = toolsOf(uses).filter((row) => row !== 'google' || claudeGoogle !== undefined);
   const accounts = { google, slack, asana };
-  const open = rows.some((row) => (byClaude(row) ? tools.open === row : settling(accounts[row].state) && accounts[row].state !== 'unready'));
-  const some = rows.some((row) => (byClaude(row) ? tools.states[row] === 'connected' : accounts[row].state === 'ok'));
+  const claudeOpen = !!claudeGoogle && !['checking', 'todo', 'ok'].includes(claudeGoogle.screen);
+  const claudeReads = !!claudeGoogle && Object.values(claudeGoogle.known.states ?? {}).includes('connected');
+  const open = rows.some((row) => (byClaude(row) ? tools.open === row : row === 'google' && claudeGoogle ? claudeOpen : settling(accounts[row].state)));
+  const some = rows.some((row) => (byClaude(row) ? tools.states[row] === 'connected' : row === 'google' && claudeGoogle ? claudeReads : accounts[row].state === 'ok'));
   return (
     <>
       <div className="fs-box">
         {rows.map((row) => (byClaude(row) ? <ConnectorRow key={row} tool={row} tools={tools} on={on} />
+          : row === 'google' && claudeGoogle ? <ClaudeGoogleRows key={row} card={claudeGoogle} on={on} />
           : row === 'google' ? <GoogleRow key={row} google={google} main={false} on={on} without={on.next} /> : <TokenRow key={row} service={row} card={accounts[row]} on={on} />))}
       </div>
       <div className="fs-acts fs-foot">

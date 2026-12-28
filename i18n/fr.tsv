@@ -4293,9 +4293,9 @@ first.claude.send	Valider
 first.claude.starting	Préparation de la connexion…
 first.claude.checking	Vérification du code…
 first.claude.ko	Ce code n'est plus valable. Recommence : Claude t'en donnera un nouveau.
-first.claude.ko_open	La connexion à Claude n'a pas pu s'ouvrir. Réessaie ; si ça recommence, demande à la personne qui t'a donné omac.
+first.claude.ko_open	La connexion à Claude n'a pas pu s'ouvrir. Vérifie que l'ordinateur où tourne omac est connecté à internet, puis réessaie.
 first.claude.ko_timeout	Le temps pour coller le code est écoulé. Recommence : Claude t'en donnera un nouveau.
-first.claude.ko_claude	Claude a arrêté la connexion avant la fin. Réessaie ; si ça recommence, demande à la personne qui t'a donné omac.
+first.claude.ko_claude	Claude a arrêté la connexion avant la fin. Réessaie, et garde la page de Claude ouverte jusqu'au bout.
 first.claude.code_refused	Claude n'a pas reconnu ce code.
 first.claude.restart	demande-en un nouveau.
 first.claude.missing	Claude Code n'est pas sur la machine où tourne omac. Lance cette commande dans son terminal, puis recharge cette page.
@@ -4303,7 +4303,6 @@ first.claude.ok	Ton compte Claude
 first.google.desc	Lecture seule de tes mails et de ton agenda.
 first.google.run	Choisis le compte à suivre dans la page de Google qui vient de s'ouvrir, puis accepte les deux accès. Cette fenêtre se met à jour toute seule.
 first.google.ko	Google n'a pas donné l'accès. Réessaie et accepte les deux accès, mails et agenda.
-first.google.unready	Google n'est pas encore prêt sur cet ordinateur. La personne qui a installé omac doit le terminer ; tu peux continuer sans.
 first.google.partial_mail	Il me manque l'accès à tes mails. Google affiche une case par accès : coche les deux, puis valide.
 first.google.partial_calendar	Il me manque l'accès à ton agenda. Google affiche une case par accès : coche les deux, puis valide.
 first.google.partial_both	Il me manque l'accès à tes mails et à ton agenda. Google affiche une case par accès : coche les deux, puis valide.
@@ -4354,10 +4353,11 @@ first.token.ko_kept	La clé enregistrée ne fonctionne plus. Colle-en une nouvel
 first.chat.name	Ton assistant
 first.chat.typing	Ton assistant écrit…
 first.chat.stalled	Je n’arrive pas à te répondre pour l’instant.
-first.failed	Ça n'a pas marché. Réessaie dans un instant ; si ça recommence, demande à la personne qui t'a donné omac.
+first.failed	Ça n'a pas marché. Réessaie dans un instant.
 first.chat.placeholder	Pose une question à tout moment
 first.chat.send	Envoyer
 first.chat.field	Écrire à l'assistant
+first.help	Demander de l'aide
 first.next	Passer à la suite
 first.project	Mon assistant
 first.step.clients	Ce que tu suis
@@ -4537,7 +4537,7 @@ first.task.title	Titre
 first.task.body	Description
 first.task.on_it	Un agent s’en occupe.
 first.task.on_it_how	Il travaille dans sa propre copie du projet {repo}. Je te préviens quand sa proposition est prête à relire.
-first.task.no_wait	Tu n'as pas besoin d'attendre ici.
+first.task.no_wait	On continue sans l'attendre. Pour voir où il en est, rouvre cette étape.
 first.task.steps	Les étapes de l'agent
 first.task.copy	L'agent prépare sa copie du projet {repo}…
 first.task.working	L'agent lit la tâche…
@@ -5289,3 +5289,61 @@ home.tasks_today	du jour
 home.stat.tasks_today	Tâches du jour
 home.stat.tasks_tomorrow	Tâches demain
 proposal.field.reminder.line	Ligne de la liste À faire
+connectors.both	tes mails et ton agenda
+connectors.gmail	tes mails
+connectors.calendar	ton agenda
+connectors.refused.title	Claude ne peut plus lire {what}
+connectors.refused.body	Ce qui arrive en ce moment m'échappe. Rends l'accès à Claude depuis Réglages › Comptes, et je reprends là où je m'étais arrêté.
+connectors.unread.title	Je n'arrive plus à lire {what}
+connectors.unread.body	Claude ne répond pas depuis plusieurs heures. Je réessaie tout seul, et je reprendrai là où je m'étais arrêté. Si cela dure, vérifie l'accès dans Réglages › Comptes.
+connectors.limit.body	Claude a atteint sa limite d'utilisation. Je reprendrai tout seul dès que possible, là où je m'étais arrêté.
+first.claude_google.agenda	Google Agenda
+first.claude_google.mail_does	Lire tes mails et préparer tes brouillons de réponse.
+first.claude_google.agenda_does	Voir tes rendez-vous.
+first.claude_google.not_yet	Pas encore
+first.claude_google.how	La connexion se fait sur la page de Claude, avec ton compte : aucune clé à créer. Mes lectures comptent dans ton forfait Claude.
+first.claude_google.own	Utiliser ma propre application Google
+first.claude_google.connect	Connecter avec Claude
+first.claude_google.steps	Sur la page de Claude, choisis Gmail et accepte l'accès.\nFais de même avec Google Calendar.\nReviens ici : je m'en aperçois tout seul.
+first.claude_google.looking	Je regarde si c'est fait…
+first.claude_google.reopen	Rouvrir la page
+first.claude_google.reopen_claude	Rouvrir la page de Claude
+first.claude_google.again	Vérifier à nouveau
+first.claude_google.agenda_missing	Il manque ton agenda. Sur la page de Claude, choisis Google Calendar et accepte l'accès.
+first.claude_google.mail_missing	Il manque tes mails. Sur la page de Claude, choisis Gmail et accepte l'accès.
+first.claude_google.connect_agenda	Connecter mon agenda
+first.claude_google.connect_mail	Connecter mes mails
+first.claude_google.agenda_alone	Continuer avec l'agenda seul
+first.claude_google.none	Claude ne voit encore ni Gmail ni ton agenda. Vérifie que la page de Claude est ouverte avec le même compte que celui connecté à omac.
+first.claude_google.unknown	Je n'ai pas pu vérifier. Claude n'a pas répondu. Si tu as déjà accepté les accès, rien n'est perdu.
+first.claude_google.ok	Google est connecté.
+first.claude_google.ok_why	Je peux lire tes mails et ton agenda, et préparer tes réponses.
+first.triage.ko_claude_refused	Claude n'a plus accès à tes mails. Rends-lui l'accès, puis je relance le tri.
+first.triage.ko_claude_limit	Claude a atteint sa limite d'utilisation. Réessaie un peu plus tard : tes messages n'ont pas bougé.
+first.triage.ko_claude_silent	Claude n'a pas répondu quand j'ai voulu lire tes mails. Réessaie dans un instant.
+first.triage.give_back	Rendre l'accès à Claude
+home.failed.claude_refused	Claude n'a plus accès à ton agenda.
+home.failed.claude_limit	Claude a atteint sa limite d'utilisation. Je reprendrai la lecture tout seul.
+home.agenda.read_at	Lu par Claude à {time}
+credentials.claude.name	Google, par Claude
+credentials.claude.services	Gmail et Google Agenda
+credentials.claude.plan	Compte dans ton forfait Claude
+credentials.claude.off	Pas connecté
+credentials.claude.on	Connecté
+credentials.claude.mails	Mails seuls
+credentials.claude.agenda	Agenda seul
+credentials.claude.refused	À reconnecter
+credentials.claude.silent	Sans réponse
+credentials.claude.check	Vérifier
+credentials.claude.open	Ouvrir la page de Claude
+credentials.claude.how	Sur la page de Claude, choisis Gmail et Google Calendar et accepte l'accès, puis reviens vérifier. Aucune clé à créer.
+credentials.claude.fix_refused	Claude n'a plus accès. Rends-le-lui sur sa page, puis reviens vérifier : je reprends là où je m'étais arrêté.
+credentials.claude.fix_limit	Claude a atteint sa limite d'utilisation : je reprendrai tout seul.
+credentials.claude.fix_silent	La dernière lecture n'a pas abouti. Je réessaie tout seul.
+credentials.claude.unknown	Je n'ai pas pu vérifier : Claude n'a pas répondu.
+credentials.claude.checked	Claude voit tes mails et ton agenda.
+credentials.claude.no_agenda	Claude voit tes mails, pas encore ton agenda.
+credentials.claude.no_mail	Claude voit ton agenda, pas encore tes mails.
+credentials.claude.none	Claude ne voit ni Gmail ni ton agenda.
+sources.via_claude	Par Claude
+home.failed.claude_mails	Claude n'a plus accès à tes mails : les derniers arrivés ne sont pas triés.

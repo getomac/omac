@@ -20,14 +20,14 @@
 }
 .tkv-card h3 small { flex: none; font: var(--regular) 14px var(--text); font-variant-numeric: tabular-nums; color: var(--dim); }
 .tkv-card h3 span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.tkv-card h3 .icon { flex: none; align-self: center; margin-left: calc(-1 * var(--space-4)); font-size: 15px; color: var(--dim); }
+.tkv-card h3 .icon { flex: none; align-self: center; margin-left: calc(-1 * var(--space-4)); font-size: 16px; color: var(--dim); }
 @media (hover: hover) and (pointer: fine) { .tkv-card h3 > button:hover { background: none; } .tkv-card h3 > button:hover .icon { color: var(--ink); } }
 .tkv-said { font-size: 14px; line-height: var(--leading-text); color: var(--quoted); white-space: pre-line; }
 .tkv-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); margin-top: var(--space-4); }
 .tkv-acts:empty { display: none; }
 .tkv-acts > :is(button, a) { display: inline-flex; align-items: center; gap: var(--space-4); height: 34px; padding: 0 var(--space-12); border-radius: var(--radius-switch); font: 600 14px var(--text); }
 .tkv-acts > a { color: var(--secondary); text-decoration: none; }
-.tkv-acts > a .icon { font-size: 12px; }
+.tkv-acts > a .icon { font-size: 14px; }
 @media (hover: hover) and (pointer: fine) { .tkv-acts > a:hover { background: var(--hover); color: var(--ink); } }
 @media (max-width: 899px) { .tkv-acts > :is(button, a) { flex: 1 0 auto; justify-content: center; height: 44px; border-radius: var(--radius-touch); } .tkv-card h3 > button { min-height: 32px; align-items: center; } }
 .tkv p { margin: 0; }
@@ -49,7 +49,7 @@
 .tkv-fold .icon { font-size: 14px; transition: transform var(--motion-fast); }
 .tkv-fold[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .tkv-over { display: flex; align-items: center; gap: var(--space-8); width: 100%; height: auto; min-height: 42px; padding: 0 var(--space-4); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font: var(--regular) 14px var(--text); color: var(--quoted); text-align: left; }
-.tkv-over .icon { flex: none; font-size: 15px; color: var(--dim); }
+.tkv-over .icon { flex: none; font-size: 14px; color: var(--dim); }
 .tkv-over .icon.good { color: var(--good-text); }
 .tkv-over span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tkv-over small { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--dim); }

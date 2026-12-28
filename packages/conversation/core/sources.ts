@@ -4,15 +4,19 @@
 // sources another tool (n8n…) pushes items to, each with its own token. A read takes each card's credential from the vault
 // (credential(), credentials.ts), reads from its cursor, keeps the new items in the buffer once per last message, and moves
 // the cursor on; a source that fails (a credential refused, a quota) keeps its cursor, says its error and stops none of the
-// others. The buffer's items wait for the chain that hands them to an agent (#1582, taken_at). The only writer of
-// source_reads, source_items and source_webhooks.
+// others. Without a Google account in the vault, Gmail and the calendar are read through Claude's connectors once Claude said
+// they are there (#2130, connectorCards.ts, source_connectors), to the same buffer. The buffer's items wait for the chain that hands them to an agent (#1582, taken_at). The only writer of
+// source_reads, source_items, source_webhooks and source_connectors.
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
+import { spokenLang, wordsIn } from '@omac/base/catalog.ts';
 import { transaction } from '@omac/base/db.ts';
+import { CONNECTORS, ConnectorError, isConnectorCard, readConnectors, type ClaudeCause, type ClaudeRun, type ConnectorCard, type ConnectorRead } from './connectorCards.ts';
 import { CredentialUnavailable, credential, credentialFor, seal, unseal, type Credential, type Vault } from './credentials.ts';
-import { CARD_CREDENTIAL, FIRST_READ_SECONDS, READERS, SourceError, isCard, type SourceItem, type SourceSpec } from './sourceCards.ts';
+import { postMessage } from './inbox.ts';
+import { CARD_CREDENTIAL, FIRST_READ_SECONDS, READERS, SourceError, isCard, type DayEvent, type SourceItem, type SourceSpec } from './sourceCards.ts';
 
 export class Refused extends Error {}
 export class HookRefused extends Error {}
@@ -138,10 +142,156 @@ export function failureCause(error: unknown): FailureCause {
   return status === 401 || status === 403 ? 'refused' : status === 429 ? 'quota' : 'unreachable';
 }
 
+// Why a source of either kind failed: Claude's connectors have causes of their own, said in other words.
+export type ReadCause = FailureCause | ClaudeCause;
+export const readCause = (error: unknown): ReadCause => (error instanceof ConnectorError ? error.cause : failureCause(error));
+
+// ── Claude's connectors (#2130) ─────────────────────────────────────────────
+
+// events: the calendar's coming days as the last read left them; readAt: when one last went through, null before; cause and
+// error: why the last one did not, '' when it did.
+export type ConnectorRow = { source: ConnectorCard; account: string; labels: string[]; events: DayEvent[]; confirmedAt: number; toldAt: number | null; readAt: number | null; cause: ClaudeCause | ''; error: string; tokens: number };
+
+function eventsIn(text: unknown): DayEvent[] {
+  const value = JSON.parse(String(text)) as unknown;
+  return Array.isArray(value) ? (value as DayEvent[]) : [];
+}
+
+// The connector SOURCE of ROOT is read through, whatever the vault holds; null when Claude never said it is there.
+export function connectorRow(db: DatabaseSync, root: string, source: string): ConnectorRow | null {
+  const row = db.prepare(`SELECT connectors.*, reads.read_until, reads.error FROM source_connectors connectors
+    LEFT JOIN source_reads reads ON reads.root = connectors.root AND reads.source = connectors.source WHERE connectors.root = ? AND connectors.source = ?`).get(root, source) as Record<string, unknown> | undefined;
+  if (!row || !isConnectorCard(source)) return null;
+  const readAt = (row.read_until as number | null) ?? null;
+  return {
+    source, account: String(row.account), labels: labelsOf(row.labels), events: eventsIn(row.events), confirmedAt: Number(row.confirmed_at),
+    toldAt: (row.told_at as number | null) ?? null, readAt, cause: String(row.cause) as ConnectorRow['cause'], error: String(row.error ?? ''), tokens: Number(row.tokens),
+  };
+}
+
+// The connector SOURCE of ROOT is read through: only without an account of the vault's, one expired included (the user
+// reconnects it; its mails never come from another account meanwhile).
+export const connectorOf = (db: DatabaseSync, root: string, source: string): ConnectorRow | null =>
+  (isConnectorCard(source) && !credentialFor(db, root, CARD_CREDENTIAL[source]) ? connectorRow(db, root, source) : null);
+
+// Claude just said these are connected for ROOT.
+export function confirmConnectors(db: DatabaseSync, root: string, sources: ConnectorCard[], now: number): void {
+  const confirm = db.prepare('INSERT INTO source_connectors (root, source, confirmed_at) VALUES (?, ?, ?) ON CONFLICT (root, source) DO UPDATE SET confirmed_at = excluded.confirmed_at, cause = CASE cause WHEN \'claude_refused\' THEN \'\' ELSE cause END');
+  for (const source of sources) confirm.run(root, source, now);
+}
+
+// run: the calls made by Claude; check: whether Claude has these connectors, asked without any model (null: it did not say).
+export type ClaudeHands = { run: ClaudeRun; check: (root: string, names: string[]) => Promise<Map<string, string> | null> };
+const READ_SECONDS = 150;
+const CLAUDE: ClaudeHands = {
+  run: async (root, calls) => {
+    const { omac } = await import('@omac/base/state.ts');
+    const { code, out, stdout } = await omac(['routine', 'read', root], { stdin: JSON.stringify(calls), timeout: READ_SECONDS });
+    return { code, out: code === 0 ? stdout ?? out : out };
+  },
+  check: (root, names) => askConnectors(root, names),
+};
+
+// What `omac project connectors ROOT --check NAME…` prints, by name: connected, absent or unknown.
+export const parseConnectors = (out: string): Map<string, string> => new Map(out.split('\n').map((line) => line.split('\t')).filter(([, state]) => !!state).map(([name, state]) => [name, state]));
+export async function askConnectors(root: string, names: string[]): Promise<Map<string, string> | null> {
+  const { omac } = await import('@omac/base/state.ts');
+  // One name alone prints its state alone: a second makes it say which.
+  const { code, out } = await omac(['project', 'connectors', root, '--check', ...names, ...(names.length === 1 ? names : [])], { timeout: 120, data: true });
+  return code === 0 ? parseConnectors(out) : null;
+}
+
+export type ConnectorState = 'connected' | 'absent' | 'unknown';
+const checking = new Map<string, Promise<Record<ConnectorCard, ConnectorState>>>();
+
+// Whether Claude has Gmail and the calendar for ROOT, asked now (about ten seconds, no model), several at once being one: what
+// it says is connected is read from then on; what it did not say is unknown, never supposed.
+export function checkConnectors(db: DatabaseSync, root: string, now: number, ask: ClaudeHands['check'] = CLAUDE.check): Promise<Record<ConnectorCard, ConnectorState>> {
+  const under = checking.get(root);
+  if (under) return under;
+  const asked = (async () => {
+    const said = await ask(root, Object.values(CONNECTORS));
+    const stateOf = (card: ConnectorCard): ConnectorState => {
+      const state = said?.get(CONNECTORS[card]);
+      return state === 'connected' || state === 'absent' ? state : 'unknown';
+    };
+    const states = { gmail: stateOf('gmail'), calendar: stateOf('calendar') };
+    confirmConnectors(db, root, (['gmail', 'calendar'] as const).filter((card) => states[card] === 'connected'), now);
+    return states;
+  })().finally(() => checking.delete(root));
+  checking.set(root, asked);
+  return asked;
+}
+
+// The projects whose mails or calendar no account of the vault's reads, and what Claude gives in its place: '' for what it
+// never said it has, else how its last read went.
+export type ClaudeAccess = { root: string; gmail: ClaudeAccessState; calendar: ClaudeAccessState; account: string };
+export type ClaudeAccessState = '' | 'connected' | ClaudeCause;
+export function claudeAccesses(db: DatabaseSync): ClaudeAccess[] {
+  return projectSources(db).filter(({ root, sources }) => sources.some(({ name }) => isConnectorCard(name)) && !credentialFor(db, root, 'google')).map(({ root }) => {
+    const [gmail, calendar] = (['gmail', 'calendar'] as const).map((card) => connectorRow(db, root, card));
+    const stateOf = (row: ConnectorRow | null): ClaudeAccessState => (row ? row.cause || 'connected' : '');
+    return { root, gmail: stateOf(gmail), calendar: stateOf(calendar), account: gmail?.account ?? '' };
+  });
+}
+
+// How far back a read goes over the last one: a mail that arrived while it ran, a clock a little off.
+const CONNECTOR_MARGIN_SECONDS = 3600;
+export const TOLD_AFTER_SECONDS = 3 * 3600;
+
+// Those of SPECS read through Claude, all at once. What it refused last time is first asked for without any model: while
+// it is not back, a read costs nothing.
+async function readThroughClaude(root: string, specs: SourceSpec[], options: ReadOptions, now: number): Promise<Map<string, ConnectorRead | ConnectorError>> {
+  const { db, claude = CLAUDE } = options;
+  const read = new Map<string, ConnectorRead | ConnectorError>();
+  const rows = specs.flatMap((spec) => {
+    const row = connectorOf(db, root, spec.name);
+    return row ? [{ row, spec: { ...spec, name: row.source } }] : [];
+  });
+  if (!rows.length) return read;
+  const refused = rows.filter(({ row }) => row.cause === 'claude_refused');
+  const said = refused.length ? await claude.check(root, refused.map(({ row }) => CONNECTORS[row.source])) : null;
+  const asked = rows.filter(({ row }) => {
+    if (row.cause !== 'claude_refused' || said?.get(CONNECTORS[row.source]) === 'connected') return true;
+    read.set(row.source, new ConnectorError('claude_refused', row.error));
+    return false;
+  });
+  const asks = asked.map(({ row, spec }) => ({ spec, account: row.account, since: options.from ?? (row.readAt === null ? now - FIRST_READ_SECONDS : row.readAt - CONNECTOR_MARGIN_SECONDS) }));
+  if (!asks.length) return read;
+  const { read: answered, tokens } = await readConnectors(root, asks, now, claude.run);
+  for (const [source, one] of answered) {
+    read.set(source, one);
+    if (one instanceof ConnectorError) {
+      db.prepare('UPDATE source_connectors SET cause = ?, tokens = ? WHERE root = ? AND source = ?').run(one.cause, tokens, root, source);
+      continue;
+    }
+    db.prepare("UPDATE source_connectors SET account = ?, labels = COALESCE(?, labels), events = ?, cause = '', told_at = NULL, tokens = ? WHERE root = ? AND source = ?")
+      .run(one.account, one.labels && JSON.stringify(one.labels), JSON.stringify(one.events), tokens, root, source);
+  }
+  return read;
+}
+
+// The failures of a read through Claude told in the inbox, once until a read goes through again: an access gone at once, any
+// other after TOLD_AFTER_SECONDS without a read.
+function tellFailures(db: DatabaseSync, root: string, failed: { source: string; cause: ReadCause }[], now: number): void {
+  const due = failed.flatMap(({ source, cause }) => {
+    const row = connectorOf(db, root, source);
+    return row && row.toldAt === null && (cause === 'claude_refused' || now - Math.max(row.readAt ?? 0, row.confirmedAt) >= TOLD_AFTER_SECONDS) ? [{ source: row.source, cause }] : [];
+  });
+  if (!due.length) return;
+  const words = wordsIn(spokenLang());
+  const both = due.length > 1;
+  const what = both ? words['connectors.both'] : due[0].source === 'gmail' ? words['connectors.gmail'] : words['connectors.calendar'];
+  const refused = due.some(({ cause }) => cause === 'claude_refused');
+  const [title, body] = refused ? [words['connectors.refused.title'], words['connectors.refused.body']] : [words['connectors.unread.title'], due[0].cause === 'claude_limit' ? words['connectors.limit.body'] : words['connectors.unread.body']];
+  postMessage(db, { authorKind: 'omac', author: 'omac', root, title: title.replace('{what}', what), body: body.replace('{what}', what), important: true }, now);
+  for (const { source } of due) db.prepare('UPDATE source_connectors SET told_at = ? WHERE root = ? AND source = ?').run(now, root, source);
+}
+
 // FROM: read again from that instant, whatever the cursor (the first triage of the guided first start, #1896); what the
 // buffer already holds stays once.
-export type ReadOptions = Vault & { only?: string; names?: string[]; by?: number; env?: NodeJS.ProcessEnv; from?: number };
-export type ReadOutcome = { source: string; count: number; error: string; cause?: FailureCause };
+export type ReadOptions = Vault & { only?: string; names?: string[]; by?: number; env?: NodeJS.ProcessEnv; from?: number; claude?: ClaudeHands };
+export type ReadOutcome = { source: string; count: number; error: string; cause?: ReadCause };
 
 // One read of ROOT's sources (ONLY, one of them): each from its cursor with its credential, the others going on when one fails.
 export async function readSources(root: string, options: ReadOptions): Promise<ReadOutcome[]> {
@@ -151,14 +301,17 @@ export async function readSources(root: string, options: ReadOptions): Promise<R
   const specs = project.sources.filter((spec) => (!options.only || spec.name === options.only) && (!options.names || options.names.includes(spec.name)));
   if (!specs.length) throw new Refused(`no source ${options.only} for ${root}`);
   const outcomes: ReadOutcome[] = [];
+  const clock = options.now ?? (() => Date.now() / 1000);
+  const claude = await readThroughClaude(root, specs, options, clock());
   for (const spec of specs) {
     if (!isCard(spec.name)) continue;
-    const now = (options.now ?? (() => Date.now() / 1000))();
+    const now = clock();
     const known = listReads(db, root).find((row) => row.source === spec.name);
     const cursor = known?.cursor ?? '';
     try {
-      const token = await credential(root, CARD_CREDENTIAL[spec.name], { ...options, env: options.env });
-      const read = await READERS[spec.name]({ token, spec, cursor: options.from === undefined ? cursor : '', since: options.from ?? (known?.readUntil ?? now) - FIRST_READ_SECONDS, now, fetcher: options.fetcher ?? fetch });
+      const said = claude.get(spec.name);
+      if (said instanceof ConnectorError) throw said;
+      const read = said ? { items: said.items, cursor: '', warning: said.warning } : await READERS[spec.name]({ token: await credential(root, CARD_CREDENTIAL[spec.name], { ...options, env: options.env }), spec, cursor: options.from === undefined ? cursor : '', since: options.from ?? (known?.readUntil ?? now) - FIRST_READ_SECONDS, now, fetcher: options.fetcher ?? fetch });
       const count = transaction(db, () => {
         const added = keepItems(db, root, read.items.map((item) => ({ ...item, source: spec.name })), now);
         writeRead(db, root, spec.name, read.cursor || cursor, now, added, read.warning ?? '', true);
@@ -168,10 +321,28 @@ export async function readSources(root: string, options: ReadOptions): Promise<R
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       writeRead(db, root, spec.name, cursor, now, 0, message);
-      outcomes.push({ source: spec.name, count: 0, error: message, cause: failureCause(error) });
+      outcomes.push({ source: spec.name, count: 0, error: message, cause: readCause(error) });
     }
   }
+  tellFailures(db, root, outcomes.flatMap(({ source, cause }) => (claude.has(source) && cause ? [{ source, cause }] : [])), clock());
   return outcomes;
+}
+
+// The sources of ROOT Claude confirmed and that no read went through yet, or not since they were refused: read at once, so
+// that the labels and the agenda are there before the next pass; one under way is waited for.
+const confirming = new Map<string, Promise<void>>();
+export function readConfirmed(vault: ReadOptions, root: string): Promise<void> {
+  const under = confirming.get(root) ?? readUnread(vault, root).finally(() => confirming.delete(root));
+  confirming.set(root, under);
+  return under;
+}
+
+async function readUnread(vault: ReadOptions, root: string): Promise<void> {
+  const names = (['gmail', 'calendar'] as const).filter((card) => {
+    const row = connectorOf(vault.db, root, card);
+    return row && (row.readAt === null || row.error !== '');
+  });
+  if (names.length) await readSources(root, { ...vault, names });
 }
 
 // ── Webhooks ────────────────────────────────────────────────────────────────
@@ -277,7 +448,8 @@ export function receiveHook(vault: Vault, id: number, authorization: string | un
 
 // ── What the cockpit shows ──────────────────────────────────────────────────
 
-export type SourceCardView = { name: string; credentialType: string; credential: Credential | null; filters: Omit<SourceSpec, 'name'>; cursor: string; readAt: number | null; readUntil: number | null; count: number; error: string; waiting: number };
+// connector: read through Claude, without an account of the vault's, and what its last read cost.
+export type SourceCardView = { name: string; credentialType: string; credential: Credential | null; connector: { account: string; tokens: number } | null; filters: Omit<SourceSpec, 'name'>; cursor: string; readAt: number | null; readUntil: number | null; count: number; error: string; waiting: number };
 export type SourcesView = { projects: { root: string; sources: SourceCardView[]; webhooks: (Webhook & { waiting: number })[] }[] };
 
 const waitingOf = (db: DatabaseSync, root: string, source: string) =>
@@ -294,7 +466,8 @@ export function sourcesView(db: DatabaseSync): SourcesView {
       sources: project.sources.filter((spec) => isCard(spec.name)).map(({ name, ...filters }) => {
         const read = reads.get(name);
         const type = CARD_CREDENTIAL[name as keyof typeof CARD_CREDENTIAL];
-        return { name, credentialType: type, credential: credentialFor(db, project.root, type), filters, cursor: read?.cursor ?? '', readAt: read?.readAt ?? null, readUntil: read?.readUntil ?? null, count: read?.count ?? 0, error: read?.error ?? '', waiting: waitingOf(db, project.root, name) };
+        const connector = connectorOf(db, project.root, name);
+        return { name, credentialType: type, credential: credentialFor(db, project.root, type), connector: connector && { account: connector.account, tokens: connector.tokens }, filters, cursor: read?.cursor ?? '', readAt: read?.readAt ?? null, readUntil: read?.readUntil ?? null, count: read?.count ?? 0, error: read?.error ?? '', waiting: waitingOf(db, project.root, name) };
       }),
     });
   }

@@ -39,6 +39,7 @@ test("gmail lookup: the account's labels, the client's first; absent or failed s
     ['named like the client: first and suggested', connected(gmailAnswer), ['shop-v2', 'acme'], { ok: true, labels: [
       { name: 'Clients/Acme', suggested: true }, { name: 'Clients/Globex', suggested: false }, { name: 'Interne', suggested: false },
     ] }],
+    ['read through Claude: the labels of its last read', { ...absent, labels: ['Clients/Acme', 'Interne'] }, ['acme'], { ok: true, labels: [{ name: 'Clients/Acme', suggested: true }, { name: 'Interne', suggested: false }] }],
     ['no account', absent, ['acme'], { ok: false, state: 'absent', output: 'no google credential for all projects' }],
     ['refused', connected(refused), ['acme'], { ok: false, state: 'failed', output: 'Gmail: the credential was refused (Not Authorized): test or reconnect it in Settings › Credentials' }],
   ];

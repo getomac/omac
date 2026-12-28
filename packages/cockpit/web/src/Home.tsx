@@ -36,11 +36,12 @@ export type MailRow = { id: number; root: string; from: string; subject: string;
 export type HomeEvent = { id: string; title: string; start: number; end: number; allDay: boolean; link: string; visio: string; who: string; project: string; past: boolean; lane: 0 | 1 };
 export type Agenda = { day: string; events: HomeEvent[]; next: HomeEvent | null; tonight: HomeEvent[]; tomorrow: { first: HomeEvent | null; count: number } | null; remaining: number; total: number };
 type Live<T> = ({ state: 'ok' } & T) | { state: 'absent' } | { state: 'error'; error: string; cause?: FailureCause };
-type FailureCause = 'refused' | 'quota' | 'unreachable';
+type FailureCause = 'refused' | 'quota' | 'unreachable' | 'claude_refused' | 'claude_limit' | 'claude_silent';
 export type HomeData = {
   mode: DayMode;
-  mails: { toHandle: MailRow[]; info: MailRow[]; ignored: number; total: number };
-  agenda: Live<Agenda>;
+  mails: { toHandle: MailRow[]; info: MailRow[]; ignored: number; total: number; unread?: { error: string; cause: FailureCause } };
+  // readAt: read through Claude (#2130), as it was then.
+  agenda: Live<Agenda & { readAt?: number }>;
 };
 // What the user has to do, as the product draws it: its part of the page, and how much is for today and tomorrow.
 export type HomeTasks = { counts: { today: number; tomorrow: number } | null; part: ReactNode };
@@ -81,14 +82,15 @@ function Absent() {
 
 // A service that fails: why in the user's words and what to do (the Core's cause), a refused access leading to where it is
 // replaced; the service's own message goes to the console.
-function Unread({ error, cause }: { error: string; cause?: FailureCause }) {
+function Unread({ error, cause, service = 'calendar' }: { error: string; cause?: FailureCause; service?: 'calendar' | 'gmail' }) {
   useEffect(() => console.warn(`omac home: google: ${error}`), [error]);
-  const said = cause === 'refused' ? t('home.failed.google_refused') : cause === 'quota' ? t('home.failed.quota', { name: 'Google' }) : t('home.failed.unreachable', { name: 'Google' });
+  const gone = cause === 'refused' || cause === 'claude_refused';
+  const said = cause === 'claude_refused' ? (service === 'gmail' ? t('home.failed.claude_mails') : t('home.failed.claude_refused')) : cause === 'claude_limit' ? t('home.failed.claude_limit') : cause === 'claude_silent' ? t('home.failed.unreachable', { name: 'Claude' }) : cause === 'refused' ? t('home.failed.google_refused') : cause === 'quota' ? t('home.failed.quota', { name: 'Google' }) : t('home.failed.unreachable', { name: 'Google' });
   return (
     <div className="acc-absent">
-      <ServiceLogo service="calendar" size={22} />
+      <ServiceLogo service={service} size={22} />
       <span>{said}</span>
-      {cause === 'refused' ? <LinesMore label={t('home.failed.replace')} onClick={openAccountsSettings} /> : null}
+      {gone ? <LinesMore label={t('home.failed.replace')} onClick={openAccountsSettings} /> : null}
     </div>
   );
 }
@@ -194,11 +196,12 @@ function Mails({ mails }: { mails: HomeData['mails'] }) {
   const rows = [...mails.toHandle, ...mails.info].slice(0, MAILS_SHOWN);
   return (
     <Part id="acc-mails" head={<LinesHead mark={<ServiceLogo service="gmail" size={16} />} title={t('home.mails.title')} count={mails.total} action={<LinesMore label={t('view.messages')} onClick={() => leaveFor('messages')} />} />}>
+      {mails.unread ? <Unread {...mails.unread} service="gmail" /> : null}
       {rows.map((mail) => (
         <Line key={mail.id} title={mail.subject} sub={[mail.from, mail.summary].filter(Boolean).join(' · ')} tag={mail.verdict === 'decide' ? t('home.mail.decide') : null} end={clock(mail.at)}
           onClick={() => (mail.link ? openLink(mail.link) : leaveFor('messages'))} />
       ))}
-      {rows.length ? null : <p className="ln-note">{t('home.mails.empty')}</p>}
+      {rows.length || mails.unread ? null : <p className="ln-note">{t('home.mails.empty')}</p>}
       {mails.ignored ? <p className="ln-note">{tn('home.mails.ignored', mails.ignored)}</p> : null}
     </Part>
   );
@@ -266,6 +269,7 @@ function AgendaPart({ agenda, mode, now }: { agenda: HomeData['agenda']; mode: D
       ))}
       {!agenda.events.length ? <p className="ln-note">{evening ? t('home.agenda.empty_tomorrow') : t('home.agenda.empty_today')}</p> : !rest.length && next ? <p className="ln-note">{evening ? t('home.agenda.nothing_else_tomorrow') : t('home.agenda.nothing_else')}</p> : null}
       {agenda.tomorrow ? <Aside label={t('home.agenda.tomorrow_line')} event={agenda.tomorrow.first} more={agenda.tomorrow.count - 1} /> : null}
+      {agenda.readAt ? <p className="ln-note">{t('home.agenda.read_at', { time: clock(agenda.readAt) })}</p> : null}
     </Part>
   );
 }

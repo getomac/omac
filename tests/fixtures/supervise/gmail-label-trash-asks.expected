@@ -1,0 +1,2 @@
+answer: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"This label throws the mail away (trash or spam): the user decides"}}
+log: 

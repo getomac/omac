@@ -7,8 +7,10 @@
 import { resembles, type AsanaProject } from '@omac/base/projectSuggestions.ts';
 import { CredentialUnavailable, credential, type Vault } from './credentials.ts';
 import { gmailLabelNames, searchAsanaProjects } from './sourceCards.ts';
+import { connectorOf } from './sources.ts';
 
-export type Lookup = { token: (type: 'asana' | 'google') => Promise<string>; fetcher: typeof fetch };
+// labels: those the last read through Claude's connector left (#2130), null when the mails are not read that way.
+export type Lookup = { token: (type: 'asana' | 'google') => Promise<string>; fetcher: typeof fetch; labels?: string[] | null };
 export type Looked<T> = ({ ok: true } & T) | { ok: false; state: 'absent' | 'failed'; output: string };
 export type GmailLabel = { name: string; suggested: boolean };
 
@@ -37,11 +39,11 @@ export async function asanaLookup(lookup: Lookup, query: string, omap: AsanaProj
 // client: Clients/Acme for acme) first, marked suggested.
 export async function gmailLookup(lookup: Lookup, names: string[]): Promise<Looked<{ labels: GmailLabel[] }>> {
   return looked(async () => {
-    const all = await gmailLabelNames(await lookup.token('google'), lookup.fetcher);
+    const all = lookup.labels ?? await gmailLabelNames(await lookup.token('google'), lookup.fetcher);
     const labels = all.map((name) => ({ name, suggested: names.some((one) => resembles(one, name.split('/').pop() ?? name)) }));
     return { labels: [...labels.filter((label) => label.suggested), ...labels.filter((label) => !label.suggested)] };
   });
 }
 
 // The lookups of ROOT's project with the credentials of VAULT.
-export const lookupOf = (vault: Vault, root: string): Lookup => ({ token: (type) => credential(root, type, vault), fetcher: vault.fetcher ?? fetch });
+export const lookupOf = (vault: Vault, root: string): Lookup => ({ token: (type) => credential(root, type, vault), fetcher: vault.fetcher ?? fetch, labels: connectorOf(vault.db, root, 'gmail')?.labels ?? null });

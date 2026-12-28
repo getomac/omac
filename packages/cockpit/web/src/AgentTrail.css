@@ -4,7 +4,7 @@
 .trail-head p { display: flex; justify-content: space-between; gap: var(--space-8); margin: 0 0 var(--space-4); font-size: 13px; line-height: var(--leading-text); color: var(--dim); }
 .trail-head p > span { font-weight: 500; }
 .trail .accent { color: var(--accent-text); } .trail .good { color: var(--good-text); } .trail .warn { color: var(--warn-text); } .trail .bad { color: var(--bad-text); }
-.trail-head h3 { margin: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: -.015em; color: var(--ink); text-transform: none; overflow-wrap: anywhere; }
+.trail-head h3 { margin: 0; font: 600 18px/var(--leading-title) var(--text); letter-spacing: var(--tracking-tight); color: var(--ink); text-transform: none; overflow-wrap: anywhere; }
 .trail-head:not(:has(.trail-bar)) { margin-bottom: var(--space-10); }
 .trail-bar { display: flex; gap: 3px; margin: var(--space-16) 0 var(--space-14); }
 .trail-bar i { flex: 1; height: 4px; border-radius: var(--radius-mark); background: var(--line-strong); }

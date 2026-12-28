@@ -823,6 +823,20 @@ test('the context is read again once an hour, a kind that fails keeps its copy, 
   assert.deepEqual(calls, ['events 7']);
 });
 
+test('the calendar read through Claude gives the context its next seven days, a failed read none (#2130)', async () => {
+  const db = memory();
+  const now = FIRST;
+  const event = (id: string, days: number) => ({ id, title: id, start: now + days * 86_400, end: now + days * 86_400 + 1800, allDay: false, day: '', link: '', visio: '', who: '' });
+  const readers = { token: async () => { throw new Error('no credential'); }, events: async () => [], deadlines: async () => [] };
+  db.prepare("INSERT INTO source_connectors (root, source, confirmed_at, events) VALUES (?, 'calendar', 1, ?)").run(ROOT, JSON.stringify([event('past', -1), event('soon', 2), event('far', 20)]));
+  assert.deepEqual(await refreshContext(db, ROOT, { db, stateDir: '' }, now, readers), [], 'never read yet');
+  db.prepare("INSERT INTO source_reads (root, source, read_until) VALUES (?, 'calendar', ?)").run(ROOT, now);
+  assert.deepEqual(await refreshContext(db, ROOT, { db, stateDir: '' }, now, readers), ['events']);
+  assert.deepEqual(getContext(db, ROOT, 'events')!.body.map((one) => (one as { event: string }).event), ['soon']);
+  db.exec("UPDATE source_connectors SET cause = 'claude_refused'");
+  assert.deepEqual(await refreshContext(db, ROOT, { db, stateDir: '' }, now + 7200, readers), []);
+});
+
 test('the client of a mail in the triage\'s own project is the one its label names (#1896)', () => {
   const db = new DatabaseSync(':memory:');
   migrate(db);

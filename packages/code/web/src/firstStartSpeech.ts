@@ -6,7 +6,7 @@ import { freeOf, type TaskCard } from './FirstStartTask.tsx';
 import { phoneDone } from './PhoneLink.tsx';
 
 export type Speech = { title: string; lines: string[] };
-type Said = Pick<FirstStartProps, 'step' | 'path' | 'uses' | 'name' | 'dry' | 'clients' | 'triage' | 'task' | 'phone'>;
+type Said = Pick<FirstStartProps, 'step' | 'path' | 'uses' | 'name' | 'dry' | 'claudeGoogle' | 'clients' | 'triage' | 'task' | 'phone'>;
 
 function clientsSpeech({ uses, clients }: Said): Speech {
   const projects = uses.includes('projects');
@@ -23,7 +23,8 @@ function clientsSpeech({ uses, clients }: Said): Speech {
 function failedSpeech(cause: string): Speech {
   if (cause === 'stopped') return { title: t('first.triage.stopped'), lines: [t('first.triage.ko_stopped')] };
   if (cause === 'absent') return { title: t('first.triage.nothing_to_read'), lines: [t('first.triage.absent')] };
-  const why = cause === 'refused' ? t('first.triage.ko_refused') : cause === 'quota' ? t('first.triage.ko_quota') : t('first.triage.ko_unreachable');
+  const why = cause === 'claude_refused' ? t('first.triage.ko_claude_refused') : cause === 'claude_limit' ? t('first.triage.ko_claude_limit') : cause === 'claude_silent' ? t('first.triage.ko_claude_silent')
+    : cause === 'refused' ? t('first.triage.ko_refused') : cause === 'quota' ? t('first.triage.ko_quota') : t('first.triage.ko_unreachable');
   return { title: t('first.triage.unread'), lines: [why] };
 }
 
@@ -77,7 +78,7 @@ export function speechOf(said: Said): Speech {
   switch (step) {
     case 'usage': return { title: name.trim() ? t('first.use.title', { name: name.trim() }) : t('first.use.title_plain'), lines: [t('first.use.why')] };
     case 'code': return { title: t('first.code.title'), lines: [t('first.code.why'), t('first.code.yours')] };
-    case 'google': return { title: code ? t('first.google.title_after') : t('first.google.title'), lines: [t('first.google.why'), t('first.google.safe')] };
+    case 'google': return said.claudeGoogle?.screen === 'ok' ? { title: t('first.claude_google.ok'), lines: [t('first.claude_google.ok_why'), t('first.google.safe')] } : { title: code ? t('first.google.title_after') : t('first.google.title'), lines: [t('first.google.why'), t('first.google.safe')] };
     case 'tools': return { title: t('first.tools.title'), lines: [uses.join() === 'code' ? t('first.tools.why_code') : t('first.tools.why'), t('first.tools.choose'), ...without] };
     case 'clients': return clientsSpeech(said);
     case 'triage': return triageSpeech(said.triage);

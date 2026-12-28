@@ -1052,6 +1052,7 @@ claude_trust_folder() {
 # and its fork, without a message, is what the next resume finds. A task's agent gets only the claude.ai connectors of its
 # metier (project_connector_settings, #1490), in its own file; the orchestrator keeps them all, unless the product names
 # its own (OMAC_HOOKS_COMPANION_CONNECTORS, called with the project's root: a bot's metier), in a file of its own too.
+# Every agent asks the user before a mail leaves or is thrown away, or the calendar changes (claude_google_ask_rules, #2130).
 sess_claude_hooks() {
   local file root memory slug role="" connectors="{}" denied="{}" listed omac="\\\"$OMAC_HOME/bin/omac\\\""
   root="${PROJECT_ROOT:-$PROJECT_PATH}"
@@ -1069,7 +1070,7 @@ sess_claude_hooks() {
   if supervise_on; then denied=$(supervise_read_denies); fi
   if [ "${1:-}" != stream ]; then
     file="$(project_state "claude-hooks$role$slug.json")"
-    jq --argjson connectors "$connectors" --argjson denied "$denied" '. + $connectors | .permissions += $denied' <<JSON | state_write "$file"
+    jq --argjson connectors "$connectors" --argjson denied "$denied" --argjson asked "$(claude_google_ask_rules)" '. + $connectors | .permissions += $denied + $asked' <<JSON | state_write "$file"
 {
   "autoMemoryDirectory": "$memory",
   "crossSessionInbound": "refuse",
@@ -1081,7 +1082,7 @@ JSON
     return 0
   fi
   file="$(project_state "claude-hooks-stream$role$slug.json")"
-  jq --argjson connectors "$connectors" --argjson denied "$denied" '. + $connectors | .permissions += $denied' <<JSON | state_write "$file"
+  jq --argjson connectors "$connectors" --argjson denied "$denied" --argjson asked "$(claude_google_ask_rules)" '. + $connectors | .permissions += $denied + $asked' <<JSON | state_write "$file"
 {
   "autoMemoryDirectory": "$memory",
   "crossSessionInbound": "refuse",

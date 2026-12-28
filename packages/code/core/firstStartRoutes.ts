@@ -16,6 +16,7 @@ import { PHONE_LINKS } from '@omac/cockpit/phoneLink.ts';
 import { heldCancel, heldQuiet, holdMessage } from '@omac/agents/held.ts';
 import { CredentialUnavailable, credential } from '@omac/conversation/credentials.ts';
 import { gmailLabelCounts, gmailLabelNames, type LabelCount } from '@omac/conversation/sourceCards.ts';
+import { checkConnectors, connectorOf, readConfirmed } from '@omac/conversation/sources.ts';
 import { z } from 'zod';
 import {
   Refused as StepRefused, askRepos, askTriage, clientNames, finish, firstStartOf, firstStartShown, goTo, leave, projectSlug, proposeLabels, saveClients, setName, setRoot, setUsage, skip, usageBlock,
@@ -86,12 +87,22 @@ async function makeProject(label: string): Promise<string> {
 }
 
 // Her Gmail labels and how many mails each one asked for got in the last month; absent without a Google account, failed
-// when Google did not answer: her clients are named all the same.
+// when Google did not answer: her clients are named all the same. Read through Claude (#2130), her labels are those of its
+// last read, one made now when there is none, and no mail is counted.
 const LABEL_DAYS = 30;
 type Labels = { google: 'ok' | 'absent' | 'failed'; labels: string[] };
 const googleToken = () => credential(firstStartOf(db())?.root ?? '', 'google', { db: db(), stateDir: STATE });
 
+async function claudeLabels(root: string): Promise<Labels | null> {
+  if (!connectorOf(db(), root, 'gmail')) return null;
+  await readConfirmed({ db: db(), stateDir: STATE }, root);
+  const row = connectorOf(db(), root, 'gmail');
+  return row?.readAt ? { google: 'ok', labels: row.labels } : { google: 'failed', labels: [] };
+}
+
 async function gmailLabels(): Promise<Labels> {
+  const said = await claudeLabels(firstStartOf(db())?.root ?? '');
+  if (said) return said;
   try {
     return { google: 'ok', labels: await gmailLabelNames(await googleToken(), fetch) };
   } catch (error) {
@@ -132,12 +143,14 @@ function tellUsage(root: string) {
 const goOn = () => void lang().then(() => advanceTriage()).catch((error) => console.error(`omac serve: first triage: ${error}`));
 const onTask = () => void advanceTask().catch((error) => console.error(`omac serve: first task: ${error}`));
 
-// phone: the one linked during the last step opens on the cockpit, not on the computer's steps.
+// phone: the one linked during the last step opens on the cockpit, not on the computer's steps. read: what Claude reads for
+// her already (#2130), known without asking it again.
 mountRoutes((app, { route, send, checked }) => {
   app.get('/api/first-start', route(async (req, res, call) => {
     const state = reposSettled(db());
     const phone = !!state && !PREVIEW && PHONE_LINKS.linked(call.get('device'));
-    return send(req, res, 200, { ok: true, show: !phone && firstStartShown(state, await projectRoots()), state });
+    const read = (['gmail', 'calendar'] as const).filter((card) => state?.root && connectorOf(db(), state.root, card));
+    return send(req, res, 200, { ok: true, show: !phone && firstStartShown(state, await projectRoots()), state, read });
   }));
 
   app.post('/api/first-start/name', route(async (req, res, call) => {
@@ -250,6 +263,15 @@ mountRoutes((app, { route, send, checked }) => {
   app.get('/api/first-start/drafts', route(async (req, res) => {
     const root = firstStartOf(db())?.root;
     return send(req, res, 200, { ok: true, drafts: root ? await draftsAccess(root) : 'unknown' });
+  }));
+
+  // Gmail and her calendar by Claude's own connectors (#2130), asked to Claude now; what it has is read from then on.
+  app.get('/api/first-start/google', route(async (req, res) => {
+    const root = firstStartOf(db())?.root;
+    if (!root) throw new Refused('no project yet');
+    const states = await checkConnectors(db(), root, now());
+    void readConfirmed({ db: db(), stateDir: STATE }, root).catch((error) => console.error(`omac serve: first start: her mails: ${error}`));
+    return send(req, res, 200, { ok: true, states });
   }));
 
   // Those of Linear, Jira and Notion her step offers, asked to Claude together; those it has go to her assistant, whose next session gets them.

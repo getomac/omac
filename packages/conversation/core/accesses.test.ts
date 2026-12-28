@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { migrate } from '@omac/base/db.ts';
 import { accessLines } from './accesses.ts';
 import { addTokenCredential, setOutcome } from './credentials.ts';
+import { confirmConnectors } from './sources.ts';
 
 test("the companion's brief names the accounts omac acts with, its project's first, never a secret; none said (#1915)", (t) => {
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omac-accesses-'));
@@ -25,5 +26,7 @@ test("the companion's brief names the accounts omac acts with, its project's fir
     '- Slack (Shop · me): expired, the user reconnects it in Settings › Accounts',
   ].join('\n'));
   assert.doesNotMatch(lines, /secret/);
+  confirmConnectors(db, '/mails', ['gmail'], 1);
+  assert.match(accessLines(db, '/mails'), /^- Gmail, through your own claude.ai connector: `propose` mail/, 'read through Claude, the calendar not (#2130)');
   assert.doesNotMatch(accessLines(db, '/other'), /Slack/, "another project's own account is not its");
 });

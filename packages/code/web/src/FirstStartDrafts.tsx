@@ -8,7 +8,7 @@ import { ServiceLogo } from '@omac/cockpit/web/ServiceLogo.tsx';
 
 export type Drafts = 'checking' | 'connected' | 'absent' | 'unknown' | 'skip';
 export type DraftsHandlers = { check: () => void; skipDrafts: () => void };
-const CONNECTORS = 'https://claude.ai/settings/connectors';
+export const CONNECTORS = 'https://claude.ai/settings/connectors';
 
 export const OpenConnectors = ({ main }: { main: boolean }) => <a className={main ? 'fs-open' : 'fs-open plain'} href={CONNECTORS} target="_blank" rel="noopener noreferrer">{t('first.drafts.open')}<Glyph name="external" /></a>;
 

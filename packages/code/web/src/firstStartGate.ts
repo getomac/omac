@@ -17,3 +17,12 @@ export function owesAnswer(messages: { role: string }[], working: boolean): bool
   if (working) return false;
   return !messages.some((message) => message.role === 'agent') || messages[messages.length - 1]?.role === 'user';
 }
+
+// The language the welcome turns to by itself: her browser's first one omac speaks, '' to stay in SHOWN. The machine's is
+// only a guess (a server is in English); a language chosen (WRITTEN, OMAC_LANG) is kept.
+export const LANGUAGES = ['en', 'fr'];
+export function browserLanguage(written: string, shown: string, browser: readonly string[]): string {
+  if (written && written !== 'auto') return '';
+  const hers = browser.map((one) => one.slice(0, 2).toLowerCase()).find((one) => LANGUAGES.includes(one)) ?? '';
+  return hers === shown ? '' : hers;
+}

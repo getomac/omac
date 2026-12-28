@@ -114,6 +114,7 @@ loop-handoff|prompts/loop-handoff.md|{number} {title} {pr} {commit} {summary} {t
 routine|packages/conversation/prompts/routine.md|{name} {project} {date} {task}||0
 routine-script|packages/conversation/prompts/routine-script.md|{command} {output}||0
 proposal-act-mail|packages/conversation/prompts/proposal-act-mail.md|{fields}||1
+connector-read|packages/conversation/prompts/connector-read.md|{calls}||1
 proposal-act-asana|packages/conversation/prompts/proposal-act-asana.md|{fields}||1
 proposal-act-slack|packages/conversation/prompts/proposal-act-slack.md|{fields}||1
 proposal-act-event|packages/conversation/prompts/proposal-act-event.md|{fields}||1

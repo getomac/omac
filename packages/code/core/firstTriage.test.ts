@@ -16,7 +16,7 @@ process.env.OMAC_SERVE_STATE = state;
 process.env.OMAC_SERVE_BIN = path.join(state, 'omac');
 process.env.OMAC_SERVE_TOKEN_FILE = path.join(state, 'serve.token');
 const { finishRun, listRoutines, lostRuns, saveRoutine, setActive, startRun, holdRun } = await import('@omac/conversation/routines.ts');
-const { keepItems, registerSourceSpecs, waitingItems } = await import('@omac/conversation/sources.ts');
+const { confirmConnectors, keepItems, registerSourceSpecs, waitingItems } = await import('@omac/conversation/sources.ts');
 const { settleItem, listItems } = await import('@omac/conversation/triage.ts');
 const { askTriage, finish, setRoot, setUsage } = await import('./firstStart.ts');
 const { advanceTriage, nextMove, readFailure, restReports, triageProgress, wakeReports } = await import('./firstTriage.ts');
@@ -199,4 +199,19 @@ test('the reports omac paused start again with the first account, never those th
   setActive(db, ids['Point du matin'], false, T0 + 181);
   wakeReports(db, T0 + 240);
   assert.deepEqual(active(), [], 'started again once only');
+});
+
+test('without a Google account, the mails Claude reads are sorted the same; its access gone says so (#2130)', async () => {
+  const { db, hands, reads, runs } = started(3);
+  db.exec("DELETE FROM credentials");
+  await advanceTriage({}, hands);
+  assert.deepEqual([reads, triageProgress(db)!.cause], [[], 'absent'], 'nothing connected: never « no mail »');
+  confirmConnectors(db, ROOT, ['gmail'], T0);
+  askTriage(db, T0 + 10);
+  await advanceTriage({}, hands);
+  assert.deepEqual([reads[0][0], runs, triageProgress(db)!.total], [['gmail'], ['triage'], 3]);
+  askTriage(db, T0 + 20);
+  await advanceTriage({}, { ...hands, read: async () => [{ source: 'gmail', count: 0, error: 'x', cause: 'claude_refused' }] });
+  const { phase, cause } = triageProgress(db)!;
+  assert.deepEqual([phase, cause], ['failed', 'claude_refused']);
 });

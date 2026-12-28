@@ -38,7 +38,8 @@ their place.
 | A leaked link, a lost device | each device is revoked on its own |
 | Another device of the tailnet | a Tailscale policy and, optionally, the user's Tailscale identity |
 | An honest agent's mistake, the everyday case | the worktree guard; with the Supervisor on, its refusals too. They lower the risk, they do not remove it ([what holds today](#what-holds-today)) |
-| A text from outside (a mail, a message) that gives an agent orders | the triage that reads it has read-only tools, and what it prepares leaves only through a card the user accepts |
+| A text from outside (a mail, a message) that gives an agent orders | what reads the mails has read-only tools, named one by one, and so have the routines on Gmail and Google Calendar; what the triage prepares leaves only through a card the user accepts |
+| An agent that sends or deletes a mail, or changes the calendar, through Claude's own connectors | Claude Code asks the user first, whatever the agent's mode ([what stays free](#what-we-accept)) |
 
 ### What we accept
 
@@ -50,7 +51,10 @@ their place.
 - **The companion that carries out an accepted card could stray from it.** Its
   instructions hold it, not a check.
 - **A mistake that can be undone.** It costs less than an agent stopped for
+  nothing. Tidying a mailbox (labels, archive, drafts, out of the trash) asks
   nothing.
+- **A tool a connector would add under a name of its own.** What asks is a list
+  of names: `claude_google_ask_rules` in `packages/agents/lib/accounts.sh`.
 
 ### What deserves a block
 

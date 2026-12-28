@@ -1606,8 +1606,13 @@ le compagnon du projet-dossier OMAP. Un bot de l'utilisateur sans projet est un 
   Gmail seulement), le compagnon informé après coup. Le reste (un transfert, un autre outil) : type `external` (`action`, `target`,
   `content` modifiable) : omac n'exécute rien ; à l'acceptation, `tellAgent` lui dit de le faire, tel qu'accepté, avec
   son connecteur. La garde
-  est la règle du brief : le compagnon reçoit les connecteurs claude.ai de son métier (`sess_claude_hooks`), et
-  Claude Code ne sait pas, sans leurs noms, mettre les seuls outils d'écriture d'un connecteur en `ask`.
+  est la règle du brief : le compagnon reçoit les connecteurs claude.ai de son métier (`sess_claude_hooks`). Pour Gmail et
+  Google Agenda, elle est aussi dans la configuration (#2130, `claude_google_ask_rules`, `packages/agents/lib/accounts.sh`) :
+  Claude Code demande avant d'envoyer, répondre, transférer, jeter, mettre en spam, créer un filtre ou écrire dans l'agenda,
+  même en mode auto, pour le compagnon, les sessions et les tâches. Ranger (libellés, archive, brouillons, sortie de la
+  corbeille) reste libre ; `label_thread` et `label_message` demandent s'ils posent `TRASH` ou `SPAM` (`supervise_permission`).
+  Une routine n'a de ces deux connecteurs que les outils de lecture (`claude_connector_tools`), et le tri de même, quoi que
+  nomme une copie du métier (`onlyReads`, `metiers.ts`). `tests/fixtures/memory/google.env` classe chacun des 39 outils.
 - **Les connecteurs** : ceux du métier, seuls, pour le compagnon et ses routines (`Asana Gmail Google_Calendar` pour
   le chef de projet) ; ils se changent dans Réglages › Métiers. La routine d'un projet sans bot reçoit ceux des
   tâches du projet (`metier_task_connectors` : le métier code et ce que le projet y ajoute).
@@ -1619,7 +1624,7 @@ le compagnon du projet-dossier OMAP. Un bot de l'utilisateur sans projet est un 
 ### Le coffre de credentials
 
 Les comptes qu'omac garde lui-même pour les services que lisent ses routines (#1580), comme les « Credentials » de n8n,
-limités à six types : `google` (Gmail et Agenda, en lecture, OAuth avec refresh token), `slack` (un token de bot ou
+limités à six types : `google` (Gmail et Agenda, en lecture, OAuth avec refresh token ; facultatif depuis #2130), `slack` (un token de bot ou
 d'utilisateur d'une app Slack à nous), `asana` (un Personal Access Token), `slack-bot` (le bot Slack d'un compagnon, #1588,
 « Le bot Slack d'un compagnon »), `telegram-bot` (le bot Telegram d'un compagnon, #1925, « Le bot Telegram d'un
 compagnon ») et `secret` (#1878, ci-dessous). Rien d'autre tant qu'on n'en a pas besoin ;
@@ -1653,7 +1658,8 @@ les connecteurs claude.ai ne bougent pas (le compagnon s'en sert pour agir).
   (`xoxb-`) n'est pas pris (il publierait au nom du bot) : le connecteur le fait et la carte dit pourquoi
   (`runSlack`, `packages/conversation/core/agentProposals.ts`, le `stateDir` passé par les routes des propositions).
 - **Cockpit** : `GET /api/credentials`, `POST /api/credentials` (un token), `/token` (le remplacer), `/test`,
-  `/delete`, `/google/client`, `/google/start`, `/google/finish` ; Réglages › Credentials
+  `/delete`, `/google/client`, `/google/start`, `/google/finish`, `/claude` (Gmail et l'agenda par Claude, vérifiés à la demande,
+  #2130) ; Réglages › Credentials
   (`packages/cockpit/web/src/Credentials.tsx`, les logos des services dans `ServiceLogo.tsx`).
 - **Secrets** (#1878) : une valeur opaque (`{value}` scellé, une `note`, migration 115) qu'omac ne teste pas, ne
   donne à aucun service et ne réaffiche jamais : seul le script d'une routine la reçoit, en variable d'environnement
@@ -1835,6 +1841,20 @@ pousse. C'est la couche que consomme la chaîne source → agent → sortie (#15
   le scope à ajouter), `projects` (Asana, sinon les tâches qui me sont assignées), `calendars` (sinon `primary`). Essai
   sur un compte réel :
   `node packages/code/core/sourceSpecs.ts read ROOT [SOURCE]`.
+- **Gmail et l'agenda par Claude** (#2130) : sans compte Google dans le coffre, une source que Claude a confirmée se lit par ses
+  connecteurs (`connectorOf`, `packages/conversation/core/connectorCards.ts`) et rend les mêmes éléments, dans le même tampon.
+  Un compte du coffre, même expiré, passe toujours d'abord ; rien n'est lu qui ne soit confirmé (`checkConnectors`).
+  `omac routine read ROOT` lance un Haiku qui n'a que `search_threads`, `list_labels` et `list_events`, arrêté avant de
+  répondre (`--max-turns 1`) : omac prend la réponse des outils dans son flux, aucun modèle ne lit un mail à cette étape.
+  Une passe coûte donc le même nombre de tokens quel que soit le nombre de mails (environ 4 000, estimés ; ceux de la dernière
+  lecture sont dans Réglages › Sources), une page de plus (25 fils, 8 pages) une autre passe.
+  « Rien de neuf » ne vient que d'une réponse vide de Google ; tout le reste est une panne, avec sa cause : `claude_refused`
+  (accès retiré ou à refaire ; plus aucun modèle n'est lancé tant que Claude ne le dit pas revenu), `claude_limit`,
+  `claude_silent`. Le curseur ne bouge pas, et la boîte le dit une fois par panne (`tellFailures`) : aussitôt pour un accès
+  retiré, après 3 h pour le reste. État : table `source_connectors` (migration 150), avec les libellés et les 30 jours d'agenda
+  de la dernière lecture, que lisent l'Accueil (qui en dit l'heure), le contexte du tri et le choix d'un libellé.
+  Ce qui manque sans application Google : l'agenda en direct, un rendez-vous supprimé signalé au tri, le nombre de mails d'un
+  libellé, et plusieurs comptes Google (c'est celui du compte Claude du projet).
 - **Webhook** : une source nommée par projet (`webhook:NOM`), son jeton scellé par la clé du coffre (montré à la demande,
   régénérable). `POST /api/hooks/source/ID` avec `Authorization: Bearer JETON`, un élément ou `{items: […]}` (100 au plus) ;
   la route passe le portail sans jeton d'appareil, mais `receiveHook` refuse (401) sans son jeton ; le contrôle

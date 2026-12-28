@@ -75,7 +75,7 @@ async function getJson(input: Caller, service: string, url: string): Promise<Rec
 
 // ── Gmail ───────────────────────────────────────────────────────────────────
 
-type GmailMessage = { id: string; threadId: string; labelIds?: string[]; snippet?: string; internalDate?: string; payload?: { headers?: { name: string; value: string }[] } };
+export type GmailMessage = { id: string; threadId: string; labelIds?: string[]; snippet?: string; internalDate?: string; payload?: { headers?: { name: string; value: string }[] } };
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
 const decodeEntities = (text: string) => text.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name]);
@@ -200,7 +200,7 @@ export async function readGmail(input: ReadInput): Promise<ReadResult> {
 
 // ── Google Calendar ─────────────────────────────────────────────────────────
 
-type CalendarEvent = {
+export type CalendarEvent = {
   id: string; status?: string; summary?: string; description?: string; location?: string; htmlLink?: string; updated?: string; hangoutLink?: string;
   conferenceData?: { entryPoints?: { entryPointType?: string; uri?: string }[] };
   organizer?: { email?: string; displayName?: string; self?: boolean }; attendees?: { email?: string; displayName?: string; self?: boolean; responseStatus?: string }[];

@@ -574,16 +574,28 @@ claude_connector_settings() {
 
 # claude_connector_tools LISTED KNOWN: the tool patterns of the listed connectors the account has, comma-separated
 # (mcp__claude_ai_<name>), for an agent that only runs the tools it is allowed (a routine); nothing known yet (a fresh
-# Claude account), those of the listed names as they are written.
+# Claude account), those of the listed names as they are written. Of Gmail and Google Calendar, the tools that read alone
+# (#2130): nobody is in front of a routine, and these connectors also send, forward and delete.
 claude_connector_tools() {
   jq -nr --arg listed "$1" --arg known "$2" '
     def key: sub("^claude\\.ai "; "") | gsub("[^A-Za-z0-9_-]"; "_") | ascii_downcase;
-    def tool: "mcp__claude_ai_" + (sub("^claude\\.ai "; "") | gsub("[^A-Za-z0-9_-]"; "_"));
+    def tool: ("mcp__claude_ai_" + (sub("^claude\\.ai "; "") | gsub("[^A-Za-z0-9_-]"; "_"))) as $server
+      | if key == "gmail" then "get_*", "list_*", "search_*" | "\($server)__\(.)"
+        elif key == "google_calendar" then "get_*", "list_*", "search_*", "suggest_time" | "\($server)__\(.)"
+        else $server end;
     ($listed | [splits("[[:space:]]+") | select(length > 0)]) as $names
     | ($names | map(key)) as $want
     | [$known | splits("\n") | select(length > 0)] as $all
     | if ($all | length) == 0 then [$names[] | tool] | join(",")
       else [$all[] | select(key | IN($want[])) | tool] | join(",") end'
+}
+
+# claude_google_ask_rules: {"ask": […]}, the tools of the claude.ai connectors Gmail and Google Calendar an agent asks the user
+# before calling, whatever its permission mode, auto included (#2130): what leaves (a mail sent, an event its guests are told
+# of) or throws away. What only tidies the mailbox (labels, archive, drafts, out of the trash) is free. An ask rule names
+# tools, it cannot say « all but these »; label_thread and label_message are looked at in supervise_permission.
+claude_google_ask_rules() {
+  printf '%s\n' '{"ask": ["mcp__claude_ai_Gmail__send_*", "mcp__claude_ai_Gmail__reply*", "mcp__claude_ai_Gmail__forward*", "mcp__claude_ai_Gmail__trash_*", "mcp__claude_ai_Gmail__mark_*_spam", "mcp__claude_ai_Gmail__apply_sensitive_*", "mcp__claude_ai_Gmail__delete_*", "mcp__claude_ai_Gmail__create_filter", "mcp__claude_ai_Gmail__update_filter", "mcp__claude_ai_Google_Calendar__create_*", "mcp__claude_ai_Google_Calendar__update_*", "mcp__claude_ai_Google_Calendar__delete_*", "mcp__claude_ai_Google_Calendar__respond_*"]}'
 }
 
 # The connector settings of a task's agent (claude_connector_settings), for the checkout $1: the list it was started with

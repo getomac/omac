@@ -4,8 +4,11 @@ import { t } from '@omac/cockpit/web/i18n.ts';
 import { Glyph } from '@omac/cockpit/web/icons.tsx';
 import { ServiceLogo, type Service } from '@omac/cockpit/web/ServiceLogo.tsx';
 
-// A service's state: todo, run (its page open), ok, ko (refused or failed), skip (she goes on without), unready (this
-// computer cannot connect it yet: Google without omac's Google app), wait (another row comes first).
+// Where she asks for help when trying again is not enough: omac's public issues, with nothing of hers in the address.
+export const HELP = 'https://github.com/getomac/omac/issues';
+
+// A service's state: todo, run (its page open), ok, ko (refused or failed), skip (she goes on without), unready (not known:
+// Claude did not say), wait (another row comes first).
 export type ServiceState = 'todo' | 'run' | 'ok' | 'ko' | 'skip' | 'unready' | 'wait';
 
 export function StateOf({ state, onConnect, primary }: { state: ServiceState; onConnect: () => void; primary: boolean }) {

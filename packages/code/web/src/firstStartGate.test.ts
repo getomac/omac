@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { firstStartGate, owesAnswer } from './firstStartGate.ts';
+import { browserLanguage, firstStartGate, owesAnswer } from './firstStartGate.ts';
 
 const asked = { signedIn: true, left: false, seen: false, error: false, answered: false, paused: false, late: false, show: false };
 
@@ -27,4 +27,14 @@ test('her assistant counts as silent only while it owes her an answer and is not
   assert.equal(owesAnswer([said('agent'), said('user')], false), true, 'she spoke last');
   assert.equal(owesAnswer([said('agent'), said('user')], true), false, 'it is working on it: not silent');
   assert.equal(owesAnswer([said('user'), said('agent')], false), false, 'it answered');
+});
+
+test("the welcome takes her browser's language, unless one was chosen or omac does not speak it", () => {
+  assert.equal(browserLanguage('', 'en', ['fr-FR', 'en-US']), 'fr', "a server in English, her browser in French");
+  assert.equal(browserLanguage('', 'fr', ['en-GB', 'fr']), 'en');
+  assert.equal(browserLanguage('auto', 'en', ['fr']), 'fr', 'auto is no choice');
+  assert.equal(browserLanguage('', 'fr', ['fr-CA']), '', 'already in it');
+  assert.equal(browserLanguage('en', 'en', ['fr-FR']), '', 'a language chosen is kept');
+  assert.equal(browserLanguage('', 'en', ['de-DE', 'fr']), 'fr', 'the first one omac speaks');
+  assert.equal(browserLanguage('', 'en', ['de-DE']), '');
 });

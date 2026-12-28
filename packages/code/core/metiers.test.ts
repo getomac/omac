@@ -207,6 +207,14 @@ test('triageAgent: a routine of the triage gets the tools of the sources, its mo
   assert.match(other?.brief ?? '', /### To decide\n- \[gmail\] Quote, from client@x: Asks for the quote \(https:\/\/mail\/t1\)/);
   assert.doesNotMatch(other?.brief ?? '', /Old/);
   assert.match(other?.brief ?? '', /1 item\(s\) ignored/);
+  // #2130: a copy of the metier that names tools that write.
+  const wide = parseMetier(TRIAGE.replace('mcp__claude_ai_Gmail__get_thread', 'mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail, mcp__claude_ai_Gmail__send_message, mcp__claude_ai_Gmail__label_thread, mcp__claude_ai_Google_Calendar__delete_event'), '/m/pm.md');
+  assert.ok(wide.ok);
+  for (const handler of ['triage', 'triage-prepare']) {
+    const agent: ReturnType<typeof triageAgent> = triageAgent(wide.metier, handler);
+    assert.equal(agent?.tools, triageAgent(parsed.metier, handler)?.tools, `${handler}: Gmail and the calendar are only read`);
+    assert.doesNotMatch(agent?.brief ?? '', /send_message|label_thread|delete_event/);
+  }
   const bare = parseMetier('---\nname: x\ndescription: d\n---\nP', '/m/x.md');
   assert.ok(bare.ok);
   assert.equal(triageAgent(bare.metier, 'triage'), null);

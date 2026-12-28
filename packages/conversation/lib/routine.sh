@@ -213,10 +213,47 @@ routine_act() {
   [ "$(jq -r '.is_error // false' <<< "$result")" = false ] && [ "$rc" -eq 0 ]
 }
 
+# What reads Gmail and Google Calendar for omac itself (#2130), named one by one, and what is taken out of the session so
+# that the agent is not even told of it: the connectors' other tools, by their verbs. Denied or not, no other tool is allowed.
+ROUTINE_CONNECTOR_READS='["mcp__claude_ai_Gmail__search_threads", "mcp__claude_ai_Gmail__list_labels", "mcp__claude_ai_Google_Calendar__list_events"]'
+ROUTINE_CONNECTOR_REST='["Gmail__get_*", "Gmail__list_drafts", "Gmail__list_filters", "Gmail__create_*", "Gmail__update_*", "Gmail__delete_*", "Gmail__send_*", "Gmail__reply*", "Gmail__forward*", "Gmail__label_*", "Gmail__unlabel_*", "Gmail__apply_*", "Gmail__trash_*", "Gmail__untrash_*", "Gmail__mark_*", "Gmail__unmark_*", "Google_Calendar__get_*", "Google_Calendar__list_calendars", "Google_Calendar__search_*", "Google_Calendar__suggest_*", "Google_Calendar__create_*", "Google_Calendar__update_*", "Google_Calendar__delete_*", "Google_Calendar__respond_*"]'
+
+# routine_read ROOT: the calls on stdin (a JSON list of {tool, input}) made at once on ROOT's Claude account's connectors by an
+# agent stopped before it answers (--max-turns 1): what it streams on stdout, for the Core to take the tools' answers from
+# (packages/conversation/core/connectorCards.ts); it never reads them. The only calls made, and tools allowed, are those of
+# ROUTINE_CONNECTOR_READS, whatever else is given. 75 when the budget holds it, 1 when the project is unknown or there is no claude.
+routine_read() {
+  local root="$1" calls tools rest prompt blocked config_dir settings connectors
+  calls=$(jq -c --argjson reads "$ROUTINE_CONNECTOR_READS" 'select(type == "array") | map(select(.tool | IN($reads[])))' 2>/dev/null)
+  tools=$(jq -r '[.[].tool] | unique | join(",")' <<< "${calls:-[]}")
+  [ -n "$root" ] && [ -n "$tools" ] || { echo "usage: omac routine read ROOT < CALLS" >&2; return 2; }
+  omac_path
+  agent_project_load "$root" || { echo "the project $root is not known"; return 1; }
+  blocked=$(usage_blocked "$root")
+  [ -z "$blocked" ] || { echo "$blocked"; return 75; }
+  command -v claude >/dev/null 2>&1 || { echo "there is no claude to read it"; return 1; }
+  config_dir=$(project_run_claude_dir "$PROJECT_ROOT")
+  connectors=$(jq -r '[splits(",") | split("__")[1] | sub("^claude_ai_"; "")] | unique | join(" ")' <<< "\"$tools\"")
+  settings=$(claude_connector_settings "$connectors" "$(claude_connectors_known "$config_dir")")
+  rest=$(jq -nr --argjson rest "$ROUTINE_CONNECTOR_REST" --argjson reads "$ROUTINE_CONNECTOR_READS" --arg tools "$tools" \
+    '[($rest[] | "mcp__claude_ai_" + .), ($reads[] | select(IN($tools | splits(",")) | not))] | join(",")')
+  prompt=$(prompt_render connector-read "calls=$(jq -r '.[] | "- `\(.tool)` with `\(.input | tojson)`"' <<< "$calls")") || { echo "no prompt connector-read"; return 1; }
+  (
+    claude_account_env "$config_dir"
+    TMPDIR=$(agent_tmpdir_make || printf %s "${TMPDIR:-/tmp}"); export TMPDIR
+    cd "$PROJECT_ROOT" || exit 1
+    printf '%s' "$prompt" | MAX_MCP_OUTPUT_TOKENS=200000 CLAUDE_CODE_MCP_STARTUP_WAIT_MS=30000 OMAC_ROUTINE=1 qa_timed 120 claude -p --output-format stream-json --verbose \
+      --permission-mode dontAsk --no-session-persistence --setting-sources "" --disable-slash-commands --max-turns 1 --model haiku \
+      --system-prompt "You call the tools you are told to, once each, and write nothing." --tools "" --allowedTools "$tools" --disallowedTools "$rest" --settings "$settings" 2>/dev/null
+  )
+  return 0
+}
+
 cmd_routine() {
   case "${1:-}" in
     run) shift; routine_run "${1:-}" "${2:-}" ;;
     act) shift; routine_act "${1:-}" "${2:-}" "${3:-}" "${4:-}" ;;
-    *) echo "usage: omac routine run ID RUN | act ROOT CONNECTOR TOOLS PROMPT < FIELDS" >&2; return 2 ;;
+    read) shift; routine_read "${1:-}" ;;
+    *) echo "usage: omac routine run ID RUN | act ROOT CONNECTOR TOOLS PROMPT < FIELDS | read ROOT < CALLS" >&2; return 2 ;;
   esac
 }

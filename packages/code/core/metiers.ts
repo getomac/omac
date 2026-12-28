@@ -687,6 +687,10 @@ export function triageDigest(items: TriageItem[], since: number): string {
   return lines.join('\n').trimEnd();
 }
 
+// A tool of a source the triage may be given: of Gmail and Google Calendar, those that read alone, whatever a copy of the
+// metier names (#2130): nobody is in front of it, and it reads what anyone may send. The same names as claude_connector_tools.
+const onlyReads = (tool: string) => !/^mcp__claude_ai_(Gmail|Google_Calendar)(__|$)/i.test(tool) || /^mcp__claude_ai_(Gmail|Google_Calendar)__(get|list|search|suggest)_\w+$/i.test(tool);
+
 // What bot_routine_agent gives a routine of a metier with a triage block. One of the triage (its HANDLER): the tools of
 // the sources, comma-separated, the only ones it may call (the preparation also those of its MCP role); its model; the sources and their queries for its brief.
 // Another one: the items of the last day (ITEMS) for its brief, no tools nor model. Nothing for a metier without the block.
@@ -696,10 +700,11 @@ export function triageAgent(metier: Pick<Metier, 'triage'>, handler: string, ite
   if (!triage) return null;
   if (handler !== TRIAGE_HANDLER && handler !== TRIAGE_PREPARE_HANDLER) return { tools: '', model: '', brief: triageDigest(items, now - TRIAGE_DIGEST_HOURS * 3600) };
   if (chain && handler === TRIAGE_HANDLER) return { tools: '', model: triage.model ?? '', brief: '' };
-  const tools = [...new Set([...triage.sources.flatMap((source) => source.tools), ...(handler === TRIAGE_PREPARE_HANDLER ? [OMAC_MCP_TOOLS] : [])])].join(',');
+  const sources = triage.sources.map((source) => ({ ...source, tools: source.tools.filter(onlyReads) }));
+  const tools = [...new Set([...sources.flatMap((source) => source.tools), ...(handler === TRIAGE_PREPARE_HANDLER ? [OMAC_MCP_TOOLS] : [])])].join(',');
   const model = (handler === TRIAGE_HANDLER ? triage.model : triage.prepare_model) ?? '';
   const lines = ['## The triage sources', '', 'Read only these sources, with these tools:', ''];
-  for (const source of triage.sources) {
+  for (const source of sources) {
     lines.push(`- ${source.name} (connector ${source.connector}): ${source.tools.join(', ')}${source.query ? `; start from the query \`${source.query}\`` : ''}`);
   }
   return { tools, model, brief: lines.join('\n') };

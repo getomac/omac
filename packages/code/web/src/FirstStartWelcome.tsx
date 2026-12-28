@@ -2,9 +2,10 @@
 // omac speaks (#2120), her first name and Claude, before anyone speaks.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { t } from '@omac/cockpit/web/i18n.ts';
+import { Glyph } from '@omac/cockpit/web/icons.tsx';
 import { Segmented } from '@omac/cockpit/web/Segmented.tsx';
 import { Brand, Hill } from './FirstStartBands.tsx';
-import { ServiceRow } from './FirstStartParts.tsx';
+import { HELP, ServiceRow } from './FirstStartParts.tsx';
 import type { FirstStartHandlers, FirstStartProps, ClaudeCard } from './FirstStartView.tsx';
 import type { SignInCause } from './firstStartSignIn.ts';
 
@@ -51,7 +52,8 @@ function ClaudeRow({ claude, on }: { claude: ClaudeCard; on: FirstStartHandlers 
         </div>
       ) : null}
       {claude.state === 'ko' ? (
-        <div className="fs-more bad fs-in" role="alert">{claudeFailure(claude.cause)}<div className="fs-acts"><button type="button" className="primary" onClick={on.claude}>{t('first.svc.retry')}</button></div></div>
+        <div className="fs-more bad fs-in" role="alert">{claudeFailure(claude.cause)}<div className="fs-acts"><button type="button" className="primary" onClick={on.claude}>{t('first.svc.retry')}</button>
+          {claude.cause === 'open' || claude.cause === 'claude' ? <a className="fs-page" style={{ marginTop: 0 }} href={HELP} target="_blank" rel="noopener noreferrer">{t('first.help')}<Glyph name="external" /></a> : null}</div></div>
       ) : null}
     </ServiceRow>
   );
@@ -60,11 +62,13 @@ function ClaudeRow({ claude, on }: { claude: ClaudeCard; on: FirstStartHandlers 
 // Each language is written in its own, whatever the one the page is in.
 const languages = () => [{ value: 'en', label: <span lang="en">{t('lang.en')}</span> }, { value: 'fr', label: <span lang="fr">{t('lang.fr')}</span> }];
 
-// again: drawn again in the language she just chose. Nothing rises a second time, and the choice keeps the focus.
+// again: drawn again in the language she just chose, or her browser's. Nothing rises a second time, and what had the focus
+// (the choice, 'lang', or a field's id) keeps it.
 export function Welcome({ name, claude, making, lang, again, on }: Pick<FirstStartProps, 'name' | 'claude' | 'making' | 'lang' | 'again' | 'on'>) {
   const top = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (again) top.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    if (again === 'lang') top.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    else if (again) document.getElementById(again)?.focus();
   }, [again]);
   return (
     <main className={again ? 'fs-welcome again' : 'fs-welcome'}>

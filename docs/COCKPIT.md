@@ -116,17 +116,21 @@ l'écran et par le Core. Elle change l'ordre et les mots, jamais ce qu'omac sait
 
 | Réponse | Après Claude et la question |
 | --- | --- |
-| Mon code | Ton code · Tes outils · Première tâche · Ton téléphone |
+| Mon code | Ton code · Première tâche · Tes outils · Ton téléphone |
 | Mes clients et mes projets | Mails et agenda · Tes outils · Ce que tu suis · Premier tri · Ton téléphone |
 | Mon quotidien | Mails et agenda · Ce que tu suis · Premier tri · Ton téléphone |
-| Mon code et une autre | Ton code · Mails et agenda · Tes outils · Ce que tu suis · Premier tri · Ton téléphone |
+| Mon code et une autre | Ton code · Première tâche · Mails et agenda · Tes outils · Ce que tu suis · Premier tri · Ton téléphone |
 
 Google laissé pour plus tard, sans Slack ni Asana : rien à trier, « Ce que tu suis » et « Premier tri » quittent le parcours
-(« Première tâche » les remplace quand on a confié son code),
 et l'étape suivante le dit. Connecter Slack ou Asana les ramène. Une ligne d'avant la question reprend sans rien perdre : à
-l'étape des comptes, sur la question ; plus loin, là où elle en était.
+l'étape des comptes, sur la question ; plus loin, là où elle en était. Une installation arrêtée avant que la première tâche suive
+le code (#2132) reprend aussi à son étape : la première tâche est parmi les étapes passées, qui se rouvrent.
 
-1. **Bienvenue** : la langue d'omac (`OMAC_LANG`, #2120 : English / Français, celle détectée déjà choisie ; un clic
+Une erreur dit ce qui s'est passé et quoi essayer. Quand réessayer peut ne pas suffire (la connexion à Claude qui ne s'ouvre pas ou
+s'arrête, une demande à omac qui échoue), « Demander de l'aide » ouvre les issues du dépôt public dans un onglet (`HELP`,
+`FirstStartParts.tsx`) : rien n'y est envoyé ni prérempli.
+
+1. **Bienvenue** : la langue d'omac (`OMAC_LANG`, #2120 : English / Français, celle du navigateur déjà choisie tant qu'aucune n'est écrite, sinon celle de la machine ; un clic
    l'écrit et redessine l'écran, le prénom tapé, le focus et l'étape gardés), le prénom (`OMAC_USER_NAME`) et Claude, connecté comme dans Réglages › Comptes Claude
    (`pool-reconnect`, sa page ouverte dans un onglet, le code collé). « Rencontrer ton assistant » crée son projet : un
    dossier sans dépôt sous `OMAC_PROJECTS_DIR` (« Mon assistant »), le métier `chef-de-projet`, puis son arrivée
@@ -147,42 +151,8 @@ l'étape des comptes, sur la question ; plus loin, là où elle en était.
    nom du compte et son adresse masquée `ID+compte@users.noreply.github.com`, modifiables, ou Plus tard (`omac github
    identity`, `identity-set`). Lue dans la configuration de git, jamais par `git var`, qui invente une adresse sur une machine
    au nom complet ; ce qui est déjà réglé n'est jamais remplacé.
-4. **Mails et agenda** : Google s'ouvre dans un onglet (`back: first-start` au démarrage ; le callback y affiche une page « tu
-   peux fermer cet onglet ») et l'écran suit la fin du parcours (`GET /api/credentials/google/flow`) : connecté, un accès
-   manquant (Réessayer, ou les mails seuls s'il ne manque que l'agenda), refusé. Sans application Google sur la machine, la
-   ligne le dit et propose de continuer sans (procédure : `docs/PREMIER-DEMARRAGE.fr.md`). Puis
-   **Tes brouillons de réponse** (#1896) : l'accès d'omac est en lecture seule, un brouillon passe par le connecteur Gmail
-   du compte Claude, dont la préparation du tri se sert aussi pour lire le message. omac le demande à Claude
-   (`GET /api/first-start/drafts`, `omac project connectors ROOT --check Gmail`) : connecté, à autoriser (la page de Claude,
-   « J'ai terminé » revérifie), ou impossible à vérifier. Jamais bloquant ; redit à la fin du tri s'il manque.
-5. **Tes outils** (`FirstStartAccounts.tsx`) : pour le code, Linear, Jira, Slack, et Google quand il n'a pas
-   d'étape à lui ; pour les clients et projets, Slack, Asana, Notion, Jira ; pour les deux, Slack, Linear, Jira, Asana. Slack et
-   Asana : leur clé dans un champ masqué, guidé en trois étapes, testée avant d'être gardée, jamais dans la conversation.
-   La règle est `toolsOf` (`firstStartPath.ts`), lue par l'écran et par le Core : un outil que l'étape n'affiche pas n'est ni
-   demandé à Claude ni donné à l'assistant.
-   **Linear, Jira et Notion** (#2102, `FirstStartTools.tsx`, `packages/code/core/firstStartTools.ts`) passent par les connecteurs du
-   compte Claude : omac demande à Claude ceux que l'étape affiche, en un appel (`POST /api/first-start/tools`, une dizaine de secondes), à
-   l'ouverture de l'étape puis sur « J'ai terminé ». « Connecté » ne s'affiche que s'il vient de le dire ; sinon à connecter
-   (la page de Claude), ou « Je n'ai pas pu vérifier ». Jira s'y appelle Atlassian : les deux noms sont lus, celui que Claude donne
-   est gardé. Un outil connecté est ajouté au métier de l'assistant dans son seul projet (`setProjectConnectors`), jamais aux
-   agents de code ; sa session suivante l'a, ses routines aussi. Il est lu quand on en parle, **pas trié**, et la ligne le dit.
-   « Je me sers d'autre chose » commence la phrase à l'assistant. Une seule action principale : « Passer à la suite » devient
-   secondaire tant qu'une ligne est ouverte.
-6. **Ce que tu suis** (`FirstStartClients.tsx`) : clients et projets, ou sujets du quotidien, nommés dans un champ ; le Core
-   les sépare et propose à chacun un libellé Gmail existant (`POST /api/first-start/propose`, qui n'écrit rien :
-   `clientNames`, `proposeLabels`) ; on corrige, renomme, retire, ajoute. La confirmation (`/clients`) garde la liste
-   (`first_start.clients`), donne les libellés au projet (ressources `gmail` au nom de chacun) et lance le tri. Sans Google ou
-   libellés illisibles, les noms seuls ; Google connecté ensuite, leurs libellés sont proposés. Le bloc du métier dit la liste
-   au tri et au compagnon (`clientsBlock`).
-7. **Premier tri** (`FirstStartTriage.tsx`, `packages/code/core/firstTriage.ts`) : les comptes connectés lus une fois sur
-   trois jours (100 mails au plus), puis les routines de tri du projet enchaînées jusqu'au bout. `nextMove` décide seul,
-   d'après la base : l'écran le demande toutes les 2 s (`GET /api/first-start/triage`) et une passe du serveur chaque
-   minute (`first-triage`), donc le tri continue après « Plus tard », un rechargement ou un redémarrage. Les chiffres sont
-   ceux de la base ; le tri classe par lots de 50 au plus, l'écran avance par paliers. Boîte vide, rien à décider, accès
-   refusé, service muet : dits, avec quoi faire. Un tri arrêté garde ce qui est trié et attend « Reprendre le tri » ; un tri
-   retenu par la limite d'usage reprend seul. « Voir mon accueil maintenant » et « Passer à la suite » n'attendent pas sa fin.
-8. **Première tâche** (#2102, `FirstStartTask.tsx`, `useFirstTask.ts`, `packages/code/core/firstTask.ts`), pour le code quand il n'y a rien à
-   trier : `taskStep` dit où elle en est, l'écran le demande toutes les 2 s (`GET /api/first-start/task`) tant que quelque chose
+4. **Première tâche** (#2102, `FirstStartTask.tsx`, `useFirstTask.ts`, `packages/code/core/firstTask.ts`), juste après le code (#2132) :
+   `taskStep` dit où elle en est, l'écran le demande toutes les 2 s (`GET /api/first-start/task`) tant que quelque chose
    bouge.
    - **Le choix.** Les clones finis, omac lit les issues ouvertes de chaque dépôt (`omac github issues ROOT`). Des règles écartent
      celles assignées à quelqu'un d'autre, visées par une PR ouverte, bloquées (dépendance ou étiquette) ou sans description.
@@ -197,6 +167,49 @@ l'étape des comptes, sur la question ; plus loin, là où elle en était.
    - **Sans issue à proposer**, on écrit ce qu'on veut changer : `/api/issue/draft` le met au propre, on relit, et l'issue n'est
      créée qu'au clic. Dépôts sans issues : une session libre part sur le texte.
    - Aucun dépôt, clone en cours ou refusé, GitHub muet, rédaction ratée : dits, avec quoi faire. « Plus tard » est toujours là.
+   - **La suite n'attend pas l'agent.** « Passer à la suite » continue, et l'étape rouverte montre où il en est ; de là, « Passer à la
+     suite » ramène à l'étape d'où l'on vient (`onFrom`), sans refaire les comptes ni le tri. « Voir mon accueil maintenant » y quitte
+     l'écran comme « Plus tard » : le reste du parcours attend la prochaine ouverture.
+5. **Mails et agenda** : sans application Google sur la machine ni compte Google dans omac, **Gmail et Google Agenda par les
+   connecteurs de Claude** (#2130, `FirstStartGoogle.tsx`, l'état affiché décidé par `firstStartGoogle.ts`), une ligne chacun.
+   `GET /api/first-start/google` demande à Claude ce qu'il a (une dizaine de secondes, sans modèle) à l'ouverture, sur
+   « J'ai terminé », au retour sur l'onglet, puis toutes les 15 s pendant 10 min une fois sa page ouverte. États : je vérifie, à
+   connecter, en attente, l'un des deux seulement (l'autre à connecter, ou continuer avec un seul), rien trouvé, vérification
+   impossible, connecté. « Connecté » n'est jamais que la réponse de Claude, service par service. Ce qu'il confirme est lu
+   aussitôt (« Gmail et l'agenda par Claude », `ARCHITECTURE.md`). « Utiliser ma propre application Google » mène à Réglages ›
+   Comptes. Avec une application Google, ou un compte déjà connecté : Google s'ouvre dans un onglet (`back: first-start` au démarrage ; le callback y affiche une page « tu
+   peux fermer cet onglet ») et l'écran suit la fin du parcours (`GET /api/credentials/google/flow`) : connecté, un accès
+   manquant (Réessayer, ou les mails seuls s'il ne manque que l'agenda), refusé. Puis
+   **Tes brouillons de réponse** (#1896) : l'accès d'omac est en lecture seule, un brouillon passe par le connecteur Gmail
+   du compte Claude, dont la préparation du tri se sert aussi pour lire le message. omac le demande à Claude
+   (`GET /api/first-start/drafts`, `omac project connectors ROOT --check Gmail`) : connecté, à autoriser (la page de Claude,
+   « J'ai terminé » revérifie), ou impossible à vérifier. Jamais bloquant ; redit à la fin du tri s'il manque.
+6. **Tes outils** (`FirstStartAccounts.tsx`) : pour le code, Linear, Jira, Slack, et Google quand il n'a pas
+   d'étape à lui (par la même règle : Claude, ou l'application Google) ; pour les clients et projets, Slack, Asana, Notion, Jira ; pour les deux, Slack, Linear, Jira, Asana. Slack et
+   Asana : leur clé dans un champ masqué, guidé en trois étapes, testée avant d'être gardée, jamais dans la conversation.
+   La règle est `toolsOf` (`firstStartPath.ts`), lue par l'écran et par le Core : un outil que l'étape n'affiche pas n'est ni
+   demandé à Claude ni donné à l'assistant.
+   **Linear, Jira et Notion** (#2102, `FirstStartTools.tsx`, `packages/code/core/firstStartTools.ts`) passent par les connecteurs du
+   compte Claude : omac demande à Claude ceux que l'étape affiche, en un appel (`POST /api/first-start/tools`, une dizaine de secondes), à
+   l'ouverture de l'étape puis sur « J'ai terminé ». « Connecté » ne s'affiche que s'il vient de le dire ; sinon à connecter
+   (la page de Claude), ou « Je n'ai pas pu vérifier ». Jira s'y appelle Atlassian : les deux noms sont lus, celui que Claude donne
+   est gardé. Un outil connecté est ajouté au métier de l'assistant dans son seul projet (`setProjectConnectors`), jamais aux
+   agents de code ; sa session suivante l'a, ses routines aussi. Il est lu quand on en parle, **pas trié**, et la ligne le dit.
+   « Je me sers d'autre chose » commence la phrase à l'assistant. Une seule action principale : « Passer à la suite » devient
+   secondaire tant qu'une ligne est ouverte.
+7. **Ce que tu suis** (`FirstStartClients.tsx`) : clients et projets, ou sujets du quotidien, nommés dans un champ ; le Core
+   les sépare et propose à chacun un libellé Gmail existant (`POST /api/first-start/propose`, qui n'écrit rien :
+   `clientNames`, `proposeLabels`) ; on corrige, renomme, retire, ajoute. La confirmation (`/clients`) garde la liste
+   (`first_start.clients`), donne les libellés au projet (ressources `gmail` au nom de chacun) et lance le tri. Sans Google ou
+   libellés illisibles, les noms seuls (lus par Claude, les libellés sont proposés sans leur nombre de mails) ; Google connecté ensuite, leurs libellés sont proposés. Le bloc du métier dit la liste
+   au tri et au compagnon (`clientsBlock`).
+8. **Premier tri** (`FirstStartTriage.tsx`, `packages/code/core/firstTriage.ts`) : les comptes connectés lus une fois sur
+   trois jours (100 mails au plus), puis les routines de tri du projet enchaînées jusqu'au bout. `nextMove` décide seul,
+   d'après la base : l'écran le demande toutes les 2 s (`GET /api/first-start/triage`) et une passe du serveur chaque
+   minute (`first-triage`), donc le tri continue après « Plus tard », un rechargement ou un redémarrage. Les chiffres sont
+   ceux de la base ; le tri classe par lots de 50 au plus, l'écran avance par paliers. Boîte vide, rien à décider, accès
+   refusé, service muet : dits, avec quoi faire. Un tri arrêté garde ce qui est trié et attend « Reprendre le tri » ; un tri
+   retenu par la limite d'usage reprend seul. « Voir mon accueil maintenant » et « Passer à la suite » n'attendent pas sa fin.
 9. **Ton téléphone** (#2096), facultatif : [Relier un téléphone](#relier-un-téléphone). « Terminer sans le téléphone » est
    toujours là ; finir ouvre l'Accueil, où le logo rejoint sa place dans le rail, et termine les Premiers pas. Un téléphone
    relié pendant l'étape s'ouvre sur le cockpit, jamais sur les Premiers pas.

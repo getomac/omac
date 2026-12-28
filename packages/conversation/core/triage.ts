@@ -42,7 +42,7 @@ import { DEFAULT_MAX_BYTES, injectLessons, lessonKnown, proposeLesson } from './
 import { handedItems, registerRoutineHandler, type Routine, type RunResult } from './routines.ts';
 import { credential, type Vault } from './credentials.ts';
 import { readDayEvents, readDueTasks, type DayEvent, type DueTask } from './sourceCards.ts';
-import { labelsOf, projectSources, type BufferedItem } from './sources.ts';
+import { connectorOf, labelsOf, projectSources, type BufferedItem } from './sources.ts';
 
 export const SOURCES = ['gmail', 'calendar', 'asana', 'slack'];
 export const VERDICTS = ['ignore', 'inform', 'decide'] as const;
@@ -277,7 +277,7 @@ const READ_CONTEXT: ContextReaders = { token: credential, events: readDayEvents,
 
 // The context of ROOT read again (#1885: since the poll became a chain no envelope carried it, and the preparation
 // crossed a calendar weeks old): the calendar for EVENTS_DAYS and the open deadlines for DEADLINES_DAYS, each once its
-// copy is CONTEXT_REFRESH_SECONDS old, with the project's credentials, GET only. A kind that cannot be read (no
+// copy is CONTEXT_REFRESH_SECONDS old, with the project's credentials, GET only, or the calendar as Claude's connector last gave it (#2130). A kind that cannot be read (no
 // credential, an error) keeps its last copy, whose age the brief says. The kinds written.
 export async function refreshContext(db: DatabaseSync, root: string, vault: Vault & { by?: number }, now: number, readers: ContextReaders = READ_CONTEXT): Promise<ContextKind[]> {
   const fetcher = vault.fetcher ?? fetch;
@@ -289,7 +289,10 @@ export async function refreshContext(db: DatabaseSync, root: string, vault: Vaul
   if (due('events')) {
     try {
       const calendars = projectSources(db).find((project) => project.root === root)?.sources.find((source) => source.name === 'calendar')?.calendars ?? [];
-      const events = await readers.events(await readers.token(root, 'google', vault), now, now + EVENTS_DAYS * DAY, calendars, fetcher);
+      const connector = connectorOf(db, root, 'calendar');
+      if (connector && (connector.cause || connector.readAt === null)) throw new Error(connector.error);
+      const events = connector ? connector.events.filter((event) => event.end >= now && event.start <= now + EVENTS_DAYS * DAY)
+        : await readers.events(await readers.token(root, 'google', vault), now, now + EVENTS_DAYS * DAY, calendars, fetcher);
       writeContext(db, root, 'events', events.map((event) => ({ event: event.id, title: event.title, start: event.allDay ? event.day : isoOf(event.start), end: event.allDay ? '' : isoOf(event.end), who: event.who, link: event.link })), now);
       written.push('events');
     } catch {}

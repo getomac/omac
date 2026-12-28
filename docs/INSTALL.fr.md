@@ -6,9 +6,8 @@
 
 Il te faut :
 
-- **macOS 15** (Sequoia) ou plus récent, et **Homebrew**
-  ([brew.sh](https://brew.sh)) : son installation apporte aussi les Command
-  Line Tools de Xcode, donc `git`. Ou **Linux** avec `curl` (l'installation apporte le reste, avec `sudo`).
+- **macOS 15** (Sequoia) ou plus récent, avec un compte administrateur si Homebrew n'y est pas encore. Ou **Linux** avec
+  `curl`. L'installation apporte le reste ([Homebrew](#homebrew-sur-un-mac) sur un Mac, `sudo` sous Linux).
 - **Un compte Claude** : l'installation apporte Claude Code, le cockpit le connecte.
 
 Dans un terminal :
@@ -42,8 +41,8 @@ Pour une personne qui n'utilise omac que pour ses mails, son agenda et ses déci
 sur ses **Premiers pas** : Claude, ses mails et son agenda, son téléphone, dans l'ordre.
 
 L'installation clone la branche `main` d'OMAC dans `~/.local/share/omac`
-(`OMAC_DIR` pour changer ; [Mises à jour](#mises-à-jour)), ou tourne depuis un clone (`./install.sh`). Sur un Mac, elle a
-besoin de Homebrew, qui apporte chaque outil manquant : `git`, `jq`, `tmux`, `curl`, `gh`, `node` (24 ou plus, pour OMAC
+(`OMAC_DIR` pour changer ; [Mises à jour](#mises-à-jour)), ou tourne depuis un clone (`./install.sh`). Sur un Mac,
+Homebrew apporte chaque outil manquant : `git`, `jq`, `tmux`, `curl`, `gh`, `node` (24 ou plus, pour OMAC
 Core), `terminal-notifier`, et Claude Code si son propre installateur ne marche pas. Elle lie `omac` dans
 `~/.local/bin` (ajouté au `PATH` dans `~/.zshrc` s'il n'y est pas), et lance `omac watch` et `omac serve` à l'ouverture
 de session. Relancée sur une installation où tu as coupé ce démarrage, elle le laisse coupé. Le cockpit est dans le
@@ -53,9 +52,18 @@ Ses options se passent après `bash -s --` (`curl -fsSL … | bash -s -- --yes`)
 
 | Option | Effet |
 | --- | --- |
-| `--yes` | Ne rien demander : installer chaque outil qui manque |
+| `--yes` | Ne rien demander : installer chaque outil qui manque (le mot de passe du Mac reste demandé si Homebrew manque) |
 | `--branch NOM` | Cloner une autre branche que `main` (ou `OMAC_BRANCH=NOM`) |
 | `--no-browser` | Ni attendre le cockpit ni donner son adresse : l'app Mac ([apps/mac](../apps/mac/README.md)) l'ouvre dans sa fenêtre |
+
+<a id="homebrew-sur-un-mac"></a>
+**Homebrew, sur un Mac.** S'il manque, la question le dit et l'installation s'en charge, par l'installeur officiel de
+[brew.sh](https://brew.sh). Il apporte aussi les outils en ligne de commande d'Apple, dont `git` : compte plusieurs minutes.
+Le mot de passe du Mac est demandé juste après ton oui, par `sudo` ; omac ne le lit ni ne le garde, et l'accord est rendu dès
+que Homebrew est là. Un Homebrew déjà installé mais absent du `PATH` est trouvé (`/opt/homebrew`, `/usr/local`), et ajouté à
+`~/.zprofile`. Si tu refuses, rien n'est installé et les commandes à lancer s'affichent. L'installation s'arrête, en disant quoi
+faire, si ton compte n'est pas administrateur, si le mot de passe est refusé ou si Homebrew échoue. Sans terminal, aucun mot
+de passe ne peut être demandé : installe Homebrew avant.
 
 **Sous Linux**, le même `install.sh` installe le CLI, `omac watch` et
 `omac serve` : le cockpit en fenêtre d'app (et sur l'iPad).

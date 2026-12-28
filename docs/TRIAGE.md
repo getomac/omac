@@ -31,6 +31,9 @@ accès à Google, Slack et Asana (`credential(root, type)`) : première brique p
 les connecteurs claude.ai (les sources, puis la chaîne du tri, viennent ensuite). Il sert aussi à écrire sur Slack
 (#1587) : une réponse Slack acceptée part au nom de l'utilisateur avec son token (`xoxp-`), sans modèle.
 
+Sans application Google, Gmail et l'agenda se lisent par les connecteurs du compte Claude (#2130, « Les sources » dans
+`docs/ARCHITECTURE.md`) : la lecture seule change, le tri et la préparation restent les mêmes.
+
 Rien de neuf pour l'exécution : **aucune écriture externe sans proposition acceptée**, et c'est le compagnon, déjà
 briefé pour ça (`prompts/bot`, règle des écritures), qui l'exécute. Le tri ne fait que lire et proposer.
 
@@ -396,6 +399,10 @@ dernier message change la donne.
    préparation, pas dans celui des agents de code (`scope`).
 
 ## 7. Le coût
+
+Ce tableau date du sondage qui lisait et triait en une passe. Depuis la chaîne (#1582), une passe sans élément neuf ne coûte
+rien avec un compte Google, et environ 4 000 tokens Haiku quand Claude lit (#2130, estimation : 13 600 caractères envoyés, au
+lieu de 170 000), soit environ 100 000 par jour de semaine à une passe par demi-heure. La cadence reste donc la même.
 
 Ordre de grandeur sur les volumes réels, à mesurer la première semaine (`routine_runs` garde les tokens et
 `total_cost_usd` de chaque run) : ~25 fils en boîte (+ ~20 hors boîte si on les prend), < 1 événement, ~5

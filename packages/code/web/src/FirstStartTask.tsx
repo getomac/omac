@@ -23,7 +23,9 @@ export type TaskCard = {
 export type TaskHandlers = {
   handIssue: (issue: IssuePick) => void; handWritten: () => void;
   prepare: () => void; byHand: () => void; write: (words: { title?: string; body?: string }) => void; writeIn: (root: string) => void;
-  taskAgain: () => void; readIssues: () => void; clonesAgain: () => void; toCode: () => void; next: () => void; home: () => void;
+  taskAgain: () => void; readIssues: () => void; clonesAgain: () => void; toCode: () => void; next: () => void;
+  // Her home meanwhile, the steps left kept for the next opening.
+  look: () => void;
 };
 
 const TITLE_MAX = 200;
@@ -132,7 +134,7 @@ function Steps({ steps }: { steps: Todo[] }) {
 }
 
 const Ways = ({ on, main = true }: { on: TaskHandlers; main?: boolean }) => (
-  <div className="fs-acts fs-foot"><button type="button" className={main ? 'primary' : 'secondary'} onClick={on.next}>{t('first.next')}</button><button type="button" className="ghost" onClick={on.home}>{t('first.triage.home_now')}</button></div>
+  <div className="fs-acts fs-foot"><button type="button" className={main ? 'primary' : 'secondary'} onClick={on.next}>{t('first.next')}</button><button type="button" className="ghost" onClick={on.look}>{t('first.triage.home_now')}</button></div>
 );
 
 function Handed({ task, agent, on }: { task: HandedTask; agent: TaskCard['agent']; on: TaskHandlers }) {
