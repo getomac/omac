@@ -311,7 +311,8 @@ its companion adds them with its `project_resource` tool.
 ### `omac project connectors ROOT [--check NAME…] | --dir [DIR]`
 
 The claude.ai connectors of the Claude account of the project at ROOT (or of the Claude folder DIR), as JSON: those it
-has (`known`) and those waiting for a sign-in (`auth`). `--check NAME` asks Claude now (about ten seconds) and prints
+has (`known`) and those waiting for a sign-in (`auth`), with the skills installed there (`skills`: the account's, its
+plugins' as `plugin:skill`, and those of ROOT's `.claude/skills`). `--check NAME` asks Claude now (about ten seconds) and prints
 `connected` or `absent`; it fails when Claude did not say. It also reads the kept list again, so that the agents get a
 connector just added. With several names it asks once and prints one line each: the name, `connected`, `absent` or
 `unknown`, then the name Claude gives it (Jira's connector is Atlassian's).
@@ -543,6 +544,7 @@ One line each; `omac help` and the command's own usage give the syntax in full.
 | `omac lessons list [ROOT]` | The project's lessons, proposed by `omac report --lesson` and accepted in the cockpit |
 | `omac files list \| get NAME` | An agent on a worker: a file of its project's `files/` folder, asked from the VPS |
 | `omac metier draft ROOT IDEA_FILE` | The cockpit: a metier drafted by an agent from a few words, as JSON for the editor |
+| `omac metier keep` | omac serve: once, the connectors and skills omac's metiers named before #2126 kept for an installation that has them ([FREE-SESSION.md](FREE-SESSION.md)) |
 | `omac mcp --role ROLE [--task PATH] \| --config ROLE [--task PATH]` | The MCP server of an agent that steers omac (orchestrator, review, read, task, triage, specialist, routine), and its `--mcp-config` |
 | `omac orchestrator [--status\|--ensure\|--fresh [PATH]\|--notes [SECTION [TEXT]]]` | Each active project's orchestrator agent (`OMAC_ORCHESTRATOR`): its state, a fresh conversation, its notebook |
 | `omac transcript PATH \| --find PATH \| --read FILE KIND [ROOT]` | The cockpit: the conversation of a worktree's agent, as JSON |

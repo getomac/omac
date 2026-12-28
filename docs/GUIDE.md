@@ -116,13 +116,13 @@ On a Mac, OMAC's notifications (`omac watch`, the commands) go through
 to the front, on the card. Without `terminal-notifier`,
 macOS receives none (AppleScript's would open Script Editor on click):
 `omac doctor` says so. If the cockpit and its jobs are enough for you,
-Settings › OMAC › Notifications › *System notifications* turns them all off
+Settings › You › Notifications › *On this computer* turns them all off
 (`OMAC_OS_NOTIFICATIONS=0`), at once.
 
 The phone rings separately, even on a VPS without a desktop: an agent that
 waits on you or has finished, a job that ends or fails, a PR of yours with red
 CI or ready to merge. On the iPhone (iOS 16.4+), the home-screen cockpit rings
-itself through Web Push: Settings › OMAC › Notifications › *Notifications from the
+itself through Web Push: Settings › You › Notifications › *In the
 cockpit*, a tap on **Notifications** asks for permission once, then a tap on
 the notification opens the card in the cockpit, with no other app. Its icon
 carries a red number: what waits on you, one more per notification while the
@@ -175,7 +175,7 @@ adds a line). `omac inbox` opens *Needs you* on the agent that has
 waited the longest and moves on to the next one with each answer; ⌘] skips.
 ⌘1–⌘9 send a quick reply: the options the agent offers first, then yours
 (`~/.local/state/omac/quick-replies` or `OMAC_QUICK_REPLIES` in `config.sh`,
-one per line, or Settings › OMAC › Workflow); none by default. They are
+one per line, or Settings › Agents and work › Chat and reports); none by default. They are
 not shown while the agent works.
 
 ### Proof and the agent's report
@@ -231,7 +231,7 @@ button (Answer, See the plan, See the report, Open), and **Live**, one line per 
 *Next*'s issues. **+ Start** in its bar opens the start box for a task (where an issue sent to the Dashboard lands
 too), or the Agents view's screen to start an agent. The companion's chat stays on the right, foldable.
 
-By default (Settings › OMAC › Agents, *Companions*; `omac config set OMAC_ORCHESTRATOR 0` turns them off), each project keeps an
+By default (Settings › Agents and work › Models, *One companion per active project*; `omac config set OMAC_ORCHESTRATOR 0` turns them off), each project keeps an
 **companion** from the moment omac knows it, before its first task, so it can
 help set the project up: the agent of its main checkout, with the *companion* chip on its card. You talk to it like the
 others (chat, answer, notifications when it waits on you) to know where the
@@ -250,7 +250,7 @@ that takes over from its notebook and omac's state (`omac orchestrator --fresh`)
 goes (in progress, decisions, promises, watches, next: `omac orchestrator --notes`), and gets it back with its
 brief after a `/clear` or a compaction. With Claude Code, a small ring on its Fresh start fills up to where
 Claude sums up the conversation by itself (about 367,000 tokens): nothing to do then, Fresh start is for changing subject.
-`OMAC_ORCHESTRATOR_MODEL` (for instance `haiku` or `sonnet`; Settings › OMAC › Agents) runs it on that model,
+`OMAC_ORCHESTRATOR_MODEL` (for instance `haiku` or `sonnet`; Settings › Agents and work › Models) runs it on that model,
 at start and on resume; its brief sends diffs, anomalies, hotfixes and issue
 splitting to an Opus subagent. Claude Code also takes two settings per role, empty by default:
 the model of its sub-agents (`OMAC_CLAUDE_SUBAGENT_MODEL` for tasks, `OMAC_ORCHESTRATOR_SUBAGENT_MODEL`
@@ -335,7 +335,7 @@ take that account's token (`GH_TOKEN`), without `gh auth switch`: the active
 account does not change for the other projects. A session opened before the
 setting gets it when reopened. `omac doctor` flags a project whose repository
 is unreadable with its account and names the one that can read it;
-Settings › OMAC › Accounts lists the signed-in accounts, *Make active* on each
+Settings › Accounts and access › GitHub lists the signed-in accounts, *Make active* on each
 non-active one runs `omac github switch ACCOUNT` (`gh auth switch`, then a GitHub
 sync), *Add an account…* signs in another (it becomes the active one), and the
 new-issue composer names the account that will create the issue.
@@ -539,7 +539,7 @@ memory; the loop and the companion place their tasks the same way. An issue labe
 it says, unless a machine is chosen at the Start. Another mode picked at start
 only applies to that issue.
 
-The modes live in `modes/`. `omac skill --install` (or Settings › OMAC › General › OMAC skill)
+The modes live in `modes/`. `omac skill --install` (or Settings › System › Start › OMAC skill)
 links `skills/omac` into Claude's skills folders, so a session started
 outside OMAC knows `omac report`, `omac state` and the worktrees; `omac update`
 refreshes it,
@@ -573,7 +573,7 @@ links in the text.
   your idea. It is an `omac serve` job: it comes back even if you leave the
   page. **Use it** puts it in the editor; nothing is created before you review
   it.
-- **Settings › OMAC › Workflow › Prompts** lists every prompt OMAC sends to an agent (the
+- **Settings › Agents and work › Usage and budget › Prompts** lists every prompt OMAC sends to an agent (the
   start prompt, a review, the draft command, the `omac report` section, the
   companion's brief, the loop's messages…) with its
   placeholders: edit one, or reset it to its default. An edit stays on this
@@ -596,9 +596,10 @@ commands run unattended and the installer's. Everything lands in `config.sh` thr
 `omac config`, so the CLI sees the same values. A line of `config.sh` that sets a
 setting omac no longer reads is ignored, and `omac doctor` says so.
 
-OMAC speaks English or French: Settings › OMAC › *General* › *Language*
+OMAC speaks English or French: Settings › You › *Profile and language* › *Language*
 (`OMAC_LANG`), *Automatic* by default (the Mac's language, English when OMAC
-does not have it). The cockpit switches at once, without a reload; the
+does not have it); the first screen offers it too. The cockpit switches at once, without a reload, and so do the metiers
+omac ships (not those you changed, nor the routines already created); the
 notifications and the CLI's messages follow in the next
 releases. What agents write, PRs and commits are never translated. Agents
 always get their briefs, nudges and feedback in English; with a language other
@@ -616,7 +617,10 @@ top of the view updates this server, then sends every worker to its new
 commit: one where an agent works once its last agent stops, one that is off at
 its next contact, once no agent works there. A task never waits for the agents
 of a worker that is behind: a busy one takes it with its own version and updates
-afterwards, a free one updates first.
+afterwards, a free one updates first. Until the worker has answered, the
+task's card says it waits for the worker, not that it started. A start that
+fails later comes to your To do with its reason, and **Relaunch** asks for the
+same start again.
 
 Each project has its home page, opened from its name in the Agents view
 (`/project/<name>` leads there); its Settings tab shows them all on one page,
@@ -809,18 +813,18 @@ New worktrees are created
 under `~/.omac/worktrees/<project>/` (two projects whose folders share a name get
 a short hash after it).
 
-Settings › OMAC › Agents shows how each agent is signed in, signs it in, keeps the
+Settings › Accounts and access › Claude and Codex accounts shows how each agent is signed in, signs it in, keeps the
 API keys in the keychain, and `agents.env` (Bedrock, Vertex, a gateway) for
 the agents' sessions.
 
 ### Signing agents in without a terminal
 
 From the phone, the iPad or a machine without a screen, everything happens in
-Settings › OMAC › Agents, **Sign in without a terminal**:
+Settings › Accounts and access › Claude and Codex accounts, **Token without a terminal**:
 
 - **Claude (subscription)**: run `claude setup-token` once on any machine with
   a browser; it prints a token valid for about a year. Paste it into **Set…**
-  on the Claude row: omac keeps it like the API keys (keychain on the Mac,
+  on that row: omac keeps it like the API keys (keychain on the Mac,
   Secret Service on Linux, or `~/.local/state/omac/secrets`, mode 600, on a
   server without one) and gives it to the agents' sessions as
   `CLAUDE_CODE_OAUTH_TOKEN`. Claude's row then says "Subscription token". New
@@ -829,7 +833,7 @@ Settings › OMAC › Agents, **Sign in without a terminal**:
 An expired sign-in shows: when an agent's bridge says it must sign in again
 ("Please run /login", "OAuth token has expired"…), `omac watch` puts it on
 hold, its card carries **Sign in expired**, a notification goes out, and its
-**Sign in…** leads to Settings › OMAC › Agents. Once signed in again, a message
+**Sign in…** leads to Settings › Accounts and access › Claude and Codex accounts. Once signed in again, a message
 from the chat restarts it.
 
 ## From the iPad (or any browser)
@@ -882,8 +886,8 @@ Wait on you, At work) narrow it; a tap opens the agent's conversation, the
 list staying beside it on a wide screen; with nothing open, the pane offers **Start an agent**:
 pick the project, one of its metiers (or write one, saved as a metier common
 to every project), then say what it must do (a free session,
-its report in the inbox). On a phone, a bar at the bottom holds Agents, To do, To read and Work, the
-menu's round above it for the rest.
+its report in the inbox). On a phone, a bar at the bottom holds Home, Projects, To do and the
+menu, which has the rest.
 
 **Logs**, when the task has a front, shows the last lines of its dev server (a
 build error, a crash, a taken port), read again while they are open. A project's
@@ -1047,7 +1051,7 @@ read at most every 30 s.
 
 Every minute the Core also writes a sample of that consumption to `omac.db` (CPU user and system, 1 and 5 min load,
 memory used without cache, swap, disk, and what was running: agents, Docker stacks, tests and builds), kept 90 days,
-the samples of more than 7 days summed up by hour. Settings › OMAC › Server shows the p95 and max of the CPU, memory and
+the samples of more than 7 days summed up by hour. Settings › System › Sizing shows the p95 and max of the CPU, memory and
 swap over 7, 30 and 90 days, overall and by number of agents in parallel, and suggests a server size (vCPU, RAM) for
 `OMAC_MAX_AGENTS` and for a higher value, with the rule: per number of agents the p95 of the 5 min load and of the
 memory plus swap, a line through those points read at the wanted number, times 1.25, rounded up to a usual size.

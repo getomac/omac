@@ -559,21 +559,36 @@ prim_pr_ready() {
   prim_done "$(jq -nc --argjson n "$number" '{number: $n}')"
 }
 
-# branch-delete ROOT BRANCH [remote]: the local branch deleted, and origin's with remote; a branch
+# branch-delete ROOT BRANCH [remote|empty]: the local branch deleted, and origin's with remote (empty: origin's alone, unless a commit is only there); a branch
 # gone already is done. Never the base branch.
 prim_branch_delete() {
   local root="$1" branch="$2" remote="${3:-}" base err
-  case "$remote" in ''|remote) ;; *) prim_refuse "third argument: empty or remote"; return ;; esac
+  case "$remote" in ''|remote|empty) ;; *) prim_refuse "third argument: nothing, remote or empty"; return ;; esac
   [ -d "$root" ] || { prim_refuse "no checkout at $root"; return; }
   [ -n "$branch" ] || { prim_refuse "no branch"; return; }
   base=$(project_base "$root"); base="${base#origin/}"
   [ "$branch" = "$base" ] && { prim_refuse "$branch is the project's base"; return; }
+  [ "$remote" != empty ] || { prim_branch_delete_empty "$root" "$branch"; return; }
   if git -C "$root" rev-parse --verify -q "refs/heads/$branch" >/dev/null; then
     err=$(git -C "$root" branch -D "$branch" 2>&1 >/dev/null) || { prim_fail "$err" "the branch $branch kept"; return; }
   fi
   if [ -n "$remote" ] && git -C "$root" ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
     err=$(git -C "$root" push -q origin --delete "$branch" 2>&1) || { prim_fail "$err" "$branch kept on GitHub"; return; }
   fi
+  prim_done "$(jq -nc --arg b "$branch" '{branch: $b}')"
+}
+
+# prim_branch_delete_empty ROOT BRANCH: origin's branch deleted when no commit is only there (#2119, the branch of a start that
+# failed) and nobody pushed to it meanwhile; else kept, and said so. The local one is left alone.
+prim_branch_delete_empty() {
+  local root="$1" branch="$2" tip own err
+  tip=$(git -C "$root" ls-remote --heads origin "refs/heads/$branch" 2>&1) || { prim_fail "$tip" "origin could not be read"; return; }
+  tip="${tip%%[!0-9a-f]*}"
+  [ -n "$tip" ] || { prim_done "$(jq -nc --arg b "$branch" '{branch: $b}')"; return; }
+  err=$(git -C "$root" fetch -q origin 2>&1) || { prim_fail "$err" "origin could not be read"; return; }
+  own=$(git -C "$root" rev-list --count "$tip" --not --exclude="origin/$branch" --remotes=origin 2>/dev/null)
+  [ "$own" = 0 ] || { prim_done "$(jq -nc --arg b "$branch" '{branch: $b, kept: true}')"; return; }
+  err=$(git -C "$root" push -q --force-with-lease="refs/heads/$branch:$tip" origin ":refs/heads/$branch" 2>&1) || { prim_fail "$err" "$branch kept on GitHub"; return; }
   prim_done "$(jq -nc --arg b "$branch" '{branch: $b}')"
 }
 

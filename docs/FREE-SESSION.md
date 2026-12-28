@@ -83,8 +83,8 @@ Claude Code : un en-tête YAML, puis son prompt.
 ---
 name: tracking
 description: Audite, corrige et vérifie le tracking d'un client (GTM, GA4, Ads, CRM)
-connectors: [Gtm, MCP_Google_agence, MCP_multi-client_GA]
-skills: [audit-tracking]
+connectors: [Acme_Analytics]
+skills: [acme-audit]
 model: opus
 recipe: tracking
 ---
@@ -100,9 +100,12 @@ Tu es le spécialiste tracking… (méthode, pièges, format du rapport ; sandbo
   YAML (`[a, b]`). Le prompt suit l'en-tête : la méthode, les pièges connus, ce que le spécialiste ne fait
   jamais, le format du rapport.
 - **Où** (communs à tous les projets, #1517) : ceux d'omac dans `metiers/` (livrés : `tracking`, `seo`, `code`…),
-  les valeurs par défaut ; un métier que l'utilisateur modifie ou écrit va dans le dossier d'état,
+  les valeurs par défaut, en anglais, et leur traduction dans `metiers/<langue>/` (`metiers/fr/`), lue quand omac parle
+  cette langue (#2120 ; sans traduction, l'anglais). Une traduction garde le `name`, les connecteurs, les skills, le
+  modèle, les cadences et l'ordre des routines et des préférences : seuls les textes changent (`metiers.test.ts` le
+  vérifie) ; un métier que l'utilisateur modifie ou écrit va dans le dossier d'état,
   `STATE/metiers/<nom>.md`, hors du dépôt d'omac, et gagne sur celui d'omac du même nom pour tous les projets, même
-  invalide (son erreur est dite, celui d'omac n'est pas pris à sa place). L'écran Nouvel agent en écrit un :
+  invalide (son erreur est dite, celui d'omac n'est pas pris à sa place), et dans toutes les langues : il n'est jamais traduit. L'écran Nouvel agent en écrit un :
   **+ Écrire un métier** (`POST /api/metier/create`, `writeMetier`), sans jamais remplacer un métier existant.
   Réglages › Métiers modifie le prompt, la description, le modèle et les connecteurs d'un métier (`saveMetier`,
   `POST /api/metier/save`) : le fichier commun en place, celui d'omac devient une copie commune ; « Revenir à celui
@@ -111,6 +114,15 @@ Tu es le spécialiste tracking… (méthode, pièges, format du rapport ; sandbo
   un métier propre au projet (un nom qu'aucun métier commun n'a) ; une copie d'un métier commun n'est plus lue :
   `migrateProjectMetiers`, au démarrage de `omac serve`, en a fait les connecteurs du projet et dit dans la boîte un
   prompt ou un modèle qui différait, le fichier restant dans le dépôt.
+- **Aucun outil d'une installation dans les métiers livrés** (#2126) : omac est public, un métier livré ne nomme donc que des
+  connecteurs que tout le monde peut avoir. `seo`, `growth` et `tracking` n'en nomment aucun : leur texte part des outils
+  que l'agent a vraiment, et l'utilisateur allume les siens dans Réglages › Métiers. Ils nommaient avant ceux d'une agence :
+  une installation qui les a les garde, avec la skill, dans `STATE/metiers-kept.json` (`{métier: {connectors, skills}}`),
+  ajouté au métier livré à la lecture (`shared`), sous les réglages du workspace et du projet ; la copie de
+  l'utilisateur, elle, ne reçoit rien. `omac metier keep` (`metier_keep`, `keptTools`) l'écrit une seule fois, au démarrage
+  d'`omac serve` ou avant la première lecture d'un métier : il compare les connecteurs et les skills des comptes Claude aux
+  empreintes gardées dans `metiers.ts`, qui ne publient aucun nom. Sans projet (une installation neuve) : `{}`. Aucun
+  connecteur connu sur aucun compte : rien n'est écrit, la lecture suivante redemande.
 - **Par workspace** (#1684, [WORKSPACES.md](WORKSPACES.md)) : un métier est commun (ci-dessus) ou propre à un
   workspace, `STATE/metiers/<workspace>/<nom>.md` ; seuls les projets de ce workspace le voient et le prennent
   (`projectScope`, par où passent la tâche, le bot, la session libre, le spécialiste et les sources du tri). Un nom

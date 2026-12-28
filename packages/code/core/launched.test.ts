@@ -12,7 +12,7 @@ import type { Watch } from './watches.ts';
 
 const ROOT = '/w/shop';
 const task = (issue: number, fields: Row = {}): Row => ({ root: ROOT, path: `/w/shop-wt/${issue}`, issue: String(issue), title: `Task ${issue}`, project: 'shop', agent: `a${issue}`, agent_status: 'working', stage: 'working', pr: '-', ci: '-', mergeable: '-', report: '-', held: '-', merged_at: '-', waits_on_you: '', ...fields });
-const proposal = (id: number, fields: Partial<Proposal>): Proposal => ({ id, root: ROOT, path: ROOT, source: '', kind: 'mail', fields: {}, proposed: null, why: 'why', group: '', state: 'pending', result: '', by: '', created: 0, answered: null, ranAt: null, undecided: false, question: '', reply: '', importance: 0, dueAt: null, itemId: null, say: null, handed: '', thread: null, ...fields });
+const proposal = (id: number, fields: Partial<Proposal>): Proposal => ({ id, root: ROOT, path: ROOT, source: '', kind: 'mail', fields: {}, proposed: null, why: 'why', group: '', state: 'pending', result: '', by: '', created: 0, answered: null, ranAt: null, undecided: false, waits: false, question: '', reply: '', importance: 0, dueAt: null, itemId: null, say: null, handed: '', thread: null, ...fields });
 const watch = (id: number, fields: Partial<Watch>): Watch => ({ id, root: ROOT, targetKind: 'issue', target: '12', event: 'pr', action: 'alert', channels: ['cockpit'], instruction: '', label: '', author: 'companion', state: 'active', at: 0, firedAt: null, path: '', firedText: '', dueAt: null, delay: null, thread: null, line: null, ...fields });
 
 const TASKS = [task(12), task(40, { waits_on_you: '1', wait_kind: 'question' }), task(41, { pr: '90', mergeable: 'mergeable', ci: 'pass' }), task(42, { merged_at: '1700000000' })];
@@ -434,4 +434,10 @@ test('a notice on a task goes to the thread that launched it, not to one that wa
     { id: 'n', role: 'omac', text: 'What moved: #12 opened PR #90', time: 3 },
   ], lookup);
   assert.deepEqual([found.a.spans, found.b.spans], [[['a', 's1'], ['n', 'n']], [['b', 's2']]]);
+});
+
+test('a task its worker has still to start is starting, not ended; one it could not start failed (#2119)', () => {
+  const start = [{ id: 'a', role: 'user', text: 'Start it', time: 1 }, { id: 's', role: 'tool', text: 'mcp__omac__start', time: 1, status: 'ok', args: JSON.stringify({ root: ROOT, number: 400 }), result: '' }];
+  const state = (said: 'starting' | 'failed' | null) => launchedOf(start, { ...lookup, task: () => null, start: () => said }).a.items[0].state;
+  assert.deepEqual([state('starting'), state('failed'), state(null)], ['starting', 'failed', 'ended']);
 });

@@ -12,10 +12,11 @@ import { api, toast } from '@omac/cockpit/web/api.ts';
 import { accountName, parseConnection, type Connection } from '@omac/cockpit/web/accountConnect.ts';
 import { useChat } from '@omac/cockpit/web/Chat.tsx';
 import { domains } from '@omac/cockpit/web/data.ts';
-import { t } from '@omac/cockpit/web/i18n.ts';
+import { language, loadCatalog, t } from '@omac/cockpit/web/i18n.ts';
 import { queryClient } from '@omac/cockpit/web/query.ts';
 import { secretCall } from '@omac/cockpit/web/Secret.tsx';
 import { loadSettings, reloadSettings, settingCall, settings } from '@omac/cockpit/web/settings.ts';
+import { writeKey } from '@omac/cockpit/web/SettingsRows.tsx';
 import { createStore, useSelector } from '@omac/cockpit/web/store.ts';
 import { leaveFor } from '@omac/cockpit/web/ui.ts';
 import { useGithubLogin } from '@omac/cockpit/web/GithubLogin.tsx';
@@ -45,6 +46,9 @@ const EVERY_MS = 2000;
 const ROUNDS = 450;
 // She left it for now: the cockpit shows until the next opening, which takes her back to her step.
 const leftNow = createStore({ left: false });
+// Her first name as she types it, and whether she just chose another language: the whole cockpit is drawn again in it
+// (cockpit.tsx), and she finds the welcome as she left it.
+const welcome = createStore({ name: '', again: false });
 
 // The browser's storage, refused (even to read it) or full on some devices: never an error that takes the cockpit down, at worst nothing kept.
 function stored(storage: () => Storage, key: string): string {
@@ -337,11 +341,29 @@ export function FirstStart() {
   const { data } = useQuery({ queryKey: KEY, queryFn: () => api<Answer>('/api/first-start'), staleTime: Infinity });
   const [state, setState] = useState<State | null>(null);
   const known = state ?? data?.state ?? null;
-  const [name, setName] = useState('');
+  // Another language draws the whole cockpit again: she finds the step she is at, not the one the page opened on.
+  useEffect(() => {
+    if (state) queryClient.setQueryData<Answer>(KEY, (kept) => kept && { ...kept, state });
+  }, [state]);
+  const name = useSelector(welcome, (current) => current.name);
+  const setName = (next: string) => welcome.set({ name: next });
   useEffect(() => {
     if (known?.name && !name) setName(known.name);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [known?.name]);
+  // The language omac speaks, a setting as in Settings › General: shown chosen at once, put back when it was not written.
+  const [lang, setLang] = useState(language());
+  const [again] = useState(() => welcome.get().again);
+  useEffect(() => welcome.set({ again: false }), []);
+  const speak = async (next: string) => {
+    if (next === lang || lang !== language()) return;
+    setLang(next);
+    welcome.set({ again: true });
+    if (await writeKey('OMAC_LANG', next)) await loadCatalog();
+    if (language() === next) return;
+    welcome.set({ again: false });
+    setLang(language());
+  };
   const [ticked, setTicked] = useState<Use[] | null>(null);
   const uses = ticked ?? known?.uses ?? [];
   const root = known?.root ?? '';
@@ -617,10 +639,11 @@ export function FirstStart() {
     <>
     {root && task ? <CompanionFeed root={root} onChange={setFeed} /> : null}
     <FirstStartView
-      step={step} path={path} uses={uses} dry={dry} name={name} making={making || handing} claude={claude} google={google} slack={slack} asana={asana} github={github.card} drafts={drafts.drafts} clients={clients.card} triage={triage} tools={tools.tools} task={first.card} phone={phone}
+      step={step} path={path} uses={uses} dry={dry} lang={lang} again={again} name={name} making={making || handing} claude={claude} google={google} slack={slack} asana={asana} github={github.card} drafts={drafts.drafts} clients={clients.card} triage={triage} tools={tools.tools} task={first.card} phone={phone}
         messages={feed.messages} working={feed.working} stalled={stalled} canSend={!!task}
       on={{
         name: setName,
+        lang: (next) => void speak(next),
         claude: () => void connectClaude(),
         relaunch: () => void relaunch(),
         claudeCode: (code) => void sendCode(code),

@@ -1,25 +1,23 @@
 import { useEffect, useRef } from 'react';
-import type { BotState } from './BotAvatar.tsx';
-import { type Box, type Dot, agentSlots, clearingOf, fieldDots } from './constellation.ts';
+import { type Box, type Dot, OPEN_SKY, type Slot, type Star, agentSlots, clearingOf, paintDots, shining, skyDots } from './constellation.ts';
 import './Constellation.css';
 
-export type Star = { name: string; state: BotState };
-
-// The state's colour token, as the navigation's dots: green available, blue at work, orange when it asks, grey paused.
-const TONE: Record<BotState, string> = { available: '--good-rgb', working: '--accent-rgb', waiting: '--warn-rgb', paused: '--dim-rgb' };
+const TONE = { working: '--accent-rgb', waiting: '--warn-rgb', available: '', paused: '' };
 const EVERY = 1000 / 24;
+const GLOW = 20;
 
-// Behind « Sur quoi on travaille ? », wide and on a phone: a grid of faint squares full at the edges and thinning to the
-// middle, a few twinkling, crosses coming and going, and each project's agent shining in the colour of its state, without
-// a name; the one that asks you pulses faster. Around the field
-// and its lines the dots fade out (constellation.ts places it all). Painted on a canvas from the theme's tokens, read
-// again when the theme changes; still under prefers-reduced-motion, paused while the page is hidden. Decorative only:
-// the navigation keeps the agents to click.
+// Behind « New task » (#2116): the sky of a thread at work, and on its points the agents at work (accent) or waiting on
+// you (citron, pulsing faster), a small round dot in a quiet glow, without a name. Around the title and the field it all
+// fades out (constellation.ts places it). Painted on a canvas from the theme's tokens, read again when the theme changes;
+// still under prefers-reduced-motion, paused while the page is hidden. Decorative only: the navigation keeps the agents to click.
 // `around` names, in the panel, what the clearing keeps readable.
 export function Constellation({ stars, around }: { stars: Star[]; around: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const latest = useRef(stars);
-  latest.current = stars;
+  const lit = shining(stars);
+  const shown = lit.map((star) => `${star.name}:${star.state}`).join(' ');
+  const latest = useRef(lit);
+  latest.current = lit;
+  const repaint = useRef(() => {});
   useEffect(() => {
     const element = canvas.current;
     const ctx = element?.getContext('2d');
@@ -27,44 +25,39 @@ export function Constellation({ stars, around }: { stars: Star[]; around: string
     if (!element || !ctx || !panel) return;
     const content = () => panel.querySelector<HTMLElement>(around);
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    let width = 0, height = 0, dots: Dot[] = [], tokens: Record<string, string> = {}, frame = 0, last = 0;
+    let width = 0, height = 0, dots: Dot[] = [], slots: Slot[] = [], placedFor = '', tokens: Record<string, string> = {}, frame = 0, last = 0;
     const readTokens = () => {
       const css = getComputedStyle(document.documentElement);
-      tokens = Object.fromEntries(['--ink-rgb', ...Object.values(TONE)].map((name) => [name, css.getPropertyValue(name).trim()]));
+      tokens = Object.fromEntries(['--ink-rgb', '--accent-rgb', '--warn-rgb'].map((name) => [name, css.getPropertyValue(name).trim()]));
     };
     const homeBox = (): Box => {
       const home = content()?.getBoundingClientRect(), from = panel.getBoundingClientRect();
       return home ? { x: home.left - from.left, y: home.top - from.top + panel.scrollTop, width: home.width, height: home.height } : { x: width / 2, y: height / 2, width: 0, height: 0 };
     };
     const paint = (now: number) => {
-      const seconds = now / 1000, ink = tokens['--ink-rgb'];
+      const seconds = now / 1000, home = homeBox(), agents = latest.current;
       ctx.clearRect(0, 0, width, height);
-      for (const dot of dots) {
-        // A cross comes and goes, seen a while then gone; a dot only brightens now and then.
-        const wave = dot.twinkle >= 0 ? Math.max(0, Math.sin(seconds * (dot.cross ? 0.5 : 1.3) + dot.twinkle)) : 0;
-        const alpha = dot.cross ? 0.5 * wave ** 2 : dot.base + 0.45 * wave ** 3;
-        if (alpha < 0.01) continue;
-        ctx.fillStyle = `rgba(${ink}, ${Math.min(1, alpha)})`;
-        if (dot.cross) {
-          ctx.fillRect(dot.x - 3, dot.y - 0.5, 7, 1.4);
-          ctx.fillRect(dot.x - 0.5, dot.y - 3, 1.4, 7);
-        } else ctx.fillRect(dot.x - 1, dot.y - 1, 2, 2);
+      paintDots(ctx, dots, seconds, tokens['--ink-rgb'], tokens['--accent-rgb']);
+      const place = [agents.length, width, height, home.x, home.y, home.width, home.height].map(Math.round).join(' ');
+      if (place !== placedFor) {
+        placedFor = place;
+        slots = agentSlots(agents.length, width, height, home);
       }
-      const home = homeBox();
-      const shown = latest.current;
-      agentSlots(shown.length, width, height, home).forEach(({ x, y }, i) => {
-        const { state } = shown[i];
+      slots.forEach(({ x, y }, i) => {
+        const { state } = agents[i];
         const rgb = tokens[TONE[state]];
-        const pulse = state === 'paused' ? 0.3 : 0.5 + 0.5 * Math.sin(seconds * (state === 'waiting' ? 2.4 : 1.1) + i);
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, 26);
-        glow.addColorStop(0, `rgba(${rgb}, ${0.35 * pulse})`);
+        const pulse = 0.5 + 0.5 * Math.sin(seconds * (state === 'waiting' ? 2.4 : 1.1) + i);
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, GLOW);
+        glow.addColorStop(0, `rgba(${rgb}, ${0.22 * pulse})`);
         glow.addColorStop(1, `rgba(${rgb}, 0)`);
         ctx.fillStyle = glow;
-        ctx.fillRect(x - 26, y - 26, 52, 52);
+        ctx.fillRect(x - GLOW, y - GLOW, GLOW * 2, GLOW * 2);
         ctx.fillStyle = `rgb(${rgb})`;
-        ctx.fillRect(x - 2, y - 2, 4, 4);
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
       });
-      // The clearing: the field fades out round the title, the field and the line under it.
+      // The clearing: the sky fades out round the title and the field.
       const clear = clearingOf(home);
       ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
@@ -78,14 +71,14 @@ export function Constellation({ stars, around }: { stars: Star[]; around: string
       ctx.restore();
     };
     const resize = () => {
-      // The screen's own density (3 on an iPhone): a canvas drawn at less is stretched, its names soft.
+      // The screen's own density (3 on an iPhone): a canvas drawn at less is stretched, its points soft.
       const ratio = Math.min(devicePixelRatio || 1, 3);
       width = panel.clientWidth;
       height = panel.clientHeight;
       element.width = Math.round(width * ratio);
       element.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      dots = fieldDots(width, height);
+      dots = skyDots(width, height, OPEN_SKY);
       paint(performance.now());
     };
     const loop = (now: number) => {
@@ -109,6 +102,7 @@ export function Constellation({ stars, around }: { stars: Star[]; around: string
     const scheme = matchMedia('(prefers-color-scheme: dark)');
     scheme.addEventListener('change', retheme);
     still.addEventListener('change', retheme);
+    repaint.current = () => paint(performance.now());
     frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
@@ -118,5 +112,7 @@ export function Constellation({ stars, around }: { stars: Star[]; around: string
       still.removeEventListener('change', retheme);
     };
   }, [around]);
-  return <canvas ref={canvas} className="constellation" aria-hidden="true" data-stars={stars.map((star) => `${star.name}:${star.state}`).join(' ')} />;
+  // Still under reduced motion, the sky is painted again when an agent starts, waits or stops.
+  useEffect(() => repaint.current(), [shown]);
+  return <canvas ref={canvas} className="constellation" aria-hidden="true" data-stars={shown} />;
 }

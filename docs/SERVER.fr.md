@@ -40,7 +40,7 @@ partager.
   L'ancien jeton unique est devenu `default` : la mise à jour n'a déconnecté
   personne.
 - **Un appareil perdu ou un lien qui a fuité :** `omac serve --revoke NOM`
-  (ou **Revoke** dans Settings › OMAC › Server › Share to device, où chaque appareil montre
+  (ou **Révoquer** dans Réglages › Comptes et accès › Appareils, où chaque appareil montre
   sa dernière utilisation). Son lien est refusé dès sa requête suivante, ses
   flux ouverts se ferment et ses notifications s'arrêtent, sans relancer
   `omac serve` ; les autres appareils gardent le leur. Sans savoir lequel,

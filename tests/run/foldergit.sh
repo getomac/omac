@@ -59,7 +59,8 @@ run_foldergit() {
       secret)
         mkdir -p "$root/memory"
         printf 'plain note\n' > "$root/memory/notes.md"
-        printf 'the key is github_pat_ABCDEF0123456789abcdef\n' > "$root/memory/key.md"
+        # Whole, as gitleaks wants it (82 characters after the prefix) when it is installed; put together here, so no scan of the repo flags it.
+        printf 'the key is github_pat_%s_%s\n' 11ABCDEFG0hIjKlMnOpQrS 3tUvWxYz5aBcDeFg7HiJkLmN9oPqRsTu2VwXyZa4bCdEfGh6IjKlMnO8pQr > "$root/memory/key.md"
         printf 'x\n' > "$root/memory/key.from-claude-perso.md"
         printf 'space-separated scopes sent Bearer undefined\n' > "$root/memory/task-model-preference.md"
         folder_git_commit "$root" "" >/dev/null

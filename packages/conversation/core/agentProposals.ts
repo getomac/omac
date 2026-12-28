@@ -81,6 +81,8 @@ export type Proposal = {
   thread: string | null;
   // Its run was cut and nobody can tell whether it happened (#1988): the user retries or dismisses it.
   undecided: boolean;
+  // Its run is over, but what it launched waits for a worker (waitsOver, #2119).
+  waits: boolean;
 };
 // Where an action for the user handed to the agent stands (#1857, handedStage): with the agent, done by it, handed back
 // with its reason; '' for any other card.
@@ -120,6 +122,7 @@ const rowOf = (row: Record<string, unknown> | undefined): Proposal | null => (ro
   handed: handedStage({ kind: String(row.kind), state: row.state as ProposalState, by: String(row.by), result: String(row.result) }),
   thread: typeof row.thread === 'string' ? row.thread : null,
   undecided: row.state === 'failed' && !!progressOf(row).undecided,
+  waits: row.state === 'done' && !!progressOf(row).waits,
 } : null);
 
 const progressOf = (row: Record<string, unknown> | undefined): Progress => {
@@ -278,6 +281,17 @@ function ranTo(db: DatabaseSync, id: number, outcome: { ok: boolean; result: str
   db.prepare('UPDATE agent_proposals SET state = ?, result = ?, ran_at = ? WHERE id = ?').run(outcome.ok ? 'done' : 'failed', bounded(outcome.result), at, id);
   if (outcome.ok) closeOutdated(db, at);
   return getProposal(db, id)!;
+}
+
+// The cards done whose run left something still to come (#2119: a start its worker has not made yet), noted by their kind as
+// `waits`, by the name of what they wait for. OUTCOME says what came of it, a failure as the run's own.
+export function waitsOver(db: DatabaseSync, waits: string, outcome: (proposal: Proposal) => { ok: boolean; result: string }): Proposal[] {
+  const rows = db.prepare(`SELECT * FROM agent_proposals WHERE state = 'done' AND progress LIKE '%"waits":%' ORDER BY id`).all() as Record<string, unknown>[];
+  return rows.filter((row) => progressOf(row).waits === waits).map((row) => {
+    const { waits: _over, ...kept } = progressOf(row);
+    keepProgress(db, Number(row.id), kept);
+    return ranTo(db, Number(row.id), outcome(rowOf(row)!));
+  });
 }
 
 // The cards accepted whose run a stop of omac cut (#1988), settled once by the next server, and again while one waits: the

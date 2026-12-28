@@ -31,13 +31,14 @@ import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
+import { languages, spokenLang, wordsIn, type Words } from '@omac/base/catalog.ts';
 import { transaction } from '@omac/base/db.ts';
 import { projectRepos } from '@omac/base/projectResources.ts';
 import { declaredProjects } from '@omac/base/projectSettings.ts';
 import { tableRows } from '@omac/base/store.ts';
 import { Refused, getProposal, itemProposals, propose, proposalKind, type Fields, type Proposal } from './agentProposals.ts';
 import { keptIn, outsideBlock, unmarked } from './outsideText.ts';
-import { DEFAULT_MAX_BYTES, injectLessons, proposeLesson } from './lessons.ts';
+import { DEFAULT_MAX_BYTES, injectLessons, lessonKnown, proposeLesson } from './lessons.ts';
 import { handedItems, registerRoutineHandler, type Routine, type RunResult } from './routines.ts';
 import { credential, type Vault } from './credentials.ts';
 import { readDayEvents, readDueTasks, type DayEvent, type DueTask } from './sourceCards.ts';
@@ -1002,23 +1003,22 @@ export function answersOf(db: DatabaseSync, root: string): Answered[] {
   return answers;
 }
 
-const SOURCE_PHRASES: Record<string, string> = { gmail: 'Les mails de', calendar: 'Les événements de', asana: 'Les tâches Asana de', slack: 'Les messages Slack de' };
-const VERDICT_PHRASES: Record<string, string> = {
-  ignore: 'à ignorer, sans proposition',
-  inform: 'à garder pour information, sans proposition',
-  decide: 'à préparer comme une décision',
-};
+const phrase = (text: string, params: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (whole, name) => (name in params ? String(params[name]) : whole));
 
-const genreLabel = (answer: Answered) => {
-  const who = counterpart(answer.source, answer.from) || '?';
-  return `${SOURCE_PHRASES[answer.source] ?? `${answer.source} :`} ${who}${answer.category ? ` (${answer.category})` : ''}`;
-};
+function genreLabel(answer: Answered, words: Words): string {
+  const who = `${counterpart(answer.source, answer.from) || '?'}${answer.category ? ` (${answer.category})` : ''}`;
+  const known = words['triage.lesson.from.' + answer.source];
+  return known ? phrase(known, { who }) : `${answer.source}: ${who}`;
+}
 
-// The lesson a refusal or reclassification series proposes, from a template: no model call.
-export function signalLesson(signal: Signal, sample: Answered): string {
-  if (signal.verdict === 'reclassified') return `${genreLabel(sample)} : ${VERDICT_PHRASES[signal.field] ?? signal.field}.`;
-  const what = sample.kind === 'manual' ? 'ne plus proposer d\'action à faire soi-même' : 'ne plus rien proposer';
-  return `${genreLabel(sample)} : ${what}, ${signal.ids.length} propositions refusées de suite.`;
+// The lesson a refusal or reclassification series proposes, from a template in the user's language: no model call.
+export function signalLesson(signal: Signal, sample: Answered, words: Words = wordsIn(spokenLang())): string {
+  const genre = genreLabel(sample, words);
+  if (signal.verdict === 'reclassified') {
+    const verdict = words['triage.lesson.verdict.' + signal.field];
+    return verdict ? phrase(verdict, { genre }) : `${genre}: ${signal.field}`;
+  }
+  return phrase(sample.kind === 'manual' ? words['triage.lesson.refused_manual'] : words['triage.lesson.refused'], { genre, n: signal.ids.length });
 }
 
 export type SignalRow = { id: number; name: string; verdict: string; field: string; answers: string[]; diffs: Diff[]; state: string; lessonId: number | null; at: number };
@@ -1036,7 +1036,7 @@ export function listSignals(db: DatabaseSync, root: string, state?: string): Sig
 const bounded = (text: string) => (text.length > DIFF_CHARS ? `${text.slice(0, DIFF_CHARS)}…` : text);
 
 // The new signals of ROOT, each kept once with the answers it took, those already taken never counted again: a refusal or
-// reclassification series proposes its lesson at once (a similar lesson known, or one refused, proposes nothing); an edit
+// reclassification series proposes its lesson at once (a similar lesson known, in any language omac speaks, or one refused, proposes nothing); an edit
 // series waits for the next preparation, which gets its diffs and writes the lesson. The signals kept.
 export function learnPreferences(db: DatabaseSync, root: string, now: number): SignalRow[] {
   const answers = answersOf(db, root);
@@ -1058,7 +1058,8 @@ export function learnPreferences(db: DatabaseSync, root: string, now: number): S
       }
       let lessonId: number | null = null;
       try {
-        lessonId = proposeLesson(db, { root, text: signalLesson(signal, sample), source: 'triage', scope: 'triage' }, now);
+        const said = languages().map((lang) => signalLesson(signal, sample, wordsIn(lang)));
+        if (!said.some((text) => lessonKnown(db, root, text))) lessonId = proposeLesson(db, { root, text: signalLesson(signal, sample), source: 'triage', scope: 'triage' }, now);
       } catch (error) {
         if (!(error instanceof Refused)) throw error;
       }

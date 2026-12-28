@@ -30,6 +30,10 @@ const hands: EndingHands = {
   tasks: () => (stillThere ? [{ path: stillThere }] : []),
   tell: async () => undefined,
   template: async () => '{endings}',
+  again: async (start) => {
+    verbs.push([start.verb, ...start.args]);
+    return 'Started';
+  },
 };
 registerProposalKind('ending', endingKind(hands));
 
@@ -273,4 +277,33 @@ test('a clean-up a stop of omac cut (#1988) is done once the task is gone, waite
   const [abandoned, relaunched] = [cut('abandon'), cut('relaunch')];
   await settleInterrupted(db, 2060, async () => undefined);
   assert.deepEqual([abandoned(), relaunched(), verbs], [['done', false], ['failed', true], []]);
+});
+
+// #2119: a start its worker could not make, answered once nobody waited: no worktree, its path is the task.
+test('a start that failed on its worker is one end, told once, in the thread that launched it; the loop tells its own', async () => {
+  const db = fresh();
+  const { failedStart, failedStartRows, noteStart, startFailed, startLeft } = await import('./workerStarts.ts');
+  const { taskLaunching, taskThreads } = await import('./taskPilots.ts');
+  const { applyRows } = await import('@omac/base/store.ts');
+  const start = { task: `${ROOT}#7`, action: 'a1', worker: 'mac', verb: 'start', args: [ROOT, '7', '-'], branch: '7-cart', fresh: true, title: 'Cart' };
+  applyRows(db, 'tasks', [companion()], 1);
+  taskLaunching(db, { root: ROOT, checkout: ROOT, number: '7', thread: 'thread-1' }, 1);
+  noteStart(db, start, 1000);
+  startLeft(db, start, false);
+  startFailed(db, { ...start, askedAt: 1000, failedAt: null, reason: '' }, 'the server answered 502', 1100);
+  assert.deepEqual(failedStartRows(db, [companion()], [{ root: ROOT, number: '7', step: 'working' }], 1100), [], 'the row of the loop says it');
+  assert.deepEqual(failedStartRows(db, [companion(), task(7)], [], 1100), [], 'the task is there');
+  const rows = [companion(), ...failedStartRows(db, [companion()], [], 1100)];
+  const wakes = [1100, 1110, 1120].flatMap((at) => endingsPass(db, rows, at).wakes);
+  assert.equal(wakes.length, 1);
+  assert.equal(endingLine(wakes[0]), `- #7 “Cart”: failed, it did not start on mac: the server answered 502 — path ${ROOT}#7`);
+  assert.equal(taskThreads(db, rows)(`${ROOT}#7`), 'thread-1');
+
+  const id = card(db, `${ROOT}#7`, { feedback: '' });
+  assert.deepEqual([getProposal(db, id)!.fields.cause, getProposal(db, id)!.fields.action], ['start', 'relaunch']);
+  assert.equal((await answerProposal(db, id, { decision: 'accept' }, 1200)).state, 'done');
+  assert.deepEqual(verbs, [['start', ROOT, '7', '-']], 'asked again as it was, never a message to an agent');
+  const given = card(db, `${ROOT}#7`, { feedback: '', action: 'abandon' });
+  assert.equal((await answerProposal(db, given, { decision: 'accept' }, 1300)).state, 'done');
+  assert.deepEqual([failedStart(db, `${ROOT}#7`), verbs.length], [null, 1], 'dismissed: nothing to clean up');
 });

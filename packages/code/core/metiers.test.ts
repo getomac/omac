@@ -11,7 +11,7 @@ import { saveClients, setRoot, setUsage } from './firstStart.ts';
 import { listRoutines, saveRoutine } from '@omac/conversation/routines.ts';
 import { declaredProjects, saveProject, setProject } from '@omac/base/projectSettings.ts';
 import { saveWorkspace, setWorkspaceConnectors } from '@omac/base/workspaces.ts';
-import { draftMetier, findMetier, listMetiers, projectMetiers, projectScope, metiersOf, migrateConnectors, migrateProjectMetiers, OMAC_METIERS, parseMetier, PROJECT_METIERS, projectConnectors, revertMetier, saveMetier, preferencesKey, seedRoutines, seedTriage, seedTriagePreferences, setProjectConnectors, triageAgent, triagePreferences, TRIAGE_ROUTINES, writeMetier, type Folders } from './metiers.ts';
+import { draftMetier, findMetier, keepTools, keptTools, listMetiers, projectMetiers, projectScope, metiersOf, migrateConnectors, migrateProjectMetiers, OMAC_METIERS, parseMetier, PROJECT_METIERS, projectConnectors, revertMetier, saveMetier, preferencesKey, seedRoutines, seedTriage, seedTriagePreferences, setProjectConnectors, toolPrint, triageAgent, triagePreferences, triageNames, metierRoutines, preferencesSince, writeMetier, type Folders } from './metiers.ts';
 import { deleteRoutine } from '@omac/conversation/routines.ts';
 import { listLessons, refuseLesson, acceptLesson } from '@omac/conversation/lessons.ts';
 import { listMessages } from '@omac/conversation/inbox.ts';
@@ -99,6 +99,7 @@ test("seedRoutines: the metier's routines the project lacks by name added, its o
   assert.equal(omap.find((routine) => routine.id === mine)?.prompt, 'my own');
 });
 
+const TRIAGE_NAMES = triageNames('en');
 const TRIAGE = `---
 name: pm
 description: Project lead
@@ -150,15 +151,15 @@ test("seedTriage: the poll, its quiet variant and the preparation added once; on
   migrate(db);
   const parsed = parseMetier(TRIAGE, '/m/pm.md');
   assert.ok(parsed.ok);
-  assert.deepEqual(seedTriage(db, '/agency', parsed.metier, 0), [TRIAGE_ROUTINES.poll, TRIAGE_ROUTINES.quiet, TRIAGE_ROUTINES.prepare]);
+  assert.deepEqual(seedTriage(db, '/agency', parsed.metier, 0), [TRIAGE_NAMES.poll, TRIAGE_NAMES.quiet, TRIAGE_NAMES.prepare]);
   const agency = () => listRoutines(db).filter((routine) => routine.root === '/agency');
   assert.deepEqual(agency().map((routine) => [routine.name, routine.cron, routine.handler, routine.promptFile, routine.model, routine.chain]).sort(), [
-    [TRIAGE_ROUTINES.prepare, '15 8-18 * * 1-5', 'triage-prepare', 'triage-prepare.md', '', false],
-    [TRIAGE_ROUTINES.poll, '*/30 7-19 * * 1-5', 'triage', 'triage-chain.md', '', true],
-    [TRIAGE_ROUTINES.quiet, '0 */2 * * 0,6', 'triage', 'triage-chain.md', '', true],
+    [TRIAGE_NAMES.prepare, '15 8-18 * * 1-5', 'triage-prepare', 'triage-prepare.md', '', false],
+    [TRIAGE_NAMES.poll, '*/30 7-19 * * 1-5', 'triage', 'triage-chain.md', '', true],
+    [TRIAGE_NAMES.quiet, '0 */2 * * 0,6', 'triage', 'triage-chain.md', '', true],
   ].sort());
-  deleteRoutine(db, agency().find((routine) => routine.name === TRIAGE_ROUTINES.quiet)!.id);
-  assert.deepEqual(seedTriage(db, '/agency', parsed.metier, 0), [TRIAGE_ROUTINES.quiet]);
+  deleteRoutine(db, agency().find((routine) => routine.name === TRIAGE_NAMES.quiet)!.id);
+  assert.deepEqual(seedTriage(db, '/agency', parsed.metier, 0), [TRIAGE_NAMES.quiet]);
   assert.deepEqual(seedTriage(db, '/agency', parsed.metier, 0), []);
   assert.deepEqual(seedRoutines(db, '/agency', parsed.metier, 0), ['Morning']);
   const bare = parseMetier('---\nname: x\ndescription: d\n---\nP', '/m/x.md');
@@ -548,4 +549,165 @@ test('`show` gives the clients named in the guided first start to its project al
   setUsage(again, ['daily'], 2);
   again.close();
   assert.match(show(root).clients ?? '', /^## What the user hands you\n[\s\S]*everyday life[\s\S]*\n\n## What the user follows\n\n- Maison Solène/);
+});
+
+const LEAD = (name: string, routine: string, preference: string, prompt: string) => `---
+name: lead
+description: ${name}
+connectors: [Asana]
+routines:
+  - {name: ${routine}, cron: "45 8 * * 1-5", prompt: ${prompt}}
+triage:
+  cron: "*/30 7-19 * * 1-5"
+  sources: [{name: asana, connector: Asana, tools: [mcp__claude_ai_Asana__get_task]}]
+  preferences: ["${preference}"]
+---
+${prompt}
+`;
+const bilingual = (t: { after: (fn: () => void) => void }) => {
+  const f = folders(t);
+  f.write(f.omac, 'lead', LEAD('Project lead', 'Morning', 'Ignore the copies of the forms sent from a site.', 'You lead.'));
+  f.write(path.join(f.omac, 'fr'), 'lead', LEAD('Chef de projet', 'Matin', "Les formulaires d'un site reçus en copie sont à ignorer.", 'Tu diriges.'));
+  f.write(f.omac, 'seo', TRACKING.replace('name: tracking', 'name: seo'));
+  return { ...f, en: { ...f.places, lang: 'en' }, fr: { ...f.places, lang: 'fr' } };
+};
+
+test("omac's metiers follow the language it speaks, in English without a translation; the user's copy wins in every language (#2120)", (t) => {
+  const { common, write, en, fr } = bilingual(t);
+  const said = (places: Folders) => listMetiers('', places).metiers.map((one) => [one.name, one.description, one.prompt, one.source]);
+  const seo = ['seo', "Audits a client's tracking", 'You are the tracking specialist.', 'omac'];
+  assert.deepEqual(said(en), [['lead', 'Project lead', 'You lead.', 'omac'], seo]);
+  assert.deepEqual(said(fr), [['lead', 'Chef de projet', 'Tu diriges.', 'omac'], seo]);
+  assert.deepEqual(said({ ...en, lang: 'de' }), said(en));
+  write(common, 'lead', '---\nname: lead\ndescription: The user\'s\n---\nMine.\n');
+  for (const places of [en, fr]) assert.deepEqual(said(places)[0], ['lead', "The user's", 'Mine.', 'common']);
+  assert.deepEqual(revertMetier('lead', fr), { ok: true });
+  assert.equal(said(fr)[0][1], 'Chef de projet');
+});
+
+test('a routine or a triage preference kept in one language is not added again in the other, its text left as it is (#2120)', (t) => {
+  const { en, fr } = bilingual(t);
+  const db = new DatabaseSync(':memory:');
+  migrate(db);
+  const lead = (places: Folders) => {
+    const found = findMetier('', 'lead', places);
+    assert.ok(found.ok);
+    return found.metier;
+  };
+  assert.deepEqual(seedRoutines(db, '/shop', lead(fr), 0, fr), ['Matin']);
+  assert.deepEqual(seedRoutines(db, '/shop', lead(en), 0, en), []);
+  assert.deepEqual(listRoutines(db).map((routine) => [routine.name, routine.prompt]), [['Matin', 'Tu diriges.']]);
+
+  for (const [name, handler] of [['Tri entrant', 'triage'], ['Préparer les décisions', 'triage-prepare']]) saveRoutine(db, { name, root: '/shop', promptFile: 'triage-prepare.md', cron: '0 8 * * 1', handler }, 0);
+  assert.deepEqual(seedTriage(db, '/shop', lead(en), 0), []);
+
+  const first = preferencesSince(() => db, '/shop', lead(fr), '', fr);
+  assert.equal(first.fresh.length, 1);
+  const [id] = seedTriagePreferences(db, '/shop', first.fresh, 0).proposed;
+  assert.deepEqual(preferencesSince(() => db, '/shop', lead(en), first.key, en), { key: first.key, fresh: [] }, 'another language alone changes nothing');
+  refuseLesson(db, id, 1);
+  assert.deepEqual(preferencesSince(() => db, '/shop', lead(en), 'older', en).fresh, [], 'nor is one the user refused in French proposed in English');
+});
+
+test("the routines a bot holds from its metier are known by their names in every language (#2120)", () => {
+  const { routines } = JSON.parse(metierRoutines('', 'chef-de-projet')) as { routines: string[] };
+  for (const name of ['Point du matin', 'Morning briefing', 'Tri entrant', 'Incoming triage']) assert.ok(routines.includes(name), name);
+});
+
+test("omac's metiers say the same in every language: the same header but its texts (#2120)", () => {
+  const read = (lang: string) => {
+    const { metiers, errors } = listMetiers('', { omac: OMAC_METIERS, common: '', lang });
+    assert.deepEqual(errors, []);
+    return metiers;
+  };
+  const shape = (metiers: ReturnType<typeof read>) => metiers.map(({ name, connectors, skills, model, recipe, routines, triage }) => ({
+    name, connectors, skills, model, recipe, crons: routines.map((routine) => routine.cron), triage: triage && { ...triage, preferences: triage.preferences.length },
+  }));
+  const [en, fr] = [read('en'), read('fr')];
+  assert.deepEqual(shape(fr), shape(en));
+  assert.deepEqual(fr.filter((one, index) => one.prompt === en[index].prompt || one.description === en[index].description), [], 'each is translated');
+});
+
+// #2126: omac's metiers named the tools of one agency; an installation that has them keeps them, by their fingerprints.
+const FORMER = {
+  seo: { connectors: [toolPrint('Acme_Search')], skills: [] },
+  tracking: { connectors: [toolPrint('Acme_Tags'), toolPrint('Acme_Search')], skills: [toolPrint('acme-audit')] },
+};
+const metierIn = (lang: string, name: string, tools: string) => `---\nname: ${name}\ndescription: ${name} ${lang}\n${tools}\n---\n${name} in ${lang}\n`;
+
+function updated(t: { after: (fn: () => void) => void }) {
+  const { dir, omac, common, places, write } = folders(t);
+  const ship = (tools: Record<string, string>) => {
+    for (const [name, header] of Object.entries(tools)) for (const lang of ['en', 'fr']) write(lang === 'en' ? omac : path.join(omac, lang), name, metierIn(lang, name, header));
+  };
+  ship({ seo: 'connectors: [Acme_Search]', tracking: 'connectors: [Acme_Tags, Acme_Search]\nskills: [acme-audit]' });
+  const { db, roots, perso } = inWorkspaces(dir);
+  const state = path.dirname(common);
+  fs.mkdirSync(state, { recursive: true });
+  const tools = (root = '', lang = 'en') => {
+    const scope = projectScope(db, root, { ...places, lang });
+    return Object.fromEntries(listMetiers(root, scope.folders, scope.changes).metiers.map((one) => [one.name, [one.connectors, one.skills]]));
+  };
+  return { db, roots, perso, state, common, places, write, tools, release: () => ship({ seo: 'connectors: []', tracking: 'connectors: []\nskills: []' }) };
+}
+const ACCOUNTS = [{ known: ['Gmail'], skills: [] }, { known: ['Acme_Search', 'Acme_Tags', 'Slack'], skills: ['acme-audit', 'other'] }];
+
+test('an installation that has the tools omac no longer names keeps the same ones, in every language and for every project, once (#2126)', (t) => {
+  const { db, roots, perso, state, tools, release } = updated(t);
+  setWorkspaceConnectors(db, { id: perso, name: 'tracking', add: ['Drive'], remove: ['Acme_Search'] });
+  setProjectConnectors(db, roots.shop, 'seo', { add: ['Ahrefs'], remove: ['Acme_Search'] });
+  const all = () => ['', roots.blog, roots.shop].flatMap((root) => ['en', 'fr'].map((lang) => tools(root, lang)));
+  const before = all();
+  assert.deepEqual(before[0], { seo: [['Acme_Search'], []], tracking: [['Acme_Tags', 'Acme_Search'], ['acme-audit']] });
+  release();
+  assert.notDeepEqual(all(), before);
+  assert.equal(keepTools(db, state, ACCOUNTS, FORMER), true);
+  assert.deepEqual(all(), before);
+  const file = path.join(state, 'metiers-kept.json');
+  const kept = fs.readFileSync(file, 'utf8');
+  assert.equal(keepTools(db, state, [{ known: ['Gmail'], skills: [] }], FORMER), false, 'a second time changes nothing, whatever the accounts have since');
+  assert.equal(fs.readFileSync(file, 'utf8'), kept);
+});
+
+test('a fresh installation keeps no tool, even one it connects later; accounts that say nothing are asked again (#2126)', (t) => {
+  assert.deepEqual(keptTools(ACCOUNTS, 0, FORMER), {});
+  assert.equal(keptTools([{ known: [], skills: ['acme-audit'] }], 2, FORMER), null);
+  assert.deepEqual(keptTools([{ known: ['Gmail'], skills: [] }], 2, FORMER), {});
+  assert.deepEqual(keptTools([{ known: ['acme_tags'], skills: [] }], 2, FORMER), { tracking: { connectors: ['acme_tags'], skills: [] } }, 'tool by tool');
+  const { db, state, tools, release } = updated(t);
+  release();
+  assert.equal(keepTools(db, state, [{ known: [], skills: [] }], FORMER), false);
+  assert.equal(fs.existsSync(path.join(state, 'metiers-kept.json')), false);
+  const fresh = new DatabaseSync(':memory:');
+  migrate(fresh);
+  assert.equal(keepTools(fresh, state, ACCOUNTS, FORMER), true);
+  assert.equal(keepTools(db, state, ACCOUNTS, FORMER), false);
+  assert.deepEqual(tools(), { seo: [[], []], tracking: [[], []] });
+});
+
+test("the user's own copy of a metier gets no kept tool; saving omac's copies them, going back to omac's gives them again (#2126)", (t) => {
+  const { db, state, common, places, write, tools, release } = updated(t);
+  const mine = metierIn('mine', 'seo', 'connectors: [Figma]');
+  write(common, 'seo', mine);
+  release();
+  keepTools(db, state, ACCOUNTS, FORMER);
+  assert.deepEqual(tools().seo, [['Figma'], []]);
+  assert.equal(fs.readFileSync(path.join(common, 'seo.md'), 'utf8'), mine);
+  assert.deepEqual(revertMetier('seo', places), { ok: true });
+  assert.deepEqual(tools().seo, [['Acme_Search'], []]);
+  const saved = saveMetier('tracking', { description: 'Ours', prompt: 'Ours.', model: '', connectors: ['Acme_Tags'] }, places);
+  assert.ok(saved.ok);
+  assert.deepEqual(tools().tracking, [['Acme_Tags'], ['acme-audit']]);
+});
+
+test("omac's seo, growth and tracking name no connector nor skill, and say to start from the tools really there (#2126)", () => {
+  for (const lang of ['en', 'fr']) {
+    const { metiers } = listMetiers('', { omac: OMAC_METIERS, common: '', lang });
+    for (const name of ['seo', 'growth', 'tracking']) {
+      const metier = metiers.find((one) => one.name === name);
+      assert.deepEqual([metier?.connectors, metier?.skills], [[], []], `${name} ${lang}`);
+      assert.match(metier?.prompt ?? '', /## (Your accesses|Tes accès)\n/);
+      assert.doesNotMatch(metier?.prompt ?? '', /<client>/);
+    }
+  }
 });

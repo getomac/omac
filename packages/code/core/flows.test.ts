@@ -476,7 +476,7 @@ test('a batch on a worker (#1256): started there under the lease root#N with the
     return { outcome: answer.outcome, result: answer.result ?? {}, error: answer.error ?? '' };
   });
   const started = await runFlow({ ...job('batch-start', ['/w/shop', '60 61', '-', '', '', '', '', '', 'high', '', 'batchbox']), id: 'remote123456' }, () => {});
-  assert.deepEqual([started.code, started.output], [0, 'batchbox is offline: 60-cart starts at its first heartbeat']);
+  assert.deepEqual([started.code, started.output], [0, 'Waiting for batchbox: it is offline, 60-cart starts at its first heartbeat']);
   assert.deepEqual(calls, ['issue-branch /w/shop 60   code', 'task-start /w/shop#60 acme/shop 60-cart claude claude-perso Do #60 code high']);
   assert.equal(envs[0].OMAC_BATCH_ITEM, '60', 'the brief of the first item alone, made here');
   assert.deepEqual(groupOf(db(), '/w/shop', '60').map((item) => `${item.number}:${item.state}:${item.branch}:${item.path}`), ['60:doing:60-cart:', '61:todo:60-cart:']);
@@ -846,7 +846,7 @@ test('a start on a worker: the branch made here, the lease taken, the machine ha
   workers.heartbeat(db(), 'mac', { omac: { commit: '0'.repeat(40) } }, now() - 3600);
   calls = primitives({ 'issue-branch': [branched], 'task-start': [{ outcome: 'done', result: { held: 'worker-update' } }] });
   end = await runFlow(job('start', ['/w/shop', '60', '', '', '', '', '', '', '', '', '', '', '', 'mac']), () => undefined);
-  assert.match(end.output ?? '', /^mac updates first: it runs omac 0000000, this server [0-9a-f]{7}; it updates now, then 60-mine starts$/, 'a worker on another omac: the start waits for its update (#1474)');
+  assert.match(end.output ?? '', /^Waiting for mac: it updates omac first \(0000000 → [0-9a-f]{7}\), then 60-mine starts$/, 'a worker on another omac: the start waits for its update (#1474)');
   assert.deepEqual([calls.length, workers.leaseOf(db(), '/w/shop#60')?.state], [2, 'waiting']);
   db().prepare('DELETE FROM task_leases').run();
 
@@ -861,7 +861,7 @@ test('a start on a worker: the branch made here, the lease taken, the machine ha
 
   calls = primitives({ 'issue-branch': [branched], 'task-start': [{ outcome: 'done', result: { held: 'worker-offline' } }] });
   end = await runFlow(job('start', ['/w/shop', '60', '', '', '', '', '', '', '', '', '', '', '', 'mac']), () => undefined);
-  assert.equal(end.output, 'mac is offline: 60-mine starts at its first heartbeat');
+  assert.equal(end.output, 'Waiting for mac: it is offline, 60-mine starts at its first heartbeat');
   assert.deepEqual(calls.map((call) => call.trimEnd()), ['issue-branch /w/shop 60', 'task-start /w/shop#60 acme/shop 60-mine claude claude-perso Do #60']);
   assert.deepEqual([workers.leaseOf(db(), '/w/shop#60')?.worker, workers.leaseOf(db(), '/w/shop#60')?.state, workers.leaseOf(db(), '/w/shop#60')?.account], ['mac', 'waiting', 'claude-perso'], 'the account the VPS picked is the lease\'s: the worker asks its token by the lease');
   db().prepare('DELETE FROM task_leases').run();
@@ -900,7 +900,7 @@ test('a start on a worker: the branch made here, the lease taken, the machine ha
   });
   end = await runFlow(job('start', ['/w/shop', '60', '', '', '', '', '', '', '', '', '', '', '', 'mac']), () => undefined);
   assert.match(end.reason ?? '', /no project of acme\/shop/);
-  assert.equal(asked.at(-1), 'branch-delete /w/shop 60-mine remote', 'the branch made for a refused start is deleted from GitHub');
+  assert.equal(asked.at(-1), 'branch-delete /w/shop 60-mine empty', 'the branch made for a refused start is deleted from GitHub');
   asked.length = 0;
   runPrimitivesWith(async (name, args) => {
     asked.push([name, ...args].join(' ').trimEnd());
@@ -975,7 +975,7 @@ test('free-start on a worker: the brief made here, the lease ROOT#free-… taken
     workers.heartbeat(db(), 'mac', { omac: workers.omacVersion() }, now() - 3600);
     calls = primitives({ 'free-brief': [brief], 'task-start': [{ outcome: 'done', result: { held: 'worker-offline' } }] });
     end = await runFlow(job('free-start', ['/w/shop', b64, 'claude', 'local', '', '', 'mac']), () => undefined);
-    assert.equal(end.output, 'mac is offline: the free session starts at its first heartbeat');
+    assert.equal(end.output, 'Waiting for mac: it is offline, the free session starts at its first heartbeat');
     assert.deepEqual(calls, [`free-brief /w/shop ${prompt} claude  `, `task-start /w/shop#free-try-computer-0a1b acme/shop  claude claude-perso ${prompt}    local `]);
     const held = workers.leaseOf(db(), '/w/shop#free-try-computer-0a1b');
     assert.deepEqual([held?.worker, held?.state, held?.account, held?.title], ['mac', 'waiting', 'claude-perso', 'Try computer use']);
@@ -1021,7 +1021,7 @@ test('a start that names no machine goes to its project\'s worker, read only whe
     workers.heartbeat(db(), 'mac', { omac: workers.omacVersion() }, now() - 3600);
     calls = primitives({ 'issue-branch': [branched], 'task-start': [{ outcome: 'done', result: { held: 'worker-offline' } }] });
     const end = await runFlow(job('start', ['/w/shop', '61', '-', '-', '-', '-', '-', 'off', '-', '-', '-', '-', '-', '-']), () => undefined);
-    assert.equal(end.output, 'mac is offline: 61-mine starts at its first heartbeat');
+    assert.equal(end.output, 'Waiting for mac: it is offline, 61-mine starts at its first heartbeat');
     assert.deepEqual([calls[0].trimEnd(), read, workers.leaseOf(db(), '/w/shop#61')?.worker], ['issue-branch /w/shop 61', ['/w/shop'], 'mac'], 'none named: the project\'s worker, as a Start on it');
   } finally {
     delete process.env.OMAC_WORKERS;
@@ -1225,7 +1225,7 @@ test('worker-lost: a lost task resumes from its pushed branch with its resume br
     workers.ageLeases(db(), now());
     calls = primitives({ 'resume-brief': [{ ...brief, result: { ...brief.result, account: 'claude' } }], 'task-start': [{ outcome: 'done', result: { held: 'worker-update' } }] });
     end = await runFlow(job('worker-lost', ['/mac/wt66', 'resume', 'nuc']), () => {});
-    assert.match(end.output ?? '', /^nuc updates first: it runs omac 0000000, this server [0-9a-f]{7}; it updates now, then 66-cart resumes there$/, 'a free worker on another omac updates before it resumes the task (#1999)');
+    assert.match(end.output ?? '', /^Waiting for nuc: it updates omac first \(0000000 → [0-9a-f]{7}\), then 66-cart resumes there$/, 'a free worker on another omac updates before it resumes the task (#1999)');
 
     lose('/w/shop#64', '64');
     workers.heartbeat(db(), 'nuc', {}, now());
@@ -1270,4 +1270,112 @@ test('the daily purge removes a follow-up ended more than 30 days ago, and keeps
   insert.run('queued-old', 'queued', old, null);
   assert.equal(pruneFollows(database, at), 2);
   assert.deepEqual((database.prepare('SELECT id FROM follows ORDER BY id').all() as { id: string }[]).map((row) => row.id), ['done-recent', 'queued-old']);
+});
+
+// A start on a worker that updates omac first, so that its answer comes once the job is over (#2119).
+async function heldStart(verb: string, args: string[], canned: Record<string, Answer> = {}) {
+  const workers = await import('@omac/workers/workers.ts');
+  const { db, now } = await import('@omac/base/state.ts');
+  const { prim } = await import('@omac/base/prim.ts');
+  const { answerOrder } = await import('@omac/workers/relay.ts');
+  process.env.OMAC_WORKERS = 'on';
+  workers.heartbeat(db(), 'mac', { omac: { commit: '0'.repeat(40) } }, now());
+  const calls: string[] = [];
+  runPrimitivesWith(async (name, given, env, timeout) => {
+    if (name === 'task-start') return prim(name, given, env, timeout);
+    calls.push([name, ...given].join(' '));
+    const answer = canned[name] ?? { outcome: 'done' as const };
+    return { outcome: answer.outcome, result: answer.result ?? {}, error: answer.error ?? '' };
+  });
+  const id = `held-${Math.random().toString(16).slice(2, 10)}`;
+  const end = await runFlow({ id, verb, args, key: args[0] }, () => undefined);
+  const answer = (code: number, out: object) => {
+    const order = workers.pending(db(), 'mac').find((one) => one.id === `${id}:task-start`)!;
+    return answerOrder(db(), state, 'mac', { order: order.id, epoch: order.epoch, code, out: JSON.stringify(out) }, now());
+  };
+  const clean = () => {
+    delete process.env.OMAC_WORKERS;
+    for (const table of ['task_leases', 'worker_orders', 'worker_starts', 'task_endings', 'issue_groups', 'workers']) db().prepare(`DELETE FROM ${table}`).run();
+  };
+  return { db: db(), now, workers, end, calls, answer, clean };
+}
+const NO_ENV = { ok: false, error: 'no .env files of the project from the server: the server answered 502' };
+const BRANCHED: Answer = { outcome: 'done', result: { branch: '60-mine', repo: 'acme/shop', title: 'Mine', prompt: 'Do #60', account: 'claude-perso', fresh: true } };
+
+test('a start that fails on its worker once its job is over: its lease and its branch are gone, and it is told once with its reason (#2119)', async () => {
+  const { failedStart } = await import('./workerStarts.ts');
+  const { passStarts } = await import('./passes.ts');
+  const { storedEnding } = await import('./endings.ts');
+  const args = ['/w/shop', '60', '-', '-', '-', 'code', '-', 'off', '-', '-', '-', '-', '-', 'mac'];
+  const { db, now, workers, end, calls, answer, clean } = await heldStart('start', args, { 'issue-branch': BRANCHED });
+  try {
+    assert.match(end.output, /^Waiting for mac: it updates omac first/);
+    assert.equal(failedStart(db, '/w/shop#60'), null);
+    const twice = await runFlow({ ...job('start', args), id: 'again' }, () => undefined);
+    assert.equal(twice.output, 'Waiting for mac: #60 was already given to it');
+    assert.equal(workers.pending(db, 'mac').filter((one) => one.name === 'task-start').length, 1, 'one agent, however often it is asked');
+    assert.ok(answer(1, NO_ENV));
+    await until(() => failedStart(db, '/w/shop#60') !== null, 'the failure to be kept');
+    await passStarts();
+    const failed = failedStart(db, '/w/shop#60')!;
+    assert.deepEqual([failed.verb, failed.args, failed.reason, workers.leaseOf(db, '/w/shop#60')], ['start', args, NO_ENV.error, null]);
+    assert.deepEqual(calls.filter((call) => call.startsWith('branch-delete')), ['branch-delete /w/shop 60-mine empty'], 'once, and only when nothing is on it');
+    await until(() => storedEnding(db, '/w/shop#60') !== null, 'its end');
+    const { at, ...ending } = storedEnding(db, '/w/shop#60')!;
+    assert.deepEqual([ending.kind, ending.cause, ending.state, at <= now()], ['failed', 'start', 'waiting', true]);
+  } finally {
+    clean();
+  }
+});
+
+test('a start its worker made, or that was cancelled, leaves nothing to tell (#2119)', async () => {
+  const { listStarts } = await import('./workerStarts.ts');
+  const args = ['/w/shop', '60', '-', '-', '-', 'code', '-', 'off', '-', '-', '-', '-', '-', 'mac'];
+  let start = await heldStart('start', args, { 'issue-branch': BRANCHED });
+  try {
+    assert.equal(listStarts(start.db).length, 1);
+    start.answer(0, { ok: true, result: { path: '/mac/wt60', session: 'shop-60' } });
+    await until(() => listStarts(start.db).length === 0, 'the start to be forgotten');
+    assert.ok(!start.calls.some((call) => call.startsWith('branch-delete')));
+    start.clean();
+    start = await heldStart('start', args, { 'issue-branch': BRANCHED });
+    start.workers.cancelStart(start.db, '/w/shop#60', start.now());
+    await (await import('./passes.ts')).passStarts();
+    assert.deepEqual([listStarts(start.db), start.calls.filter((call) => call.startsWith('branch-delete'))], [[], []]);
+  } finally {
+    start.clean();
+  }
+});
+
+test('the first item of a batch that fails late releases the batch; the next one, in its worktree, waits on the user (#2119)', async () => {
+  const { failedStart } = await import('./workerStarts.ts');
+  const { batchOf } = await import('./batches.ts');
+  const first = await heldStart('batch-start', ['/w/shop', '60 61', '-', '-', '-', '-', '-', '-', '-', '-', 'mac'], { 'issue-branch': BRANCHED });
+  try {
+    assert.match(first.end.output, /^Waiting for mac/);
+    first.answer(1, NO_ENV);
+    await until(() => failedStart(first.db, '/w/shop#60') !== null, 'the failure to be kept');
+    assert.equal((first.db.prepare('SELECT count(*) AS n FROM issue_groups').get() as { n: number }).n, 0);
+  } finally {
+    first.clean();
+  }
+  const { db, now } = await import('@omac/base/state.ts');
+  const insert = db().prepare("INSERT INTO issue_groups (root, number, primary_number, position, action, branch, path, kind, state, at) VALUES ('/w/shop', ?, '60', ?, 'b1', '60-mine', '/mac/wt60', 'batch', ?, 1)");
+  insert.run('60', 0, 'blocked');
+  insert.run('61', 1, 'todo');
+  const workers = await import('@omac/workers/workers.ts');
+  workers.heartbeat(db(), 'mac', { omac: { commit: '0'.repeat(40) } }, now());
+  workers.openLease(db(), '/w/shop#60', 'mac', now());
+  db().prepare("UPDATE task_leases SET state = 'live', path = '/mac/wt60', session = 'shop-60', branch = '60-mine'").run();
+  const next = await heldStart('batch-item', ['/w/shop', '60', '60', 'skip'], { 'batch-brief': { outcome: 'done', result: { repo: 'acme/shop', prompt: 'Do #61' } } });
+  try {
+    assert.match(next.end.output, /Waiting for mac: .*#61 starts/);
+    next.answer(1, NO_ENV);
+    const item = () => batchOf(db(), '/w/shop', '60').find((one) => one.number === '61')!;
+    await until(() => item().state === 'blocked', 'the item to be blocked');
+    assert.match(item().question, /did not start on mac: no \.env files/);
+    assert.equal(failedStart(db(), '/w/shop#60'), null, 'its question is the only notice');
+  } finally {
+    next.clean();
+  }
 });

@@ -340,7 +340,8 @@ The details and examples are under "Écrire un test" in `docs/TESTING.md`.
   `t("key", {name})` (or `tn("key", n)` for `key.one`/`key.other`) in
   the front (`packages/*/web/src/`), `omac_text key
   name=value` in the shell. To add a language, add `i18n/<code>.tsv` with
-  every key of `en.tsv`: `OMAC_LANG` and Settings offer it on their own.
+  every key of `en.tsv`: `OMAC_LANG` and Settings offer it on their own
+  (the welcome screen lists English and French), and translate the metiers in `metiers/<code>/`.
   `tests/run.sh i18n` fails on a key missing from a catalog, a placeholder
   that differs, or a key the code uses that `en.tsv` lacks; write keys
   literally (`t("stage." + id)` fails too). Agents' text, PRs, commits, logs

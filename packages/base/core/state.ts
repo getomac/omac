@@ -6,6 +6,7 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
+import { languages, readCatalog, speak, wordsIn } from './catalog.ts';
 import { openDatabase } from './db.ts';
 import { memoByStamp } from './memo.ts';
 import { projectColors, projectColorsStamp, projectIcons } from './projectColors.ts';
@@ -49,7 +50,6 @@ export const WEB = path.join(REPO, 'packages', 'cockpit', 'serve', 'web');
 // OMAC_SERVE_WEB_BUILD: another build, for a test that must not write into the checkout's web/dist.
 export const WEB_BUILD = process.env.OMAC_SERVE_WEB_BUILD || path.join(REPO, 'web', 'dist');
 export const BOARD_KEYS = path.join(REPO, 'keys', 'board.keys');
-export const I18N = path.join(REPO, 'i18n');
 export const CONFIG = path.join(process.env.OMAC_HOME || path.dirname(path.dirname(OMAC)), 'config.sh');
 export const TABLES = ['tasks', 'backlog', 'reviews', 'queue', 'loop', 'usage-warnings', 'github'];
 export const BOOT = randomUUID().replaceAll('-', '').slice(0, 12);
@@ -171,6 +171,7 @@ async function refreshLang(stamp: string) {
   const { code, out } = await omac(['lang'], { timeout: 30, data: true });
   LANG.stamp = stamp;
   LANG.lang = code === 0 && /^[a-z]{2}$/.test(out) ? out : 'en';
+  speak(LANG.lang);
 }
 
 export async function lang(): Promise<string> {
@@ -184,37 +185,7 @@ export async function lang(): Promise<string> {
   return LANG.lang;
 }
 
-export function languages(): string[] {
-  try {
-    return fs.readdirSync(I18N).filter((name) => /^[a-z]{2}\.tsv$/.test(name)).map((name) => name.slice(0, -4)).sort();
-  } catch {
-    return ['en'];
-  }
-}
-
-// i18n/<lang>.tsv (KEY<TAB>TEXT, \n a new line) over en.tsv, the reference.
-const CATALOGS = new Map<string, { stamp: string; text: Record<string, string> }>();
-
-function readCatalog(name: string): Record<string, string> {
-  const file = path.join(I18N, name + '.tsv');
-  let stamp: string;
-  try {
-    const stat = fs.statSync(file, { bigint: true });
-    stamp = `${stat.mtimeNs}:${stat.size}`;
-  } catch {
-    return {};
-  }
-  const cached = CATALOGS.get(name);
-  if (cached && cached.stamp === stamp) return cached.text;
-  const text: Record<string, string> = {};
-  for (const line of fs.readFileSync(file, 'utf-8').split('\n')) {
-    if (!line || line.startsWith('#') || !line.includes('\t')) continue;
-    const at = line.indexOf('\t');
-    text[line.slice(0, at)] = line.slice(at + 1).replaceAll('\\n', '\n');
-  }
-  CATALOGS.set(name, { stamp, text });
-  return text;
-}
+export { languages } from './catalog.ts';
 
 // The words of the catalog last read (the cockpit asks for it at each page), for what must be said without waiting.
 let lastText: Record<string, string> | null = null;
@@ -222,8 +193,7 @@ export const wordsNow = (): Record<string, string> => lastText ?? readCatalog('e
 
 export async function catalog(name?: string) {
   name = name || (await lang());
-  const text = { ...readCatalog('en') };
-  if (name !== 'en') Object.assign(text, readCatalog(name));
+  const text = wordsIn(name);
   lastText = text;
   return { lang: name, languages: languages(), text };
 }

@@ -1,7 +1,8 @@
-// omac — the welcome of the guided first start (#1887, #2100): the logo at the size of the page, her first name and Claude,
-// before anyone speaks.
-import { useState, type FormEvent } from 'react';
+// omac — the welcome of the guided first start (#1887, #2100): the logo at the size of the page, the language
+// omac speaks (#2120), her first name and Claude, before anyone speaks.
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { t } from '@omac/cockpit/web/i18n.ts';
+import { Segmented } from '@omac/cockpit/web/Segmented.tsx';
 import { Brand, Hill } from './FirstStartBands.tsx';
 import { ServiceRow } from './FirstStartParts.tsx';
 import type { FirstStartHandlers, FirstStartProps, ClaudeCard } from './FirstStartView.tsx';
@@ -56,11 +57,22 @@ function ClaudeRow({ claude, on }: { claude: ClaudeCard; on: FirstStartHandlers 
   );
 }
 
-export function Welcome({ name, claude, making, on }: Pick<FirstStartProps, 'name' | 'claude' | 'making' | 'on'>) {
+// Each language is written in its own, whatever the one the page is in.
+const languages = () => [{ value: 'en', label: <span lang="en">{t('lang.en')}</span> }, { value: 'fr', label: <span lang="fr">{t('lang.fr')}</span> }];
+
+// again: drawn again in the language she just chose. Nothing rises a second time, and the choice keeps the focus.
+export function Welcome({ name, claude, making, lang, again, on }: Pick<FirstStartProps, 'name' | 'claude' | 'making' | 'lang' | 'again' | 'on'>) {
+  const top = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (again) top.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  }, [again]);
   return (
-    <main className="fs-welcome">
+    <main className={again ? 'fs-welcome again' : 'fs-welcome'}>
       <div className="fs-words">
-        <Brand />
+        <header className="fs-lang" ref={top}>
+          <Brand />
+          <Segmented label={t('rg.lang')} value={lang} options={languages()} onChange={on.lang} />
+        </header>
         <h1>{t('first.welcome.title')}</h1>
         <p className="fs-lead">{t('first.welcome.lead')}</p>
         <div className="fs-field">

@@ -34,7 +34,7 @@ test('a text too long for a title goes in the note whole', () => {
 });
 
 test("the Core's answer moves its line, never an older one over a newer", () => {
-  const state: Checklists = { projects: [], roots: ['/w/acme'], lines: [line(1, { rev: 5 })], done: {}, removed: [], sessions: [] };
+  const state: Checklists = { projects: [], roots: ['/w/acme'], lines: [line(1, { rev: 5 })], done: {}, removed: [] };
   const done = withLine(state, line(1, { rev: 6, state: 'done' }));
   assert.deepEqual([done.lines[0].state, done.done['/w/acme']], ['done', 1]);
   assert.equal(withLine(done, line(1, { rev: 5 })), done);

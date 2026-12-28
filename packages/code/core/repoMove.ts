@@ -38,6 +38,7 @@ export const columns: Column[] = [
   ...paths('task_leases', 'path'),
   ...tasks('worker_orders', 'task'),
   ...tasks('worker_events', 'task'),
+  ...tasks('worker_starts', 'task'),
 ];
 
 export function afterMove(db: DatabaseSync, stateDir: string) {

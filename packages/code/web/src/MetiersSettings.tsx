@@ -16,7 +16,7 @@ import { api, toast } from '@omac/cockpit/web/api.ts';
 import { Button } from '@omac/cockpit/web/Button.tsx';
 import { CheckRow } from '@omac/cockpit/web/CheckRow.tsx';
 import { addJob, allDomains, currentWorkspace, jobs, workspacePick } from '@omac/cockpit/web/data.ts';
-import { t } from '@omac/cockpit/web/i18n.ts';
+import { language, t } from '@omac/cockpit/web/i18n.ts';
 import { WorkDots } from '@omac/cockpit/web/Loader.tsx';
 import { invalidateStartOptions, queryClient } from '@omac/cockpit/web/query.ts';
 import { settings } from '@omac/cockpit/web/settings.ts';
@@ -25,13 +25,15 @@ import { useSelector } from '@omac/cockpit/web/store.ts';
 import { avatarStyle } from '@omac/cockpit/web/WorkspacePicker.tsx';
 import { type WorkspaceInfo, workspaceById, workspaceOfRoot } from '@omac/cockpit/web/workspace.ts';
 import type { Job } from '@omac/cockpit/web/types.ts';
+import { skillAbsent } from './metierSkills.ts';
 import './MetiersSettings.css';
 
 export type Routine = { name: string; cron: string; prompt: string };
 // workspace: the workspace a metier of source workspace belongs to (#1684).
 export type MetierRow = { name: string; description: string; prompt: string; model?: string; connectors: string[]; skills?: string[]; routines?: Routine[]; triageText?: string; brings?: { routines: number; preferences: number }; source: 'omac' | 'common' | 'workspace' | 'project'; overrides: boolean; workspace?: string };
 export type ShownWorkspace = Pick<WorkspaceInfo, 'id' | 'name' | 'color'>;
-export type Account = { known: string[]; auth: string[] };
+// skills: those installed on the account, undefined when they were not read.
+export type Account = { known: string[]; auth: string[]; skills?: string[] };
 // skills and routines: undefined keeps the metier's on Save; a draft gives them. triage: the triage block as YAML text
 // ('' removes it), undefined keeps it.
 export type MetierDraft = { description: string; prompt: string; model: string; connectors: string[]; skills?: string[]; routines?: Routine[]; triage?: string };
@@ -134,11 +136,11 @@ function DraftNotes({ notes }: { notes: DraftNote[] }) {
   return <ul className="metier-notes">{notes.map((note, index) => <li key={`${note.kind}-${index}`}>{NOTE_WORDS[note.kind]?.(note.value) ?? note.value}</li>)}</ul>;
 }
 
-function Chips({ names, onRemove }: { names: string[]; onRemove: (name: string) => void }) {
+function SkillChips({ names, account, onRemove }: { names: string[]; account: Account; onRemove: (name: string) => void }) {
   return (
     <div className="metier-chips">
       {names.map((name) => (
-        <span key={name} className="metier-chip">{name}<button type="button" aria-label={t('metiers.remove', { name })} onClick={() => onRemove(name)}>×</button></span>
+        <span key={name} className="metier-chip">{name}{skillAbsent(account.skills, name) ? <span className="metier-mark warn">{t('metiers.skill_absent')}</span> : null}<button type="button" aria-label={t('metiers.remove', { name })} onClick={() => onRemove(name)}>×</button></span>
       ))}
     </div>
   );
@@ -194,7 +196,7 @@ export function MetierEditor({ metier, account, draft, onChange, busy, onSave, o
       {draft.skills?.length ? (
         <>
           <h4>{t('metiers.skills')}</h4>
-          <Chips names={draft.skills} onRemove={(skill) => set({ skills: draft.skills?.filter((one) => one !== skill) })} />
+          <SkillChips names={draft.skills} account={account} onRemove={(skill) => set({ skills: draft.skills?.filter((one) => one !== skill) })} />
         </>
       ) : null}
       {draft.routines?.length ? (
@@ -267,7 +269,7 @@ export type MetiersAnswer = { ok: boolean; metiers: MetierRow[]; errors: string[
 // applied) and its account's; with workspace, the common ones and the workspace's own, and its account's; else the
 // common ones and the default account's.
 export const metiersQuery = (root = '', workspace = '') => ({
-  queryKey: ['metiers', root, workspace],
+  queryKey: ['metiers', root, workspace, language()],
   queryFn: () => api<MetiersAnswer>(root ? `/api/metiers?root=${encodeURIComponent(root)}` : workspace ? `/api/metiers?workspace=${encodeURIComponent(workspace)}` : '/api/metiers'),
 });
 

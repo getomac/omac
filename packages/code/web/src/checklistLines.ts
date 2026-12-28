@@ -54,5 +54,5 @@ export function withLine(state: Checklists, line: ChecklistLine): Checklists {
   const others = state.lines.filter((one) => one.id !== line.id && !(line.source && one.source === line.source && one.outsideId === line.outsideId));
   const moved = line.source ? 0 : Number(line.state === 'done' && !line.deleted) - Number(!!before && before.state === 'done' && !before.deleted);
   const removed = state.removed.filter((id) => id !== line.id);
-  return { projects: state.projects, roots: state.roots, sessions: state.sessions, removed: line.deleted ? [...removed, line.id] : removed, lines: line.deleted ? others : [...others, line], done: { ...state.done, [line.root]: Math.max(0, (state.done[line.root] ?? 0) + moved) } };
+  return { projects: state.projects, roots: state.roots, removed: line.deleted ? [...removed, line.id] : removed, lines: line.deleted ? others : [...others, line], done: { ...state.done, [line.root]: Math.max(0, (state.done[line.root] ?? 0) + moved) } };
 }

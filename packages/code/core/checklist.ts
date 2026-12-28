@@ -263,15 +263,15 @@ export function checklistRoots(db: DatabaseSync): string[] {
 }
 
 // What the cockpit is given: the projects whose page shows, the lines of every project open and last done, those of other tools, how many are done in all, the lines removed,
-// which the chat that wrote them says so, the projects a line may be written in, and the sessions lines were handed to, which the panel leaves to their lines.
+// which the chat that wrote them says so and the projects a line may be written in.
 const projectsOf = (db: DatabaseSync) => declaredProjects(db).map(({ root, label }) => ({ root, label }));
-export type ChecklistView = { projects: { root: string; label: string }[]; roots: string[]; lines: Line[]; done: Record<string, number>; removed: number[]; sessions: string[] };
+export type ChecklistView = { projects: { root: string; label: string }[]; roots: string[]; lines: Line[]; done: Record<string, number>; removed: number[] };
 export function checklistView(db: DatabaseSync): ChecklistView {
   const roots = checklistRoots(db);
   const [projects, done] = [projectsOf(db), {} as Record<string, number>];
-  if (!hasTable(db)) return { projects, roots, lines: [], done, removed: [], sessions: [] };
+  if (!hasTable(db)) return { projects, roots, lines: [], done, removed: [] };
   for (const row of db.prepare("SELECT root, COUNT(*) AS n FROM checklist_lines WHERE source = '' AND state = 'done' AND deleted_at IS NULL GROUP BY root").all() as { root: string; n: number }[]) done[row.root] = row.n;
-  return { projects, roots, lines: [...roots.flatMap((root) => [...openLines(db, root), ...(done[root] ? doneLines(db, root, DONE_SHOWN) : [])]), ...outsideLines(db)], done, removed: (db.prepare('SELECT id FROM checklist_lines WHERE deleted_at IS NOT NULL').all() as { id: number }[]).map((row) => row.id), sessions: [...lineSessions(db)] };
+  return { projects, roots, lines: [...roots.flatMap((root) => [...openLines(db, root), ...(done[root] ? doneLines(db, root, DONE_SHOWN) : [])]), ...outsideLines(db)], done, removed: (db.prepare('SELECT id FROM checklist_lines WHERE deleted_at IS NOT NULL').all() as { id: number }[]).map((row) => row.id) };
 }
 
 export function checklistStamp(db: DatabaseSync): string {

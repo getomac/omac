@@ -14,10 +14,11 @@ import { declaredProjects } from '@omac/base/projectSettings.ts';
 import { DOMAINS, Refused, db, omac, type Row } from '@omac/base/state.ts';
 import { registerProposalKind, type Interrupted, type InterruptedRun, type ProposalKind, type ProposalRun } from '@omac/conversation/agentProposals.ts';
 import { registerCardView, type Choice } from '@omac/conversation/companionChannel.ts';
-import { knownMachine, machineNames } from '@omac/workers/workers.ts';
+import { knownMachine, leaseOf, machineNames, startWaits } from '@omac/workers/workers.ts';
 import { coreAct } from './coreActs.ts';
 import { taskLaunching } from './taskPilots.ts';
 import { issueCreate } from './verbs.ts';
+import { failedStart } from './workerStarts.ts';
 
 export const TASK_MODES = ['code', 'plan-code', 'plan'] as const;
 export type TaskMode = (typeof TASK_MODES)[number];
@@ -39,6 +40,8 @@ export type TaskHands = {
   created: (checkout: string, title: string, above: number) => Promise<string>;
   // What omac shows of a start of the issue asked since AT.
   started: (checkout: string, number: string, at: number) => Promise<StartSeen>;
+  // What a start asked left to its worker (#2119): the machine it still waits for, or why it failed meanwhile. Null for neither.
+  left: (checkout: string, number: string) => { waits: string } | { failed: string } | null;
 };
 export type StartSeen = { seen: 'task' | 'nothing' } | { seen: 'failed'; why: string };
 
@@ -69,7 +72,14 @@ export async function startSeen(checkout: string, number: string, at: number): P
   return why && !why.startsWith('interrupted') ? { seen: 'failed', why } : { seen: 'nothing' };
 }
 
-const HANDS: TaskHands = { db, create: issueCreate, start: startIssue, created: issueTitled, started: startSeen };
+const startLeft: TaskHands['left'] = (checkout, number) => {
+  const task = `${checkout}#${number}`;
+  if (startWaits(db(), task)) return { waits: leaseOf(db(), task)?.worker ?? '' };
+  const failed = failedStart(db(), task);
+  return failed && { failed: failed.reason };
+};
+
+const HANDS: TaskHands = { db, create: issueCreate, start: startIssue, created: issueTitled, started: startSeen, left: startLeft };
 
 // The project named by its label or its root (a checkout of it names its project); refused when omac knows none.
 export function projectNamed(database: DatabaseSync, given: string): { root: string; label: string } {
@@ -111,7 +121,11 @@ export function checkTask(database: DatabaseSync, fields: Record<string, string>
 
 // The highest number omac knows on GitHub at CHECKOUT: an issue created after it has a higher one.
 const highestNumber = (database: DatabaseSync, checkout: string) => Number((database.prepare('SELECT max(number) AS n FROM (SELECT number FROM issues WHERE root = ? UNION ALL SELECT number FROM prs WHERE root = ?)').get(checkout, checkout) as { n: number | null }).n ?? 0);
-const taskStarted = (fields: Record<string, string>, number: string) => `#${number} started in ${fields.mode}${fields.repo ? ` in ${fields.repo}` : ''} (${fields.label ?? fields.project})${fields.issue ? '' : ', issue created'}`;
+const launchedIn = (fields: Record<string, string>) => `in ${fields.mode}${fields.repo ? ` in ${fields.repo}` : ''} (${fields.label ?? fields.project})${fields.issue ? '' : ', issue created'}`;
+export const taskStarted = (fields: Record<string, string>, number: string) => `#${number} started ${launchedIn(fields)}`;
+export const taskNotStarted = (fields: Record<string, string>, number: string, why: string) => `#${number}${fields.issue ? '' : ' created but'} not started${fields.repo ? ` in ${fields.repo}` : ''}: ${why}`;
+// Its worker has not made the start yet (#2119): the card keeps the task it waits for, startSettle.ts says what came of it.
+const taskWaits = (fields: Record<string, string>, number: string, machine: string) => `#${number} waits for ${machine} to start ${launchedIn(fields)}`;
 
 // Launch: the issue created in the chosen repo when it is a new one, then started in the chosen mode there. TRAIL keeps what
 // was done and asked (#1988): highest, the last number before the creation; issue, the one created; asked, when its start was. The task is the card's thread's
@@ -132,10 +146,20 @@ export async function runTask(fields: Record<string, string>, hands: TaskHands =
   const mode = fields.mode as TaskMode;
   try {
     const out = await hands.start(checkout, number, mode, fields.machine ?? '');
-    return { ok: true, result: `${taskStarted(fields, number)}: ${out}` };
+    const said = launchSaid(fields, checkout, number, hands, trail);
+    return said.ok ? { ok: true, result: `${said.result}: ${out}` } : said;
   } catch (error) {
-    return { ok: false, result: `#${number}${fields.issue ? '' : ' created but'} not started${where}: ${(error as Error).message}` };
+    return { ok: false, result: taskNotStarted(fields, number, (error as Error).message) };
   }
+}
+
+// What a start asked says: started, or waiting for its worker, the card then keeping what it waits for (#2119).
+function launchSaid(fields: Record<string, string>, checkout: string, number: string, hands: TaskHands, trail: Partial<ProposalRun>): { ok: boolean; result: string } {
+  const left = hands.left(checkout, number);
+  if (!left) return { ok: true, result: taskStarted(fields, number) };
+  if ('failed' in left) return { ok: false, result: taskNotStarted(fields, number, left.failed) };
+  trail.note?.({ waits: `${checkout}#${number}` });
+  return { ok: true, result: taskWaits(fields, number, left.waits) };
 }
 
 // Cut by a stop of omac (#1988). What it had launched goes on without the server: an issue missing CREATING_SECONDS after the
@@ -158,8 +182,11 @@ export async function interruptedTask(fields: Record<string, string>, run: Inter
     run.note({ issue: number });
   }
   const start = await hands.started(checkout, number, run.answered);
-  if (start.seen === 'task') return { how: 'done', result: taskStarted(fields, number) };
-  if (start.seen === 'failed') return { how: 'failed', result: `#${number}${fields.issue ? '' : ' created but'} not started: ${start.why}` };
+  if (start.seen === 'task') {
+    const { ok, result } = launchSaid(fields, checkout, number, hands, run);
+    return { how: ok ? 'done' : 'failed', result };
+  }
+  if (start.seen === 'failed') return { how: 'failed', result: taskNotStarted(fields, number, start.why) };
   if (!before && asked === undefined) return { how: 'again' };
   if (run.at - Number(asked ?? run.answered) < STARTING_SECONDS) return { how: 'wait' };
   return { how: 'unknown', result: `the start of #${number} left no trace: look whether its task is there before you launch it again` };

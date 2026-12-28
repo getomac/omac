@@ -211,26 +211,39 @@ test('a dependent row starts with the handoff the row before it left', async () 
   fs.rmSync(path.join(state, 'loop-checks-w-shop-1.handoff.md'));
 });
 
-test('a start longer than its grace goes on in the Core: collected once it ended, then nothing; a worker offline is waited for', async (t) => {
+test('a start longer than its grace goes on in the Core: collected once it ended, then nothing', async (t) => {
   const { loopTiming } = await import('./loopPass.ts');
   loopTiming.graceMs = 20;
   t.after(() => (loopTiming.graceMs = 5000));
   writeLoop({ number: '1', step: 'queued' });
   fs.writeFileSync(path.join(answers, 'issue-start.wait'), '');
-  answer('issue-start', '{"ok":true,"result":{"said":"mac is offline: 1-first starts at its first heartbeat"}}');
   await loopPass(state, 2000);
   assert.deepEqual([loop()[0].step, loop()[0].wait], ['working', '-']);
   fs.rmSync(path.join(answers, 'issue-start.wait'));
-  const waitFile = path.join(state, 'loop-checks-w-shop-1.start.wait');
-  await new Promise<void>((resolve) => {
-    const check = () => (fs.existsSync(waitFile) ? resolve() : setImmediate(check));
-    check();
-  });
   await loopPass(state, 2010);
   await loopPass(state, 2020);
   assert.equal(calls().filter((call) => call.startsWith('issue-start')).length, 1);
   assert.equal(loop()[0].wait, 'start');
-  fs.rmSync(waitFile);
+});
+
+test('a start waits for its worker as long as it takes; one that worker fails needs you, with its reason (#2119)', async (t) => {
+  const { db } = await import('@omac/base/state.ts');
+  const { enqueue, openLease } = await import('@omac/workers/workers.ts');
+  const { failedStart, noteStart, startFailed, startLeft } = await import('./workerStarts.ts');
+  t.after(() => {
+    for (const table of ['task_leases', 'worker_orders', 'worker_starts']) db().prepare(`DELETE FROM ${table}`).run();
+  });
+  const start = { task: `${ROOT}#1`, action: 'l1', worker: 'mac', verb: 'start', args: [ROOT, '1'], branch: '1-first', fresh: true, title: 'First' };
+  enqueue(db(), 'l1:task-start', openLease(db(), start.task, 'mac', 2000), 'task-start', [start.task], 2000);
+  noteStart(db(), start, 2000);
+  startLeft(db(), start, false);
+  writeLoop({ number: '1', step: 'working', since: '2000' });
+  await loopPass(state, 9000);
+  assert.deepEqual([loop()[0].step, loop()[0].wait], ['working', 'start']);
+  startFailed(db(), { ...start, askedAt: 2000, failedAt: null, reason: '' }, 'the server answered 502', 9000);
+  await loopPass(state, 9010);
+  assert.deepEqual([loop()[0].step, loop()[0].need, failedStart(db(), start.task)], ['needs', 'start', null]);
+  assert.equal(fs.readFileSync(path.join(state, 'loop-checks-w-shop-1.start.err'), 'utf-8'), 'the server answered 502\n');
 });
 
 test('every issue done or waiting on you: the summary said once, on the desktop, the phone and in the inbox, by the Core', async () => {

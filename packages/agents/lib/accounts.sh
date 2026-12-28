@@ -490,14 +490,9 @@ claude_connectors_auth() {
   jq -r 'keys[]?' "$(claude_home "${1:-}")/mcp-needs-auth-cache.json" 2>/dev/null | grep '^claude\.ai ' | LC_ALL=C sort -u
 }
 
-# claude_connectors_json ROOT: the claude.ai connectors of the account of project ROOT, for Settings › Metiers, as JSON:
-# {known: those it has, auth: those waiting for a sign-in}, each named as in its tools (mcp__claude_ai_<name>__*).
-claude_connectors_json() {
-  claude_connectors_dir_json "$(project_run_claude_dir "$1")"
-}
-
-# claude_connectors_dir_json DIR: the same for the account of the Claude folder DIR (empty: the default), a workspace's
-# in Settings › Metiers (#1684).
+# claude_connectors_dir_json DIR: the claude.ai connectors of the account of the Claude folder DIR (empty: the default), for
+# Settings › Metiers, as JSON: {known: those it has, auth: those waiting for a sign-in}, each named as in its tools
+# (mcp__claude_ai_<name>__*).
 claude_connectors_dir_json() {
   local dir
   dir=$(claude_dir_clean "${1:-}")

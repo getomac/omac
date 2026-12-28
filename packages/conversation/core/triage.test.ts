@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
+import { speak } from '@omac/base/catalog.ts';
 import { migrate } from '@omac/base/db.ts';
 import { listMessages } from './inbox.ts';
 import { answerProposal, getProposal, listProposals, propose, registerProposalKind } from './agentProposals.ts';
@@ -376,7 +377,7 @@ test('three refused proposals on mails of the same domain and category propose o
   assert.equal(kept.length, 1);
   assert.equal(kept[0].state, 'proposed');
   const lesson = db.prepare('SELECT text, source, scope, state FROM lessons WHERE id = ?').get(kept[0].lessonId!) as Record<string, string>;
-  assert.deepEqual({ ...lesson }, { text: 'Les mails de client.example (devis) : ne plus rien proposer, 3 propositions refusées de suite.', source: 'triage', scope: 'triage', state: 'proposed' });
+  assert.deepEqual({ ...lesson }, { text: 'Mail from client.example (devis): propose nothing any more, 3 proposals refused in a row.', source: 'triage', scope: 'triage', state: 'proposed' });
   assert.deepEqual(learnPreferences(db, ROOT, day(4) + 60), [], 'a series already turned into a signal proposes nothing again');
   await answerProposal(db, proposedItem(db, 'devis-3', 'carl@client.example', 'devis', day(5)), { decision: 'refuse' }, day(5) + 60);
   assert.deepEqual(learnPreferences(db, ROOT, day(5) + 120), [], 'nor does a fourth refusal alone');
@@ -415,7 +416,9 @@ test('three edits of the same field reach the preparation brief, which writes th
   assert.deepEqual(learnPreferences(db, ROOT, day(3) + 240), []);
 });
 
-test('three items of the same genre reclassified to ignore propose a lesson to ignore them', () => {
+test('three items of the same genre reclassified to ignore propose a lesson to ignore them, in the user\'s language', (t) => {
+  speak('fr');
+  t.after(() => speak(''));
   const db = memory();
   for (const index of [0, 1, 2]) {
     ingest(db, ROOT, { sources: [], items: [{ ...mailItem(`news-${index}`, `n${index}@newsletter.example`, 'newsletter', FIRST + index), verdict: 'inform' }] }, FIRST + index);
@@ -424,6 +427,13 @@ test('three items of the same genre reclassified to ignore propose a lesson to i
   assert.deepEqual(answersOf(db, ROOT).map((one) => [one.decision, one.kind, one.changed]), [0, 1, 2].map(() => ['reclassified', 'verdict', ['ignore']]));
   const [signal] = learnPreferences(db, ROOT, FIRST + 200);
   assert.equal((db.prepare('SELECT text FROM lessons WHERE id = ?').get(signal.lessonId!) as { text: string }).text, 'Les mails de newsletter.example (newsletter) : à ignorer, sans proposition.');
+  // omac speaks English since: the same series again is the same lesson, not another one.
+  speak('en');
+  for (const index of [3, 4, 5]) {
+    ingest(db, ROOT, { sources: [], items: [{ ...mailItem(`news-${index}`, `n${index}@newsletter.example`, 'newsletter', FIRST + 300 + index), verdict: 'inform' }] }, FIRST + 300 + index);
+    reclassify(db, byExternal(db).get(`news-${index}`)!.id, 'ignore', FIRST + 400 + index);
+  }
+  assert.deepEqual(learnPreferences(db, ROOT, FIRST + 500).map((one) => one.lessonId), [null]);
 });
 
 test('an empty due is no due, not an invalid envelope', () => {

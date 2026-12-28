@@ -50,7 +50,9 @@ git -C "$repo" reset -q --hard FETCH_HEAD
 git -C "$repo" bundle create -q "$work/omac.bundle" main
 commit="$(git -C "$repo" rev-parse --short main)"
 here="$repo/apps/mac"
-version="$(date -u +%Y.%m.%d)"
+# The version published at that commit; the day of the build when it is not one.
+version="$(git ls-remote --tags "$from" | awk -v head="$(git -C "$repo" rev-parse main)" '$1 == head { sub("refs/tags/v", "", $2); print $2; exit }')"
+[[ "$version" =~ ^[0-9.]+$ ]] || version="$(date -u +%Y.%m.%d)"
 build="$(date -u +%Y%m%d%H%M)"
 
 echo "build-dmg: the app (swift build)"

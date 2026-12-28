@@ -18,18 +18,19 @@ companion client in ~/client: claude, folder added: no
 finished 42: {"ok":true,"text":"ran in ~/client"}
 == the bot (#1468): the folder's companion with the metier chef-de-projet, its routines kept once, a routine's report in the inbox and held for it
 ## Your metier: chef-de-projet
-Tu es le chef de projet. Ton rôle : organiser la semaine, tenir les échéances, équilibrer la charge, signaler les
+You are the project manager. Your role: organize the week, keep the deadlines, balance the load, point out the
 - claude.ai connectors your metier gives you: Asana, Gmail, Google_Calendar, Slack. When the work needs another, say so, never work around it.
-Plan de la semaine | 0 8 * * 1
-Point du matin | 45 8 * * 1-5
-Préparer les décisions | 15 8-18 * * 1-5
-Revue du vendredi | 0 16 * * 5
-Tri entrant | */30 7-19 * * 1-5
-Tri entrant (calme) | 0 */2 * * 0,6
+Friday review | 0 16 * * 5
+Incoming triage | */30 7-19 * * 1-5
+Incoming triage (quiet) | 0 */2 * * 0,6
+Morning briefing | 45 8 * * 1-5
+Prepare the decisions | 15 8-18 * * 1-5
+Week plan | 0 8 * * 1
+omac in French since (#2120), its metier read again: Friday review, Incoming triage, Incoming triage (quiet), Morning briefing, Prepare the decisions, Week plan; Tu es le chef de projet. Ton rôle : organiser la semaine, tenir les échéances, équilibrer la charge, signaler les
 routines after a second start, one removed by the user: 5
 the routine's prompt: 2 of 2 lines
-inbox: Point du matin | Trois échéances lundi.
-held for ~/client: [omac] Your routine "Point du matin" ran; its report is in the user's inbox:
+inbox: Morning briefing | Trois échéances lundi.
+held for ~/client: [omac] Your routine "Morning briefing" ran; its report is in the user's inbox:
 
 Trois échéances lundi.
 held.request: asked

@@ -51,7 +51,7 @@ worker l'envoie en événement, le Core l'écrit, § 3.5), **routé** (un ordre 
 | H27 | Dossier de projet (`~/Projets/<slug>` : `AGENTS.md`, ressources, `files/`) | reste sur le VPS : ses règles et ressources dans le brief calculé sur le VPS, un fichier de `files/` à la demande (`omac files get`, § 5) |
 | H21 | Supervisor (`supervise_permission`) | décidé par le Core (§ 6) |
 | H22 | Comptes de l'agent (`pool_pick`) | le pool du VPS choisit le compte, le worker reçoit son `setup-token` (§ 5) ; `gh` est celui du worker |
-| H23 | Démarrage (`issue_start`) | le VPS fait la partie GitHub (`issue-branch`), le worker la partie machine (`task-start`) ; un `task-start` refusé efface la branche créée |
+| H23 | Démarrage (`issue_start`) | le VPS fait la partie GitHub (`issue-branch`), le worker la partie machine (`task-start`) ; un `task-start` refusé, tout de suite ou plus tard, efface la branche créée si aucun commit n'y est (§ 5) |
 | H24 | Reprise (`resume_text`) | depuis la branche poussée et le dernier `report.json` relayé (`resume-brief`, § 4) |
 | H25 | Conversation passée à un autre agent (`agent_switch`) | indisponible |
 | H26 | Boucle (`decide`) | démarre sur le `PROJECT_WORKER` du projet par le Core (§ 7) ; **Fait** (#1203) : ne démarre que sur une machine sous sa limite d'agents et pas pleine (§ 7) |
@@ -268,7 +268,8 @@ est écrite par `packages/workers/core/workers.ts` seul. États : `waiting`, `li
 ```
 
 - `waiting` : le Start est fait, le worker n'a pas encore pris la tâche (hors ligne : `held=worker-offline`,
-  la tâche part au premier heartbeat, jamais ailleurs).
+  la tâche part au premier heartbeat, jamais ailleurs). La carte, l'avis et le job disent « en attente du worker », jamais
+  « démarrée » (`startWaits`, #2119) ; un `task-start` qui échoue plus tard est réglé par `settleStarts` (§ 5).
   Un démarrage encore en attente s'annule (#1964, `cancelStart`) : par l'utilisateur, dans le panneau de sa machine
   (`POST /api/workers/cancel-start {task}`, les `starts` de `GET /api/workers`), ou par le Core quand l'issue de la tâche
   (et celles de son lot) n'est plus parmi les issues ouvertes, lues en entier après la demande (`ageLeases`). Le bail est
@@ -344,8 +345,8 @@ effacer. Deux agents ne peuvent donc jamais écrire pour la même issue.
   dit s'il attend, `startHeld`, lue par le poll (`sendOrders`), par la réponse au Start (`route`) et par l'envoi de
   la mise à jour (`updateForStarts`) :
   - *worker libre* : le bail est pris (`waiting`), `task-start` reste en file, l'ordre `update` vers le commit du VPS
-    part au poll, puis le `task-start` au premier poll sur le nouveau commit. Le Start dit « mac updates first: … it
-    updates now, then 60-x starts » ; la boucle l'attend comme un worker hors ligne (`start.wait`) ;
+    part au poll, puis le `task-start` au premier poll sur le nouveau commit. Le Start dit « Waiting for mac: it
+    updates omac first (abc → def), then 60-x starts » ; la boucle l'attend comme un worker hors ligne (`startWaits`) ;
   - *worker occupé* : le `task-start` part tout de suite, la tâche tourne avec l'omac du worker, et la mise à jour
     est notée (`workers.update_wanted`) : `followWantedUpdate` l'envoie dès qu'il est libre ;
   - *mise à jour demandée ou en cours* (ordre `update` en attente, ou réussi il y a moins de 60 s) : le `task-start`
@@ -358,6 +359,19 @@ effacer. Deux agents ne peuvent donc jamais écrire pour la même issue.
   de 300 s sans qu'un tour de l'agent ait été entendu. Aucune mise à jour ne part donc pendant un démarrage. Une
   reprise suit la même règle. Un worker qui ne dit pas sa version, ou d'un autre protocole, est refusé avant toute
   branche ni bail (`versionRefusal`).
+- **Un serveur absent un moment** (#2119) : ce que le worker demande au serveur pour un démarrage (jeton, mémoire, `.env`,
+  compte de test, fichiers, pièces jointes) passe par `askServer` (`packages/workers/core/worker.ts`). Un 502, 503 ou 504,
+  une connexion refusée ou une réponse coupée est redemandé après 1, 2, 4, 8 puis 15 s, pendant 120 s : le temps d'un
+  redémarrage du serveur. Tout autre refus est définitif. Seule la requête est refaite, jamais l'ordre : aucun démarrage
+  n'a lieu deux fois.
+- **Un démarrage qui échoue après coup** (#2119) : chaque `task-start` est noté dans `worker_starts` avant de partir
+  (`startThere`, `packages/code/core/flows.ts`), et oublié quand le job a sa réponse. Répondu alors qu'aucun job n'attend
+  (mise à jour d'abord, worker hors ligne, serveur redémarré, délai passé), il est réglé par `settleStarts`
+  (`packages/code/core/startSettle.ts`), à la réponse puis à chaque passe des événements. Un échec supprime la branche faite
+  pour lui (`branch-delete … empty`), libère le lot jamais commencé, et devient une fin de tâche « échec » de cause `start`,
+  dont le chemin est la tâche (`ROOT#N`) : « Relancer » refait la même demande. Une ligne de la boucle passe plutôt en
+  `needs start`, l'élément suivant d'un lot devient bloqué : un seul avis. La carte qui l'avait lancé dit ce qu'il en est
+  (`waitsOver`). Un démarrage annulé ne laisse aucune fin.
 - **Mémoire automatique** (#1191) : celle du VPS. À chaque `task-start`, le worker la demande
   (`POST /api/worker/memory`, `worker_memory_fetch`) : les fichiers de `project_memory_dir` de la racine du
   bail. Il les pose dans `STATE/worker-memory/<worktree>/` (`worker_task_memory_dir`), que
@@ -538,7 +552,7 @@ effacer. Deux agents ne peuvent donc jamais écrire pour la même issue.
   (`omac serve --dev`) lit l'état de la machine où il tourne ; la carte le dit (« Sur le VPS : label vps »).
 - **Boucle** : la passe du Core (`startRow`, `packages/code/core/loopPass.ts`) démarre une ligne par le flow `start`,
   comme un Start du cockpit : la même règle choisit la machine. Un worker hors ligne n'est jamais un échec
-  de start : la ligne l'attend (`start.wait`) ; un refus met la ligne en `needs start` avec sa raison. Le
+  de start : la ligne l'attend (`startWaits`) ; un refus, même tardif (#2119), met la ligne en `needs start` avec sa raison. Le
   contexte de la boucle (`OMAC_START_HANDOFF`, `OMAC_BUDGET_LOOP`) ne va pas au worker.
 - **Session libre** (#1904) : le champ `machine` de `free-start` est vide par défaut, et la session tourne alors sur
   ce serveur. Une session libre sur un worker prend le bail `ROOT#free-<slug>-<4 hex>`, sans branche, et reçoit son
@@ -569,7 +583,7 @@ effacer. Deux agents ne peuvent donc jamais écrire pour la même issue.
   la place de chaque machine à `decide` : une ligne `queued` dont la machine est à sa limite ou pleine (règle
   mémoire, § 9) attend `machine:NOM` et part quand la place revient, sans délai ni autre machine ; un démarrage
   dans la passe prend sa place pour les lignes suivantes, de tous les projets. Une machine dont la place est
-  inconnue (hors ligne) ne retient rien ici : `start.wait` s'en charge. Le Start du cockpit et l'outil `start`
+  inconnue (hors ligne) ne retient rien ici : `startWaits` s'en charge. Le Start du cockpit et l'outil `start`
   disent la place (`3/3`, « Pleine ») et lancent quand même.
 - Réglages : `OMAC_WORKERS` (éteint = fonction absente), `OMAC_VPS_LABEL` (`config.sh.example`,
   `packages/base/core/settings.ts`) ; `PROJECT_WORKER` par projet.

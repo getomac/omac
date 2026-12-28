@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { migrate } from '@omac/base/db.ts';
 import { addTokenCredential, getCredential } from './credentials.ts';
 import { answerProposal, getProposal, propose } from './agentProposals.ts';
-import { ACCEPT, MODIFY, REFUSE, SLACK_MARK, THINKING, SlackBots, cardBlocks, editView, interactionOf, turnAnswer, type Companion, type SocketLike } from './slackBot.ts';
+import { ACCEPT, MODIFY, REFUSE, SLACK_MARK, SlackBots, cardBlocks, editView, interactionOf, turnAnswer, type Companion, type SocketLike } from './slackBot.ts';
 import { registerCardView as registerSlackCard } from './companionChannel.ts';
 
 const T0 = 1_800_000_000;
@@ -121,7 +121,7 @@ function world(t: TestContext) {
       return socket;
     },
     clock: { now: () => T0, sleep: () => Promise.resolve() },
-    text: async () => ({}),
+    text: async () => ({ 'slack.thinking': 'réfléchit…' }),
     cardsEveryMs: 0,
   });
   t.after(() => bots.stop());
@@ -171,7 +171,7 @@ test('while the companion thinks, Slack shows it under the message, and the answ
   w.sockets[0].emit('message', dm('E9', 'UME', 'Hello'));
   await until(() => w.posted.length === 1);
   await settled(w, id);
-  assert.deepEqual(w.statuses[0], { channel_id: 'D1', thread_ts: '1.0', status: THINKING });
+  assert.deepEqual(w.statuses[0], { channel_id: 'D1', thread_ts: '1.0', status: 'réfléchit…' });
   assert.deepEqual(w.posted, [{ token: 'xoxb-a', body: { channel: 'D1', markdown_text: 'Voilà.', thread_ts: '1.0' } }]);
 });
 

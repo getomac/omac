@@ -56,7 +56,7 @@ export type Exchanges = Record<string, Exchange>;
 // An exchange settled for a day folds by itself: nothing in it waits on you, and its last message is older than that.
 const SETTLED_SECONDS = 86400;
 const GLYPHS: Record<string, IconName> = { watch: 'bell', omac: 'proposals' };
-const PLANETS: Record<string, BotState> = { working: 'working', waiting: 'waiting', ready: 'waiting' };
+const PLANETS: Record<string, BotState> = { starting: 'working', working: 'working', waiting: 'waiting', ready: 'waiting' };
 
 // What a launched item's state says, by its kind and state; an unknown one says the state itself.
 const LAUNCHED_STATES: Record<string, () => string> = {
@@ -72,6 +72,7 @@ const LAUNCHED_STATES: Record<string, () => string> = {
   'task.failed': () => t('launched.state.task.failed'),
   'task.merged': () => t('launched.state.task.merged'),
   'task.ready': () => t('launched.state.task.ready'),
+  'task.starting': () => t('launched.state.task.starting'),
   'task.waiting': () => t('launched.state.task.waiting'),
   'task.working': () => t('launched.state.task.working'),
   'watch.active': () => t('launched.state.watch.active'),

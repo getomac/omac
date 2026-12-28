@@ -33,6 +33,8 @@ import { pilotOf, taskKey } from './pilotRule.ts';
 import { givenLineId, launchesOf, launchesRead, pilotById, pilotForgotten, pilotGiven, pilotLines, pilotNotice, pilotOfTask, pilotQuiet, pilotsOf, pilotUndone, taskSaid, type PilotLine } from './taskPilots.ts';
 import { forkOwn, launchesIn, mainOf, mergeThreads, threadExchanges, type Fork, type ThreadExchange, type ThreadPlace } from './threadView.ts';
 import type { Recap } from './recap.ts';
+import { failedStart } from './workerStarts.ts';
+import { startWaits } from '@omac/workers/workers.ts';
 import { movedOrder } from './threadOrder.ts';
 import { mainClosed, mainThreadClosed, mainThreadReopened, threadOrder, threadsPlaced, type SeenThread } from './threadPlaces.ts';
 import { forkNowIn, threadsNow } from './threadWork.ts';
@@ -290,6 +292,11 @@ export function launchedLookup(companion: Row, tasks: Row[]): LaunchedLookup {
     task: (root, issue, repo) => {
       const roots = rootsOf(root, repo);
       return tasks.find((row) => roots.includes(row.root) && row.issue === String(issue) && row.main !== '1') ?? null;
+    },
+    start: (root, issue, repo) => {
+      const asked = rootsOf(root, repo).map((one) => `${one}#${issue}`);
+      if (asked.some((task) => startWaits(db(), task))) return 'starting';
+      return asked.some((task) => failedStart(db(), task)) ? 'failed' : null;
     },
     at: (path) => tasks.find((row) => row.path === path && row.main !== '1') ?? null,
     checkout: (root, repo) => repoCheckout(db(), root, repo),

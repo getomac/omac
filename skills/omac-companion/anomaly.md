@@ -18,6 +18,6 @@ On the answer:
 
 When the message carries a `Repo: OWNER/REPO` line, do steps 2 to 4 in that repository (`gh issue list --repo OWNER/REPO`, `anomaly_link` with `issue` `OWNER/REPO#N`), never in the project's.
 
-- Never run `gh issue create --repo OWNER/REPO` before the user says yes. Pass the title and the body through `omac anomalies redact` (stdin, stdout), show them in `report` (status `blocked`) with the options `Envoyer à omac` and `Ignorer`, and create the issue only on `Envoyer à omac`.
+- Never run `gh issue create --repo OWNER/REPO` before the user says yes. Pass the title and the body through `omac anomalies redact` (stdin, stdout), show them in `report` (status `blocked`) with two options in the user's language, `Send to omac` and `Ignore` (in French `Envoyer à omac` and `Ignorer`), and create the issue only on the first.
 - `getomac/omac` is public: anyone reads the issue. Say so when you ask, and keep out of it every name, path, text or code of the user's projects.
 - Without the right to write in that repository, give the user the draft: never fall back on the project's repository.

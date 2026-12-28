@@ -14,7 +14,7 @@ import { type EndingAction, endingOrder } from './endingOrder.ts';
 // Why a silent end was brought to the user, by its cause (endings.ts's Cause).
 const CAUSE: Record<string, () => string> = {
   ready: () => t('ending.cause.ready'), question: () => t('ending.cause.question'), conflict: () => t('ending.cause.conflict'),
-  ci: () => t('ending.cause.ci'), undelivered: () => t('ending.cause.undelivered'), stopped: () => t('ending.cause.stopped'),
+  ci: () => t('ending.cause.ci'), undelivered: () => t('ending.cause.undelivered'), stopped: () => t('ending.cause.stopped'), start: () => t('ending.cause.start'),
   done: () => t('ending.cause.done'),
 };
 const causeText = (cause: string | undefined) => (cause ? CAUSE[cause]?.() ?? '' : '');
@@ -29,7 +29,7 @@ const DONE: Record<string, () => string> = {
 
 function Outcome({ proposal }: { proposal: AgentProposal }) {
   if (proposal.state === 'accepted' || proposal.state === 'modified') return <p className="merge-prop-outcome running" role="status"><span className="merge-prop-spinner" aria-hidden="true" />{t('ending.running')}</p>;
-  if (proposal.state === 'done') return <p className="merge-prop-outcome good" role="status"><Glyph name="check" />{DONE[proposal.fields.action]?.() ?? proposal.result}</p>;
+  if (proposal.state === 'done') return <p className="merge-prop-outcome good" role="status"><Glyph name="check" />{proposal.fields.cause === 'start' && proposal.fields.action === 'relaunch' ? t('ending.done.relaunch_start') : DONE[proposal.fields.action]?.() ?? proposal.result}</p>;
   if (proposal.state === 'failed' && !proposal.undecided) return <p className="merge-prop-outcome bad" role="status"><Glyph name="alert" />{t('ending.failed')}</p>;
   return null;
 }
@@ -49,7 +49,7 @@ function EndingBody({ proposal, draft, onDraft, compact, large }: ProposalBodyPr
       </div>
       {silent && fields.reason ? <p className="decision-opinion">{t('ending.silent.why', { reason: causeText(fields.cause) || fields.reason })}</p> : null}
       <EndingFacts label={t('ending.where')} changes={fields.changes} risk={fields.risk} />
-      {pending && !compact && !silent && fields.action === 'relaunch' ? (
+      {pending && !compact && !silent && fields.action === 'relaunch' && fields.cause !== 'start' ? (
         <DraftText label={t('ending.feedback_label')} value={draft?.feedback ?? fields.feedback ?? ''} onChange={(value) => onDraft('feedback', value)} />
       ) : null}
       {!compact && (fields.details || fields.reason) && !silent ? (

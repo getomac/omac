@@ -420,6 +420,12 @@ export function registerOrderAnswer(name: string, tell: (answer: OrderAnswer) =>
   ORDER_ANSWERS.set(name, tell);
 }
 
+// Told that an order of the name given was answered, whether a job still waits for that answer or not (#2119).
+const ANSWER_LISTENERS = new Map<string, () => void>();
+export function onOrderAnswered(name: string, tell: () => void) {
+  ANSWER_LISTENERS.set(name, tell);
+}
+
 // The answer of WORKER to an order (complete): an agent-stop it answered ends the agent's status here too, even when it found
 // none to stop (#1964). False when the answer is refused. MOVED is told when the task's agent changed.
 export function answerOrder(db: DatabaseSync, dir: string, worker: string, answer: { order: string; epoch: number; code: number; out: string }, at: number, moved: () => void = () => undefined): boolean {
@@ -437,6 +443,7 @@ export function answerOrder(db: DatabaseSync, dir: string, worker: string, answe
   if (answer.code === 0 && asked!.name === 'agent-stop' && held?.worker === worker && held.epoch === answer.epoch) agentOff(dir, held.session);
   projectRemoteTasks(db, dir);
   if (held && held.git.agent !== before) moved();
+  ANSWER_LISTENERS.get(asked!.name)?.();
   return true;
 }
 

@@ -15,7 +15,7 @@ import { JOBS, draftLabel, issueDraft, registerDraft } from '@omac/base/jobs.ts'
 import { prim } from '@omac/base/prim.ts';
 import { knownProject, projectSetting } from '@omac/base/projects.ts';
 import { SCHEDULER } from '@omac/base/scheduler.ts';
-import { Busy, KNOWN_DOMAINS, Refused, STATE, db, now, omac, readText, snapshotOf, statePath, type Row } from '@omac/base/state.ts';
+import { Busy, KNOWN_DOMAINS, Refused, STATE, db, lang, now, omac, readText, snapshotOf, statePath, type Row } from '@omac/base/state.ts';
 import { tableRows } from '@omac/base/store.ts';
 import { declaredProjects, writeProjection } from '@omac/base/projectSettings.ts';
 import { activityOf, parseGit } from '@omac/conversation/activity.ts';
@@ -481,18 +481,20 @@ mountRoutes((app, { route, send, queryOf, checked, anObject, act, readBody, cont
     return send(req, res, 200, { ok: true, metier: { name: written.metier.name, description: written.metier.description, source: written.metier.source, workspace: written.metier.workspace } });
   }));
   // Settings › Metiers (#1490, common since #1517): the common metiers with their prompt, and the claude.ai connectors of a
-  // Claude account (`omac project connectors`: those it has, those waiting for a sign-in on claude.ai), named (accountId,
+  // Claude account (`omac project connectors`: those it has, those waiting for a sign-in on claude.ai, and its skills), named (accountId,
   // `claude-perso`). With workspace (#1684): its own metiers too, its account's connectors, and the connectors it changes
   // (workspaceConnectors, Settings › Workspaces). With root: the metiers its project may take, its workspace's
   // connectors applied (the project's page marks its own change on them), and its account's. Else the default account.
+  // omac's own are read in its language, asked first: a change in Settings shows at once (#2120).
   app.get('/api/metiers', route(async (req, res) => {
+    await lang();
     const asked = queryOf(req).get('root') ?? '';
     const root = asked ? await checkedRoot(asked) : '';
     const shown = queryOf(req).get('workspace') ?? '';
     const workspace = shown ? resolveWorkspace(db(), shown) : null;
     const dir = workspace?.settings.PROJECT_CLAUDE_CONFIG_DIR ?? '';
     const answer = await omac(root || !workspace ? ['project', 'connectors', root] : ['project', 'connectors', '--dir', dir], { timeout: 30 });
-    let account: { known: string[]; auth: string[] } = { known: [], auth: [] };
+    let account: { known: string[]; auth: string[]; skills?: string[] } = { known: [], auth: [] };
     try {
       if (answer.code === 0) account = JSON.parse(answer.stdout ?? answer.out);
     } catch {
@@ -818,6 +820,8 @@ onServerStart(({ preview }) => {
   } catch (error) {
     console.error(`omac serve: the connectors' migration: ${error}`);
   }
+  const notKept = (why: unknown) => console.error(`omac serve: the tools kept for omac's metiers: ${why}`);
+  void omac(['metier', 'keep'], { timeout: 60 }).then((answer) => { if (answer.code !== 0) notKept(answer.out); }, notKept);
   try {
     for (const one of migrateProjectKeys(STATE, declaredProjects(db()))) {
       if (one.kept.length) console.error(`omac serve: ${one.label}: ${one.kept.join(', ')} kept under its label, a file under its root is already there`);

@@ -1,6 +1,7 @@
 // omac — the registry of metiers (docs/FREE-SESSION.md, « Les métiers »): a specialist agent described by one Markdown
 // file, a YAML header then its prompt, as Claude Code's agents are. The metiers are common to every project (#1517):
-// omac's own are in metiers/<name>.md, the defaults; one the user changes or creates is written to the state folder,
+// omac's own are in metiers/<name>.md, the defaults, in English, and metiers/<lang>/<name>.md in another language, read
+// when omac speaks it (#2120: same name, same header but its texts; without one, English); one the user changes or creates is written to the state folder,
 // STATE/metiers/<name>.md, outside omac's checkout, and wins over omac's for every project. A repo's
 // .omami/metiers/<name>.md is still read for a metier of its own (a name no common metier has); one named as a common
 // metier is not any more: migrateProjectMetiers moved its connectors to the project. A workspace keeps metiers of its own
@@ -22,7 +23,9 @@
 // `seed-preferences STATE_DIR ROOT NAME LAST` proposes its triage preferences as lessons when they changed since LAST (#1508);
 // `node packages/code/core/metiers.ts triage-agent ROOT NAME HANDLER [chain]` prints what a routine of a metier with a triage
 // block gets (tools, model, brief) as JSON; `node packages/code/core/metiers.ts migrate STATE_DIR` moves the projects'
-// copies of a common metier and the former per-project setting into the projects' connectors, once.
+// copies of a common metier and the former per-project setting into the projects' connectors, once;
+// `node packages/code/core/metiers.ts keep STATE_DIR < ACCOUNTS` keeps, once, the tools omac's metiers named before #2126
+// that this installation has (keptTools; ACCOUNTS: a JSON {known, skills} per Claude account).
 
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -30,6 +33,7 @@ import path from 'node:path';
 import { parse, stringify } from 'yaml';
 import { z } from 'zod';
 import type { DatabaseSync } from 'node:sqlite';
+import { languages, spokenLang, wordsIn } from '@omac/base/catalog.ts';
 import { openDatabase } from '@omac/base/db.ts';
 import { declaredProjects, layeredSettings, setProject, workspaceOf, writeProjection, type Settings } from '@omac/base/projectSettings.ts';
 import { runAsCommand } from '@omac/base/main.ts';
@@ -37,7 +41,7 @@ import { listRoutines, nextAt, saveRoutine, type ChainSource } from '@omac/conve
 import { hasRepo } from '@omac/base/projectFile.ts';
 import { listItems, type Item as TriageItem } from '@omac/conversation/triage.ts';
 import { clientsBlock, usageBlock } from './firstStart.ts';
-import { proposeLesson, Refused as LessonRefused } from '@omac/conversation/lessons.ts';
+import { lessonKnown, proposeLesson, Refused as LessonRefused } from '@omac/conversation/lessons.ts';
 import { writeAtomic } from '@omac/base/writeAtomic.ts';
 
 export const OMAC_METIERS = path.resolve(import.meta.dirname, '../../../metiers');
@@ -46,8 +50,9 @@ export const COMMON_METIERS = 'metiers';
 export const METIER_CONNECTORS_KEY = 'PROJECT_METIER_CONNECTORS';
 
 // Where the metiers are read: omac's folder, then the common one (STATE/metiers, '' for none), then the workspace's
-// (STATE/metiers/<workspace>/, #1684) when one is given: the metiers a workspace keeps to itself.
-export type Folders = { omac: string; common: string; workspace?: string };
+// (STATE/metiers/<workspace>/, #1684) when one is given: the metiers a workspace keeps to itself. lang: the language of
+// omac's own, the one omac speaks without it.
+export type Folders = { omac: string; common: string; workspace?: string; lang?: string };
 export const workspaceFolder = (folders: Folders, id = folders.workspace ?? '') => (folders.common && id ? path.join(folders.common, id) : '');
 export const defaultFolders = (): Folders => {
   const state = process.env.OMAC_SERVE_STATE ?? '';
@@ -136,6 +141,14 @@ export function parseMetier(text: string, file: string, source: Source = 'omac')
   return { ok: true, metier: { ...header.data, prompt, source, file } };
 }
 
+function readMetier(file: string, source: Source): Parsed {
+  try {
+    return parseMetier(fs.readFileSync(file, 'utf8'), file, source);
+  } catch (error) {
+    return { ok: false, error: `${file}: ${(error as Error).message}` };
+  }
+}
+
 function readFolder(folder: string, source: Source): [string, Parsed][] {
   let names: string[];
   try {
@@ -143,14 +156,7 @@ function readFolder(folder: string, source: Source): [string, Parsed][] {
   } catch {
     return [];
   }
-  return names.map((name) => {
-    const file = path.join(folder, name);
-    try {
-      return [path.basename(name, '.md'), parseMetier(fs.readFileSync(file, 'utf8'), file, source)];
-    } catch (error) {
-      return [path.basename(name, '.md'), { ok: false, error: `${file}: ${(error as Error).message}` }];
-    }
-  });
+  return names.map((name) => [path.basename(name, '.md'), readMetier(path.join(folder, name), source)]);
 }
 
 // A connector's key, as claude_connector_settings (packages/agents/lib/accounts.sh) compares them: its name with _ for
@@ -172,10 +178,81 @@ export function withChange(connectors: string[], change: ConnectorChange | undef
   return kept;
 }
 
-// The common metiers by their file's name: omac's, then the common folder's, which wins even when it is invalid (its
-// error is said, omac's is not taken in its place).
-function shared(folders: Folders): Map<string, Parsed> {
+// omac's own metiers in its language, by their file's name: the English ones, each replaced by its translation when it has one.
+function shipped(folders: Folders): Map<string, Parsed> {
+  const lang = folders.lang ?? spokenLang();
   const byName = new Map(readFolder(folders.omac, 'omac'));
+  if (lang !== 'en') for (const [name, parsed] of readFolder(path.join(folders.omac, lang), 'omac')) byName.set(name, parsed);
+  return byName;
+}
+
+// omac's metier NAME in every language, to know a text of it whatever the language it was kept in.
+const everyLanguage = (name: string, folders: Folders): Metier[] => languages().flatMap((lang) => {
+  const parsed = readMetier(path.join(folders.omac, lang === 'en' ? '' : lang, `${name}.md`), 'omac');
+  return parsed.ok ? [parsed.metier] : [];
+});
+// TEXT and its translations: the texts at its place in the lists of the same metier in each language.
+function translationsOf(text: string, lists: string[][]): string[] {
+  const at = lists.flatMap((list) => list.flatMap((one, index) => (one === text ? [index] : [])))[0];
+  return at === undefined ? [text] : unique([text, ...lists.flatMap((list) => list[at] ?? [])]);
+}
+
+// The connectors and skills three of omac's metiers named before #2126, tools of the one agency omac came from, as
+// fingerprints (toolPrint): this code is public, and an installation that has them is known by its own accounts' names.
+export type Tools = { connectors: string[]; skills: string[] };
+const FORMER_TOOLS: Record<string, Tools> = {
+  growth: { connectors: ['75cbe40810ad3908'], skills: [] },
+  seo: { connectors: ['238b9a6cd9eaf47b'], skills: [] },
+  tracking: { connectors: ['9e00521370f53fe0', '238b9a6cd9eaf47b', '75cbe40810ad3908'], skills: ['ff3bb251bd2c7a4c'] },
+};
+export const toolPrint = (name: string) => createHash('sha256').update(connectorKey(name)).digest('hex').slice(0, 16);
+
+// What this installation keeps of them, by metier: those one of its Claude accounts has. Nothing for a fresh installation
+// (no project). null, not known yet: it has projects, but no account says any connector.
+export type Kept = Record<string, Tools>;
+export function keptTools(accounts: { known?: string[]; skills?: string[] }[], projects: number, former: Record<string, Tools> = FORMER_TOOLS): Kept | null {
+  if (!projects) return {};
+  const printed = (names: string[]) => new Map(names.map((name) => [toolPrint(name), name]));
+  const known = printed(accounts.flatMap((one) => one.known ?? []));
+  const skills = printed(accounts.flatMap((one) => one.skills ?? []));
+  if (!known.size) return null;
+  const had = (prints: string[], names: Map<string, string>) => prints.flatMap((print) => names.get(print) ?? []);
+  return Object.fromEntries(Object.entries(former)
+    .map(([name, tools]) => [name, { connectors: had(tools.connectors, known), skills: had(tools.skills, skills) }] as const)
+    .filter(([, tools]) => tools.connectors.length || tools.skills.length));
+}
+
+// STATE/metiers-kept.json, beside the common metiers' folder: its presence says the search was made, {} that nothing was found.
+const KEPT_FILE = 'metiers-kept.json';
+const KeptEntries = z.record(z.string().regex(NAME), z.object({ connectors: z.array(word).default([]), skills: z.array(word).default([]) }));
+function readKept(folders: Folders): Kept | null {
+  if (!folders.common) return null;
+  try {
+    const read = KeptEntries.safeParse(JSON.parse(fs.readFileSync(path.join(path.dirname(folders.common), KEPT_FILE), 'utf8')));
+    return read.success ? read.data : null;
+  } catch {
+    return null;
+  }
+}
+
+// Kept once: an installation that has its file keeps it as it is, whatever its accounts have since. Whether it was written.
+export function keepTools(db: DatabaseSync, stateDir: string, accounts: { known?: string[]; skills?: string[] }[], former: Record<string, Tools> = FORMER_TOOLS): boolean {
+  if (readKept({ omac: '', common: path.join(stateDir, COMMON_METIERS) })) return false;
+  const kept = keptTools(accounts, declaredProjects(db).length, former);
+  if (kept) writeAtomic(path.join(stateDir, KEPT_FILE), `${JSON.stringify(kept)}\n`);
+  return kept !== null;
+}
+
+// The common metiers by their file's name: omac's, with the tools this installation keeps for them, then the common
+// folder's, which wins even when it is invalid (its error is said, omac's is not taken in its place).
+function shared(folders: Folders): Map<string, Parsed> {
+  const byName = shipped(folders);
+  for (const [name, tools] of Object.entries(readKept(folders) ?? {})) {
+    const parsed = byName.get(name);
+    if (!parsed?.ok) continue;
+    const { metier } = parsed;
+    byName.set(name, { ok: true, metier: { ...metier, connectors: withChange(metier.connectors, { add: tools.connectors, remove: [] }), skills: unique([...metier.skills, ...tools.skills]) } });
+  }
   if (folders.common) for (const [name, parsed] of readFolder(folders.common, 'common')) byName.set(name, parsed);
   return byName;
 }
@@ -471,11 +548,19 @@ export function migrateProjectMetiers(db: DatabaseSync, stateDir: string, folder
   return done;
 }
 
-// The metier's routines (its header's routines) kept for the project at ROOT, those it already has by name left as they
-// are: the user's changes stay. The names of those added.
-export function seedRoutines(db: DatabaseSync, root: string, metier: Pick<Metier, 'routines'>, now: number): string[] {
-  const kept = new Set(listRoutines(db).filter((routine) => routine.root === root).map((routine) => routine.name));
-  const added = metier.routines.filter((routine) => !kept.has(routine.name));
+// The name of a metier's routine, then those the same routine has in the other languages (#2120): a routine is known by its
+// name, and one kept before omac changed language is still this one.
+export function routineNames(metier: Pick<Metier, 'name'>, routine: string, folders: Folders = defaultFolders()): string[] {
+  return translationsOf(routine, everyLanguage(metier.name, folders).map((one) => one.routines.map((other) => other.name)));
+}
+
+const routinesOf = (db: DatabaseSync, root: string) => new Set(listRoutines(db).filter((routine) => routine.root === root).map((routine) => routine.name));
+
+// The metier's routines (its header's routines) kept for the project at ROOT, those it already has by name, in any
+// language, left as they are: the user's changes stay. The names of those added.
+export function seedRoutines(db: DatabaseSync, root: string, metier: Pick<Metier, 'name' | 'routines'>, now: number, folders: Folders = defaultFolders()): string[] {
+  const kept = routinesOf(db, root);
+  const added = metier.routines.filter((routine) => !routineNames(metier, routine.name, folders).some((name) => kept.has(name)));
   for (const routine of added) saveRoutine(db, { ...routine, root }, now);
   return added.map((routine) => routine.name);
 }
@@ -486,29 +571,36 @@ export function seedRoutines(db: DatabaseSync, root: string, metier: Pick<Metier
 // model to the polls and prepare_model to the preparation each run, so an edit of the metier is followed.
 export const TRIAGE_HANDLER = 'triage';
 export const TRIAGE_PREPARE_HANDLER = 'triage-prepare';
-export const TRIAGE_ROUTINES = { poll: 'Tri entrant', quiet: 'Tri entrant (calme)', prepare: 'Préparer les décisions' };
+export const triageNames = (lang = spokenLang()) => {
+  const words = wordsIn(lang);
+  return { poll: words['triage.routine.poll'], quiet: words['triage.routine.quiet'], prepare: words['triage.routine.prepare'] };
+};
 export const PREPARE_CRON = '15 8-18 * * 1-5';
 // The tools of omac's MCP server, those of the role its handler gives the preparation (triage).
 const OMAC_MCP_TOOLS = 'mcp__omac';
 
-export function triageRoutines(metier: Pick<Metier, 'triage'>): (Routine & { promptFile: string; handler: string; chain?: boolean; sources?: ChainSource[] })[] {
+export function triageRoutines(metier: Pick<Metier, 'triage'>, lang = spokenLang()): (Routine & { promptFile: string; handler: string; chain?: boolean; sources?: ChainSource[] })[] {
   const { triage } = metier;
   if (!triage) return [];
+  const names = triageNames(lang);
   const poll = { prompt: '', promptFile: 'triage-chain.md', handler: TRIAGE_HANDLER, chain: true, sources: [] };
   return [
-    { ...poll, name: TRIAGE_ROUTINES.poll, cron: triage.cron },
-    ...(triage.cron_quiet ? [{ ...poll, name: TRIAGE_ROUTINES.quiet, cron: triage.cron_quiet }] : []),
-    { name: TRIAGE_ROUTINES.prepare, cron: triage.prepare_cron ?? PREPARE_CRON, prompt: '', promptFile: 'triage-prepare.md', handler: TRIAGE_PREPARE_HANDLER },
+    { ...poll, name: names.poll, cron: triage.cron },
+    ...(triage.cron_quiet ? [{ ...poll, name: names.quiet, cron: triage.cron_quiet }] : []),
+    { name: names.prepare, cron: triage.prepare_cron ?? PREPARE_CRON, prompt: '', promptFile: 'triage-prepare.md', handler: TRIAGE_PREPARE_HANDLER },
   ];
 }
 
-// The routines of the metier's triage block kept for the project at ROOT, those it already has by name left as they are,
+// The name of a routine of the triage, then those it has in the other languages.
+const triageNamesOf = (name: string) => translationsOf(name, languages().map((lang) => Object.values(triageNames(lang))));
+
+// The routines of the metier's triage block kept for the project at ROOT, those it already has by name (in any language) left as they are,
 // as seedRoutines does and at the same moment, once (bot_companion_brief, kv bot-triage, apart from bot-routines so that
 // a bot seeded before the block gets it: one the user removed is not put back). The names of those added; nothing for a
 // metier without a triage block.
 export function seedTriage(db: DatabaseSync, root: string, metier: Pick<Metier, 'triage'>, now: number): string[] {
-  const kept = new Set(listRoutines(db).filter((routine) => routine.root === root).map((routine) => routine.name));
-  const added = triageRoutines(metier).filter((routine) => !kept.has(routine.name));
+  const kept = routinesOf(db, root);
+  const added = triageRoutines(metier).filter((routine) => !triageNamesOf(routine.name).some((name) => kept.has(name)));
   for (const routine of added) saveRoutine(db, { ...routine, root }, now);
   return added.map((routine) => routine.name);
 }
@@ -560,6 +652,18 @@ export function seedTriagePreferences(db: DatabaseSync, root: string, preference
 // when it differs, so that a lesson the user reworded is not proposed again on every brief.
 export const preferencesKey = (preferences: string[]) => createHash('sha256').update(JSON.stringify(preferences)).digest('hex').slice(0, 16);
 
+// The preferences of METIER to propose to the project at ROOT since LAST, the key kept, and the key to keep: none when LAST
+// is that of omac's metier in another language (#2120), nor one the project has as a lesson in another language.
+export function preferencesSince(db: () => DatabaseSync, root: string, metier: Metier, last: string, folders: Folders = defaultFolders()): { key: string; fresh: string[] } {
+  const preferences = triagePreferences(root, metier);
+  const key = preferencesKey(preferences);
+  if (key === last) return { key, fresh: [] };
+  const versions = everyLanguage(metier.name, folders);
+  if (metier.source === 'omac' && versions.some((one) => preferencesKey(triagePreferences(root, one)) === last)) return { key: last, fresh: [] };
+  const lists = versions.map((one) => one.triage?.preferences ?? []);
+  return { key, fresh: preferences.filter((text) => !translationsOf(text, lists).some((one) => lessonKnown(db(), root, one))) };
+}
+
 export const TRIAGE_DIGEST_HOURS = 24;
 const VERDICT_TITLES: Record<string, string> = { decide: 'To decide', inform: 'To know', ignore: 'Ignored' };
 
@@ -602,11 +706,13 @@ export function triageAgent(metier: Pick<Metier, 'triage'>, handler: string, ite
 }
 
 // The routines the bot of the project at ROOT holds from its metier NAME (#1482), for their tag in Settings › Routines: as
-// JSON, { metier, routines: their names }, '' without a metier or when it cannot be read.
+// JSON, { metier, routines: their names, in every language }, '' without a metier or when it cannot be read.
 export function metierRoutines(root: string, name: string): string {
   if (!name) return '';
   const found = findMetier(root, name);
-  return found.ok ? JSON.stringify({ metier: name, routines: [...found.metier.routines, ...triageRoutines(found.metier)].map((routine) => routine.name) }) : '';
+  if (!found.ok) return '';
+  const own = found.metier.routines.flatMap((routine) => routineNames(found.metier, routine.name));
+  return JSON.stringify({ metier: name, routines: [...own, ...triageRoutines(found.metier).flatMap((routine) => triageNamesOf(routine.name))] });
 }
 
 // A metier drafted by an agent from a few words (#1491), as the editor opens it: nothing is written. What the draft
@@ -795,6 +901,16 @@ if (runAsCommand(import.meta)) {
     } finally {
       db.close();
     }
+  } else if (action === 'keep' && root) {
+    if (fs.existsSync(path.join(root, 'omac.db'))) {
+      const accounts = fs.readFileSync(0, 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line) as { known?: string[]; skills?: string[] });
+      const db = openDatabase(path.join(root, 'omac.db'));
+      try {
+        keepTools(db, root, accounts);
+      } finally {
+        db.close();
+      }
+    }
   } else if ((action === 'seed' || action === 'seed-triage') && name && seedName) {
     const [stateDir, seedRoot, seedName] = process.argv.slice(3);
     const metier = findMetier(seedRoot, seedName, scopeWith(stateDir, seedRoot));
@@ -817,20 +933,16 @@ if (runAsCommand(import.meta)) {
       process.stderr.write(`${metier.error}\n`);
       process.exit(1);
     }
-    const preferences = triagePreferences(seedRoot, metier.metier);
-    const key = preferencesKey(preferences);
-    if (key === last) {
-      process.stdout.write(`${JSON.stringify({ key, proposed: [], errors: [] })}\n`);
-    } else {
-      const db = openDatabase(`${stateDir}/omac.db`);
-      try {
-        process.stdout.write(`${JSON.stringify({ key, ...seedTriagePreferences(db, seedRoot, preferences, Date.now() / 1000) })}\n`);
-      } finally {
-        db.close();
-      }
+    let opened: DatabaseSync | undefined;
+    const db = () => (opened ??= openDatabase(`${stateDir}/omac.db`));
+    try {
+      const { key, fresh } = preferencesSince(db, seedRoot, metier.metier, last);
+      process.stdout.write(`${JSON.stringify({ key, ...(fresh.length ? seedTriagePreferences(db(), seedRoot, fresh, Date.now() / 1000) : { proposed: [], errors: [] }) })}\n`);
+    } finally {
+      opened?.close();
     }
   } else {
-    process.stderr.write('usage: metiers.ts list [ROOT] | show ROOT NAME | connectors ROOT NAME | draft ROOT IDEA_JSON ACCOUNT_JSON SKILLS < ANSWER | triage-agent ROOT NAME HANDLER | seed STATE_DIR ROOT NAME | seed-triage STATE_DIR ROOT NAME | seed-preferences STATE_DIR ROOT NAME [LAST] | migrate STATE_DIR\n');
+    process.stderr.write('usage: metiers.ts list [ROOT] | show ROOT NAME | connectors ROOT NAME | draft ROOT IDEA_JSON ACCOUNT_JSON SKILLS < ANSWER | triage-agent ROOT NAME HANDLER | seed STATE_DIR ROOT NAME | seed-triage STATE_DIR ROOT NAME | seed-preferences STATE_DIR ROOT NAME [LAST] | migrate STATE_DIR | keep STATE_DIR < ACCOUNTS\n');
     process.exit(2);
   }
 }

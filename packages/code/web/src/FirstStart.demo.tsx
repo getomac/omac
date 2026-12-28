@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Demo } from '@omac/cockpit/web/ds/demos.ts';
-import { t } from '@omac/cockpit/web/i18n.ts';
+import { language, t } from '@omac/cockpit/web/i18n.ts';
 import type { ClientsCard } from './FirstStartClients.tsx';
 import type { GithubCard, GithubRepo } from './FirstStartGithub.tsx';
 import { PHONE_STATES, phoneState } from './PhoneLink.demo.tsx';
@@ -12,7 +12,7 @@ import { FirstStartView, type AccountCard, type ClaudeCard, type FirstStartHandl
 
 const none = () => undefined;
 const on: FirstStartHandlers = {
-  name: none, claude: none, relaunch: none, claudeCode: none, meet: none, google: none, cancel: none, without: none, token: none, use: none, handed: none, back: none,
+  name: none, lang: none, claude: none, relaunch: none, claudeCode: none, meet: none, google: none, cancel: none, without: none, token: none, use: none, handed: none, back: none,
   saveToken: async () => '', send: async () => true, next: none, leave: none,
   named: none, rows: none, label: none, add: none, confirm: none, none, check: none, skipDrafts: none, retryTriage: none, accounts: none, onward: none, home: none,
   github: none, githubCancel: none, githubCopy: none, githubInstalled: none, choose: none, readRepos: none, addRepos: none, sign: async () => true, signLater: none,
@@ -74,7 +74,7 @@ const atWork: TaskCard = {
   agent: { state: 'working', steps: [{ text: 'Read the code of the cart', status: 'completed' }, { text: 'Write a test that fails', status: 'in_progress' }, { text: 'Fix it', status: 'pending' }, { text: 'Check it on a phone', status: 'pending' }] },
 };
 const base: Omit<FirstStartProps, 'path'> = {
-  step: 'welcome', uses: ['projects'], dry: false, name: 'Camille', making: false, claude: claudeOk,
+  step: 'welcome', uses: ['projects'], dry: false, get lang() { return language(); }, name: 'Camille', making: false, claude: claudeOk,
   google, slack: todo, asana: todo, github: noGithub, drafts: 'connected', clients: ask, triage: null, tools, task: first, phone: phoneState({ started: false, computer: null }), messages: [], working: false, stalled: false, canSend: true, on,
 };
 const claudeTodo: ClaudeCard = { ...claudeOk, state: 'todo' };
@@ -106,7 +106,7 @@ function Asking({ uses }: { uses: Use[] }) {
 }
 
 const STATES: [string, string, string, State, number?][] = [
-  ['welcome', 'Welcome', 'before anyone speaks: the logo at the size of the page, a first name and Claude to connect.', { claude: claudeTodo }],
+  ['welcome', 'Welcome', 'before anyone speaks: the logo at the size of the page, the language omac speaks, a first name and Claude to connect.', { claude: claudeTodo }],
   ['claude', 'Claude’s code', 'Claude’s page opened in a tab: the code it gives pasted here.', { claude: claudeRun }],
   ['claude-refused', 'Claude refuses the code', 'why, the same page to copy it from again, or a new code.', { claude: { ...claudeRun, cause: 'code' } }],
   ['claude-ko', 'Claude ran out of time', 'its real cause, and a fresh try.', { claude: { ...claudeOk, state: 'ko', cause: 'timeout' } }],

@@ -968,9 +968,7 @@ export function ProjectHome({ project, away = false }: { project: Project; away?
   const section = place.item?.kind === 'home' ? place.tab : '';
   const panel = panelOf(place, EXTENSION.projectOf);
   const stateOf = (task: Task) => taskState(task, { moves });
-  // A session a line was handed to is shown by its line (#2108), unless it waits on you.
-  const lineSessions = useSelector(domains, (state) => state.checklist?.sessions) ?? [];
-  const shownTasks = homeTasks(tasks.filter((task) => !lineSessions.includes(task.path) || task.waits_on_you === '1'), roots, (task) => stateOf(task).waitsOnYou).map(stateOf);
+  const shownTasks = homeTasks(tasks, roots, (task) => stateOf(task).waitsOnYou).map(stateOf);
   // The chat's messages carry the threads' names: a task waits for both before it is said of no thread.
   const threadsKnown = !!exchanges && !!threads?.open && chatRead;
   const placed = !companionTask ? tasksByThread(shownTasks, [], {}) : threadsKnown ? tasksByThread(shownTasks, rows, exchanges) : { under: {}, apart: [] };

@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { BEHIND_WORDS, type Dot, paintDots, skyDots } from '@omac/cockpit/web/constellation.ts';
 
 // Behind a thread while its agent works: a faint grid of dots, a few brightening now and then, crosses coming and going,
-// as the Dashboard's constellation (Constellation.tsx) but quieter. Painted on a canvas from the theme's tokens; it fades
-// in and out with ON, stops painting when off or under prefers-reduced-motion. Decorative only.
-type Dot = { x: number; y: number; base: number; twinkle: number; cross: boolean; speed: number };
-const STEP = 28;
-
+// the sky of « New task » (Constellation.tsx) but fainter, without its agents. Painted on a canvas from the theme's tokens;
+// it fades in and out with ON, stops painting when off or under prefers-reduced-motion. Decorative only.
 export function ThreadSky({ on }: { on: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -23,25 +21,11 @@ export function ThreadSky({ on }: { on: boolean }) {
       element.width = width * dpr;
       element.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dots = [];
-      for (let y = STEP / 2; y < height; y += STEP) for (let x = STEP / 2; x < width; x += STEP) {
-        const roll = Math.random();
-        dots.push({ x, y, base: 0.025 + Math.random() * 0.03, twinkle: roll < 0.14 ? Math.random() * 6.3 : -1, cross: roll < 0.025, speed: 0.6 + Math.random() * 0.9 });
-      }
+      dots = skyDots(width, height, BEHIND_WORDS);
     };
     const paint = (now: number) => {
-      const seconds = now / 1000;
       ctx.clearRect(0, 0, width, height);
-      for (const dot of dots) {
-        const wave = dot.twinkle >= 0 ? Math.max(0, Math.sin(seconds * dot.speed * (dot.cross ? 0.5 : 1) + dot.twinkle)) : 0;
-        const alpha = dot.cross ? 0.35 * wave ** 2 : dot.base + 0.4 * wave ** 3;
-        if (alpha < 0.01) continue;
-        ctx.fillStyle = `rgba(${dot.cross || wave > 0.6 ? accent : ink}, ${alpha})`;
-        if (dot.cross) {
-          ctx.fillRect(dot.x - 3, dot.y - 0.6, 7, 1.2);
-          ctx.fillRect(dot.x - 0.6, dot.y - 3, 1.2, 7);
-        } else ctx.fillRect(dot.x - 1, dot.y - 1, 2, 2);
-      }
+      paintDots(ctx, dots, now / 1000, ink, accent);
       frame = requestAnimationFrame(paint);
     };
     const watcher = new ResizeObserver(resize);

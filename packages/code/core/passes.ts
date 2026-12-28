@@ -17,6 +17,8 @@ import { deliveriesAsked } from './deliver.ts';
 import { lookedTasks } from './taskLook.ts';
 import { proofFolder } from '@omac/conversation/chat.ts';
 import { taskThreads, type TaskThreads } from './taskPilots.ts';
+import { settleStarts } from './startSettle.ts';
+import { failedStartRows } from './workerStarts.ts';
 import { holdNotice } from './threadsPass.ts';
 import { closeOutdated, getProposal, propose } from '@omac/conversation/agentProposals.ts';
 import { postMessage } from '@omac/conversation/inbox.ts';
@@ -69,13 +71,17 @@ let eventsTimer: ReturnType<typeof setTimeout> | null = null;
 let eventsBefore: Row[] | null = null;
 export async function passEvents(tasks?: Row[]) {
   const at = now();
+  void passStarts();
   const current = tasks ?? lookedTasks(db(), at);
   const unstarted = unstartedPrs(db());
   const ofProject = (root: string) => projectOf(db(), root);
   const events = tasks && eventsBefore ? taskEvents(eventsBefore, tasks, unstarted, ofProject) : [];
   if (tasks) eventsBefore = tasks;
   const companions = new Map(current.filter((task) => task.orchestrator === '1').map((task) => [task.root, task]));
-  const threadOf = taskThreads(db(), current);
+  const loop = tableRows(db(), 'loop');
+  // The starts that failed on their worker once nobody waited for them (#2119): ends of tasks that have no row.
+  const unmade = failedStartRows(db(), current, loop, at);
+  const threadOf = taskThreads(db(), [...current, ...unmade]);
   const card = (fired: Fired) => reminderCard(db(), fired, companions.get(fired.watch.root)?.path ?? '', at, threadOf(fired.hit.path, fired.watch));
   const watched = watchesPass(db(), current, at, { unstarted, projectOf: ofProject, card, threadOf });
   for (const fired of watched.alerts) await alert(fired, at).catch((error) => console.error(`omac serve: watch ${fired.watch.id}: ${error}`));
@@ -90,7 +96,7 @@ export async function passEvents(tasks?: Row[]) {
   const asked = deliveriesAsked(statePath('deliver'));
   // A session a line of a checklist was handed to has its end told by its line (#2108), never by a card.
   const lines = lineSessions(db());
-  const ended = current.length ? endingsPass(db(), current.filter((task) => !lines.has(task.path)), at, { unstarted, loop: tableRows(db(), 'loop'), undelivered, projectOf: ofProject, deliveryAsked: (path) => asked.has(path), collected: collectedSince }) : { wakes: [], fallbacks: [], covers: () => false, next: null, awaitsSync: false };
+  const ended = current.length ? endingsPass(db(), [...current.filter((task) => !lines.has(task.path)), ...unmade], at, { unstarted, loop, undelivered, projectOf: ofProject, deliveryAsked: (path) => asked.has(path), collected: collectedSince }) : { wakes: [], fallbacks: [], covers: () => false, next: null, awaitsSync: false };
   endsAwaitSync = ended.awaitsSync;
   await wakeForEndings(ended.wakes, companions, at, threadOf);
   for (const ending of ended.fallbacks) await fallbackCard(ending, companions.get(ending.project)?.path ?? '', at, threadOf(ending.path)).catch((error) => console.error(`omac serve: ending ${ending.path}: ${error}`));
@@ -105,6 +111,10 @@ export async function passEvents(tasks?: Row[]) {
   eventsTimer = soonest === null ? null : setTimeout(() => void passEvents().catch((error) => console.error(`omac serve: events: ${error}`)), Math.min(REARM_SECONDS, Math.max(1, soonest - at)) * 1000 + 50);
   eventsTimer?.unref?.();
 }
+
+// The starts on a worker answered while no flow waited (#2119, startSettle.ts): settled, and the ones that failed told.
+export const passStarts = () => settleStarts().then((failed) => (failed ? passEvents() : undefined))
+  .catch((error) => console.error(`omac serve: starts: ${error}`));
 
 // When the last collection of the task rows began (#1872): an end after a delivery is judged on rows whose facts were
 // read after omac read the PRs. Once written, the pass runs on them at once, read as the bus reads them, when an end

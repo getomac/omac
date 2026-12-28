@@ -609,7 +609,7 @@ share.qr_alt	QR code of {name}'s link
 share.copy	Copy link
 share.hide	Hide
 share.shown_once	{name}'s link, shown this once: hidden, it is gone. Lost before it was opened? Revoke {name} and pair it again.
-share.local	omac serve listens on this machine only: no other device reaches it. Set Settings › omac serve › Listens on to the Tailscale address (or omac serve --start --tailscale), then restart it.
+share.local	omac serve listens on this machine only: no other device reaches it. Set Settings › System › Server › Listens on to the Tailscale address (or omac serve --start --tailscale), then restart it.
 share.added	added {date}
 share.never_used	never used
 share.last_used	last used {date}
@@ -2420,6 +2420,7 @@ proposal.accept_all	Accept all {n}
 proposal.refused	Refused
 proposal.running	Running…
 proposal.done	Done
+proposal.waits	Waiting for the worker
 proposal.replaced	Replaced by a newer proposal
 proposal.failed	Failed
 proposal.mail.failed	The draft was not created. Check that Gmail is connected in Claude, then try again.
@@ -2640,6 +2641,7 @@ proposal.merge.sent_back	Sent back to the task's agent
 slack.card.accept	Accept
 slack.card.modify	Modify
 slack.card.refuse	Refuse
+slack.thinking	is thinking…
 slack.card.cancel	Cancel
 slack.card.edit_title	Change the card
 slack.card.question	Question
@@ -2743,36 +2745,32 @@ agentlist.yesterday	yesterday
 agentlist.filter	Filter by project
 agentlist.filter.all	All projects
 agentlist.loading	Loading the agents
-newagent.back	Back to the agents
+newagent.back	Back
 brief.label	Brief
 brief.issue	Issue {issue}
 brief.more	Show all
-newagent.machine_vps	VPS
 newagent.machine_hint	Where the free session runs: this server by default, or a worker online and up to date
 newagent.model_locked	The metier names its own model
-newagent.title.on	Which agent do we start on
-newagent.title.as	as
-newagent.title.end	?
-newagent.subtitle	A specialist on a metier: a free session, its report in the inbox.
+newagent.title	What should the agent do?
+newagent.subtitle	It works on its own. Its report comes to the inbox.
 newagent.metier	Metier
-newagent.metier_none	free session
+newagent.metier_none	Free agent
 newagent.from_project	.omami/metiers/ of {project}
 newagent.from_common	Settings › Metiers
-newagent.loading	Reading the project's metiers…
+newagent.loading	Reading the metiers…
 newagent.write	+ Write a metier
 newagent.write.card	A few words: an agent writes its prompt, you review it
 newagent.write.template	You are the specialist in …\n\n## Your role\n\n\n## The method\n\n1. \n\n## Your tools\n\n
 newagent.ask	What it must do
 newagent.ask_placeholder	Redo the payment screen in the site's identity, with before and after screenshots
+newagent.ask_short	What it must do…
 newagent.project	Project
-newagent.projects_more	+ {n} others
 newagent.machine	Machine
 newagent.model	Model
 newagent.model_default	Project's model
 newagent.account	Account
 newagent.launch	Launch the {metier}
 newagent.launch_free	Launch a free session
-newagent.launch_hint	A free session: no issue, nothing delivered of itself, its report in the inbox.
 cc.launch	Start
 cc.launch.task	A task
 cc.launch.agent	An agent
@@ -2898,6 +2896,7 @@ metiers.connectors	claude.ai connectors
 metiers.connectors_code	The agents of every project's tasks (code, plan, batch, loop) get the connectors switched on here, with what each project adds or removes.
 metiers.connectors_note	The agents started on this metier get the connectors switched on here, with what their project adds or removes, and none other.
 metiers.absent	not in the account
+metiers.skill_absent	not in the account
 metiers.auth	to authorize on claude.ai
 metiers.no_connectors	This Claude account has no claude.ai connector yet.
 metiers.copy_note	This is omac's metier: saving writes a common copy in omac's state folder, for every project; omac's own file stays as it is.
@@ -3022,6 +3021,18 @@ triage.moved.decide	Moved to decide: prepared at the next run
 triage.moved.inform	Moved to Kept for info
 triage.moved.ignore	Moved to Ignored
 triage.not_taken	The correction was not taken
+triage.lesson.from.gmail	Mail from {who}
+triage.lesson.from.calendar	Events from {who}
+triage.lesson.from.asana	Asana tasks from {who}
+triage.lesson.from.slack	Slack messages from {who}
+triage.lesson.verdict.ignore	{genre}: to ignore, without a proposal.
+triage.lesson.verdict.inform	{genre}: to keep for information, without a proposal.
+triage.lesson.verdict.decide	{genre}: to prepare as a decision.
+triage.lesson.refused	{genre}: propose nothing any more, {n} proposals refused in a row.
+triage.lesson.refused_manual	{genre}: no longer propose an action to do oneself, {n} proposals refused in a row.
+triage.routine.poll	Incoming triage
+triage.routine.quiet	Incoming triage (quiet)
+triage.routine.prepare	Prepare the decisions
 view.todo	To do
 todo.greeting.day	Hello
 todo.greeting.evening	Good evening
@@ -3580,6 +3591,7 @@ launched.waits	Waits on your answer
 launched.list	What the companion launched
 launched.ago	{age} ago
 launched.state.task.working	In progress
+launched.state.task.starting	Waiting for its worker
 launched.state.task.waiting	Waits on you
 launched.state.task.ready	PR ready
 launched.state.task.merged	Merged
@@ -4174,6 +4186,7 @@ ending.review	Ask again
 ending.running	On its way…
 ending.failed	Not done: the reason is below
 ending.done.relaunch	Relaunched: the agent picks it up
+ending.done.relaunch_start	Relaunched: its worker starts it as soon as it can
 ending.done.close	Task closed
 ending.done.abandon	Task abandoned
 ending.done.review	Companion asked again
@@ -4193,6 +4206,7 @@ ending.cause.conflict	Its PR conflicts with its base
 ending.cause.ci	Its CI is red again
 ending.cause.undelivered	Its delivery was refused
 ending.cause.stopped	Its agent stopped without delivering
+ending.cause.start	Its worker could not start it
 ending.cause.done	It finished without a PR
 view.home	Home
 home.hello	Hello {name}

@@ -387,7 +387,12 @@ langue), `en` ou `fr`.
   parler la langue de l'utilisateur.
 - **Ajouter un texte** : la clé dans `en.tsv` et `fr.tsv`, écrite en toutes
   lettres dans le code (`t("stage." + id)` échoue) ; `tests/run.sh i18n` vérifie
-  les deux catalogues contre le code ; une clé que rien ne lit y est signalée (`warn i18n`) sans échec. **Ajouter une langue** : `i18n/<code>.tsv`.
+  les deux catalogues contre le code ; une clé que rien ne lit y est signalée (`warn i18n`) sans échec. **Ajouter une langue** : `i18n/<code>.tsv`,
+  et les métiers livrés dans `metiers/<code>/`.
+- **Les métiers livrés** (#2120) sont en anglais dans `metiers/`, traduits dans `metiers/<code>/` : omac lit ceux de sa
+  langue, sinon l'anglais ([FREE-SESSION.md](FREE-SESSION.md)).
+- **Dans le Core**, `packages/base/core/catalog.ts` lit les catalogues ; `spokenLang()` y dit la langue résolue par
+  `lang()` (`state.ts`), ou celle que `core_node` donne à une commande (`OMAC_SPOKEN_LANG`, interne, pas un réglage).
 
 ## Les secrets
 
@@ -997,7 +1002,8 @@ verbe `loop-do` et par commande, `row N k=v…` pour partir de l'étape testée)
   `saveMetier`, `revertMetier`) : un interrupteur par connecteur du compte
   (`omac project connectors ROOT` ; `--check NOM…` demande à Claude maintenant, en un appel pour plusieurs noms, et relit la liste gardée, #1896, #2102). L'ancien réglage par projet est passé une
   fois dans les métiers du projet au démarrage d'`omac serve`
-  (`migrateConnectors`, `metiers.ts migrate`). `tests/fixtures/memory/connectors.env`
+  (`migrateConnectors`, `metiers.ts migrate`). Les connecteurs que des métiers livrés nommaient avant #2126 restent à
+  l'installation qui les a ([FREE-SESSION.md](FREE-SESSION.md), `metiers-kept.json`). `tests/fixtures/memory/connectors.env`
   et `metiers.test.ts` le vérifient.
 - Un compte GitHub par projet : `PROJECT_GH_USER` passe par `gh()` et `GH_TOKEN`
   (`sess_env_args`), et `git()` donne le jeton de ce compte aux appels git qui
@@ -1518,7 +1524,8 @@ Chaque fin de tâche donne une carte dans À traiter, sans veille posée à la m
   **échec** (l'agent parti sans livrer, une livraison refusée lue dans `report.json`) ou **finie sans PR**. Pas d'échec tant
   que l'agent est à venir : il démarre (`starting`, `started`) ou attend son environnement (`stack:RAISON`) ; un démarrage
   raté (`start-stalled`, `stack-failed`) en reste un (`undelivered`, `settled.ts`, la règle aussi de la veille `failed` et de
-  l'événement `stopped`, #1944). Rien pour un
+  l'événement `stopped`, #1944). Un démarrage que son worker n'a pas pu faire, dit après coup, en est un aussi, sans ligne de
+  tâche : `failedStartRows` (`workerStarts.ts`, #2119) lui en donne une, dont le chemin est `ROOT#N`. Rien pour un
   compagnon, une tâche fusionnée ou en `cleanup`, un agent au travail, ni pour une tâche que sa boucle fusionne seule
   (`merge` `1` ou `auto`, hors question et échec). Une `ready`/`done` qui suit un message à l'agent attend son tour
   (`heldBack`) ; un job `feedback` ou `unpark` en cours compte comme un message en route (#1868). Pas de **finie sans
@@ -1559,7 +1566,8 @@ le compagnon du projet-dossier OMAP. Un bot de l'utilisateur sans projet est un 
   écritures. Le brief est le prompt système du compagnon : un métier changé vaut au prochain démarrage ou réveil.
 - **Ses routines** : l'en-tête du métier en déclare (`routines: [{name, cron, prompt}]`) ; la première fois que le
   compagnon est briefé sur ce métier, celles que le projet n'a pas (par nom) sont ajoutées (`metiers.ts seed`,
-  `seedRoutines`), marqué par le kv `bot-routines` : une routine que l'utilisateur retire n'est pas remise. Elles
+  `seedRoutines`), marqué par le kv `bot-routines` : une routine que l'utilisateur retire n'est pas remise. Une routine
+  gardée dans une autre langue d'omac est la même (`routineNames`, #2120) : ni ajoutée de nouveau, ni traduite. Elles
   tournent comme toute routine (un `claude -p` en lecture seule) ; dans le projet d'un bot, le crochet
   `OMAC_HOOKS_ROUTINE_AGENT` (`bot_routine_agent`) met le bloc du métier avant leur prompt, leur donne le modèle du
   métier quand elles n'en ont pas et leur donne ses connecteurs (`ROUTINE_CONNECTORS`).
@@ -1569,7 +1577,8 @@ le compagnon du projet-dossier OMAP. Un bot de l'utilisateur sans projet est un 
   première fois que le compagnon est briefé sur un métier qui en a un (kv `bot-triage`, à part de `bot-routines` pour
   qu'un bot semé avant le bloc le reçoive), `metiers.ts seed-triage` (`seedTriage`) ajoute « Tri entrant »
   (`handler triage`, `triage-poll.md`, `cron`), « Tri entrant (calme) » (`cron_quiet`) et « Préparer les décisions »
-  (`handler triage-prepare`, son rôle MCP donné par son handler, `prepare_cron`) ; une retirée n'est pas remise. Le
+  (`handler triage-prepare`, son rôle MCP donné par son handler, `prepare_cron`), nommées dans la langue d'omac (`triage.routine.*`) ;
+  une retirée n'est pas remise. Le
   crochet reçoit le handler de la routine (`OMAC_HOOKS_ROUTINE_AGENT ROOT HANDLER`) : une routine du tri n'a que les
   `tools` des sources (`ROUTINE_TOOLS`), le `model` du bloc (le sondage) ou `prepare_model` (la préparation), et les
   sources et leurs requêtes dans son brief (`metiers.ts triage-agent`, `triageAgent`) ; une autre routine du bot
@@ -1577,8 +1586,8 @@ le compagnon du projet-dossier OMAP. Un bot de l'utilisateur sans projet est un 
   au lieu de relire Gmail. Le bloc se lit et s'édite en YAML dans Réglages › Métiers. Ses `preferences`, et celles
   de la copie du métier dans le projet (`.omami/metiers/<nom>.md`, lue pour ses seules `triage.preferences`), sont
   proposées en leçons du tri (`metiers.ts seed-preferences`, `seedTriagePreferences`, #1508) au premier brief et
-  chaque fois qu'elles changent (empreinte dans le kv `bot-triage-preferences`) ; une déjà proposée, refusée ou
-  active ne revient pas.
+  chaque fois qu'elles changent (empreinte dans le kv `bot-triage-preferences`, `preferencesSince`) ; une déjà proposée,
+  refusée ou active ne revient pas, pas même traduite après un changement de langue.
 - **Son rapport** va dans la boîte (inchangé) et, par `OMAC_HOOKS_ROUTINE_REPORTED` (`bot_routine_reported`), est
   tenu pour le compagnon (prompt `bot-routine-report`, `held.ts hold`, livré à la fin de son tour), réveillé s'il
   dormait (`orchestrator_wake_asleep`) : il le garde dans sa conversation, met l'ouvert dans son carnet et propose.

@@ -606,7 +606,7 @@ share.qr_alt	QR code du lien de {name}
 share.copy	Copier le lien
 share.hide	Masquer
 share.shown_once	Le lien de {name}, montré cette fois seulement : masqué, il est perdu. Perdu avant d'être ouvert ? Révoque {name} et appaire-le à nouveau.
-share.local	omac serve n'écoute que sur cette machine : aucun autre appareil ne l'atteint. Mets Réglages › omac serve › Écoute sur à l'adresse Tailscale (ou omac serve --start --tailscale), puis redémarre-le.
+share.local	omac serve n'écoute que sur cette machine : aucun autre appareil ne l'atteint. Mets Réglages › Système › Serveur › Écoute sur à l'adresse Tailscale (ou omac serve --start --tailscale), puis redémarre-le.
 share.added	ajouté {date}
 share.never_used	jamais utilisé
 share.last_used	utilisé {date}
@@ -2417,6 +2417,7 @@ proposal.accept_all	Tout accepter ({n})
 proposal.refused	Refusée
 proposal.running	En cours…
 proposal.done	Faite
+proposal.waits	En attente du worker
 proposal.replaced	Remplacée par une proposition plus récente
 proposal.failed	Échec
 proposal.mail.failed	Le brouillon n'a pas été créé. Vérifie que Gmail est connecté dans Claude, puis réessaie.
@@ -2637,6 +2638,7 @@ proposal.merge.sent_back	Renvoyée à l'agent de la tâche
 slack.card.accept	Accepter
 slack.card.modify	Modifier
 slack.card.refuse	Refuser
+slack.thinking	réfléchit…
 slack.card.cancel	Annuler
 slack.card.edit_title	Modifier la carte
 slack.card.question	Question
@@ -2740,36 +2742,32 @@ agentlist.yesterday	hier
 agentlist.filter	Filtrer par projet
 agentlist.filter.all	Tous les projets
 agentlist.loading	Chargement des agents
-newagent.back	Retour aux agents
+newagent.back	Retour
 brief.label	Brief
 brief.issue	Issue {issue}
 brief.more	Tout afficher
-newagent.machine_vps	VPS
 newagent.machine_hint	Où tourne la session libre : ce serveur par défaut, ou un worker en ligne et à jour
 newagent.model_locked	Le métier impose son modèle
-newagent.title.on	Quel agent on lance sur
-newagent.title.as	en mode
-newagent.title.end	?
-newagent.subtitle	Un spécialiste sur un métier : une session libre, son rapport dans la boîte.
+newagent.title	Que doit faire l'agent ?
+newagent.subtitle	Il travaille à part. Son rapport arrive dans la boîte.
 newagent.metier	Métier
-newagent.metier_none	libre
+newagent.metier_none	Agent libre
 newagent.from_project	.omami/metiers/ de {project}
 newagent.from_common	Réglages › Métiers
-newagent.loading	Lecture des métiers du projet…
+newagent.loading	Lecture des métiers…
 newagent.write	+ Écrire un métier
 newagent.write.card	Quelques mots : un agent écrit son prompt, tu le relis
 newagent.write.template	Tu es le spécialiste …\n\n## Ton rôle\n\n\n## La méthode\n\n1. \n\n## Tes outils\n\n
 newagent.ask	Ce qu'il doit faire
 newagent.ask_placeholder	Refaire l'écran de paiement dans l'identité du site, avec des captures avant et après
+newagent.ask_short	Ce qu'il doit faire…
 newagent.project	Projet
-newagent.projects_more	+ {n} autres
 newagent.machine	Machine
 newagent.model	Modèle
 newagent.model_default	Modèle du projet
 newagent.account	Compte
 newagent.launch	Lancer le {metier}
 newagent.launch_free	Lancer une session libre
-newagent.launch_hint	Une session libre : pas d'issue, rien de livré d'elle-même, son rapport dans la boîte.
 cc.launch	Lancer
 cc.launch.task	Une tâche
 cc.launch.agent	Un agent
@@ -2895,6 +2893,7 @@ metiers.connectors	Connecteurs claude.ai
 metiers.connectors_code	Les agents des tâches de tous les projets (code, plan, lot, boucle) reçoivent les connecteurs allumés ici, avec ce que chaque projet ajoute ou retire.
 metiers.connectors_note	Les agents lancés sur ce métier reçoivent les connecteurs allumés ici, avec ce que leur projet ajoute ou retire, et aucun autre.
 metiers.absent	absent du compte
+metiers.skill_absent	absente du compte
 metiers.auth	à autoriser sur claude.ai
 metiers.no_connectors	Ce compte Claude n'a encore aucun connecteur claude.ai.
 metiers.copy_note	C'est le métier d'omac : enregistrer en écrit une copie commune dans le dossier d'état d'omac, pour tous les projets ; le fichier d'omac reste tel quel.
@@ -3019,6 +3018,18 @@ triage.moved.decide	Passé à décider : préparé au prochain passage
 triage.moved.inform	Rangé dans Gardé pour info
 triage.moved.ignore	Rangé dans Ignoré
 triage.not_taken	La correction n'a pas été prise
+triage.lesson.from.gmail	Les mails de {who}
+triage.lesson.from.calendar	Les événements de {who}
+triage.lesson.from.asana	Les tâches Asana de {who}
+triage.lesson.from.slack	Les messages Slack de {who}
+triage.lesson.verdict.ignore	{genre} : à ignorer, sans proposition.
+triage.lesson.verdict.inform	{genre} : à garder pour information, sans proposition.
+triage.lesson.verdict.decide	{genre} : à préparer comme une décision.
+triage.lesson.refused	{genre} : ne plus rien proposer, {n} propositions refusées de suite.
+triage.lesson.refused_manual	{genre} : ne plus proposer d'action à faire soi-même, {n} propositions refusées de suite.
+triage.routine.poll	Tri entrant
+triage.routine.quiet	Tri entrant (calme)
+triage.routine.prepare	Préparer les décisions
 view.todo	À traiter
 todo.greeting.day	Bonjour
 todo.greeting.evening	Bonsoir
@@ -3577,6 +3588,7 @@ launched.waits	Attend ta réponse
 launched.list	Ce que le compagnon a lancé
 launched.ago	il y a {age}
 launched.state.task.working	En cours
+launched.state.task.starting	En attente du worker
 launched.state.task.waiting	Attend ta réponse
 launched.state.task.ready	PR prête
 launched.state.task.merged	Fusionnée
@@ -4171,6 +4183,7 @@ ending.review	Relancer l'avis
 ending.running	En cours…
 ending.failed	Pas fait : la raison est dessous
 ending.done.relaunch	Relancée : l'agent reprend
+ending.done.relaunch_start	Relancée : son worker la démarre dès qu'il le peut
 ending.done.close	Tâche terminée
 ending.done.abandon	Tâche abandonnée
 ending.done.review	Avis redemandé au compagnon
@@ -4190,6 +4203,7 @@ ending.cause.conflict	Sa PR est en conflit avec sa base
 ending.cause.ci	Sa CI est de nouveau rouge
 ending.cause.undelivered	Sa livraison a été refusée
 ending.cause.stopped	Son agent s'est arrêté sans livrer
+ending.cause.start	Son worker n'a pas pu la démarrer
 ending.cause.done	Elle est finie sans PR
 view.home	Accueil
 home.hello	Bonjour {name}

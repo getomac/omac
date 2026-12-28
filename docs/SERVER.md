@@ -38,7 +38,7 @@ person, on their machine and their tailnet: it is not an access to share.
   (`--url`), is also kept as is (`serve.token`). The former single token
   became `default`: the update signed no one out.
 - **A lost device or a leaked link:** `omac serve --revoke NAME` (or
-  **Revoke** in Settings › OMAC › Server › Share to device, where each device shows when it
+  **Revoke** in Settings › Accounts and access › Devices, where each device shows when it
   was last used). Its link is refused from its next request, its open streams
   close and its notifications stop, without restarting `omac serve`; the
   other devices keep theirs. Not knowing which one, `omac serve --new-token`

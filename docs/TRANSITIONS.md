@@ -413,6 +413,7 @@ un module « seul écrivain » est le seul à l'ouvrir en écriture.
 | `routines`, `routine_runs`, `routine_files` | `packages/conversation/core/routines.ts` | §13 ; dans un dossier de projet, `routines/<nom>.md` fait foi, `routines.file` le nomme, `routine_files` garde son empreinte (#1524, [PROJECTS.md](PROJECTS.md)) |
 | `task_commands` | `packages/agents/core/commands.ts` | les commandes Bash d'un agent, masquées (500 par tâche, 30 jours) |
 | `workers`, `task_leases`, `worker_orders` | `packages/workers/core/workers.ts` | §11 |
+| `worker_starts` | `packages/code/core/workerStarts.ts` | §11 |
 | `worker_events` | `packages/workers/core/relay.ts` | §11 |
 | `project_settings` | `packages/base/core/projectSettings.ts` | les réglages d'un projet ([PROJECTS.md](PROJECTS.md)) |
 | `project_resources` | `packages/base/core/projectResources.ts` | les ressources d'un projet : dépôts, Asana, client, fichiers, `repo` le dépôt d'une ressource ([PROJECTS.md](PROJECTS.md)) ; suivent `project_settings` par déclencheurs |
@@ -470,7 +471,7 @@ Le détail : [WORKERS.md](WORKERS.md). `packages/workers/core/workers.ts` est le
 
 | `task_leases.state` | Vers | Quand |
 | --- | --- | --- |
-| `waiting` | `live` | `task-start` réussi (`complete`) ; un échec libère le bail |
+| `waiting` | `live` | `task-start` réussi (`complete`) ; un échec libère le bail et, si aucun job n'attendait la réponse, devient une fin de tâche (`worker_starts`, #2119) |
 | `waiting` | `released` | démarrage annulé (`cancelStart`) : par l'utilisateur, ou l'issue fermée depuis la demande (`ageLeases`) |
 | `live` | `silent` → `lost` | 60 s puis 600 s sans heartbeat (`ageLeases`, tic de 10 s) |
 | `silent`, `lost`, `waited` | `live` | un heartbeat |

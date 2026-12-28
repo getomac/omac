@@ -7,7 +7,7 @@ import { openDatabase } from '@omac/base/db.ts';
 import { saveProject } from '@omac/base/projectSettings.ts';
 import { applyRows } from '@omac/base/store.ts';
 import { tempDir } from '@omac/base/tempdir.ts';
-import { answerProposal, answerText, getProposal, propose, registerProposalKind, settleInterrupted, type Proposal } from '@omac/conversation/agentProposals.ts';
+import { answerProposal, answerText, getProposal, propose, registerProposalKind, settleInterrupted, waitsOver, type Proposal } from '@omac/conversation/agentProposals.ts';
 import { cardBlocks, editView } from '@omac/conversation/slackBot.ts';
 import type { StartSeen, TaskHands } from './taskProposal.ts';
 
@@ -42,7 +42,9 @@ const hands: TaskHands = {
     return issueSeen;
   },
   started: async () => startSeen,
+  left: () => left,
 };
+let left: ReturnType<TaskHands['left']> = null;
 registerProposalKind('task', taskKind(hands));
 
 let suite = '';
@@ -65,6 +67,7 @@ const fresh = () => {
   startFails = '';
   issueSeen = '';
   startSeen = { seen: 'nothing' };
+  left = null;
   return database;
 };
 const task = (db: DatabaseSync, fields: Record<string, unknown>) => propose(db, { kind: 'task', fields, why: 'The client asks for it', root: suite, path: '', group: 'c@1' }, 100);
@@ -255,4 +258,25 @@ test("a start's proof (#1988): its task, else the start the Core journaled since
   began.run('c', '/w/shop#10', 210, null, null);
   const seen = await Promise.all(['7', '8', '9', '10', '11'].map(async (number) => (await seenByOmac('/w/shop', number, 200)).seen));
   assert.deepEqual(seen, ['task', 'task', 'nothing', 'nothing', 'nothing']);
+});
+
+test('a start its worker has not made yet: the card waits, then says what came of it, a failure with its reason (#2119)', async () => {
+  const db = fresh();
+  left = { waits: 'mac' };
+  const accept = async () => answerProposal(db, task(db, { project: 'OMA suite', repo: 'omac', issue: '7', mode: 'code' }), { decision: 'accept' }, 200);
+  const failing = await accept();
+  assert.deepEqual([failing.state, failing.waits], ['done', true]);
+  assert.match(failing.result, /^#7 waits for mac to start in code in omac/);
+  assert.match(answerText(failing), /waits for mac/);
+  assert.doesNotMatch(answerText(failing), /#7 started/);
+  assert.equal(waitsOver(db, `${omac}#8`, () => ({ ok: true, result: '' })).length, 0, 'another task');
+  waitsOver(db, `${omac}#7`, () => ({ ok: false, result: '#7 not started in omac: the server answered 502' }));
+  assert.deepEqual([getProposal(db, failing.id)!.state, getProposal(db, failing.id)!.waits], ['failed', false]);
+  const made = await answerProposal(db, failing.id, { decision: 'retry' }, 300);
+  assert.equal(made.waits, true, 'asked again, it waits again');
+  waitsOver(db, `${omac}#7`, () => ({ ok: true, result: '#7 started in code in omac' }));
+  assert.deepEqual([getProposal(db, failing.id)!.state, getProposal(db, failing.id)!.result, getProposal(db, failing.id)!.waits], ['done', '#7 started in code in omac', false]);
+  left = { failed: 'the server answered 502' };
+  const late = await accept();
+  assert.deepEqual([late.state, late.result], ['failed', '#7 not started in omac: the server answered 502'], 'failed before the card could say it waits');
 });

@@ -81,7 +81,7 @@ export type ChecklistLine = {
 };
 // PROJECTS: every one a line may be written in, by its name; ROOTS: those whose page shows; LINES: every project's, open and last done, and the tasks of other tools ever handed; DONE: how many are done, by project; REMOVED: the lines removed lately; SESSIONS: those lines
 // were handed to, by their folder.
-export type Checklists = { projects: { root: string; label: string }[]; roots: string[]; lines: ChecklistLine[]; done: Record<string, number>; removed: number[]; sessions: string[] };
+export type Checklists = { projects: { root: string; label: string }[]; roots: string[]; lines: ChecklistLine[]; done: Record<string, number>; removed: number[] };
 
 export type QaCriterion = { id?: string; criterion: string; status: 'ok' | 'ko' | 'unknown'; proof: string };
 export type QaVerdict = {

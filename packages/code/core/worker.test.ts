@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { TranscriptReader } from '@omac/conversation/conversation/transcript.ts';
 import { tempDir } from '@omac/base/tempdir.ts';
 import { put } from '@omac/base/put.ts';
-import { INPUT_ORDERS, Memory, RelayMemory, TestReports, carryUploads, inputLost, layMemory, looked, nextBatch, parseConf, refusal, refused, relayRound, runOrder, sendStrandedLessons, stackProgressName, taskMemoryDir, withLoadAge, withUploadsLost } from '@omac/workers/worker.ts';
+import { INPUT_ORDERS, Memory, RelayMemory, TestReports, carryUploads, inputLost, layEnvOf, layMemory, looked, nextBatch, parseConf, refusal, refused, relayRound, runOrder, sendStrandedLessons, stackProgressName, taskMemoryDir, withLoadAge, withUploadsLost } from '@omac/workers/worker.ts';
 import type { EventBatch } from '@omac/workers/relay.ts';
 import { openDatabase } from '@omac/base/db.ts';
 import { proposeLesson } from '@omac/conversation/lessons.ts';
@@ -449,4 +451,61 @@ test('an agent that runs again after its process was seen gone has its status to
   assert.deepEqual(told('gone'), ['gone', []]);
   assert.deepEqual(told('up'), ['up', ['working']]);
   assert.deepEqual(told('up'), [undefined, []]);
+});
+
+// A server that answers the worker's requests with STATUSES in turn, the last one for good, and a clock only the pauses move.
+async function awayServer(t: { after: (fn: () => unknown) => void }, statuses: number[]) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omac-worker-away-'));
+  let asked = 0;
+  const server = http.createServer((req, res) => {
+    req.resume().on('end', () => {
+      const status = statuses[Math.min(asked++, statuses.length - 1)];
+      res.writeHead(status);
+      res.end(status === 200 ? JSON.stringify({ files: [{ name: '.env', base64: Buffer.from('A=1\n').toString('base64') }] }) : status === 403 ? '{"output":"not a task of mac"}' : '<h1>Bad gateway</h1>');
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const conf = path.join(dir, 'worker.env');
+  fs.writeFileSync(conf, `OMAC_WORKER_URL=http://127.0.0.1:${(server.address() as { port: number }).port}\nOMAC_WORKER_TOKEN=tok\n`);
+  const before = process.env.OMAC_WORKER_CONF;
+  process.env.OMAC_WORKER_CONF = conf;
+  t.after(() => {
+    if (before === undefined) delete process.env.OMAC_WORKER_CONF;
+    else process.env.OMAC_WORKER_CONF = before;
+    fs.rmSync(dir, { recursive: true, force: true });
+    return new Promise((resolve) => (server.listening ? server.close(resolve) : resolve(undefined)));
+  });
+  let clock = 0;
+  const pauses: number[] = [];
+  const wait = { now: () => clock, pause: async (milliseconds: number) => void (pauses.push(milliseconds), (clock += milliseconds)) };
+  return { dir, server, pauses, wait, asked: () => asked, spent: () => clock };
+}
+const ASKED = { task: '/w/shop#7', epoch: 1 };
+
+test('a start asks the server again while it restarts, and lays what it gave once it is back (#2119)', async (t) => {
+  const away = await awayServer(t, [502, 503, 200]);
+  await layEnvOf(ASKED, [away.dir], away.wait);
+  assert.deepEqual([away.asked(), away.pauses], [3, [1000, 2000]]);
+  assert.equal(fs.readFileSync(path.join(away.dir, '.env'), 'utf-8'), 'A=1\n');
+});
+
+test('a server away for good fails the start after two minutes, a refusal at once (#2119)', async (t) => {
+  const away = await awayServer(t, [502]);
+  await assert.rejects(layEnvOf(ASKED, [away.dir], away.wait), /the server answered 502, asked [0-9]+ times in 1[0-2][0-9] s/);
+  assert.ok(away.spent() > 100_000 && away.spent() <= 120_000, `${away.spent()} ms`);
+  const refusing = await awayServer(t, [403]);
+  await assert.rejects(layEnvOf(ASKED, [refusing.dir], refusing.wait), /^Error: not a task of mac$/);
+  assert.deepEqual([refusing.asked(), refusing.pauses], [1, []]);
+});
+
+test('no connection at all is asked again too (#2119)', async (t) => {
+  const away = await awayServer(t, [200]);
+  const { port } = away.server.address() as { port: number };
+  await new Promise((resolve) => away.server.close(resolve));
+  const pause = async (milliseconds: number) => {
+    await away.wait.pause(milliseconds);
+    if (away.pauses.length === 2) await new Promise<void>((resolve) => away.server.listen(port, '127.0.0.1', resolve));
+  };
+  await layEnvOf(ASKED, [away.dir], { now: away.wait.now, pause });
+  assert.deepEqual([away.asked(), away.pauses], [1, [1000, 2000]]);
 });

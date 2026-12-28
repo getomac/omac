@@ -10,7 +10,7 @@ import path from 'node:path';
 import { prim } from '@omac/base/prim.ts';
 import { Refused as ResourceRefused } from '@omac/base/projectResources.ts';
 import { declaredProjects, saveProject, writeProjection } from '@omac/base/projectSettings.ts';
-import { PREVIEW, Refused, STATE, db, now, omac, snapshotOf, type Row } from '@omac/base/state.ts';
+import { PREVIEW, Refused, STATE, db, lang, now, omac, snapshotOf, type Row } from '@omac/base/state.ts';
 import { mountRoutes } from '@omac/cockpit/api.ts';
 import { PHONE_LINKS } from '@omac/cockpit/phoneLink.ts';
 import { heldCancel, heldQuiet, holdMessage } from '@omac/agents/held.ts';
@@ -129,7 +129,7 @@ function tellUsage(root: string) {
   holdMessage(db(), root, text, now(), true);
 }
 
-const goOn = () => void advanceTriage().catch((error) => console.error(`omac serve: first triage: ${error}`));
+const goOn = () => void lang().then(() => advanceTriage()).catch((error) => console.error(`omac serve: first triage: ${error}`));
 const onTask = () => void advanceTask().catch((error) => console.error(`omac serve: first task: ${error}`));
 
 // phone: the one linked during the last step opens on the cockpit, not on the computer's steps.

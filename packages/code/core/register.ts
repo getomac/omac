@@ -16,8 +16,8 @@ import { registerPurge } from '@omac/base/purge.ts';
 import { pruneMoveCopies } from '@omac/base/backup.ts';
 import { pruneCommands } from '@omac/agents/commands.ts';
 import { pruneOrphanHeld } from '@omac/agents/held.ts';
-import { pruneRemoteDirs, registerOrderAnswer } from '@omac/workers/relay.ts';
-import { CONFIG, DEVICES, PREVIEW, REPO, STATE, catalog, db, now, registerDomain, snapshotOf } from '@omac/base/state.ts';
+import { onOrderAnswered, pruneRemoteDirs, registerOrderAnswer } from '@omac/workers/relay.ts';
+import { CONFIG, DEVICES, PREVIEW, REPO, STATE, catalog, db, lang, now, registerDomain, snapshotOf } from '@omac/base/state.ts';
 import { batchPoints, cockpitBatches, cockpitBatchesStamp } from './batches.ts';
 import { eventsStamp, listEvents } from './events.ts';
 import { listWatches, watchesStamp } from './watches.ts';
@@ -38,13 +38,14 @@ import '@omac/conversation/lessonsProposal.ts';
 import { nightPass, nightStamp, nightView } from './nightTests.ts';
 import { lookStamp, lookedTasks } from './taskLook.ts';
 import { applyObserve, parseFacts } from './observe.ts';
-import { passAfterCollect } from './passes.ts';
+import { passAfterCollect, passStarts } from './passes.ts';
 import { listProposals, proposalKinds, proposalsStamp } from '@omac/conversation/agentProposals.ts';
 import { dismissals, dismissalsStamp } from './proposals.ts';
 import { feedMarks, feedMarksStamp } from '@omac/conversation/feed.ts';
 import { release, reserve, resourcesOf } from './reserve.ts';
 import { detectTestCommandAt } from './testCommand.ts';
 import { registerOmacVerbs } from './verbs.ts';
+import { pruneStarts } from './workerStarts.ts';
 import { enabled, orderId, pruneOrders, route } from '@omac/workers/workers.ts';
 
 // The tasks, each with its look (#1708, packages/code/core/taskLook.ts): every view reads whether it waits on you, its lane and its face there.
@@ -85,6 +86,7 @@ registerProjectField('metier_connectors', (row) => (row.kind === 'declared' ? de
 registerPurge('move copies', (_db, at) => pruneMoveCopies(STATE, at).length);
 registerPurge('task commands', pruneCommands);
 registerPurge('worker orders', pruneOrders);
+registerPurge('worker starts', pruneStarts);
 registerPurge('follows', pruneFollows);
 registerPurge('removed lines of a checklist', pruneChecklist);
 registerPurge('orphan held messages', async (database, at) => {
@@ -127,12 +129,15 @@ registerPass('env-proof', { run: async () => {
   return 0;
 } });
 registerOrderAnswer('env-prove', (answer) => void import('./envProofRun.ts').then(({ proofAnswered }) => proofAnswered(answer)).catch((error) => console.error(`omac: a trial of an environment was not kept: ${(error as Error).message}`)));
+// A start answered by its worker (#2119): settled when no flow waits for it, and told if it failed.
+onOrderAnswered('task-start', () => void passStarts());
 // The first triage of the guided first start (#1896, packages/code/core/firstTriage.ts) goes on without her screen, and the
 // reports paused at its end start again with her first account.
 registerPass('first-triage', { run: async () => {
   if (PREVIEW) return 0;
   const { advanceTriage, wakeReports } = await import('./firstTriage.ts');
   wakeReports(db(), now());
+  await lang();
   await advanceTriage({ heldToo: true });
   // Her first task, when a stop of omac cut its launch (#2102).
   await (await import('./firstTask.ts')).advanceTask({ launchOnly: true });

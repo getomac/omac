@@ -102,6 +102,7 @@ test('any project may have lines; its own page shows without a repo, or while it
   const line = addLine(db, { root: ROOT, title: 'Call Paul', due: '2026-12-29' }, AT);
   const before = checklistStamp(db);
   assert.deepEqual(checklistView(db).lines.map((one) => one.id), [line.id]);
+  assert.deepEqual(Object.keys(checklistView(db)).sort(), ['done', 'lines', 'projects', 'removed', 'roots'], 'no session to leave out of the panel: an agent given a line is listed there as any other');
   removeLine(db, line.id, AT);
   assert.notEqual(checklistStamp(db), before);
   assert.deepEqual([checklistRoots(db), pruneChecklist(db, AT + 86400)], [[], 0]);

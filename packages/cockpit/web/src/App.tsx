@@ -237,7 +237,7 @@ function Side({ counts: allCounts }: { counts: ReturnType<typeof countsOf> }) {
   const viewCounts = useViewCounts();
   const { view, project, item } = useShown();
   const home = item?.kind === 'home' ? item.id : view === 'project' ? project : '';
-  // The bar at the bottom already has the Home, the Agents, the Projects and To do: the drawer keeps the rest.
+  // The bar at the bottom already has the Home, the Projects and To do: the drawer keeps the rest.
   const rest = [...tabs, 'machines', 'journal', 'settings'].filter((tab) => !PHONE_TABS.some((one) => one.view === tab)) as View[];
   return <SideNav tabs={rest} counts={{ ...viewCounts, todo: counts.todo }} messages={counts.messages} alerts={{ machines: machinesAlert }} name={viewName} home={home} after={<PhoneProjects home={home} />} />;
 }
@@ -317,13 +317,11 @@ function PhoneNav({ counts, cardOpen }: { counts: ReturnType<typeof countsOf>; c
   );
 }
 
-// A phone's bar at the bottom (#1455): the Agents, To do and To read, each with what waits on you, then the menu
-// opening the rest of the navigation.
+// A phone's bar at the bottom (#1455), four entries at most: the Home, the Projects and To do, with what waits on you, then the
+// menu opening the rest of the navigation. The Agents and « My tasks » are in the menu, and on the Home by their blocks.
 const PHONE_TABS: { view: View; icon: IconName; name: () => string }[] = [
   { view: 'home', icon: 'home', name: () => t('view.home') },
-  { view: 'agents', icon: 'agents', name: () => t('view.agents') },
   { view: 'project', icon: 'folder', name: () => t('side.projects') },
-  { view: 'mytasks', icon: 'backlog', name: () => t('view.mytasks') },
   { view: 'todo', icon: 'inbox', name: () => t('view.todo') },
 ];
 
@@ -336,7 +334,7 @@ function PhoneTabs({ counts, open }: { counts: ReturnType<typeof useTabs>['count
   return (
     <nav id="phone-tabs" aria-label={t('side.label')}>
       {PHONE_TABS.filter(({ view: tab }) => tab in LISTS || hasView(tab)).map(({ view: tab, icon, name }) => {
-        const on = tab === 'project' ? view === 'project' || home : view === tab && !(tab === 'agents' && home);
+        const on = tab === 'project' ? view === 'project' || home : view === tab;
         const n = count(tab);
         return (
           <button key={tab} type="button" data-view={tab} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined} onClick={() => (tab === 'project' ? openProjects() : leaveFor(tab))}>

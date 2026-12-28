@@ -280,7 +280,8 @@ APPLESCRIPT
 
 # core_node SCRIPT ARGS…: runs a Core script without Node's warning that node:sqlite is experimental, which would land
 # in the terminal and in stderr. SCRIPT is a path, or the name of a script of a brick (put.ts: packages/*/core/put.ts,
-# loopPass.ts: packages/code/core/loopPass.ts), so that a script moved to its brick keeps its callers.
+# loopPass.ts: packages/code/core/loopPass.ts), so that a script moved to its brick keeps its callers. The script is told
+# the language omac speaks (OMAC_SPOKEN_LANG, packages/base/core/catalog.ts).
 core_node() {
   local script="$1" candidate
   shift
@@ -292,7 +293,8 @@ core_node() {
       done
       script="$candidate" ;;
   esac
-  node --disable-warning=ExperimentalWarning "$script" "$@"
+  omac_lang_resolve
+  OMAC_SPOKEN_LANG="$OMAC_LANG_RESOLVED" node --disable-warning=ExperimentalWarning "$script" "$@"
 }
 
 # The npm workspaces of the monorepo (package.json's workspaces): each may hold node_modules of its own beside the

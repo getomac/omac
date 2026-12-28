@@ -126,7 +126,8 @@ Google laissé pour plus tard, sans Slack ni Asana : rien à trier, « Ce que tu
 et l'étape suivante le dit. Connecter Slack ou Asana les ramène. Une ligne d'avant la question reprend sans rien perdre : à
 l'étape des comptes, sur la question ; plus loin, là où elle en était.
 
-1. **Bienvenue** : le prénom (`OMAC_USER_NAME`) et Claude, connecté comme dans Réglages › Comptes Claude
+1. **Bienvenue** : la langue d'omac (`OMAC_LANG`, #2120 : English / Français, celle détectée déjà choisie ; un clic
+   l'écrit et redessine l'écran, le prénom tapé, le focus et l'étape gardés), le prénom (`OMAC_USER_NAME`) et Claude, connecté comme dans Réglages › Comptes Claude
    (`pool-reconnect`, sa page ouverte dans un onglet, le code collé). « Rencontrer ton assistant » crée son projet : un
    dossier sans dépôt sous `OMAC_PROJECTS_DIR` (« Mon assistant »), le métier `chef-de-projet`, puis son arrivée
    (`omac prim project-arrive`) ; son compagnon démarre sur le prompt `orchestrator-arrival-folder` (se présenter,
@@ -382,7 +383,7 @@ décisions qui t'attendent.
   traiter. Finie, elle passe seule en Fait, son document au bout ; arrêtée ou ratée, elle revient à faire et dit pourquoi.
   À côté du chat, les quatre prochaines ; rien quand elle est vide (au téléphone, une ligne qui mène à la page). Dite au
   compagnon, la ligne s'affiche dans le chat avec Annuler.
-- **« Mes tâches »** (#2109, `docs/mockups/mes-taches.html`, `/mytasks`) : dans le rail et la barre du téléphone, les lignes « À faire »
+- **« Mes tâches »** (#2109, `docs/mockups/mes-taches.html`, `/mytasks`) : dans le rail et le menu du téléphone, les lignes « À faire »
   de tous les projets de l'espace affiché et les tâches d'Asana assignées à la personne, avec son logo. En cours (ce qui
   t'attend d'abord), En retard, Aujourd'hui, Cette semaine (jusqu'à dimanche), Plus tard, Sans date, Fait (replié). Le champ
   écrit une ligne d'omac dans le projet choisi à côté ; un filtre par projet est en haut à droite. Une tâche d'Asana se confie par le
@@ -1464,20 +1465,21 @@ projets sont dans le rail ; les compagnons vivent sur l'accueil de leur projet e
   de l'accueil d'un projet) ; ses 5 derniers pas (outil, cible, ✓/✕, ce qu'il a dit) ; Écrire à l'agent (sa conversation),
   Diff (la tâche sur son onglet Diff), Front, Arrêter. Large, la vue remplit le volet (`panesOf`) ; une tâche, ou l'accueil
   d'un projet s'ouvrent à sa place. Téléphone : la liste, avec le filtre de projet et Par état / Par machine ; une ligne ouvre l'agent.
-- **Sans rien d'ouvert**, sur grand écran, le volet montre **Lancer un agent** (#1457,
-  `packages/code/web/src/NewAgent.tsx`, élément `agent:new`), centré comme la boîte du Dashboard, sur sa constellation (`LaunchSky`), en étapes
-  numérotées (`LaunchStep`) : **1 · le projet**, sur une ligne : les cinq plus actifs en pilules (la tâche ou l'agent démarré
-  le plus récemment, `byActivity`), le choisi toujours parmi eux, puis « + N autres » qui ouvre le reste en menu (`LaunchProjects`) ; **2 · le métier**, une carte
-  par métier (les métiers communs, `metiers/` d'omac et `STATE/metiers/`, et ceux propres au projet dans
-  `.omami/metiers/`, lus par `metiers.ts` via `start-options`, la liste lue en
-  dernier gardée à l'écran pendant qu'on lit celle d'un autre projet), et **+ Écrire un métier** (un formulaire que
-  `POST /api/metier/create` écrit en métier commun, `STATE/metiers/<nom>.md`, `writeMetier`, refusé si le registre ne le
-  lirait pas ou si le nom est pris) ; puis le champ du Dashboard (`LaunchAsk`) : le texte, à son pied le modèle (Claude
-  seul ; figé quand le métier impose le sien) et le compte avec son quota 5 h, Envoyer rond ; sur le plateau dessous, la
-  machine (#1904) : sans worker, ce serveur, sans choix ; avec des workers, un menu (icône machine) qui reprend les
-  libellés du Start, *Automatique*, ce serveur (le défaut) et chaque worker avec sa place, un worker hors ligne ou pas à
-  jour grisé avec sa raison (`launchChoices`, `GET /api/workers`). Un agent démarre une session libre (`free-start`,
-  son modèle en 6e argument, la machine en 7e).
+- **Lancer un agent** (#1457, #2116, `packages/code/web/src/NewAgent.tsx`) s'ouvre du bouton de la vue (élément
+  `agent:new`) ou de « Nouvelle tâche » dans le panneau d'un projet (`agent:new@RACINE`, le projet fixé, le bouton allumé).
+  Sa barre dit « Projet / Nouvelle tâche » (« Agents / Nouvelle tâche » sans projet fixé) et ramène au projet ou aux
+  Agents. Au centre, « Que doit faire l'agent ? » et un champ (`LaunchAsk`), Entrée pour lancer ; à son pied, une puce par
+  choix : **le projet** quand il n'est pas fixé, les plus actifs d'abord (`byActivity`) ; **le métier**, « Agent libre »
+  par défaut, puis chaque métier avec sa description et d'où il vient (les métiers communs, `metiers/` d'omac et
+  `STATE/metiers/`, et ceux propres au projet dans `.omami/metiers/`, lus par `metiers.ts` via `start-options`, la liste lue en
+  dernier gardée à l'écran pendant qu'on lit celle d'un autre projet), et **+ Écrire un métier**, qui ouvre son créateur
+  au-dessus du champ (`POST /api/metier/create` l'écrit en métier commun, `STATE/metiers/<nom>.md`, `writeMetier`, refusé si
+  le registre ne le lirait pas ou si le nom est pris) ; **le modèle** (Claude seul ; figé quand le métier impose le sien) ;
+  **le compte** avec son quota 5 h ; **la machine** (#1904) : sans worker, ce serveur, sans choix ; avec des workers, un menu
+  qui reprend les libellés du Start, *Automatique*, ce serveur (le défaut) et chaque worker avec sa place, un worker hors
+  ligne ou pas à jour grisé avec sa raison (`launchChoices`, `GET /api/workers`). Un agent démarre une session libre
+  (`free-start`, son modèle en 6e argument, la machine en 7e) ; un refus garde le texte et dit sa raison sous le champ.
+  Derrière (`Constellation.tsx`), brillent les agents en vie, compagnons et tâches, qui travaillent ou t'attendent.
 - **Le téléphone** a une barre en bas : Accueil (où il démarre), Agents, Projets, Mes tâches, À traiter, chacune avec son compte (`PhoneTabs`,
   `packages/cockpit/web/src/App.tsx`) ; le rond du menu reste au-dessus d'elle pour le reste de la navigation. Le compte
   d'une vue enregistrée vient de son `useCount` (`registerView`, `extend.tsx`).
@@ -1612,7 +1614,7 @@ animations ».
 
 Ce qui attend un geste de l'utilisateur, et seulement ça (#1540), une carte chacun avec son action prête, décidée sur
 place ; ce qui ne demande rien est dans À lire, ce qui est fini dans l'Historique d'Agents (#1560). La boîte de
-réception a quitté la navigation : ces trois places la remplacent. L'en-tête salue par le prénom de Réglages › Général
+réception a quitté la navigation : ces trois places la remplacent. L'en-tête salue par le prénom de Réglages › Toi › Profil et langue
 (`OMAC_USER_NAME`, domaine `userName`, « Bonsoir Camille ») ; vide, sans prénom (#1567).
 
 - **Ce qui y entre** (`useTodoEntries`, `packages/cockpit/web/src/Todo.tsx`) : les propositions des agents en attente
@@ -1672,8 +1674,8 @@ réception a quitté la navigation : ces trois places la remplacent. L'en-tête 
 - **Téléphone** : la gouttière de 16 px de la page, rien de plus ; la salutation en grand titre, les filtres sur une ligne
   qui défile jusqu'aux bords, les lignes sur filets de toute la largeur ; une carte ouverte par-dessus avec « ← À
   traiter », son action principale seule sur une ligne pleine, les autres partagent la suivante. Ces règles demandent la
-  largeur du cadre (`.todo-frame`, requête de conteneur à 720 px), pas celle de la vue elle-même. La barre du bas :
-  Agents, À traiter, À lire, Travail.
+  largeur du cadre (`.todo-frame`, requête de conteneur à 720 px), pas celle de la vue elle-même. La barre du bas,
+  quatre entrées au plus : Accueil, Projets, À traiter, Menu (le reste).
 - **Démo** : Réglages › Design system › Feed, ou sans jeton `/demo#todo` et `/demo#todo-phone` (`Todo.demo.tsx`) : la vraie
   vue (`TodoView`) sur des données d'exemple, par une `TodoSource` gardée dans l'état de la démo, sans appel `/api`.
 
@@ -1735,7 +1737,8 @@ archivé, une carte traitée avant aujourd'hui → l'Historique. Rien d'À lire 
   projets (#1517), sans choix de projet (omac, « créé », « surchargé » quand une copie commune remplace celui d'omac) ;
   un métier ouvert montre sa description, son modèle, son prompt et un interrupteur par connecteur claude.ai du compte
   Claude par défaut (`GET /api/metiers`, qui lit `omac project connectors ""`), allumé quand le métier le liste, marqué
-  « absent du compte » ou « à autoriser sur claude.ai » (`mcp-needs-auth-cache.json`). Enregistrer
+  « absent du compte » ou « à autoriser sur claude.ai » (`mcp-needs-auth-cache.json`) ; une skill que le compte n'a pas
+  (`skills` de la même commande, plugins compris) est marquée « absente du compte » (#2126). Enregistrer
   (`POST /api/metier/save`, `saveMetier`) réécrit le fichier commun, `STATE/metiers/<nom>.md`, ou y copie celui
   d'omac ; « Revenir à celui d'omac » (`POST /api/metier/revert`) supprime la copie. Ni le dépôt d'omac ni celui d'un
   projet ne sont écrits depuis cet écran. Textes longs coupés ou repliés, contrôles qui passent à la ligne, selon la

@@ -409,7 +409,7 @@ téléphone, la même barre garde le retour vers la liste et ☰, le switch dess
   ligne. L'ancienne conversation principale, sans session à part, ne se renomme pas. « Clôturer » au survol ou au focus, les fils clôturés se déplient au bout.
 - **Les tâches en cours** (#2029, `tasksByThread` de `threadTree.ts`) : chacune une seule fois, sous le fil qui l'a lancée
   (`Exchange.items` de `/api/launched`), même si un autre fil la consulte ou la surveille. Les autres vont dans **Hors fil** :
-  lancées du Backlog, d'une boucle ou du shell, depuis un autre projet, sessions libres, et celles d'un fil
+  lancées du Backlog, d'une boucle ou du shell, depuis un autre projet, sessions libres (celle d'une ligne de « À faire » confiée à un agent aussi), et celles d'un fil
   clôturé à la main, que l'infobulle nomme. Tant que les fils ne sont pas lus, un squelette et pas de « Hors fil » ; sans
   compagnon ou si la lecture échoue, toutes y sont. Fusionnée ou nettoyée, une tâche quitte le panneau et reste dans son fil.
 - **Confier une tâche à un fil** (#2040, `TaskDrag.tsx`, `GiveMenu.tsx`, `docs/mockups/fil-pilote.html`) : sa ligne se glisse

@@ -92,7 +92,7 @@ la fonction `prim_NOM` par son nom, parmi les noms que chaque brique ajoute à
 | `pr-for-branch` | `ROOT BRANCHE` | `{open, merged, remote}` (numéros ou `null`, et si origin a la branche) | oui (lecture) | pas de checkout, pas de branche |
 | `pr-close` | `ROOT N [COMMENTAIRE]` | `{number}` ou `{number, already}` | oui : une PR fermée ou mergée est faite | numéro faux |
 | `pr-ready` | `ROOT N on\|off` | `{number}` ou `{number, already}` | oui : une PR déjà prête (`on`) ou déjà brouillon (`off`), ou qui n'est plus ouverte, est faite | numéro ou mode faux, pas de checkout |
-| `branch-delete` | `ROOT BRANCHE [remote]` | `{branch}` | oui : une branche partie est faite | la branche de base, pas de checkout |
+| `branch-delete` | `ROOT BRANCHE [remote\|empty]` : `empty`, celle d'origin seule, si aucun commit n'est que sur elle et que personne n'y a poussé entre-temps | `{branch}`, `kept` quand elle reste | oui : une branche partie est faite | la branche de base, pas de checkout |
 | `issue-assign` | `ROOT N add\|remove` | `{number}` | oui | numéro faux, ni `add` ni `remove` |
 | `backlog-sync` | `ROOT` | `{}` (issues relues sur GitHub, le backlog reconstruit par `state_backlog`) | oui | pas de checkout |
 | `feedback-text` | `PATH [NOTE]` | `{text}` : ce que `feedback` taperait (la note, ce qu'attend la PR, le rapport redemandé ; une commande `!` ou `/` telle quelle) | oui (lecture) | pas de checkout |

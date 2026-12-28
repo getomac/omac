@@ -26,6 +26,8 @@ export type AgentProposal = {
   handed?: 'agent' | 'agent_done' | 'returned' | '';
   // omac stopped during its run and cannot tell whether it was done (settleInterrupted, #1988): yours to retry or dismiss.
   undecided?: boolean;
+  // Done, but what it launched waits for its worker (#2119).
+  waits?: boolean;
 };
 export type AgentProposals = { proposals: AgentProposal[]; kinds: Record<string, ProposalKindView> };
 export type ProposalDecision = 'accept' | 'refuse' | 'self' | 'retry' | 'agent';
@@ -189,7 +191,7 @@ const stateText = (proposal: AgentProposal) => {
   if (proposal.state === 'accepted' || proposal.state === 'modified') return t('proposal.running');
   if (proposal.undecided) return t('proposal.undecided');
   if (proposal.state === 'failed') return t('proposal.failed');
-  if (proposal.state === 'done') return t('proposal.done');
+  if (proposal.state === 'done') return proposal.waits ? t('proposal.waits') : t('proposal.done');
   if (proposal.state === 'replaced') return t('proposal.replaced');
   return '';
 };
@@ -416,7 +418,7 @@ export function ProposalCard({ id, source = coreProposals, accept, refuse, aside
   );
   return (
     <DecisionCard
-      tone={proposal.undecided ? 'pending' : TONE[proposal.state]}
+      tone={proposal.undecided || proposal.waits ? 'pending' : TONE[proposal.state]}
       label={drawn?.label?.(proposal) || t('proposal.label', { kind: tGiven(kind.key, kind.title) })}
       number={<ProposalNumber id={proposal.id} />}
       state={stateText(proposal)}

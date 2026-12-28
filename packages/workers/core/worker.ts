@@ -750,7 +750,7 @@ async function main() {
     const kept = memory.get(order.id);
     if (kept) return answer(order, kept);
     const why = refusal(order);
-    const carried = !why && MESSAGE_ORDERS.has(order.name) ? await carryUploads(order.args, (name) => askUpload(url, token, order, name), path.join(process.env.OMAC_WORKER_STATE ?? '.', 'uploads'), lostLine(omac)) : null;
+    const carried = !why && MESSAGE_ORDERS.has(order.name) ? await carryUploads(order.args, (name) => askUpload(order, name, stop.signal), path.join(process.env.OMAC_WORKER_STATE ?? '.', 'uploads'), lostLine(omac)) : null;
     const input = !why && INPUT_ORDERS.has(order.name) ? await askInput(url, token, order).then((text) => ({ text }), (error: Error) => ({ lost: error.message })) : null;
     const result = why ? refused(why) : input && 'lost' in input ? inputLost(input.lost) : withUploadsLost(await runOrder(omac, carried ? { ...order, args: carried.args } : order, input?.text), carried?.lost ?? []);
     if (!READ_ORDERS.has(order.name)) memory.set(order.id, result);
@@ -853,14 +853,58 @@ async function main() {
   }
 }
 
+// What a start asks the server, asked again while the server is away (#2119): a gateway's 502, 503 or 504, no connection, an
+// answer cut or too late, after 1, 2, 4, 8 then 15 s, for RETRY_SECONDS, longer than a restart of the server. Only the request
+// is made again, never the order it is for. A refusal (any other status) is final.
+const RETRY_SECONDS = 120;
+const RETRY_MAX_MS = 15_000;
+const AWAY = new Set([502, 503, 504]);
+export type Wait = { now: () => number; pause: (milliseconds: number, signal: AbortSignal) => Promise<void> };
+type Said = { error?: string; output?: string };
+const refusedBy = (status: number, answer: Said) => answer.error || answer.output || `the server answered ${status}`;
+
+async function askServer<T>(route: string, body: object, { timeout = 60_000, signal = new AbortController().signal, wait = { now: Date.now, pause: delay } }: { timeout?: number; signal?: AbortSignal; wait?: Wait } = {}): Promise<{ status: number; answer: T & Said }> {
+  const { OMAC_WORKER_URL: url, OMAC_WORKER_TOKEN: token } = parseConf(fs.readFileSync(process.env.OMAC_WORKER_CONF ?? '', 'utf-8'));
+  if (!url || !token) throw new Error('the worker is not joined: omac worker join URL TOKEN');
+  const began = wait.now();
+  for (let attempt = 0; ; attempt++) {
+    let away: string;
+    try {
+      const response = await fetch(`${url}/api/worker/${route}`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]) });
+      const text = await response.text();
+      if (!AWAY.has(response.status)) {
+        const answer = jsonOf(text) as T & Said;
+        if (!response.ok) throw new ServerRefused(refusedBy(response.status, answer));
+        return { status: response.status, answer };
+      }
+      away = `the server answered ${response.status}`;
+    } catch (error) {
+      if (error instanceof ServerRefused || signal.aborted) throw error;
+      away = `the server did not answer (${(error as Error).message})`;
+    }
+    const pause = Math.min(RETRY_MAX_MS, 1000 * 2 ** attempt);
+    const spent = wait.now() - began;
+    if (spent + pause > RETRY_SECONDS * 1000) throw new Error(`${away}, asked ${attempt + 1} times in ${Math.round(spent / 1000)} s`);
+    await wait.pause(pause, signal);
+  }
+}
+
+class ServerRefused extends Error {}
+
+function jsonOf(text: string): object {
+  try {
+    const value = JSON.parse(text) as unknown;
+    return value && typeof value === 'object' ? value : {};
+  } catch {
+    return {};
+  }
+}
+
 // `token TASK EPOCH` (#1188, omac worker with-token): the setup-token of the account the VPS picked for TASK, asked with this
 // worker's own token for the lease at EPOCH, printed on stdout for the agent's environment alone; never written here.
 async function printToken(task: string, epoch: number) {
-  const { OMAC_WORKER_URL: url, OMAC_WORKER_TOKEN: token } = parseConf(fs.readFileSync(process.env.OMAC_WORKER_CONF ?? '', 'utf-8'));
-  if (!url || !token) throw new Error('the worker is not joined: omac worker join URL TOKEN');
-  const response = await fetch(`${url}/api/worker/token`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ task, epoch }), signal: AbortSignal.timeout(60_000) });
-  const answer = (await response.json().catch(() => ({}))) as { token?: string; error?: string; output?: string };
-  if (!response.ok || !answer.token) throw new Error(answer.error || answer.output || `the server answered ${response.status}`);
+  const { status, answer } = await askServer<{ token?: string }>('token', { task, epoch });
+  if (!answer.token) throw new Error(refusedBy(status, answer));
   process.stdout.write(answer.token);
 }
 
@@ -868,12 +912,9 @@ async function printToken(task: string, epoch: number) {
 // this worker's token for the lease at EPOCH, laid in DIR, the task's cache: each file written when it differs, the ones the
 // VPS does not have removed. Fails, and the Start with it, when the VPS gave none.
 async function fetchMemory(task: string, epoch: number, dir: string) {
-  const { OMAC_WORKER_URL: url, OMAC_WORKER_TOKEN: token } = parseConf(fs.readFileSync(process.env.OMAC_WORKER_CONF ?? '', 'utf-8'));
-  if (!url || !token) throw new Error('the worker is not joined: omac worker join URL TOKEN');
   if (!dir) throw new Error('no folder for the memory');
-  const response = await fetch(`${url}/api/worker/memory`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ task, epoch }), signal: AbortSignal.timeout(60_000) });
-  const answer = (await response.json().catch(() => ({}))) as { files?: { name?: unknown; base64?: unknown }[]; error?: string; output?: string };
-  if (!response.ok || !Array.isArray(answer.files)) throw new Error(answer.error || answer.output || `the server answered ${response.status}`);
+  const { status, answer } = await askServer<{ files?: { name?: unknown; base64?: unknown }[] }>('memory', { task, epoch });
+  if (!Array.isArray(answer.files)) throw new Error(refusedBy(status, answer));
   layMemory(dir, answer.files);
 }
 
@@ -882,13 +923,10 @@ async function fetchMemory(task: string, epoch: number, dir: string) {
 // worktree; packages/workers/core/workerEnv.ts: never over a file it has). The names laid on stdout; never their content. Fails, and the
 // Start with it, when the VPS gave no answer. `env-order ORDER ROOT DIR…` (#2059): the same for an order of no task it is running.
 const fetchEnv = (task: string, epoch: number, dirs: string[]) => layEnvOf({ task, epoch }, dirs);
-async function layEnvOf(asked: { task: string; epoch: number } | { order: string; root: string }, dirs: string[]) {
-  const { OMAC_WORKER_URL: url, OMAC_WORKER_TOKEN: token } = parseConf(fs.readFileSync(process.env.OMAC_WORKER_CONF ?? '', 'utf-8'));
-  if (!url || !token) throw new Error('the worker is not joined: omac worker join URL TOKEN');
+export async function layEnvOf(asked: { task: string; epoch: number } | { order: string; root: string }, dirs: string[], wait?: Wait) {
   if (!dirs.length || dirs.some((dir) => !dir)) throw new Error('no folder for the .env files');
-  const response = await fetch(`${url}/api/worker/env`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(asked), signal: AbortSignal.timeout(60_000) });
-  const answer = (await response.json().catch(() => ({}))) as { files?: { name?: unknown; base64?: unknown }[]; error?: string; output?: string };
-  if (!response.ok || !Array.isArray(answer.files)) throw new Error(answer.error || answer.output || `the server answered ${response.status}`);
+  const { status, answer } = await askServer<{ files?: { name?: unknown; base64?: unknown }[] }>('env', asked, { wait });
+  if (!Array.isArray(answer.files)) throw new Error(refusedBy(status, answer));
   for (const dir of dirs) for (const name of layEnv(dir, answer.files)) process.stdout.write(`${path.join(dir, name)}\n`);
 }
 
@@ -896,11 +934,8 @@ async function layEnvOf(asked: { task: string; epoch: number } | { order: string
 // the VPS, asked at each launch of its agent with this worker's token for the lease at EPOCH, its lines on stdout, nothing when
 // the project has none. Fails when the VPS gave no answer: an older one, or one out of reach.
 async function printTestAccount(task: string, epoch: number) {
-  const { OMAC_WORKER_URL: url, OMAC_WORKER_TOKEN: token } = parseConf(fs.readFileSync(process.env.OMAC_WORKER_CONF ?? '', 'utf-8'));
-  if (!url || !token) throw new Error('the worker is not joined: omac worker join URL TOKEN');
-  const response = await fetch(`${url}/api/worker/test-account`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ task, epoch }), signal: AbortSignal.timeout(10_000) });
-  const answer = (await response.json().catch(() => ({}))) as { text?: unknown; error?: string; output?: string };
-  if (!response.ok || typeof answer.text !== 'string') throw new Error(answer.error || answer.output || `the server answered ${response.status}`);
+  const { status, answer } = await askServer<{ text?: unknown }>('test-account', { task, epoch }, { timeout: 10_000 });
+  if (typeof answer.text !== 'string') throw new Error(refusedBy(status, answer));
   process.stdout.write(answer.text);
 }
 
@@ -908,12 +943,8 @@ async function printTestAccount(task: string, epoch: number) {
 // asked with this worker's token for the lease at EPOCH. Without NAME, their list on stdout (`name<TAB>size`); with it, that
 // one file laid in DIR/NAME (mode 600) and its path on stdout. Never the folder whole.
 async function fetchProjectFile(task: string, epoch: number, name: string, dir: string) {
-  const { OMAC_WORKER_URL: url, OMAC_WORKER_TOKEN: token } = parseConf(fs.readFileSync(process.env.OMAC_WORKER_CONF ?? '', 'utf-8'));
-  if (!url || !token) throw new Error('the worker is not joined: omac worker join URL TOKEN');
   if (name && (!projectFileName(name) || !dir)) throw new Error(`not a file name of files/: ${name}`);
-  const response = await fetch(`${url}/api/worker/files`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(name ? { task, epoch, name } : { task, epoch }), signal: AbortSignal.timeout(120_000) });
-  const answer = (await response.json().catch(() => ({}))) as { files?: { name?: unknown; size?: unknown }[]; base64?: unknown; error?: string; output?: string };
-  if (!response.ok) throw new Error(answer.error || answer.output || `the server answered ${response.status}`);
+  const { answer } = await askServer<{ files?: { name?: unknown; size?: unknown }[]; base64?: unknown }>('files', name ? { task, epoch, name } : { task, epoch }, { timeout: 120_000 });
   if (!name) {
     if (!Array.isArray(answer.files)) throw new Error('the server gave no list');
     for (const file of answer.files) if (projectFileName(file.name)) process.stdout.write(`${file.name}\t${Number(file.size) || 0}\n`);
@@ -1020,10 +1051,9 @@ async function askInput(url: string, token: string, order: Received): Promise<st
 export const inputLost = (reason: string): Result => ({ code: 1, out: JSON.stringify({ ok: false, error: `the value did not reach the worker (${reason}): set it again` }) });
 
 // The file NAME of the server's uploads, asked with this worker's token for the lease of ORDER at its epoch (#1664).
-async function askUpload(url: string, token: string, order: Received, name: string): Promise<Buffer> {
-  const response = await fetch(`${url}/api/worker/upload`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ task: order.task, epoch: order.epoch, name }), signal: AbortSignal.timeout(120_000) });
-  const answer = (await response.json().catch(() => ({}))) as { base64?: unknown; error?: string; output?: string };
-  if (!response.ok || typeof answer.base64 !== 'string') throw new Error(answer.error || answer.output || `the server answered ${response.status}`);
+async function askUpload(order: Received, name: string, signal: AbortSignal): Promise<Buffer> {
+  const { status, answer } = await askServer<{ base64?: unknown }>('upload', { task: order.task, epoch: order.epoch, name }, { timeout: 120_000, signal });
+  if (typeof answer.base64 !== 'string') throw new Error(refusedBy(status, answer));
   return Buffer.from(answer.base64, 'base64');
 }
 

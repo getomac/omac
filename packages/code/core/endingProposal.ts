@@ -13,6 +13,7 @@ import { tableRows } from '@omac/base/store.ts';
 import { registerProposalKind, type Interrupted, type InterruptedRun, type Proposal, type ProposalKind } from '@omac/conversation/agentProposals.ts';
 import { checkShort, storedEnding, type Ending } from './endings.ts';
 import { projectNamed } from './taskProposal.ts';
+import { failedStart, forgetStart, keepFailedStart, type WorkerStart } from './workerStarts.ts';
 
 export const ENDING_ENDS = ['failed', 'blocked', 'finished', 'silent'] as const;
 export const ENDING_ACTIONS = ['relaunch', 'close', 'abandon', 'review'] as const;
@@ -27,7 +28,15 @@ export type EndingHands = {
   // TEXT sent to the agent at PATH (queued until its turn ends, the agent started when it sleeps).
   tell: (path: string, text: string) => Promise<unknown>;
   template: () => Promise<string>;
+  // A start that failed on its worker, asked again as it was (#2119).
+  again: (start: WorkerStart) => Promise<string>;
 };
+
+// The verb and the fields a start was asked with, run as the cockpit runs them: a free session's prompt was kept in base64.
+async function startAgain({ verb, args }: WorkerStart): Promise<string> {
+  const given = args.map((value, at) => (verb === 'free-start' && at === 1 ? Buffer.from(value, 'base64').toString('utf8') : value || '-'));
+  return (await import('./taskProposal.ts')).runVerb(verb, given);
+}
 
 const HANDS: EndingHands = {
   db,
@@ -38,6 +47,7 @@ const HANDS: EndingHands = {
     const { omac } = await import('@omac/base/state.ts');
     return (await omac(['prompts', '--text', 'task-ending'])).out;
   },
+  again: startAgain,
 };
 
 export function checkEnding(database: DatabaseSync, fields: Record<string, string>): Record<string, string> {
@@ -49,8 +59,9 @@ export function checkEnding(database: DatabaseSync, fields: Record<string, strin
   const action = (fields.action ?? '').trim() || DEFAULT_ACTION[end];
   if (!(ENDING_ACTIONS as readonly string[]).includes(action)) throw new Refused(`action: one of ${ENDING_ACTIONS.join(', ')}, not ${action}`);
   if (action === 'review' && end !== 'silent') throw new Refused('action review is omac\'s own card: relaunch, close or abandon');
-  const key = (fields.key ?? '').trim() || storedEnding(database, path)?.key || '';
-  return checkShort({ ...fields, project: root, label, path, end, action, key });
+  const stored = storedEnding(database, path);
+  const key = (fields.key ?? '').trim() || stored?.key || '';
+  return checkShort({ ...fields, project: root, label, path, end, action, key, ...(stored?.cause === 'start' ? { cause: stored.cause } : {}) });
 }
 
 // The line the companion is told again when the user asks for its opinion once more.
@@ -67,6 +78,20 @@ export async function runEnding(fields: Record<string, string>, hands: EndingHan
     const stored = storedEnding(hands.db(), path);
     const now = stored && stored.key !== fields.key && stored.state !== 'gone' ? `: it is now ${stored.kind} (${stored.cause})` : '';
     return { ok: false, result: `not done, ${moved}${now}` };
+  }
+  // A start that failed has no worktree to send to nor to clean up: its path is the task.
+  const unmade = failedStart(hands.db(), path);
+  if (unmade && fields.action === 'relaunch') {
+    try {
+      return { ok: true, result: `relaunched: ${await hands.again(unmade)}` };
+    } catch (error) {
+      keepFailedStart(hands.db(), unmade);
+      throw error;
+    }
+  }
+  if (unmade && (fields.action === 'close' || fields.action === 'abandon')) {
+    forgetStart(hands.db(), path, unmade.action);
+    return { ok: true, result: 'left as it is: nothing had started' };
   }
   switch (fields.action) {
     case 'relaunch': {

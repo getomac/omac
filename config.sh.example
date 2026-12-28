@@ -3,13 +3,13 @@
 # differ from another.
 
 # The language OMAC speaks (i18n/): auto (unset) is the Mac's, or the session's
-# LANG on Linux, English when OMAC does not have it; Settings › General. Agents
+# LANG on Linux, English when OMAC does not have it; Settings › You › Profile and language. Agents
 # get their briefs in English, plus a line asking them to speak this language
 # with you (none for English), and draft new issues in it.
 # OMAC_LANG="fr"                     # auto | en | fr
 
 # Your first name, in the greeting of the To-do view (« Good evening, Ann »);
-# empty, the greeting has no name. Settings › General.
+# empty, the greeting has no name. Settings › You › Profile and language.
 # OMAC_USER_NAME="Ann"
 
 # Apps. Leave unset to auto-detect the first one installed.
@@ -17,7 +17,7 @@
 # OMAC_BROWSER="Google Chrome"       # Google Chrome | Brave Browser | Arc | Firefox | Safari
 
 # Agents run in tmux, in the background, OMAC's own server (tmux -L omac); the
-# cockpit shows them, t opens one in the terminal (Settings › Sessions).
+# cockpit shows them, t opens one in the terminal (Settings › You › This machine's apps).
 # OMAC_TMUX_ATTACH=1                 # also open each new tmux session in the terminal
 
 # Projects: every folder directly under this one is a project (~/Projets/<slug>),
@@ -62,7 +62,7 @@
 # APNs key (.p8) is given in Settings › Notifications. Its bundle id, when the app is built under another one:
 # OMAC_APNS_TOPIC="com.omasuite.omac"
 
-# The Phonon voice that reads the companion's replies aloud (Settings › Listen), as owner/name@commit on Hugging Face.
+# The Phonon voice that reads the companion's replies aloud (Settings › You › Read aloud), as owner/name@commit on Hugging Face.
 # Downloaded once with your own Hugging Face token, under the model's licence (CC BY-NC 4.0 for the French one).
 # OMAC_LISTEN_MODEL="gradium/phonon-40m-fr@313e09abe39ebe470160d58b6e9adfd59a0f3e6a"
 
@@ -327,8 +327,8 @@
 # default), acceptEdits, or default for Claude's own setting.
 # OMAC_CLAUDE_PERMISSION_MODE="auto"
 
-# Every prompt OMAC sends to an agent is edited in Settings › OMAC › Prompts
-# (or `omac prompts`), kept in prompts.local/ and reset there to its default.
+# Every prompt OMAC sends to an agent is edited in Settings › Agents and work ›
+# Usage and budget › Prompts (or `omac prompts`), kept in prompts.local/ and reset there to its default.
 # The four below still work as before: a prompt edited there wins over them.
 #
 # ⌥I: the prompt the agent starts on. {number} {title} {repo} {branch}, and
@@ -395,7 +395,8 @@
 # OMAC_CHECKPOINTS=off
 
 # The chat's quick replies (⌘1–9), one per line, after the one the agent offers, when
-# ~/.local/state/omac/quick-replies has none. None by default; Settings › Board edits them, no restart.
+# ~/.local/state/omac/quick-replies has none. None by default; Settings › Agents and work ›
+# Chat and reports edits them, no restart.
 # OMAC_QUICK_REPLIES="Go ahead
 # Run the tests and fix what fails
 # Commit & push"

@@ -1,72 +1,87 @@
-// The Dashboard's constellation (Constellation.tsx): where its stars lie and where each agent shines, pure so that the
-// canvas only paints. The dots are a grid of squares that thins from the edges to the middle, so no mass draws a map;
-// an agent sits on a ring around the clearing that keeps « Sur quoi on travaille ? » readable, inside the panel.
+// The cockpit's sky: one calm grid of points, behind the « New task » screen (Constellation.tsx) and behind a thread at work
+// (ThreadSky.tsx, packages/code); where its points lie, how they are painted, which agents shine in it and on which of its points.
+import type { BotState } from './BotAvatar.tsx';
 
 export type Box = { x: number; y: number; width: number; height: number };
-export type Dot = { x: number; y: number; base: number; twinkle: number; cross: boolean };
+export type Dot = { x: number; y: number; base: number; twinkle: number; cross: boolean; speed: number };
 export type Slot = { x: number; y: number };
+export type Star = { name: string; state: BotState };
 
 // A hashed value: the same dots for the same panel, frame after frame.
-export const hash = (x: number, y: number) => {
+const hash = (x: number, y: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
-export const GAP = 12;
-// How far from the panel's edges the grid thins out to nothing but a rare dot.
-const REACH = 140;
+export const STEP = 28;
+// How faint the points at rest are, from the least to the most: fainter behind words to read than on an empty screen.
+export type Faint = readonly [number, number];
+export const BEHIND_WORDS: Faint = [0.025, 0.055];
+export const OPEN_SKY: Faint = [0.05, 0.1];
 
-// The dots of a panel W × H: a grid of small squares every GAP px, full near the edges and thinning towards the middle,
-// framing the page without masses that read as a map; most faint, one in twenty twinkling, one in sixty a cross that
-// comes and goes.
-export function fieldDots(width: number, height: number): Dot[] {
+// The points of a panel W × H, one every STEP px, one in seven brightening now and then, a few of them a cross that comes and goes.
+export function skyDots(width: number, height: number, [least, most]: Faint): Dot[] {
   const dots: Dot[] = [];
-  for (let y = GAP / 2; y < height; y += GAP) {
-    for (let x = GAP / 2; x < width; x += GAP) {
-      const edge = Math.min(1, Math.min(x, width - x, y, height - y) / REACH);
-      if (hash(x, y) > Math.max(0.04, 0.75 - edge * 0.55)) continue;
-      const cross = hash(x * 2, y) < 0.017;
-      const twinkles = cross || hash(y, x) < 0.05;
-      dots.push({ x, y, base: 0.08 + (1 - edge) * 0.25, twinkle: twinkles ? hash(y * 3, x) * Math.PI * 2 : -1, cross });
+  for (let y = STEP / 2; y < height; y += STEP) {
+    for (let x = STEP / 2; x < width; x += STEP) {
+      const roll = hash(x, y);
+      dots.push({ x, y, base: least + hash(y, x) * (most - least), twinkle: roll < 0.14 ? hash(x * 3, y) * Math.PI * 2 : -1, cross: roll < 0.025, speed: 0.6 + hash(x, y * 2) * 0.9 });
     }
   }
   return dots;
 }
 
-// The clearing around the field and its lines: an ellipse a little larger than them, where the field fades out.
+// The points as they are at SECONDS, in INK, lit in ACCENT (both « r, g, b »).
+export function paintDots(ctx: CanvasRenderingContext2D, dots: Dot[], seconds: number, ink: string, accent: string) {
+  for (const dot of dots) {
+    const wave = dot.twinkle >= 0 ? Math.max(0, Math.sin(seconds * dot.speed * (dot.cross ? 0.5 : 1) + dot.twinkle)) : 0;
+    const alpha = dot.cross ? 0.35 * wave ** 2 : dot.base + 0.4 * wave ** 3;
+    if (alpha < 0.01) continue;
+    ctx.fillStyle = `rgba(${dot.cross || wave > 0.6 ? accent : ink}, ${alpha})`;
+    if (dot.cross) {
+      ctx.fillRect(dot.x - 3, dot.y - 0.6, 7, 1.2);
+      ctx.fillRect(dot.x - 0.6, dot.y - 3, 1.2, 7);
+    } else ctx.fillRect(dot.x - 1, dot.y - 1, 2, 2);
+  }
+}
+
+// The agents that shine: at work, or waiting on you; one at rest or available is not in the sky.
+export const shining = (stars: Star[]): Star[] => stars.filter(({ state }) => state === 'working' || state === 'waiting');
+
+// The clearing around the title and the field: an ellipse a little larger than them, where the sky fades out.
 export const clearingOf = (home: Box) => ({ x: home.x + home.width / 2, y: home.y + home.height / 2, rx: home.width / 2 + 60, ry: home.height / 2 + 40 });
 
 const MARGIN = 28;
+// How far from the box of the title and the field an agent stays, its corners reaching past the ellipse.
+const AWAY = 14;
+// Two agents never on top of each other: a dot and its glow take about 48 px.
+const APART = 48;
 
-// Where n agents shine: evenly round a ring between the clearing and the panel's edge, the first at the top left, each
-// nudged by its index so they never line up, kept MARGIN px inside the panel; where
-// the panel is too narrow for the ring, above or under the clearing; never one on top of another.
+// Where n agents shine, each on a point of the grid: the free one nearest to its place on a ring between the clearing and
+// the panel's edge, evenly round from the top left, each nudged by its index so they never line up. Always inside the
+// panel and out of the clearing: a panel with no point left there shows fewer of them.
 export function agentSlots(count: number, width: number, height: number, home: Box): Slot[] {
   const clear = clearingOf(home);
+  const onHome = (x: number, y: number) => ((x - clear.x) / clear.rx) ** 2 + ((y - clear.y) / clear.ry) ** 2 <= 1
+    || (x > home.x - AWAY && x < home.x + home.width + AWAY && y > home.y - AWAY && y < home.y + home.height + AWAY);
+  const free: Slot[] = [];
+  for (let y = STEP / 2; y <= height - MARGIN; y += STEP) {
+    for (let x = STEP / 2; x <= width - MARGIN; x += STEP) {
+      if (x >= MARGIN && y >= MARGIN && !onHome(x, y)) free.push({ x, y });
+    }
+  }
   const reachX = Math.max(clear.rx, (width / 2 - MARGIN + clear.rx) / 2 + 30);
   const reachY = Math.max(clear.ry, (height / 2 - MARGIN + clear.ry) / 2 + 10);
-  return Array.from({ length: count }, (_, i) => {
-    const angle = -Math.PI * 0.8 + (i * Math.PI * 2) / Math.max(1, count) + (hash(i, 7) - 0.5) * 0.5;
-    const x = Math.min(width - MARGIN, Math.max(MARGIN, clear.x + Math.cos(angle) * reachX));
-    let y = clear.y + Math.sin(angle) * reachY;
-    // A narrow panel pulls an agent back over the clearing: it moves up or down out of it, on the side it leans to.
-    const across = 1 - ((x - clear.x) / clear.rx) ** 2;
-    if (across > 0) {
-      const out = clear.ry * Math.sqrt(across) + 14;
-      if (Math.abs(y - clear.y) < out) y = clear.y + (Math.sin(angle) < 0 ? -out : out);
+  const placed: Slot[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const angle = -Math.PI * 0.8 + (i * Math.PI * 2) / count + (hash(i, 7) - 0.5) * 0.5;
+    const x = clear.x + Math.cos(angle) * reachX, y = clear.y + Math.sin(angle) * reachY;
+    let best: Slot | null = null, near = Infinity;
+    for (const slot of free) {
+      const far = (slot.x - x) ** 2 + (slot.y - y) ** 2;
+      if (far < near && placed.every((other) => Math.abs(other.x - slot.x) >= APART || Math.abs(other.y - slot.y) >= APART)) [best, near] = [slot, far];
     }
-    return { x, y: Math.min(height - MARGIN, Math.max(MARGIN, y)) };
-  }).reduce<Slot[]>((placed, slot) => [...placed, apart(slot, placed, height)], []);
-}
-
-// Two agents never on top of each other (a dot and its glow take about 48 px): one that would cover another moves down
-// a step, or up when the panel's bottom is near.
-const NAME = { width: 48, height: 48 };
-function apart(slot: Slot, placed: Slot[], height: number): Slot {
-  const clash = (y: number) => placed.some((other) => Math.abs(other.x - slot.x) < NAME.width && Math.abs(other.y - y) < NAME.height);
-  for (let step = 1, y = slot.y; clash(y) && step < 12; step += 1) {
-    y = slot.y + (step % 2 ? 1 : -1) * Math.ceil(step / 2) * NAME.height;
-    if (y >= MARGIN && y <= height - MARGIN && !clash(y)) return { x: slot.x, y };
+    if (best) placed.push(best);
   }
-  return slot;
+  return placed;
 }

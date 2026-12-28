@@ -93,4 +93,9 @@ rc 2 {"ok":false,"error":"no checkout at ~/nowhere"}
 rc 0 {"ok":true,"result":{"branch":"7-feature"}}
 rc 0 {"ok":true,"result":{"branch":"7-feature"}}
 rc 2 {"ok":false,"error":"main is the project's base"}
-rc 2 {"ok":false,"error":"third argument: empty or remote"}
+rc 2 {"ok":false,"error":"third argument: nothing, remote or empty"}
+== branch-delete empty: a branch with a commit of its own stays, one without goes, one gone is done
+rc 0 {"ok":true,"result":{"branch":"9-pushed","kept":true}}
+rc 0 {"ok":true,"result":{"branch":"8-empty"}}
+rc 0 {"ok":true,"result":{"branch":"8-empty"}}
+9-pushed

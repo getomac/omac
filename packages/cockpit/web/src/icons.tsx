@@ -312,6 +312,7 @@ const PATHS: Record<string, ReactNode> = {
       <path d="m12 14 3.5-4" />
     </>
   ),
+  metier: <path d="M12 3l2.5 6 6.5.5-5 4 1.6 6.5-5.6-3.5L6.4 20 8 13.5 3 9.5 9.5 9z" strokeLinejoin="round" />,
   mode: (
     <>
       <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />

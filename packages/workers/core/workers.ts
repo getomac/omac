@@ -312,7 +312,8 @@ function releaseLease(db: DatabaseSync, task: string, at: number, why = 'the tas
   return closed;
 }
 
-const superseded = (reason: string): string => JSON.stringify({ ok: false, error: `superseded: ${reason}` });
+const SUPERSEDED = 'superseded: ';
+const superseded = (reason: string): string => JSON.stringify({ ok: false, error: `${SUPERSEDED}${reason}` });
 
 const worktreeRemoving = (db: DatabaseSync, held: Lease): boolean =>
   !!db.prepare("SELECT 1 FROM worker_orders WHERE task = ? AND epoch = ? AND name = 'worktree-remove' AND state = 'pending'").get(held.task, held.epoch);
@@ -790,6 +791,24 @@ function startResult(out: string): { path: string; session: string } {
     return { path: '', session: '' };
   }
 }
+
+// What became of the start the order ID asked (#2119): pending while its worker has not answered, cancelled when it was called
+// off (superseded), else started, or failed with why. Null for an order omac does not know.
+export type StartOutcome = { state: 'pending' | 'started' | 'cancelled' | 'failed'; why: string };
+export function startOutcome(db: DatabaseSync, id: string): StartOutcome | null {
+  const asked = orderOf(db, id);
+  if (!asked) return null;
+  if (asked.state === 'pending') return { state: 'pending', why: '' };
+  if (asked.code === 0) return { state: 'started', why: '' };
+  let why = '';
+  try {
+    why = String((JSON.parse(asked.out.trim().split('\n').at(-1) ?? '') as { error?: unknown }).error ?? '');
+  } catch {}
+  return why.startsWith(SUPERSEDED) ? { state: 'cancelled', why: why.slice(SUPERSEDED.length) } : { state: 'failed', why: why || `${asked.worker} gave no reason (code ${asked.code})` };
+}
+
+// Whether TASK still waits for its worker to start it: given to one that is offline, updating, or making it.
+export const startWaits = (db: DatabaseSync, task: string): boolean => pendingStarts(db).some((one) => one.task === task);
 
 export function awaitAnswer(db: DatabaseSync, id: string, milliseconds: number): Promise<WorkerOrder | null> {
   const done = orderOf(db, id);

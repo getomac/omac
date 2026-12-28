@@ -31,6 +31,7 @@ export type AccountCard = { state: ServiceState; account: string; error: string;
 export type Said = { id: string; role: 'agent' | 'user'; text: string };
 export type FirstStartHandlers = ClientsHandlers & TriageHandlers & GithubHandlers & UsageHandlers & TaskHandlers & ToolHandlers & {
   name: (name: string) => void;
+  lang: (lang: string) => void;
   claude: () => void;
   relaunch: () => void;
   claudeCode: (code: string) => void;
@@ -47,12 +48,15 @@ export type FirstStartHandlers = ClientsHandlers & TriageHandlers & GithubHandle
   leave: () => void;
   phone: PhoneLinkHandlers;
 };
-// path: the steps shown (firstStartPath.ts); dry: nothing connected that the triage reads.
+// path: the steps shown (firstStartPath.ts); dry: nothing connected that the triage reads; lang: the language chosen, on
+// the welcome; again: the page drawn again in it.
 export type FirstStartProps = {
   step: PathStep;
   path: PathStep[];
   uses: Use[];
   dry: boolean;
+  lang: string;
+  again?: boolean;
   name: string;
   making: boolean;
   claude: ClaudeCard;

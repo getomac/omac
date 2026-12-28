@@ -212,13 +212,18 @@ export function checkLesson(lesson: NewLesson): { text: string; scope: string } 
   return { text, scope };
 }
 
+// Whether the project at ROOT has a lesson saying TEXT, or nearly, whatever its state.
+export function lessonKnown(db: DatabaseSync, root: string, text: string): boolean {
+  const roots = lessonRoots(db, root);
+  const known = db.prepare(`SELECT text FROM lessons WHERE root IN (${marks(roots)})`).all(...roots) as { text: string }[];
+  return known.some((row) => normalized(row.text) === normalized(text) || similarity(row.text, text) >= SIMILAR);
+}
+
 // A lesson is proposed, never active: the user accepts it from the inbox. Returns its id, or null when the project already has
 // it (active, proposed, archived or refused, same words or nearly, at any of its lessonRoots).
 export function proposeLesson(db: DatabaseSync, lesson: NewLesson, at: number): number | null {
   const { text, scope } = checkLesson(lesson);
-  const roots = lessonRoots(db, lesson.root);
-  const known = db.prepare(`SELECT text FROM lessons WHERE root IN (${marks(roots)})`).all(...roots) as { text: string }[];
-  if (known.some((row) => normalized(row.text) === normalized(text) || similarity(row.text, text) >= SIMILAR)) return null;
+  if (lessonKnown(db, lesson.root, text)) return null;
   const id = Number(
     db.prepare('INSERT INTO lessons (root, text, source, scope, path, number, state, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(lesson.root, text, lesson.source, scope, lesson.path ?? '', lesson.number ?? null, 'proposed', at).lastInsertRowid,
   );

@@ -1,6 +1,6 @@
 // omac — the end of each task (#1852): the one rule that says a task has come to an end the user must act on, and
 // whether that end has its card. A task ends delivered (its PR ready to merge), blocked (a question waits on the user, its
-// PR conflicts, its CI red a second time), failed (its agent gone without delivering, its delivery refused) or finished
+// PR conflicts, its CI red a second time), failed (its agent gone without delivering, its delivery refused, its worker unable to start it: #2119) or finished
 // without a PR. Each end wakes the project's companion once, with a fixed instruction (prompts/task-ending.md): review,
 // test on the tree merged with the base, then post the card (a merge card, an ending card, or its opinion on the point of
 // a question). The same end never wakes it twice; a new one (a new commit, another cause) replaces it, and the card of
@@ -18,7 +18,7 @@ import { heldBack, readMessages, taskHolds, type Messages } from './watches.ts';
 
 export const ENDING_KINDS = ['delivered', 'blocked', 'failed', 'finished'] as const;
 export type EndingKind = (typeof ENDING_KINDS)[number];
-export type Cause = 'ready' | 'question' | 'conflict' | 'ci' | 'undelivered' | 'stopped' | 'done';
+export type Cause = 'ready' | 'question' | 'conflict' | 'ci' | 'undelivered' | 'stopped' | 'start' | 'done';
 export type Ending = { path: string; root: string; project: string; number: number | null; title: string; pr: string; prUrl: string; kind: EndingKind; cause: Cause; key: string; reason: string; withdrawn?: string };
 export type Stored = { path: string; root: string; number: number | null; kind: EndingKind; cause: Cause; key: string; at: number; state: string; proposal: number | null; ciReds: number; ciHead: string };
 export type EndingContext = { unstarted?: Set<string>; loopDecides?: boolean; undelivered?: string; messages?: Messages; delivering?: boolean };
@@ -76,6 +76,7 @@ export function taskEnding(row: Row, context: EndingContext = {}, projectOf: (ro
     pr, prUrl: present(row.pr_url) ? row.pr_url : '', kind, cause, key: [row.path, kind, cause, mark].join('|'), reason,
   });
   const planOrPermission = row.wait_kind === 'plan' || row.wait_kind === 'permission' || row.attention === 'plan' || row.attention === 'permission';
+  if (present(row.start_failed)) return make('failed', 'start', since, row.start_failed);
   if (context.undelivered) return make('failed', 'undelivered', since, context.undelivered);
   if (row.held === AGENT_GONE) return make('failed', 'stopped', since, 'its agent stopped in the middle of its turn');
   if (!planOrPermission && (taskHolds('question', row) || taskHolds('blocked', row))) {

@@ -667,7 +667,7 @@ cmd_project() {
       project_settings_show "${2:-}"; return ;;
     connectors) if [ "${2:-}" = --dir ]; then
         [ $# -le 3 ] || { echo "usage: omac project connectors ROOT | --dir [DIR]" >&2; return 1; }
-        claude_connectors_dir_json "${3:-}"; return
+        metier_account_json "${3:-}"; return
       fi
       if [ $# -eq 4 ] && [ "$3" = --check ]; then
         claude_connector_check "$(project_run_claude_dir "$2")" "$4" || { echo "claude did not say whether $4 is connected" >&2; return 1; }
@@ -678,7 +678,7 @@ cmd_project() {
         return 0
       fi
       [ $# -eq 2 ] || { echo "usage: omac project connectors ROOT [--check NAME…] | --dir [DIR]" >&2; return 1; }
-      claude_connectors_json "$2"; return ;;
+      metier_account_json "$(project_run_claude_dir "$2")" "$2"; return ;;
     resource) shift; project_resource_cmd "$@"; return ;;
     repo) shift; project_repo_cmd "$@"; return ;;
     move) shift; project_move "$@"; return ;;

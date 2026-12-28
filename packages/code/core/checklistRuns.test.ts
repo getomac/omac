@@ -11,6 +11,7 @@ after(() => fs.rmSync(STATE, { recursive: true, force: true }));
 delete process.env.OMAC_HOME;
 process.env.OMAC_SERVE_STATE = STATE;
 process.env.OMAC_SERVE_TOKEN_FILE = path.join(STATE, 'token');
+process.env.OMAC_SERVE_BIN = '/bin/false';
 const { migrate } = await import('@omac/base/db.ts');
 const { HELD_ATTEMPTS } = await import('@omac/agents/held.ts');
 const { putArtifact } = await import('@omac/conversation/artifacts.ts');

@@ -16,7 +16,7 @@ import { projectSources, readSources, type FailureCause, type ReadOutcome } from
 import { itemClient, listItems, pendingItems, type Item, type Verdict } from '@omac/conversation/triage.ts';
 import { STATE, db, now } from '@omac/base/state.ts';
 import { firstStartOf, keepRested, triageRead, type FirstStart } from './firstStart.ts';
-import { TRIAGE_HANDLER, TRIAGE_PREPARE_HANDLER, findMetier, projectScope, seedTriage } from './metiers.ts';
+import { TRIAGE_HANDLER, TRIAGE_PREPARE_HANDLER, findMetier, projectScope, routineNames, seedTriage } from './metiers.ts';
 
 export const FIRST_DAYS = 3;
 const DAY = 86_400;
@@ -188,7 +188,7 @@ export function restReports(database: DatabaseSync, state: FirstStart, at: numbe
   if (!root || usage?.join() !== 'code' || connectedSources(database, root).length) return;
   const scope = projectScope(database, root);
   const found = findMetier(root, 'chef-de-projet', scope.folders, scope.changes);
-  const reports = new Set(found.ok ? found.metier.routines.map((routine) => routine.name) : []);
+  const reports = new Set(found.ok ? found.metier.routines.flatMap((routine) => routineNames(found.metier, routine.name)) : []);
   const paused = listRoutines(database).filter((routine) => routine.root === root && routine.active && reports.has(routine.name)).map(({ id }) => id);
   if (!paused.length) return;
   keepRested(database, [...rested, ...paused]);

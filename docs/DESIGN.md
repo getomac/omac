@@ -260,7 +260,7 @@ Ce qui fait qu'un écran a l'air fini tient à quatre règles, les mêmes partou
   `PanelContent` (un portail : son état et ses données restent à elle), jamais la même liste deux fois à l'écran : les
   états, De côté, Boucles, Historique, les machines et les projets dans Agents, les filtres, les projets et « Plus tard » dans À traiter (leurs listes sont sur la page), la recherche et les dossiers d'À lire, les rubriques des Réglages,
   les sources du Journal (sous les entrées du Système). Un projet y a, de haut en bas : son nom, qui ouvre le **sélecteur de projet**, et son épingle ;
-  « Nouvelle tâche » (l'écran « Lancer un agent », ce projet choisi), seul élément levé, là même sans compagnon ; Décisions, son compte sur citron léger ; puis trois groupes
+  « Nouvelle tâche » (l'écran « Lancer un agent », ce projet choisi), seul élément levé, là même sans compagnon, allumé (`hover`) tant que cet écran est ouvert ; Décisions, son compte sur citron léger ; puis trois groupes
   repliables. Fils (`ThreadTree.tsx`) : l'icône de message à la couleur de l'état, l'âge ; un fil demandé par un autre
   projet est en léger retrait ; le brief qu'omac envoie au compagnon n'y est pas, sauf si tu y as écrit, s'il a lancé quelque chose ou t'attend ; « Nouveau fil » (touche N), un + à droite du titre, là même sans fil ou replié, sur un voile d'encre tant que le fil s'écrit. Sous chaque
   fil, ses tâches en cours (#2029), en retrait et reliées par un trait fin (`--line-strong`) : un point de 6 px à la couleur
@@ -360,11 +360,13 @@ Ce qui fait qu'un écran a l'air fini tient à quatre règles, les mêmes partou
   principal, rond. La ligne ouverte a le gris d'un onglet ouvert (`surface-alt`) sous le bord des boîtes du chat : son filet, et l'anneau de 1 px
   éclairé par le haut qui s'efface vers le bas (`.tools::after`), pas de fond ni de contour indigo.
   Son visage ne porte aucune lumière sur son cadre : c'est la pastille dans son coin qui dit l'état (`BotAvatar`).
-  Lancer un agent reprend la boîte du Dashboard, centrée : le titre en question, des étapes
-  numérotées (un petit rond mono), le projet en pilules sur une ligne (les cinq plus actifs, la choisie levée, `--raised`, puis « + N autres » et son menu), le métier en cartes (la
-  choisie comme la ligne ouverte), puis le champ (`.dash-ask`) avec le modèle et le compte à son pied, Envoyer rond, et la
-  machine sur son plateau (`.dash-where`) ; ce qui ne se choisit pas y est une puce calme, son icône et sa valeur. Dessous,
-  la constellation du Dashboard (`LaunchSky`), ses points s'effaçant autour du formulaire.
+  Lancer un agent, « Nouvelle tâche » (`NewAgent.tsx`, #2116, `docs/mockups/nouvelle-tache.html`), a la barre des pages
+  du projet (« Projet / Nouvelle tâche »), puis, centrés, un titre de 18 px, une phrase et un champ à l'aspect et à la largeur
+  de celui des fils (`--raised`, Envoyer rond, sa flèche vers le haut). À son pied, sur une ligne (sur plusieurs quand la place manque, au téléphone surtout), une puce calme de 13 px
+  par choix : le projet s'il n'est pas fixé, le métier, le modèle, le compte et son usage, la machine ; ce qui ne se choisit
+  pas n'a pas de chevron. Derrière, le ciel des fils au travail (une seule grille de 28 px, `constellation.ts`, un peu plus
+  marquée ici) : y brillent, en points ronds de 6 px au halo discret posés sur la grille, les seuls agents au travail
+  (accent) ou qui t'attendent (citron) ; il s'efface autour du titre et du champ, immobile sous `prefers-reduced-motion`.
 - **Le chat :** une colonne de lecture (`--chat-width`, 760 px) centrée dans son panneau, la question et le champ
   sur la même largeur, et la même marge quand le panneau est plus étroit (`--chat-edge` : 28 px, 16 px réduit, flottant ou au téléphone) ; les mots de l'agent sans bulle, sur toute la colonne ; les tiens seuls dans une bulle grise
   (`--bubble-you`, un voile d'encre) ; sur grand écran le champ est un cadre arrondi (`--radius-card`), une surface levée

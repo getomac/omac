@@ -943,7 +943,9 @@ fi
 FRESH=""; [ -e "$OMAC_HOME" ] || FRESH=yes
 screen_open
 [ -n "$HANDED" ] || { brew_there; agree; }
-OMAC_VERSION=$(git -C "$REPO" log -1 --format=%cd --date=format:%Y.%m.%d 2>/dev/null) || OMAC_VERSION=""
+# The published version; between two, in the private repository, the day of its last commit.
+OMAC_VERSION=$(git -C "$REPO" describe --tags --exact-match --match 'v*' 2>/dev/null || git -C "$REPO" log -1 --format=%cd --date=format:%Y.%m.%d 2>/dev/null) || OMAC_VERSION=""
+OMAC_VERSION="${OMAC_VERSION#v}"
 screen_title "$(words installing)${OMAC_VERSION:+ $OMAC_VERSION}"
 
 # ── Links (both systems) ─────────────────────────────────────────────────────

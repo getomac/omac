@@ -22,9 +22,9 @@ import { credential, CredentialUnavailable, setOutcome, slackBots, slackBotSecre
 export { turnAnswer, type Companion } from './companionChannel.ts';
 
 export const SLACK_MARK = '[Slack] ';
-// What Slack shows under the user's message while the companion works (assistant.threads.setStatus: « OMAC réfléchit… »),
+// What Slack shows under the user's message while the companion works (assistant.threads.setStatus: « OMAC is thinking… »),
 // set again before Slack's two minutes run out; the answer posted in that thread clears it.
-export const THINKING = 'réfléchit…';
+const THINKING = 'is thinking…';
 const STATUS_EVERY_MS = 90_000;
 const SLACK_API = 'https://slack.com/api';
 const SEEN_KEPT = 500;
@@ -452,12 +452,13 @@ export class SlackBot {
     const since = this.clock().now();
     const sent = await this.threads.send(this.options.companion, this.state.root, marked, { channel, ids: [thread], answers: thread });
     let shown = -STATUS_EVERY_MS;
+    const thinking = thread ? sayOf(await wordsOf(this.options.text))('slack.thinking', THINKING) : '';
     const answer = await awaitAnswer({
       companion: this.options.companion, root: this.state.root, marked, since, sent, clock: this.clock(), stopped: () => this.stopped,
       waiting: async (waited) => {
         if (!thread || waited - shown < STATUS_EVERY_MS) return;
         shown = waited;
-        await this.status(channel, thread, THINKING);
+        await this.status(channel, thread, thinking);
       },
     });
     if (!answer) {

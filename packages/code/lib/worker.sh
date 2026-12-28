@@ -443,6 +443,8 @@ prim_task_start() {
     git -C "$root" fetch -q origin "$branch" 2>/dev/null || { prim_fail '' "$branch is not on origin"; return; }
     path="$HOME/.omac/worktrees/$(project_id "$root")/$(printf '%s' "$branch" | tr '/' '-')"
     [ -d "$path" ] || path=$(sess_worktree_create "$root" "$branch" "origin/$branch" 2>&1) || { prim_fail "$(redact <<< "$path")" "could not create the worktree of $branch"; return; }
+    # The worktree a start that failed left (#2119): on the branch as it is now; one with work of its own does not move.
+    git -C "$path" merge -q --ff-only "origin/$branch" >/dev/null 2>&1 || true
   fi
   path=$(project_realpath "$path")
   if worker_joined; then

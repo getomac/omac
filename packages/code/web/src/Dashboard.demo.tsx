@@ -8,7 +8,6 @@ import { DEMO_AT, demoTask } from '@omac/cockpit/web/ds/sample.ts';
 import type { Demo } from '@omac/cockpit/web/ds/demos.ts';
 import { type Chosen, parseOptions, startFields } from './StartForm.tsx';
 import { QuotaCard, QuotaFace } from '@omac/cockpit/web/QuotaCard.tsx';
-import { Constellation, type Star } from '@omac/cockpit/web/Constellation.tsx';
 import { select } from '@omac/cockpit/web/ui.ts';
 import { AttachedFiles } from '@omac/cockpit/web/AttachedFiles.tsx';
 import type { AttachedFile } from '@omac/cockpit/web/attachedFiles.ts';
@@ -58,11 +57,6 @@ function HomeDemo() {
   );
 }
 
-const STARS: Star[] = [
-  { name: 'cockpit', state: 'waiting' }, { name: 'harbor', state: 'working' },
-  { name: 'lighthouse', state: 'available' }, { name: 'wiki', state: 'paused' },
-];
-
 const reset = (hours: number) => new Date(Date.now() + hours * 3600000).toISOString();
 const QUOTA_RECORDS = [
   { id: 'claude', limits: [{ label: 'Current session', percent: 0.35, resetsAt: reset(3) }, { label: 'Weekly (all models)', percent: 0.62, resetsAt: reset(60) }], limitsFetchedAt: Date.now() },
@@ -93,19 +87,6 @@ export const dashboardDemos: Demo[] = [
     id: 'dashboard-home', title: 'Dashboard home',
     note: 'At the top of the Dashboard, what to work on: the task in words (its first line becomes the issue\'s title), then in its box what runs it (the agent, its mode as a tinted pill, Claude\'s model and effort, the autopilot\'s switch and, for a project with an environment, its switch: lit, it comes up in the background as the agent starts; off, nothing is brought up) and under it where it runs (the project, its environment when it has several and the switch is on, the branch it starts from). Each choice is a quiet button that floats its menu, shown only when there is a choice; a project with a companion can have the text sent to it instead. Enter or Start opens the issue and starts it, or sends the text.',
     render: () => <HomeDemo />,
-  },
-  {
-    id: 'dashboard-constellation', title: 'Dashboard constellation',
-    note: 'Wide, behind « Sur quoi on travaille ? »: a field of faint dots in masses, a few twinkling, and each project\'s agent shining in the colour of its state (green available, blue at work, orange when it asks you and pulsing faster, grey paused), its name beside it in mono. Round the field and its lines the dots fade out; elsewhere they reach the panel\'s four edges. A canvas painted from the theme\'s tokens, still under reduced motion; the navigation keeps the agents to click.',
-    render: () => (
-      <div className="dash-top" style={{ position: 'relative', display: 'grid', placeItems: 'center', minHeight: 420, padding: 32, overflow: 'hidden' }}>
-        <Constellation stars={STARS} around=".dash-home" />
-        <div className="dash-home" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 520 }}>
-          <h1 className="dash-title">{t('dashboard.title')}</h1>
-          <div className="dash-ask"><textarea aria-label={t('dashboard.placeholder')} rows={2} defaultValue="Show the order total under the cart" /></div>
-        </div>
-      </div>
-    ),
   },
   {
     id: 'dashboard-quota', title: 'Dashboard quota card',

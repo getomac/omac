@@ -19,10 +19,11 @@ import { recordOutcome } from './calibration.ts';
 import { openDatabase } from '@omac/base/db.ts';
 import { askDelivery } from './deliver.ts';
 import { imposedMachine, runBare } from './flows.ts';
+import { failedStart, forgetStart } from './workerStarts.ts';
 import { LOOP_COLUMNS, decideAll, filesOf, inputOf, type Input, type Op } from './loop.ts';
 import { cleanMerged } from './mergedCleanPass.ts';
 import { placesAndRooms } from './machinePlaces.ts';
-import { HERE, leaseOf } from '@omac/workers/workers.ts';
+import { HERE, leaseOf, startWaits } from '@omac/workers/workers.ts';
 import { postMessage } from '@omac/conversation/inbox.ts';
 import { freshnessOf } from '@omac/agents/lane.ts';
 import { runAsCommand } from '@omac/base/main.ts';
@@ -284,7 +285,7 @@ async function pull(state: string, root: string): Promise<number> {
 }
 
 // The files of a row's start (loop_checks_file, packages/code/lib/loop.sh): why it failed (start.exit, start.err: the "needs you" note,
-// agent_start_failure) and the worker it waits for (start.wait).
+// agent_start_failure).
 const checksFile = (state: string, root: string, number: string, suffix: string) => path.join(state, `loop-checks-${`${root.replace(/^\//, '')}-${number}`.replace(/[/:]/g, '-')}.${suffix}`);
 
 // The handoff the issue before it in the loop left (a dependent profile), given to its brief.
@@ -306,16 +307,25 @@ const heldByBudget = (state: string, root: string, number: string) => {
 
 // The row's issue started by the cockpit's start flow, with the row's environment, agent, mode and autopilot, the task held
 // while it starts: 0 started, 1 not (refused, or held by the budget, which the loop asks again), 2 still starting. A start on
-// a worker that is offline, or updates first (#1474), waits for it (start.wait): COLLECT, which never starts anything, gives 2
-// while it does, 3 when nothing is running nor waiting to be read. PLACED and WHY: the machine decideAll placed the row on
+// a worker that is offline, or updates first (#1474), waits for it (startWaits): COLLECT, which never starts anything, gives 2
+// while it does, 1 once that worker failed it (#2119), 3 when nothing is running nor waiting to be read. PLACED and WHY: the machine decideAll placed the row on
 // (#1204), where the start goes.
 async function startRow(context: Context, [, , profile, collect, placed, why]: string[]): Promise<number> {
   const { state, root, number } = context;
   const key = `${root}#${number}#start`;
-  const waitFile = checksFile(state, root, number, 'start.wait');
-  if (collect === 'collect' && !detachedRunning.has(key) && !detachedEnded.has(key)) return fs.existsSync(waitFile) ? 2 : 3;
+  const task = `${root}#${number}`;
+  const failed = (code: number, why: string) => {
+    fs.writeFileSync(checksFile(state, root, number, 'start.exit'), `${code}\n`);
+    fs.writeFileSync(checksFile(state, root, number, 'start.err'), why ? `${why}\n` : '');
+  };
+  if (collect === 'collect' && !detachedRunning.has(key) && !detachedEnded.has(key)) {
+    const late = failedStart(stateDb(), task);
+    if (!late) return startWaits(stateDb(), task) ? 2 : 3;
+    failed(1, late.reason);
+    forgetStart(stateDb(), task, late.action);
+    return 1;
+  }
   return detached(key, async () => {
-    fs.rmSync(waitFile, { force: true });
     const value = (name: string) => field(state, context, name) || '-';
     const args = [root, number, value('env'), value('agent'), '-', value('mode'), '-', value('merge') === 'auto' ? 'on' : 'off', '-', '-', '-', '-', '-', '-'];
     const env = { OMAC_BUDGET_LOOP: '1', OMAC_START_HANDOFF: profile === 'dependent' ? handoffOf(state, context) : '', ...(placed ? { OMAC_START_PLACED: `${placed}\t${why ?? ''}` } : {}) };
@@ -329,12 +339,8 @@ async function startRow(context: Context, [, , profile, collect, placed, why]: s
       release(stateDb(), holder, at());
     }
     const code = end.code === 0 && !heldByBudget(state, root, number) ? 0 : 1;
-    if (end.code === 0 && / (is offline|updates first): /.test(end.output)) fs.writeFileSync(waitFile, '');
     if (code === 0) fs.rmSync(checksFile(state, root, number, 'start.exit'), { force: true });
-    else {
-      fs.writeFileSync(checksFile(state, root, number, 'start.exit'), `${end.code || 1}\n`);
-      fs.writeFileSync(checksFile(state, root, number, 'start.err'), end.reason ? `${end.reason}\n` : '');
-    }
+    else failed(end.code || 1, end.reason);
     return code;
   });
 }

@@ -27,8 +27,9 @@ import { testFailed, testFinished, testStarted } from './testRuns.ts';
 import { deliveryOf, omacRunAt, precheckLines, refusal, testsUnconfirmed, type Prepared } from './deliver.ts';
 import { GITHUB, settleMerged, targetFor } from './sync.ts';
 import { addToBatch, attachGroup, groupOf, membersToClose, releaseUnstartedGroup, reserveGroup, type Member } from './issueGroups.ts';
+import { forgetStart, noteStart, outcomeOf, startLeft, type WorkerStart as NotedStart } from './workerStarts.ts';
 import { applyTransition, batchAt, batchOf, batchState, declareAfter, doingAt, itemRefusal, lastHead, nextItem, parseAfter, projectBatches, type BatchEvent, type Item } from './batches.ts';
-import { HERE, Refused as WorkerRefused, asksVps, pickMachine, type Placement, enabled as workersEnabled, inventoryOf, leaseAccount, leaseFor, leaseOf, leaseTitle, moveLease, omacVersion, openLease, projectRemoteTasks, seenAt, versionRefusal, waitLease, type Inventory, type Lease } from '@omac/workers/workers.ts';
+import { HERE, Refused as WorkerRefused, asksVps, pickMachine, type Placement, enabled as workersEnabled, inventoryOf, leaseAccount, leaseFor, leaseOf, leaseTitle, moveLease, omacVersion, openLease, projectRemoteTasks, seenAt, startWaits, versionRefusal, waitLease, type Inventory, type Lease } from '@omac/workers/workers.ts';
 import { offered as computerUseOffered, withComputerUse } from '@omac/workers/computerUse.ts';
 import { parkTask, parkedDrafted, parkedOf, unparkTask } from './parked.ts';
 
@@ -273,10 +274,29 @@ const startFields = (args: string[]): WorkerStart => ({
   root: args[0], number: args[1], env: given(args[2]), agent: given(args[3]), base: given(args[4]), mode: given(args[5]), stack: given(args[10]), effort: given(args[11]), model: given(args[12]),
 });
 
-// What a start waiting for its worker's update says (#1474), the update that goes now or runs already (startHeld): the two commits.
-function updateFirst(worker: string, what: string): string {
+// What a start its worker has not made yet says (#2119), never « started »: WHAT happens once the worker is back, or has
+// updated its omac (#1474), the update that goes now or runs already (startHeld): the two commits.
+function waitingFor(worker: string, held: unknown, what: string): string {
   const short = (commit: string | undefined) => (commit ?? '?').slice(0, 7);
-  return `${worker} updates first: it runs omac ${short(inventoryOf(db(), worker)?.omac?.commit)}, this server ${short(omacVersion().commit)}; it updates now, then ${what}`;
+  return held === 'worker-update'
+    ? `Waiting for ${worker}: it updates omac first (${short(inventoryOf(db(), worker)?.omac?.commit)} → ${short(omacVersion().commit)}), then ${what}`
+    : `Waiting for ${worker}: it is offline, ${what} at its first heartbeat`;
+}
+
+// task-start sent to a worker, the one way every start there takes (#2119): the start is noted before the order goes, and
+// forgotten once this flow has its answer. One the flow leaves unanswered (held, or out of time) stays noted: startSettle.ts
+// says how it ended.
+async function startThere(job: FlowJob, start: Pick<NotedStart, 'task' | 'worker'> & Partial<Pick<NotedStart, 'verb' | 'args' | 'branch' | 'fresh' | 'title'>>, args: string[]): Promise<PrimAnswer> {
+  const noted = { verb: job.verb, args: job.args, branch: '', fresh: false, title: '', ...start, action: job.id };
+  noteStart(db(), noted, now());
+  let held = false;
+  try {
+    const started = await step('task-start', args, job);
+    held = !!started.result.held;
+    return started;
+  } finally {
+    startLeft(db(), noted, !held && outcomeOf(db(), noted)?.state !== 'pending');
+  }
 }
 
 // JOB for the step that writes a brief: the machine its agent starts on, whose proof of the environment it is told (#2059).
@@ -296,6 +316,8 @@ function workerReady(worker: string): Inventory | null {
 async function startOnWorker(job: FlowJob, worker: string, start: WorkerStart = startFields(job.args)): Promise<StepResult> {
   const inventory = workerReady(worker);
   const { root, number } = start;
+  // Asked twice (its card and the card of its end both offer it, #2119): the start that waits is the one, never a second agent.
+  if (job.verb === 'start' && startWaits(db(), `${root}#${number}`)) return { lines: [`Waiting for ${leaseOf(db(), `${root}#${number}`)!.worker}: #${number} was already given to it`] };
   const fallback = !start.agent && !start.model && inventory?.codexPool === true;
   if (start.agent === 'codex' && inventory?.codexReady === false) throw new StepFailed(`Connect Codex on ${worker} first`);
   const branched = (await step('issue-branch', [root, number, start.agent, start.base, start.mode, ...(fallback ? ['codex'] : [])], briefedFor(job, worker, start.brief))).result;
@@ -308,12 +330,11 @@ async function startOnWorker(job: FlowJob, worker: string, start: WorkerStart = 
     leaseAccount(db(), task, account, agent);
     const choices = [String(branched.mode ?? ''), start.effort, start.model, start.env, start.stack];
     const settled = { ...branched, settings: withComputerUse(branched.settings, agent === 'claude' && computerUseOffered(db(), worker)) };
-    const started = await step('task-start', [task, String(branched.repo), branch, agent, account, String(branched.prompt), ...choices, ...startTail(settled)], job);
+    const started = await startThere(job, { task, worker, branch, fresh: branched.fresh === true, title: String(branched.title ?? '') }, [task, String(branched.repo), branch, agent, account, String(branched.prompt), ...choices, ...startTail(settled)]);
     start.started?.(branch, started.result.held ? '' : String(started.result.path ?? ''));
-    if (started.result.held === 'worker-update') return { lines: [updateFirst(worker, `${branch} starts`)] };
-    return { lines: [started.result.held ? `${worker} is offline: ${branch} starts at its first heartbeat` : `Started ${branch} on ${worker}`, ...uploadsLost(started.result)] };
+    return { lines: [started.result.held ? waitingFor(worker, started.result.held, `${branch} starts`) : `Started ${branch} on ${worker}`, ...uploadsLost(started.result)] };
   } catch (error) {
-    if (branched.fresh === true && !leaseOf(db(), task)) await step('branch-delete', [root, branch, 'remote'], job).catch(() => undefined);
+    if (branched.fresh === true && !leaseOf(db(), task)) await step('branch-delete', [root, branch, 'empty'], job).catch(() => undefined);
     throw error instanceof WorkerRefused ? new StepFailed(error.message) : error;
   }
 }
@@ -337,9 +358,8 @@ async function freeOnWorker(job: FlowJob, worker: string, prompt: string): Promi
     openLease(db(), task, worker, now());
     leaseAccount(db(), task, account, agent);
     leaseTitle(db(), task, String(brief.title ?? ''));
-    const started = await step('task-start', [task, String(brief.repo), '', agent, account, String(brief.prompt), '', '', String(brief.model ?? ''), given(env), '', ...startTail(settled)], job);
-    if (started.result.held === 'worker-update') return { lines: [updateFirst(worker, 'the free session starts')] };
-    return { lines: [started.result.held ? `${worker} is offline: the free session starts at its first heartbeat` : `Started a free session on ${worker}`, ...uploadsLost(started.result)] };
+    const started = await startThere(job, { task, worker, title: String(brief.title ?? '') }, [task, String(brief.repo), '', agent, account, String(brief.prompt), '', '', String(brief.model ?? ''), given(env), '', ...startTail(settled)]);
+    return { lines: [started.result.held ? waitingFor(worker, started.result.held, 'the free session starts') : `Started a free session on ${worker}`, ...uploadsLost(started.result)] };
   } catch (error) {
     const failed = error instanceof WorkerRefused || error instanceof StepFailed ? new StepFailed(error.message) : error;
     if (failed instanceof StepFailed) failed.leased = !!leaseOf(db(), task);
@@ -388,10 +408,12 @@ async function answerLostWorker(job: FlowJob): Promise<StepResult> {
   lease(() => moveLease(db(), held.task, to, now()));
   if (to !== HERE) leaseAccount(db(), held.task, account, agent);
   const tail = startTail(to === HERE ? brief : { ...brief, settings: withComputerUse(brief.settings, agent === 'claude' && computerUseOffered(db(), to)) });
-  const started = await step('task-start', [held.task, String(brief.repo), held.branch, agent, account, String(brief.prompt), ...(tail.length ? ['', '', '', '', '', ...tail] : [])], job);
-  if (started.result.held === 'worker-update') return { lines: [updateFirst(to, `${held.branch} resumes there`)] };
+  const order = [held.task, String(brief.repo), held.branch, agent, account, String(brief.prompt), ...(tail.length ? ['', '', '', '', '', ...tail] : [])];
+  // Relaunched, it is a start on the branch it had: the lease this answer was about is gone.
+  const again = ['start', held.task.slice(0, cut), held.task.slice(cut + 1), '-', agent, '-', '-', '-', 'off', '-', '-', '-', '-', '-', to];
+  const started = to === HERE ? await step('task-start', order, job) : await startThere(job, { task: held.task, worker: to, verb: again[0], args: again.slice(1), branch: held.branch, title: String(brief.title ?? '') }, order);
   const where = to === HERE ? 'here' : `on ${to}`;
-  return { lines: [started.result.held ? `${to} is offline: ${held.branch} resumes there at its first heartbeat` : `Resumed ${held.branch} ${where} from its pushed branch`] };
+  return { lines: [started.result.held ? waitingFor(to, started.result.held, `${held.branch} resumes there`) : `Resumed ${held.branch} ${where} from its pushed branch`] };
 }
 
 // The record of a delivery (deliver-record) for the agent of WORKTREE, a refusal sent back to it when the record says so.
@@ -401,7 +423,7 @@ const recordDelivery = async (worktree: string, prepared: Prepared, outcome: Rec
 };
 
 // The question omac writes for an item that failed without one (docs/BATCH.md § 4): the user retries it or skips it.
-const OMAC_OPTIONS = ['Retry', 'Skip'];
+export const OMAC_OPTIONS = ['Retry', 'Skip'];
 // The refusals in a row (precheck, commit, work list, push) after which an item is blocked instead of sent back again.
 const BATCH_REFUSALS = 2;
 
@@ -426,9 +448,8 @@ async function startNextItem(job: FlowJob, root: string, primary: string, worktr
     if (held) {
       const brief = (await step('batch-brief', [root, worktree, next.number, held.branch], briefedFor(job, held.worker))).result;
       await step('agent-stop', [held.session], job);
-      const started = await step('task-start', [held.task, String(brief.repo), held.branch, held.agent ?? 'claude', held.account, String(brief.prompt), 'code', '', '', '', '', ...startTail(brief)], job);
-      if (started.result.held === 'worker-update') return [updateFirst(held.worker, `#${next.number} starts`)];
-      return [started.result.held ? `${held.worker} is offline: #${next.number} starts at its first heartbeat` : `#${next.number} started in a fresh session on ${held.worker}`];
+      const started = await startThere(job, { task: held.task, worker: held.worker, branch: held.branch }, [held.task, String(brief.repo), held.branch, held.agent ?? 'claude', held.account, String(brief.prompt), 'code', '', '', '', '', ...startTail(brief)]);
+      return [started.result.held ? waitingFor(held.worker, started.result.held, `#${next.number} starts`) : `#${next.number} started in a fresh session on ${held.worker}`];
     }
     const restored = (await step('batch-wip', ['restore', worktree, next.number], job)).result;
     const conflicts = Array.isArray(restored.conflicts) ? restored.conflicts.map(String) : [];
@@ -661,6 +682,7 @@ const FLOWS: Record<string, Flow> = {
           try {
             const target = await machineFor(job, BATCH_MACHINE);
             const here = async (before: string[] = []) => {
+              forgetStart(db(), `${root}#${primary}`);
               const answer = await step('issue-start', [root, primary, field(env), field(agent), field(base), 'code', '-', '-', field(budget), '-', field(stack), field(effort), field(model)], { ...job, env: { OMAC_BATCH_ITEM: item } });
               return { lines: [...before, String(answer.result.said ?? ''), ...(target.placed ? [`On this server${placedSaid(target.placed)}`] : [])] };
             };
@@ -1177,6 +1199,7 @@ Object.assign(FLOWS, {
       run: async (job: FlowJob) => {
         const target = await machineFor(job);
         const here = async (before: string[] = []) => {
+          forgetStart(db(), `${job.args[0]}#${job.args[1]}`);
           const said = String((await step('issue-start', job.args.slice(0, START_FIELDS), job)).result.said ?? '').trimEnd();
           return { lines: [...before, ...(said ? [said] : []), ...(target.placed ? [`On this server${placedSaid(target.placed)}`] : [])] };
         };

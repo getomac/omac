@@ -44,6 +44,12 @@ const UNDECIDED: AgentProposal[] = [
   { ...base, id: 13, kind: 'external', fields: { action: 'mcp__claude_ai_Asana__asana_create_task', target: 'Website' }, why: 'The client reported it this morning; it blocks their orders.', group: 'a@2', state: 'failed', undecided: true, result: 'nothing omac can read shows whether it was done: look where it was to be done', by: 'you', answered: 1795400300 },
 ];
 
+// The same start, waiting for its worker then made.
+const WAITING: AgentProposal[] = [
+  { ...base, id: 14, kind: 'cockpit', fields: { route: '/api/act', body: '{"verb":"start","args":["/demo","42"]}' }, why: 'Start the task of the checkout total.', group: 'c@4', state: 'done', waits: true, by: 'you', answered: 1795400400, result: '#42 waits for mac to start in code (demo): Waiting for mac: it updates omac first (1f0c2ab → 9d3e771), then 42-checkout-total starts' },
+  { ...base, id: 15, kind: 'cockpit', fields: { route: '/api/act', body: '{"verb":"start","args":["/demo","42"]}' }, why: 'Start the task of the checkout total.', group: 'c@5', state: 'done', by: 'you', answered: 1795400400, result: '#42 started in code (demo): Started 42-checkout-total on mac' },
+];
+
 // A source kept in the demo's state: Accept, Edit and Refuse move the cards as the Core would.
 function useDemoSource(start: AgentProposal[]): ProposalSource {
   const [proposals, setProposals] = useState(start);
@@ -88,5 +94,10 @@ export const proposalDemos: Demo[] = [
     id: 'proposal-undecided', title: 'A card omac cannot tell the end of',
     note: 'omac stopped during the run of an accepted card, and nothing shows whether it was done (#1988): the card comes back to the user with why, on the warning tint, whatever its kind. It never runs again by itself: Retry runs it, Dismiss puts it aside.',
     render: () => <Cards start={UNDECIDED} />,
+  },
+  {
+    id: 'proposal-waits', title: 'A card whose start waits for its worker',
+    note: 'The start was given to a worker that is offline or updates omac first (#2119): the card says it waits, never that it is done, until that worker answers. Then it says started, or failed with the reason.',
+    render: () => <Cards start={WAITING} />,
   },
 ];

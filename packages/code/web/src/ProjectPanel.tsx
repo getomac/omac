@@ -45,7 +45,7 @@ export function ProjectPanel({ data, row }: { data: HomeData; row: string }) {
       tools={<HomePin name={data.name} className="sp-tool" />}
     >
       <TaskDrag>
-      <button type="button" className="sp-new" onClick={data.onLaunch}><Glyph name="plus" /><span>{t('panel.new_task')}</span></button>
+      <button type="button" className={`sp-new${row === 'launch' ? ' on' : ''}`} aria-current={row === 'launch' ? 'page' : undefined} onClick={data.onLaunch}><Glyph name="plus" /><span>{t('panel.new_task')}</span></button>
       <div className="tt-dim"><PanelRow icon="inbox" label={t('home.decisions')} count={decisions || undefined} warn on={row === 'decisions'} onClick={() => data.onTab('decisions')} /></div>
       <PanelGroup id="threads" label={t('panel.threads')} drop={canWrite ? 'new' : undefined} tools={canWrite ? (
         <>

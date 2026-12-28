@@ -164,19 +164,19 @@ test('omac stopped while it sorted: the sort is run again, never said failed', a
   assert.deepEqual(runs, ['triage', 'triage']);
 });
 
-test('for her code alone, without an account, the reports of the metier rest; the triage stays', () => {
+test('for her code alone, without an account, the reports of the metier rest, whatever the language they were kept in; the triage stays', () => {
   const active = (usage: string[], account = false) => {
     const db = new DatabaseSync(':memory:');
     migrate(db);
     setRoot(db, ROOT, T0);
-    for (const [name, handler] of [['Point du matin', ''], ['Tri entrant', 'triage'], ['La mienne', '']]) saveRoutine(db, { name, root: ROOT, cron: '0 8 * * 1', prompt: 'x', handler }, T0);
+    for (const [name, handler] of [['Point du matin', ''], ['Friday review', ''], ['Tri entrant', 'triage'], ['La mienne', '']]) saveRoutine(db, { name, root: ROOT, cron: '0 8 * * 1', prompt: 'x', handler }, T0);
     if (account) db.prepare("INSERT INTO credentials (name, type, root, secret, status, created_at) VALUES ('Asana', 'asana', '', 'x', 'ok', ?)").run(T0);
     restReports(db, setUsage(db, usage, T0), T0);
     return listRoutines(db).filter((routine) => routine.active).map((routine) => routine.name).sort();
   };
   assert.deepEqual(active(['code']), ['La mienne', 'Tri entrant']);
-  assert.deepEqual(active(['code', 'daily']), ['La mienne', 'Point du matin', 'Tri entrant']);
-  assert.deepEqual(active(['code'], true), ['La mienne', 'Point du matin', 'Tri entrant']);
+  assert.deepEqual(active(['code', 'daily']), ['Friday review', 'La mienne', 'Point du matin', 'Tri entrant']);
+  assert.deepEqual(active(['code'], true), ['Friday review', 'La mienne', 'Point du matin', 'Tri entrant']);
 });
 
 test('the reports omac paused start again with the first account, never those the user stopped', () => {

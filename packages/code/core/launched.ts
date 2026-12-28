@@ -70,6 +70,8 @@ export type Lookup = {
   // The companion's project root: where its hotfixes are committed.
   root: string;
   task: (root: string, issue: number, repo?: string) => Row | null;
+  // Whether its worker has still to start it, or could not (#2119): it has no row.
+  start?: (root: string, issue: number, repo?: string) => 'starting' | 'failed' | null;
   // The task at a path (a free session has no issue), and the checkout of a project's repo.
   at?: (path: string) => Row | null;
   checkout?: (root: string, repo: string) => string;
@@ -117,7 +119,8 @@ export function taskState(row: Row | null, outcome: string): { state: string; to
 function taskChip(lookup: Lookup, root: string, issue: number, at: number | null, repo?: string, title = ''): Launched {
   const row = lookup.task(root, issue, repo);
   const kept = row ? null : lookup.recap(root, issue, repo);
-  const said = taskState(row, kept?.outcome ?? '');
+  const start = row ? null : lookup.start?.(root, issue, repo) ?? null;
+  const said = start ? { state: start, tone: start === 'failed' ? 'bad' as const : 'accent' as const, waits: false } : taskState(row, kept?.outcome ?? '');
   const label = (row && present(row.title) ? row.title : title || kept?.title) || `#${issue}`;
   const task = row ? taskKey({ root: row.root, path: row.path, issue: String(issue) }) : `${kept?.root ?? ((repo && lookup.checkout?.(root, repo)) || root)}#${issue}`;
   return { kind: 'task', key: `task:${root}#${issue}`, task, label, service: 'project', project: row?.project || undefined, ...said, at, ...(kept ? { ended: kept.at } : {}), open: row ? { path: row.path } : kept ? { root: kept.root, issue, recap: true } : { root, issue } };
@@ -152,7 +155,7 @@ function launchedBy(tool: Message, lookup: Lookup): Launched | null {
     const id = idIn(tool.result, /^(?:proposal|cockpit action) ([0-9]+):/);
     const proposal = id === null ? null : lookup.proposal(id);
     if (!proposal) return null;
-    const started = proposal.kind === 'task' && ['accepted', 'modified', 'done'].includes(proposal.state) ? idIn(proposal.result, /^#([0-9]+) started/) : null;
+    const started = proposal.kind === 'task' && ['accepted', 'modified', 'done'].includes(proposal.state) ? idIn(proposal.result, /^#([0-9]+) (?:started|waits)/) : null;
     if (started !== null) return taskChip(lookup, proposal.fields.project ?? proposal.root, started, at, proposal.fields.repo, proposal.fields.title);
     const state = proposal.state;
     return { kind: 'card', key: `card:${proposal.id}`, label: cardLabel(proposal), say: proposal.say, service: SERVICES[proposal.kind] ?? proposal.kind, project: proposal.kind === 'task' ? proposal.fields.label : undefined, state, tone: CARD_TONES[state] ?? 'dim', waits: state === 'pending', at, open: { proposal: proposal.id } };
@@ -173,7 +176,7 @@ function launchedBy(tool: Message, lookup: Lookup): Launched | null {
 }
 
 const AGENT_STATES: Record<string, AgentState> = {
-  working: 'working', waiting: 'waiting', ready: 'done', merged: 'done', ended: 'done', failed: 'failed',
+  starting: 'working', working: 'working', waiting: 'waiting', ready: 'done', merged: 'done', ended: 'done', failed: 'failed',
 };
 // The sub-agent's id its hand-back comes under, when the Agent call did not return its words itself (a background one, or
 // a report delivered as a message). A foreground one that returned its report ends with its agentId too: that one is done.

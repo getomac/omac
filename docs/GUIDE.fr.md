@@ -122,14 +122,14 @@ Sur un Mac, les notifications d'OMAC (`omac watch`, les commandes) passent par
 cockpit déjà ouverte, sur la carte. Sans
 `terminal-notifier`, macOS n'en reçoit aucune (celle d'AppleScript ouvrirait
 l'Éditeur de scripts au clic) : `omac doctor` le dit. Si le cockpit et
-ses jobs te suffisent, Settings › OMAC › Notifications › *System notifications* les
+ses jobs te suffisent, Réglages › Toi › Notifications › *Sur cet ordinateur* les
 coupe toutes (`OMAC_OS_NOTIFICATIONS=0`), aussitôt.
 
 Le téléphone sonne à part, même sur un VPS sans bureau : un agent qui
 t'attend ou a fini, un job qui se termine ou échoue, une PR à toi en CI rouge
 ou prête à merger. Sur l'iPhone (iOS 16.4+), le cockpit de l'écran d'accueil
-sonne lui-même par Web Push : Settings › OMAC › Notifications › *Notifications
-from the cockpit*, un tap sur **Notifications** demande la permission une
+sonne lui-même par Web Push : Réglages › Toi › Notifications › *Dans
+le cockpit*, un tap sur **Notifications** demande la permission une
 fois, puis un tap sur la notification ouvre la carte dans le cockpit, sans
 autre app. Son icône porte un chiffre rouge : ce qui t'attend, un de plus
 par notification quand l'app est fermée, remis juste à son ouverture. Sinon (l'iPad, en Safari 15), *Notifications on the phone*
@@ -183,7 +183,7 @@ comme **f** (⏎ envoie, ⇧⏎ va à la ligne). `omac inbox` ouvre
 *Needs you* sur l'agent qui attend depuis le plus longtemps et passe au
 suivant à chaque réponse ; ⌘] saute. ⌘1–⌘9 envoient une réponse rapide : les options proposées
 par l'agent d'abord, puis les tiennes (`~/.local/state/omac/quick-replies` ou
-`OMAC_QUICK_REPLIES` dans `config.sh`, une par ligne, ou Réglages › OMAC › Workflow) ; aucune par défaut.
+`OMAC_QUICK_REPLIES` dans `config.sh`, une par ligne, ou Réglages › Agents et travail › Chat et rapports) ; aucune par défaut.
 Elles ne s'affichent pas pendant que l'agent travaille.
 
 ### Preuves et bilan de l'agent
@@ -247,7 +247,7 @@ les machines et les issues d'*À suivre*. **+ Lancer** dans sa barre ouvre la bo
 arrive aussi une issue envoyée au Dashboard), ou l'écran de la vue Agents pour lancer un agent. Le chat du compagnon reste à
 droite, repliable.
 
-Par défaut (Réglages › OMAC › Agents, *Compagnons* ; `omac config set OMAC_ORCHESTRATOR 0` les éteint), chaque projet garde un
+Par défaut (Réglages › Agents et travail › Modèles, *Un compagnon par projet actif* ; `omac config set OMAC_ORCHESTRATOR 0` les éteint), chaque projet garde un
 **compagnon** dès qu'omac le connaît, avant sa première tâche, pour aider à
 le mettre en place : l'agent de son checkout principal, avec la puce « compagnon » sur sa
 carte. Tu lui parles comme aux autres (chat, réponse, notifications quand il
@@ -357,7 +357,7 @@ ship, merge, review, setup) et la session tmux de son agent prennent alors le
 jeton de ce compte (`GH_TOKEN`), sans `gh auth switch` : le compte actif ne
 change pas pour les autres projets. Une session ouverte avant le réglage le
 reçoit à sa réouverture. `omac doctor` signale un projet dont le dépôt est
-illisible avec son compte et nomme celui qui peut le lire ; Settings › OMAC › Comptes
+illisible avec son compte et nomme celui qui peut le lire ; Réglages › Comptes et accès › GitHub
 liste les comptes connectés, *Rendre actif* sur chaque compte non actif lance
 `omac github switch COMPTE` (`gh auth switch`, puis une synchro GitHub), *Ajouter un
 compte…* en connecte un autre (il devient le compte actif), et le composer de
@@ -571,7 +571,7 @@ sur ce serveur quelle qu'elle soit, sauf machine choisie au Start. Un autre mode
 choisi au démarrage ne vaut que pour cette issue.
 
 Le skill d'OMAC (`skills/omac`) se lie dans les dossiers de skills de Claude
-avec `omac skill --install` (ou Réglages › OMAC › General › Skill OMAC) : une
+avec `omac skill --install` (ou Réglages › Système › Démarrage › Skill OMAC) : une
 session lancée hors d'OMAC connaît alors `omac report`, `omac state` et les
 worktrees ; `omac update` le met à jour, `omac doctor` dit quand il manque, et `omac skill --uninstall` retire le lien.
 Les modes vivent dans `modes/`. Une issue `in progress` rouvre simplement son worktree, et
@@ -604,7 +604,7 @@ des images ou des fichiers, envoyés sur GitHub et insérés en lien dans le tex
   partir de ton idée. C'est un job d'`omac serve` : il revient même si tu
   quittes la page. **Use it** le met dans l'éditeur ; rien n'est créé avant
   que tu relises.
-- **Réglages › OMAC › Workflow › Prompts** liste chaque prompt qu'OMAC envoie à un agent
+- **Réglages › Agents et travail › Usage et budget › Prompts** liste chaque prompt qu'OMAC envoie à un agent
   (le prompt de départ, une revue, la commande d'ébauche, la section
   `omac report`, le brief du compagnon, les messages de la boucle…)
   avec ses variables : modifie-en un, ou rétablis son défaut.
@@ -629,9 +629,10 @@ et ceux de l'installeur. Tout atterrit
 dans `config.sh` via `omac config`, donc la CLI voit les mêmes valeurs. Une ligne de
 `config.sh` qui pose un réglage qu'omac ne lit plus est ignorée, et `omac doctor` le dit.
 
-OMAC parle français ou anglais : Settings › OMAC › *General* › *Language*
+OMAC parle français ou anglais : Réglages › Toi › *Profil et langue* › *Langue*
 (`OMAC_LANG`), *Automatique* par défaut (la langue du Mac, l'anglais quand
-OMAC ne l'a pas). Le cockpit change tout de suite, sans recharger ; les
+OMAC ne l'a pas) ; le premier écran la propose aussi. Le cockpit change tout de suite, sans recharger, et les métiers
+livrés avec lui (pas ceux que tu as modifiés, ni les routines déjà créées) ; les
 notifications et les messages de la CLI suivent dans
 les prochaines versions. Ce qu'écrivent les agents, les PR et les commits ne
 sont jamais traduits. Les agents reçoivent toujours leurs briefs, relances et
@@ -851,18 +852,18 @@ si son écran ne bouge plus ou si son dernier hook disait qu'il avait fini.
 Les nouveaux worktrees sont créés sous `~/.omac/worktrees/<projet>/` (deux projets dont les dossiers
 portent le même nom y ajoutent un court hash).
 
-Settings › OMAC › Agents montre comment chaque agent est connecté, le connecte, garde
+Réglages › Comptes et accès › Comptes Claude et Codex montre comment chaque agent est connecté, le connecte, garde
 les clés d'API dans le trousseau, et `agents.env` (Bedrock, Vertex, une
 gateway) pour les sessions des agents.
 
 ### Connecter les agents sans terminal
 
 Depuis le téléphone, l'iPad ou une machine sans écran, tout se fait dans
-Settings › OMAC › Agents, **Sign in without a terminal** :
+Réglages › Comptes et accès › Comptes Claude et Codex, **Jeton sans terminal** :
 
 - **Claude (abonnement)** : lance une fois `claude setup-token` sur n'importe
   quelle machine avec un navigateur ; il imprime un jeton valable environ un
-  an. Colle-le dans **Set…** à la ligne Claude : omac le garde comme les clés
+  an. Colle-le dans **Définir…** sur cette ligne : omac le garde comme les clés
   d'API (trousseau sur le Mac, Secret Service sous Linux, ou
   `~/.local/state/omac/secrets`, droits 600, sur un serveur qui n'en a pas) et le donne aux
   sessions des agents en `CLAUDE_CODE_OAUTH_TOKEN`. La ligne de Claude dit
@@ -871,7 +872,7 @@ Settings › OMAC › Agents, **Sign in without a terminal** :
 Une connexion expirée se voit : quand le pont d'un agent dit qu'il faut se
 reconnecter (« Please run /login », « OAuth token has expired »…), `omac
 watch` le met en attente, sa carte porte **Sign in expired**, une
-notification part, et son **Sign in…** mène à Settings › OMAC › Agents. Une fois
+notification part, et son **Sign in…** mène à Réglages › Comptes et accès › Comptes Claude et Codex. Une fois
 reconnecté, un message du chat le relance.
 
 ## Depuis l'iPad (ou n'importe quel navigateur)
@@ -909,7 +910,7 @@ Sur un téléphone (moins de 600 px), le cockpit se tient comme une app de
 chat, d'une main : en haut, la marque, le point vert et les icônes (la cloche
 des jobs, le robot, Rafraîchir, la roue dentée) ; les quatre vues dans une
 barre en bas, en icônes, leurs compteurs en pastilles. Tiré vers le bas
-depuis son haut, le Board rafraîchit comme Rafraîchir. Une tâche ouverte
+depuis son haut, une vue rafraîchit comme Rafraîchir. Une tâche ouverte
 prend tout l'écran : la conversation, le champ collé en bas au-dessus du
 clavier avec **Send** en carré sous le pouce et les réponses rapides en bande
 au-dessus, le dernier message toujours en vue. Ses actions principales
@@ -1012,7 +1013,7 @@ jusqu'à la fin de son tour : il s'affiche *après ce tour* dans le chat, avec
 un par tour, le plus ancien d'abord ; un agent qui te pose une question le
 garde en attente.
 
-Un toucher sur **OMAC**, en haut à gauche, ramène au board et ferme la carte ouverte.
+Un toucher sur **OMAC**, en haut à gauche, ramène à l'Accueil et ferme la carte ouverte.
 
 Quand l'agent a commité sans pousser, la carte ouverte a un bouton **Push N**
 (N commits pas encore sur GitHub) qui pousse sa branche, sans ouvrir de PR.
@@ -1052,7 +1053,7 @@ carte. **Merge** se montre dès qu'une PR est ouverte, avec une confirmation si 
 tourne ou est rouge.
 
 Un toucher sur le projet d'une carte ne garde que les
-cartes de ce projet, dans toutes les vues (Needs you, Board,
+cartes de ce projet, dans toutes les vues (Agents,
 Backlog, Journal) et dans leurs compteurs ; un autre projet ajoute les siennes. Les
 projets choisis restent en badges sous les onglets, **×** en retire un. Le
 champ à côté (**/** au clavier, **esc** le vide) garde les cartes dont le
@@ -1106,7 +1107,7 @@ plus toutes les 30 s.
 
 Chaque minute, le Core écrit aussi un échantillon de cette consommation dans `omac.db` (CPU utilisateur et système, charge
 sur 1 et 5 min, mémoire utilisée hors cache, swap, disque, et ce qui tournait : agents, stacks Docker, tests et builds),
-gardé 90 jours, les échantillons de plus de 7 jours résumés par heure. Réglages › OMAC › Serveur montre le p95 et le max
+gardé 90 jours, les échantillons de plus de 7 jours résumés par heure. Réglages › Système › Dimensionnement montre le p95 et le max
 du CPU, de la mémoire et du swap sur 7, 30 et 90 jours, au total et par nombre d'agents en parallèle, et suggère une taille
 de serveur (vCPU, RAM) pour `OMAC_MAX_AGENTS` et pour une valeur plus haute, avec la règle : par nombre d'agents le p95 de
 la charge sur 5 min et de la mémoire plus le swap, une droite par ces points lue au nombre voulu, fois 1,25, arrondie à
@@ -1206,9 +1207,7 @@ ont chacun un champ de recherche (⌘K y va) ; dans les Réglages, il filtre les
 pages, les onglets d'OMAC et leurs lignes. Les icônes sont des glyphes de JetBrainsMono Nerd
 Font, fines et petites.
 
-**New issue** dans le backlog, le crayon à côté de Board (sur
-téléphone, en haut de la liste ; il ouvre
-l'éditeur dans le détail, sans quitter le board) ou ⌘N au clavier écrit une
+**New issue** dans le backlog ou ⌘N au clavier écrit une
 issue : le projet,
 un titre, un corps en Markdown avec son aperçu. **Draft with AI** fait de
 l'idée un titre et un corps (`OMAC_DRAFT_CMD`, `claude` par défaut ; le titre

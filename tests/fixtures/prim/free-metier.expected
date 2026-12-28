@@ -23,3 +23,8 @@ rc 1 {"ok":false,"error":"Unknown metier nope (known: chef-de-projet, code, desi
 == a model asked: kept without a metier, the metier's own model winning over it
 no metier: model sonnet
 metier tracking (opus): model opus
+== omac's metier after #2126: the first start keeps the tools it named that this installation has, before the brief; its plugins' skills are known
+{"known":["Gtm","Slack"],"auth":[],"skills":["audit-tracking","design:screens"]}
+- Claude Code skills to use for this work (Skill tool): audit-tracking.
+- claude.ai connectors you are given: Gtm. If the work needs another, say so in your report, never work around it.
+{"tracking":{"connectors":["Gtm"],"skills":["audit-tracking"]}}

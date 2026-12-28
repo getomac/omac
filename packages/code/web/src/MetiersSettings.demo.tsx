@@ -11,20 +11,20 @@ const refresh = <RefreshListView at={READ_AT} busy={false} onRefresh={() => {}} 
 const metiers: MetierRow[] = [
   { name: 'code', description: "Develops, fixes or reviews a project's code, tests included", prompt: 'You are the code specialist.\n\n## The method\n\n1. Read the project\'s instructions.', model: 'opus', connectors: ['Figma'], source: 'common', overrides: true },
   { name: 'seo', description: 'Audits and improves a site\'s search ranking', prompt: 'You are the SEO specialist.', connectors: [], source: 'omac', overrides: false },
-  { name: 'tracking', description: "Audits a client's tracking", prompt: 'You are the tracking specialist.', model: 'opus', connectors: ['Gtm', 'MCP_Google_agence'], source: 'omac', overrides: false },
+  { name: 'tracking', description: "Audits a client's tracking", prompt: 'You are the tracking specialist.', model: 'opus', connectors: ['Gtm', 'Acme_Analytics'], skills: ['acme-audit', 'copywriting'], source: 'common', overrides: true },
 ];
-const account: Account = { known: ['Asana', 'Figma', 'Gmail', 'Gtm', 'Slack'], auth: ['Slack'] };
+const account: Account = { known: ['Asana', 'Figma', 'Gmail', 'Gtm', 'Slack'], auth: ['Slack'], skills: ['copywriting'] };
 
 function Live() {
   const [opened, setOpened] = useState('tracking');
-  const [draft, setDraft] = useState<MetierDraft | null>({ description: metiers[2].description, prompt: metiers[2].prompt, model: 'opus', connectors: metiers[2].connectors });
+  const [draft, setDraft] = useState<MetierDraft | null>({ description: metiers[2].description, prompt: metiers[2].prompt, model: 'opus', connectors: metiers[2].connectors, skills: metiers[2].skills });
   return (
     <MetiersView
       metiers={metiers} errors={[]} account={account}
       opened={opened} onOpen={(name) => {
         setOpened(name);
         const metier = metiers.find((one) => one.name === name);
-        setDraft(metier ? { description: metier.description, prompt: metier.prompt, model: metier.model ?? '', connectors: metier.connectors } : null);
+        setDraft(metier ? { description: metier.description, prompt: metier.prompt, model: metier.model ?? '', connectors: metier.connectors, skills: metier.skills } : null);
       }}
       draft={draft} onDraft={setDraft} busy={false} onSave={() => {}} onRevert={() => {}} refresh={refresh}
     />
@@ -106,7 +106,7 @@ export const metiersDemos: Demo[] = [
     render: () => <Drafted />,
   },
   {
-    id: 'metiers-settings', title: 'Settings › Metiers', note: "A project's metiers, omac's and its own (overridden when the project replaces omac's); one opened on its prompt, its model and a switch per claude.ai connector of the account, marked when the account lacks it or it waits for a sign-in.",
+    id: 'metiers-settings', title: 'Settings › Metiers', note: "A project's metiers, omac's and its own (overridden when the project replaces omac's); one opened on its prompt, its model and a switch per claude.ai connector of the account, marked when the account lacks it or it waits for a sign-in; a skill the account lacks is marked too (#2126).",
     render: () => <Live />,
   },
 ];
